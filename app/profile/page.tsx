@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
-import { signOut, updateProfile } from "./actions";
+import { signOut, updateProfile, changePassword } from "./actions";
 
 type ProfilePageProps = {
   searchParams: Promise<{ error?: string; message?: string }>;
@@ -161,6 +161,22 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
             <label htmlFor="profileBio">About me <span className="optional-label">(optional)</span></label>
             <textarea id="profileBio" name="bio" rows={5} maxLength={500} defaultValue={profile?.bio ?? ""} placeholder="Tell the community a little about your love of movies." />
             <button className="button-primary account-submit" type="submit">Save profile</button>
+          </form>
+        </section>
+
+        <section id="password" className="account-card" style={{ marginTop: 24 }}>
+          <h2>Change Password</h2>
+          <p>Confirm your current password before choosing a new one.</p>
+          {params.error && <p role="alert" className="account-alert account-error">{params.error}</p>}
+          {params.message && <p role="status" className="account-alert account-success">{params.message}</p>}
+          <form action={changePassword} className="account-form">
+            <label htmlFor="currentPassword">Current password</label>
+            <input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" required />
+            <label htmlFor="newPassword">New password</label>
+            <input id="newPassword" name="newPassword" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
+            <label htmlFor="confirmPassword">Confirm new password</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
+            <button className="button-primary account-submit" type="submit">Change Password</button>
           </form>
         </section>
 
