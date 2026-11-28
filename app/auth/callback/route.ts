@@ -1,3 +1,4 @@
+
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "../../lib/supabase/server";
 
@@ -7,12 +8,34 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") ?? "/profile";
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/profile";
 
+  const verifierCookiePresent = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.includes("auth-token-code-verifier"));
+
+  console.log("AUTH CALLBACK DIAGNOSTIC:", {
+    hasCode: Boolean(code),
+    verifierCookiePresent,
+  });
+
   if (code) {
     const supabase = await createClient();
-    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+    const { error: exchangeError } =
+      await supabase.auth.exchangeCodeForSession(code);
 
-    if (!exchangeError) {
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (exchangeError) {
+      console.error("AUTH CODE EXCHANGE FAILED:", {
+        name: exchangeError.name,
+        message: exchangeError.message,
+        status: exchangeError.status,
+        code: exchangeError.code,
+      });
+    } else {
+      console.log("AUTH CODE EXCHANGE SUCCEEDED");
+
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
 
       if (user && !userError) {
         const displayName =
@@ -28,7 +51,12 @@ export async function GET(request: NextRequest) {
 
         if (profileError) {
           console.error("Unable to create member profile:", profileError.message);
-          return NextResponse.redirect(new URL("/login?error=Your%20email%20was%20confirmed%2C%20but%20your%20profile%20could%20not%20be%20created.%20Please%20sign%20in%20and%20try%20again.", origin));
+          return NextResponse.redirect(
+            new URL(
+              "/login?error=Your%20email%20was%20confirmed%2C%20but%20your%20profile%20could%20not%20be%20created.%20Please%20sign%20in%20and%20try%20again.",
+              origin
+            )
+          );
         }
       }
 
@@ -36,5 +64,10 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(new URL("/login?error=That%20confirmation%20link%20is%20invalid%20or%20has%20expired.%20Please%20request%20a%20new%20one.", origin));
+  return NextResponse.redirect(
+    new URL(
+      "/login?error=That%20confirmation%20link%20is%20invalid%20or%20has%20expired.%20Please%20request%20a%20new%20one.",
+      origin
+    )
+  );
 }
