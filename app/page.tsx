@@ -25,23 +25,7 @@ export default async function Home() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="header-inner">
-          <a href="/" className="logo">
-            OUR <span>MOVIE</span> HOUSE
-          </a>
 
-          <nav className="main-nav">
-            <a href="#home">Home</a>
-            <a href="#movies">Movies</a>
-            <a href="#people">People</a>
-            <a href="#timeline">Timeline</a>
-            <a href="#community">Community</a>
-            <a href="/watchlist">My Watchlist</a>
-            <a href="/login">Sign In / Join</a>
-          </nav>
-        </div>
-      </header>
 
       <main>
         <section className="hero" id="home">
