@@ -36,6 +36,8 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
 
+        <p className="profile-watchlist-link"><Link href="/watchlist" className="button-primary">Open My Watchlist</Link></p>
+
         <section className="account-card">
           <form action={updateProfile} className="account-form">
             <label htmlFor="profileEmail">Email address</label>
