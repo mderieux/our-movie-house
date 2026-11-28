@@ -1,1 +1,586 @@
 
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+
+export type Movie = {
+  id: string;
+  title: string;
+  release_year: number | null;
+  poster_url: string | null;
+  genre_1: string | null;
+  genre_2: string | null;
+  imdb_rating: number | null;
+  runtime_minutes: number | null;
+};
+
+type MovieCollectionProps = {
+  movies: Movie[];
+  personalRatings: Record<string, number>;
+  isSignedIn: boolean;
+};
+
+export default function MovieCollection({
+  movies,
+  personalRatings,
+  isSignedIn,
+}: MovieCollectionProps) {
+  const [search, setSearch] = useState("");
+  const [genre, setGenre] = useState("all");
+  const [decade, setDecade] = useState("all");
+  const [ratingFilter, setRatingFilter] = useState("all");
+  const [imdbFilter, setImdbFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("newest");
+
+  const genres = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          movies
+            .flatMap((movie) => [
+              movie.genre_1,
+              movie.genre_2,
+            ])
+            .filter(
+              (value): value is string =>
+                Boolean(value)
+            )
+        )
+      ).sort(),
+    [movies]
+  );
+
+  const decades = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          movies
+            .filter((movie) => movie.release_year != null)
+            .map(
+              (movie) =>
+                Math.floor(movie.release_year! / 10) * 10
+            )
+        )
+      ).sort((a, b) => a - b),
+    [movies]
+  );
+
+  const filteredMovies = useMemo(() => {
+    const query = search.toLowerCase().trim();
+
+    const results = movies.filter((movie) => {
+      const personalRating = personalRatings[movie.id];
+
+      const movieGenres = [
+        movie.genre_1,
+        movie.genre_2,
+      ].filter(Boolean);
+
+      const searchableText = [
+        movie.title,
+        movie.release_year,
+        ...movieGenres,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      if (
+        query &&
+        !query.split(/\s+/).every(
+          (word) => searchableText.includes(word)
+        )
+      ) {
+        return false;
+      }
+
+      if (
+        genre !== "all" &&
+        !movieGenres.includes(genre)
+      ) {
+        return false;
+      }
+
+      if (decade !== "all") {
+        const year = movie.release_year;
+
+        if (
+          year == null ||
+          Math.floor(year / 10) * 10 !== Number(decade)
+        ) {
+          return false;
+        }
+      }
+
+      if (isSignedIn) {
+        if (
+          ratingFilter === "rated" &&
+          personalRating == null
+        ) {
+          return false;
+        }
+
+        if (
+          ratingFilter === "unrated" &&
+          personalRating != null
+        ) {
+          return false;
+        }
+
+        if (ratingFilter.startsWith("range-")) {
+          const minimum = Number(
+            ratingFilter.replace("range-", "")
+          );
+
+          const maximum = minimum + 1;
+
+          if (
+            personalRating == null ||
+            personalRating < minimum ||
+            (minimum === 9
+              ? personalRating > 10
+              : personalRating >= maximum)
+          ) {
+            return false;
+          }
+        }
+      }
+
+      if (imdbFilter !== "all") {
+        if (
+          movie.imdb_rating == null ||
+          Number(movie.imdb_rating) < Number(imdbFilter)
+        ) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+    results.sort((a, b) => {
+      switch (sortBy) {
+        case "title-az":
+          return a.title.localeCompare(b.title);
+
+        case "title-za":
+          return b.title.localeCompare(a.title);
+
+        case "oldest":
+          return (
+            (a.release_year ?? Infinity) -
+            (b.release_year ?? Infinity)
+          ) || a.title.localeCompare(b.title);
+
+        case "imdb-high":
+          return (
+            Number(b.imdb_rating ?? -1) -
+            Number(a.imdb_rating ?? -1)
+          );
+
+        case "personal-high":
+          return (
+            (personalRatings[b.id] ?? -1) -
+            (personalRatings[a.id] ?? -1)
+          );
+
+        case "personal-low":
+          return (
+            (personalRatings[a.id] ?? Infinity) -
+            (personalRatings[b.id] ?? Infinity)
+          ) || a.title.localeCompare(b.title);
+
+        default:
+          return (
+            (b.release_year ?? 0) -
+            (a.release_year ?? 0)
+          );
+      }
+    });
+
+    return results;
+  }, [
+    movies,
+    personalRatings,
+    search,
+    genre,
+    decade,
+    ratingFilter,
+    imdbFilter,
+    sortBy,
+    isSignedIn,
+  ]);
+
+  function resetFilters() {
+    setSearch("");
+    setGenre("all");
+    setDecade("all");
+    setRatingFilter("all");
+    setImdbFilter("all");
+    setSortBy("newest");
+  }
+
+  const fieldStyle = {
+    width: "100%",
+    minWidth: 0,
+    padding: "12px 14px",
+    border: "1px solid var(--border)",
+    borderRadius: "4px",
+    background: "var(--surface)",
+    color: "var(--foreground)",
+    font: "inherit",
+  };
+
+  const labelStyle = {
+    display: "block",
+    fontSize: "12px",
+    fontWeight: 700,
+    color: "var(--muted)",
+    marginBottom: "6px",
+  } as const;
+
+  return (
+    <>
+      <section
+        aria-label="Movie search and filters"
+        style={{
+          padding: "24px",
+          marginBottom: "28px",
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
+          borderRadius: "4px",
+        }}
+      >
+        <label
+          htmlFor="movie-search"
+          style={labelStyle}
+        >
+          SEARCH THE COLLECTION
+        </label>
+
+        <input
+          id="movie-search"
+          type="search"
+          placeholder="Search by movie title, year, or genre..."
+          value={search}
+          onChange={(event) =>
+            setSearch(event.target.value)
+          }
+          style={{
+            ...fieldStyle,
+            fontSize: "16px",
+            marginBottom: "20px",
+          }}
+        />
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns:
+              "repeat(auto-fit, minmax(150px, 1fr))",
+            gap: "16px",
+          }}
+        >
+          <div>
+            <label
+              htmlFor="movie-genre"
+              style={labelStyle}
+            >
+              GENRE
+            </label>
+
+            <select
+              id="movie-genre"
+              value={genre}
+              onChange={(event) =>
+                setGenre(event.target.value)
+              }
+              style={fieldStyle}
+            >
+              <option value="all">All Genres</option>
+
+              {genres.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="movie-decade"
+              style={labelStyle}
+            >
+              DECADE
+            </label>
+
+            <select
+              id="movie-decade"
+              value={decade}
+              onChange={(event) =>
+                setDecade(event.target.value)
+              }
+              style={fieldStyle}
+            >
+              <option value="all">All Decades</option>
+
+              {decades.map((item) => (
+                <option key={item} value={item}>
+                  {item}s
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {isSignedIn && (
+            <div>
+              <label
+                htmlFor="personal-rating"
+                style={labelStyle}
+              >
+                MY RATINGS
+              </label>
+
+              <select
+                id="personal-rating"
+                value={ratingFilter}
+                onChange={(event) =>
+                  setRatingFilter(event.target.value)
+                }
+                style={fieldStyle}
+              >
+                <option value="all">All Ratings</option>
+                <option value="rated">Rated Movies</option>
+                <option value="unrated">
+                  Unrated Movies
+                </option>
+
+                {[9, 8, 7, 6, 5, 4, 3, 2, 1].map(
+                  (minimum) => (
+                    <option
+                      key={minimum}
+                      value={`range-${minimum}`}
+                    >
+                      {minimum === 9
+                        ? "9.000 – 10.000"
+                        : `${minimum}.000 – ${minimum}.999`}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label
+              htmlFor="imdb-filter"
+              style={labelStyle}
+            >
+              IMDb RATING
+            </label>
+
+            <select
+              id="imdb-filter"
+              value={imdbFilter}
+              onChange={(event) =>
+                setImdbFilter(event.target.value)
+              }
+              style={fieldStyle}
+            >
+              <option value="all">All IMDb Ratings</option>
+
+              {[9, 8, 7, 6, 5].map((score) => (
+                <option key={score} value={score}>
+                  {score}.0 and above
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="movie-sort"
+              style={labelStyle}
+            >
+              SORT BY
+            </label>
+
+            <select
+              id="movie-sort"
+              value={sortBy}
+              onChange={(event) =>
+                setSortBy(event.target.value)
+              }
+              style={fieldStyle}
+            >
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="title-az">Title A–Z</option>
+              <option value="title-za">Title Z–A</option>
+              <option value="imdb-high">
+                Highest IMDb Rating
+              </option>
+
+              {isSignedIn && (
+                <>
+                  <option value="personal-high">
+                    My Highest Ratings
+                  </option>
+                  <option value="personal-low">
+                    My Lowest Ratings
+                  </option>
+                </>
+              )}
+            </select>
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            marginTop: "20px",
+          }}
+        >
+          <p
+            className="collection-count"
+            aria-live="polite"
+            style={{ margin: 0 }}
+          >
+            Showing {filteredMovies.length} of{" "}
+            {movies.length} films
+          </p>
+
+          <button
+            type="button"
+            className="button-secondary"
+            onClick={resetFilters}
+          >
+            Clear All Filters
+          </button>
+        </div>
+      </section>
+
+      {filteredMovies.length === 0 ? (
+        <div className="collection-message">
+          <h3>No matching movies found.</h3>
+          <p>Try changing your search or filters.</p>
+        </div>
+      ) : (
+        <div className="movie-grid">
+          {filteredMovies.map((movie) => {
+            const movieGenres = [
+              movie.genre_1,
+              movie.genre_2,
+            ]
+              .filter(Boolean)
+              .join(" / ");
+
+            const personalRating =
+              personalRatings[movie.id];
+
+            return (
+              <Link
+                href={`/movies/${movie.id}`}
+                className="movie-card"
+                key={movie.id}
+              >
+                <div className="movie-poster">
+                  {movie.poster_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={movie.poster_url}
+                      alt={`${movie.title} poster`}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="poster-placeholder">
+                      <span>OUR MOVIE HOUSE</span>
+                      <strong>{movie.title}</strong>
+
+                      {movie.release_year && (
+                        <small>
+                          {movie.release_year}
+                        </small>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="movie-card-content">
+                  <h3>{movie.title}</h3>
+
+                  <p>
+                    {movie.release_year ?? "Year unknown"}
+                  </p>
+
+                  {movieGenres && <p>{movieGenres}</p>}
+
+                  {isSignedIn && (
+                    <div
+                      style={{
+                        marginTop: "12px",
+                        marginBottom: "8px",
+                        padding: "10px",
+                        background:
+                          personalRating != null
+                            ? "var(--burgundy)"
+                            : "var(--background)",
+                        color:
+                          personalRating != null
+                            ? "#fffdf8"
+                            : "var(--muted)",
+                        borderRadius: "4px",
+                        textAlign: "center",
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "10px",
+                          fontWeight: 700,
+                          letterSpacing: "1px",
+                          textTransform: "uppercase",
+                        }}
+                      >
+                        My Rating
+                      </span>
+
+                      <strong
+                        style={{
+                          display: "block",
+                          fontSize:
+                            personalRating != null
+                              ? "21px"
+                              : "13px",
+                          fontVariantNumeric:
+                            "tabular-nums",
+                        }}
+                      >
+                        {personalRating != null
+                          ? `★ ${Number(
+                              personalRating
+                            ).toFixed(3)}`
+                          : "Not yet rated"}
+                      </strong>
+                    </div>
+                  )}
+
+                  {movie.imdb_rating != null && (
+                    <p className="movie-rating">
+                      IMDb {movie.imdb_rating}
+                    </p>
+                  )}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}
