@@ -38,6 +38,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
       <p className="account-intro">Connect with other movie lovers. Friendships are mutual, so both people must accept before you become friends.</p>
       {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
       {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
+      <p style={{ marginBottom: 24 }}><Link href="/recommendations" className="button-secondary">Movie Recommendations</Link></p>
       <section className="account-card friends-search-card">
         <h2>Find movie lovers</h2><p>Search by a member's display name. You need at least two characters.</p>
         <form action="/friends" method="get" className="friends-search-form"><input name="q" type="search" defaultValue={query} minLength={2} maxLength={60} placeholder="Search display names..." aria-label="Search members by display name" /><button className="button-primary" type="submit">Search</button></form>
