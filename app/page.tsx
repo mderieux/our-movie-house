@@ -37,6 +37,7 @@ export default async function Home() {
             <a href="#people">People</a>
             <a href="#timeline">Timeline</a>
             <a href="#community">Community</a>
+            <a href="/login">Sign In / Join</a>
           </nav>
         </div>
       </header>
