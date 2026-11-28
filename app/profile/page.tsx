@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
-import { signOut, updateProfile, changePassword } from "./actions";
+import { signOut, updateProfile, changePassword, updateProfilePrivacy } from "./actions";
 
 type ProfilePageProps = {
   searchParams: Promise<{ error?: string; message?: string }>;
@@ -15,9 +15,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
   if (!user) redirect("/login");
 
   const { data: profile } = await supabase
-    .from("profiles")
-    .select("display_name, avatar_url, bio")
-    .eq("id", user.id)
+    .rpc("get_shared_profile", { p_target: user.id })
     .maybeSingle();
 
   const displayName =
@@ -162,6 +160,21 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
             <label htmlFor="profileBio">About me <span className="optional-label">(optional)</span></label>
             <textarea id="profileBio" name="bio" rows={5} maxLength={500} defaultValue={profile?.bio ?? ""} placeholder="Tell the community a little about your love of movies." />
             <button className="button-primary account-submit" type="submit">Save profile</button>
+          </form>
+        </section>
+
+        <section id="privacy" className="account-card" style={{marginTop:24}}>
+          <h2>Profile Privacy</h2>
+          <p>Choose who can view your photo, biography, movie ratings, statistics and comparisons.</p>
+          <form action={updateProfilePrivacy} className="account-form">
+            <label htmlFor="profileVisibility">Who can see my profile details?</label>
+            <select id="profileVisibility" name="visibility" defaultValue={profile?.profile_visibility ?? "private"}>
+              <option value="private">Private — only me</option>
+              <option value="connections">Friends and family groups</option>
+              <option value="members">All signed-in members</option>
+            </select>
+            <p className="detail-muted">Your display name remains discoverable to signed-in members for friend requests. Private individual ratings are excluded from family rankings, but your ratings still contribute to public movie averages. Averages may reveal scores when few people have rated a movie. Your email, password and personal watchlist are never shared by this setting.</p>
+            <button className="button-primary account-submit" type="submit">Save Privacy Settings</button>
           </form>
         </section>
 
