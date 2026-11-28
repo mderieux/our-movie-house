@@ -54,3 +54,29 @@ export async function signIn(formData: FormData) {
   revalidatePath("/", "layout");
   redirect(next);
 }
+
+
+export async function resendConfirmation(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim();
+  const next = safeNextPath(String(formData.get("next") ?? "/profile"));
+
+  if (!email) {
+    redirect("/login?error=Please%20enter%20your%20email%20address.");
+  }
+
+  const supabase = await createClient();
+  const origin = await getSiteOrigin();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
+  });
+
+  if (error) {
+    redirect(`/login?error=${encodeURIComponent(error.message)}`);
+  }
+
+  redirect("/login?message=If%20that%20address%20has%20a%20pending%20signup%2C%20a%20new%20confirmation%20email%20has%20been%20sent.%20Check%20your%20inbox%20and%20spam%20folder.");
+}
