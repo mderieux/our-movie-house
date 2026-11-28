@@ -22,6 +22,7 @@ export default async function SiteHeader() {
           {user ? (
             <>
               <Link href="/watchlist">My Watchlist</Link>
+              <Link href="/families">My Families</Link>
               <Link href="/profile" className="account-nav-profile">My Profile</Link>
               <form action={signOut} className="header-signout-form">
                 <button type="submit" className="header-signout-button">Sign Out</button>
