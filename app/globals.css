@@ -138,3 +138,24 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1
   .account-card { padding: 22px; }
   .account-page { padding-top: 32px; }
 }
+
+
+/* Personal watchlists */
+.movie-watchlist-control { margin: 24px 0 28px; }
+.movie-watchlist-control button { font: inherit; }
+.watchlist-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.watchlist-card { display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.watchlist-poster { aspect-ratio: 2 / 3; background: #ded7ca; overflow: hidden; }
+.watchlist-poster img { width: 100%; height: 100%; object-fit: cover; }
+.watchlist-card-content { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 7px; padding: 16px; }
+.watchlist-card-content h2 { font-size: 19px; }
+.watchlist-card-content p { color: var(--muted); font-size: 13px; }
+.watchlist-card-content form { width: 100%; margin-top: auto; padding-top: 12px; }
+.watchlist-remove { width: 100%; }
+.watchlist-empty { max-width: 650px; }
+.watchlist-empty h2 { margin-bottom: 10px; }
+.watchlist-empty p { color: var(--muted); margin-bottom: 22px; }
+.profile-watchlist-link { margin: 0 0 22px; }
+@media (max-width: 950px) { .watchlist-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .watchlist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+@media (max-width: 400px) { .watchlist-grid { grid-template-columns: 1fr; } }
