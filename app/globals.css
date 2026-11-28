@@ -94,3 +94,54 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1
 .detail-section p { margin: 7px 0; }
 .detail-prose { white-space: pre-line; line-height: 1.85; }
 .cast-section { margin-top: 65px; padding-top: 35px; border-top: 1px solid var(--border); }
+
+
+/* Collapsible personal movie rating */
+
+.personal-rating-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.personal-rating-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.personal-rating-summary > div > strong {
+  color: var(--burgundy);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.personal-rating-summary button {
+  white-space: nowrap;
+}
+
+.personal-rating-editor {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.personal-rating-editor > p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 600px) {
+  .personal-rating-summary {
+    align-items: flex-start;
+  }
+
+  .personal-rating-summary button {
+    width: 100%;
+  }
+}
+
