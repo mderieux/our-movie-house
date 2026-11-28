@@ -1,4 +1,3 @@
-
 {
   "name": "our-movie-house",
   "version": "1.0.0",
@@ -14,7 +13,8 @@
     "react": "latest",
     "react-dom": "latest",
     "@supabase/supabase-js": "latest",
-    "lucide-react": "latest"
+    "lucide-react": "latest",
+    "@supabase/ssr": "latest"
   },
   "devDependencies": {
     "typescript": "latest",
