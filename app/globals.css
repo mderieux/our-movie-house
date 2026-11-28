@@ -70,3 +70,41 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1
   .section { padding: 45px 0; }
   .section-heading h2 { font-size: 29px; }
 }
+
+
+/* Individual movie pages */
+.movie-card { display: block; color: inherit; }
+.movie-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+.movie-detail-page { padding: 38px 0 75px; }
+.back-link { display: inline-block; color: var(--burgundy); font-weight: 600; margin-bottom: 28px; }
+.back-link:hover { text-decoration: underline; }
+.movie-detail { display: grid; grid-template-columns: minmax(220px, 340px) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.movie-detail-poster { aspect-ratio: 2 / 3; background: #ded7ca; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+.movie-detail-poster img { width: 100%; height: 100%; object-fit: cover; }
+.movie-detail-info h1 { font-size: clamp(36px, 5vw, 56px); margin-bottom: 10px; }
+.movie-detail-year, .movie-detail-genres { color: var(--muted); }
+.movie-detail-genres { margin-top: 6px; }
+.movie-detail-rating { display: flex; flex-wrap: wrap; gap: 30px; margin: 24px 0 30px; padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.movie-detail-rating > div { display: flex; flex-direction: column; gap: 2px; }
+.detail-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }
+.movie-detail-rating strong { font-family: 'Playfair Display', Georgia, serif; font-size: 23px; }
+.movie-detail-rating small { color: var(--muted); font-size: 12px; }
+.detail-section { margin-top: 28px; }
+.detail-section h2 { font-size: 25px; margin-bottom: 12px; }
+.detail-section p { margin: 7px 0; }
+.detail-prose { white-space: pre-line; line-height: 1.85; }
+.cast-section { margin-top: 65px; padding-top: 35px; border-top: 1px solid var(--border); }
+.cast-section > h2 { font-size: 34px; margin-bottom: 24px; }
+.detail-muted { color: var(--muted); }
+.credits-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.credit-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 16px; min-width: 0; }
+.credit-person-name { font-family: 'Playfair Display', Georgia, serif; font-size: 18px; font-weight: 600; }
+.credit-role { color: var(--burgundy); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 5px; }
+.credit-detail, .credit-years { color: var(--muted); font-size: 13px; margin-top: 3px; }
+@media (max-width: 900px) { .credits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) {
+  .movie-detail { grid-template-columns: minmax(0, 1fr); }
+  .movie-detail-poster { width: min(100%, 300px); margin: 0 auto; }
+  .credits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) { .credits-grid { grid-template-columns: 1fr; } }
