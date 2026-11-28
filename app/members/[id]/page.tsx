@@ -1,0 +1,89 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "../../lib/supabase/server";
+
+type Film = { title: string; release_year: number | null; genre_1: string | null; genre_2: string | null };
+type Rated = { movie_id: string; score: number; movie: Film | null };
+export default async function MemberPage({params}:{params:Promise<{id:string}>}) {
+  const {id}=await params;
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user) redirect("/login");
+  if(id===user.id) redirect("/profile");
+  const [identity,details,friendship]=await Promise.all([
+    supabase.from("profiles").select("id,display_name").eq("id",id).maybeSingle(),
+    supabase.rpc("get_shared_profile",{p_target:id}).maybeSingle(),
+    supabase.from("friendships").select("id").eq("user_low_id",[user.id,id].sort()[0]).eq("user_high_id",[user.id,id].sort()[1]).maybeSingle()
+  ]);
+  if(!identity.data) notFound();
+  const friend=Boolean(friendship.data);
+  const profile=details.data;
+  const name=identity.data.display_name;
+  async function loadRatings(target:string) {
+    const rows:Rated[]=[];
+    for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("ratings").select("movie_id,score,movie:movies!ratings_movie_id_fkey(title,release_year,genre_1,genre_2)").eq("user_id",target).order("movie_id").range(offset,offset+499);
+      if(error) return {rows:[] as Rated[],error:true};
+      for(const r of data??[]){
+        if(r.score==null||!Number.isFinite(Number(r.score))) continue;
+        const movie=Array.isArray(r.movie)?r.movie[0]:r.movie;
+        rows.push({movie_id:r.movie_id,score:Number(r.score),movie:movie??null});
+      }
+      if(!data||data.length<500) break;
+    }
+    return {rows,error:false};
+  }
+  const [their,mine,mutual,movies]=await Promise.all([
+    profile?loadRatings(id):Promise.resolve({rows:[] as Rated[],error:false}),
+    profile?loadRatings(user.id):Promise.resolve({rows:[] as Rated[],error:false}),
+    profile?supabase.rpc("get_shared_mutual_friends",{p_target:id}):Promise.resolve({data:[],error:null}),
+    friend?supabase.from("movies").select("id,title,release_year").order("title").limit(1000):Promise.resolve({data:[],error:null})
+  ]);
+  const ranked=[...their.rows].sort((a,b)=>b.score-a.score||(a.movie?.title??"").localeCompare(b.movie?.title??""));
+  const mineById=new Map(mine.rows.map(r=>[r.movie_id,r.score]));
+  const common=ranked.filter(r=>mineById.has(r.movie_id));
+  const average=ranked.length?ranked.reduce((sum,r)=>sum+r.score,0)/ranked.length:null;
+  const genres=new Map<string,number>();
+  for(const r of ranked) for(const genre of new Set([r.movie?.genre_1,r.movie?.genre_2])) if(genre) genres.set(genre,(genres.get(genre)??0)+1);
+  const topGenre=[...genres].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]?.[0]??"—";
+  return <main className="account-page"><div className="account-shell">
+    <Link href="/friends" className="back-link">← Back to My Friends</Link>
+    <section className="account-card" style={{marginBottom:24}}>
+      <div style={{display:"flex",alignItems:"center",gap:16}}>
+        <div className="friend-avatar" style={{width:72,height:72,flexShrink:0}}>{profile?.avatar_url?<img src={profile.avatar_url} alt=""/>:<span>{name.slice(0,1).toUpperCase()}</span>}</div>
+        <div><div className="eyebrow">{friend?"Your friend":"Our Movie House member"}</div><h1>{name}</h1></div>
+      </div>
+      {profile?.bio && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginTop:16}}>{profile.bio}</p>}
+      {!profile && <p style={{marginTop:16}}>{details.error?"Profile details are temporarily unavailable.":"This member has chosen not to share their profile details with you."}</p>}
+    </section>
+    {friend && <section className="account-card" style={{marginBottom:24}}>
+      <h2>Watch movies together</h2>
+      {movies.error ? <p>Unable to load movies.</p>:movies.data?.length ? <form method="get" action="/recommendations" className="account-form">
+        <input type="hidden" name="friend" value={id}/>
+        <label htmlFor="friendMovie">Choose a movie</label>
+        <select id="friendMovie" name="movie" required defaultValue=""><option value="" disabled>Select a movie</option>{movies.data.map(m=><option value={m.id} key={m.id}>{m.title} {m.release_year?"("+m.release_year+")":""}</option>)}</select>
+        <div style={{display:"flex",flexWrap:"wrap",gap:10}}><button className="button-primary" type="submit">Recommend a Movie</button><button className="button-secondary" type="submit" formAction="/events">Plan a Movie Night</button></div>
+      </form>:<Link href="/#movies" className="button-primary">Explore movies</Link>}
+    </section>}
+    {profile && <>
+      <section className="account-card" style={{marginBottom:24}}>
+        <h2>Movie Statistics</h2>
+        {their.error?<p role="alert">Ratings could not be loaded.</p>:<>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:12,margin:"20px 0"}}>
+            {[[String(ranked.length),"Movies rated"],[average===null?"—":average.toFixed(3),"Average rating"],[topGenre,"Most rated genre"],[mine.error?"—":String(common.length),"Movies both rated"]].map(([value,label])=><div key={label} style={{padding:12,border:"1px solid var(--border)",borderRadius:4}}><span className="detail-label">{label}</span><strong style={{display:"block",fontSize:20,color:"var(--burgundy)"}}>{value}</strong></div>)}
+          </div>
+          <h3>Highest-Rated Movies</h3>
+          {!ranked.length&&<p>No ratings shared yet.</p>}
+          {ranked.slice(0,5).map(r=><Link href={"/movies/"+r.movie_id} key={r.movie_id} style={{display:"flex",justifyContent:"space-between",gap:12,padding:"12px 0",borderBottom:"1px solid var(--border)"}}><span>{r.movie?.title??"Movie"} {r.movie?.release_year?"("+r.movie.release_year+")":""}</span><strong style={{color:"var(--burgundy)"}}>{r.score.toFixed(3)}</strong></Link>)}
+          {ranked.length>0&&<details style={{marginTop:16}}><summary style={{cursor:"pointer",fontWeight:700}}>View all {ranked.length} movie ratings</summary>{ranked.map(r=><Link key={r.movie_id} href={"/movies/"+r.movie_id} style={{display:"flex",justifyContent:"space-between",gap:12,padding:"10px 0",borderBottom:"1px solid var(--border)"}}><span>{r.movie?.title??"Movie"} {r.movie?.release_year??""}</span><strong>{r.score.toFixed(3)}</strong></Link>)}</details>}
+        </>}
+      </section>
+      <section className="account-card" style={{marginBottom:24}}>
+        <h2>Compare Your Movie Ratings</h2>
+        {their.error||mine.error?<p>Comparison unavailable.</p>:!common.length?<p>You haven't both rated the same movie yet.</p>:<div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr><th style={{padding:10}}>Movie</th><th style={{padding:10}}>Your rating</th><th style={{padding:10}}>{name}'s rating</th></tr></thead><tbody>{common.map(r=><tr key={r.movie_id} style={{borderTop:"1px solid var(--border)"}}><td style={{padding:10}}><Link href={"/movies/"+r.movie_id}>{r.movie?.title??"Movie"}</Link></td><td style={{padding:10}}>{mineById.get(r.movie_id)?.toFixed(3)}</td><td style={{padding:10}}>{r.score.toFixed(3)}</td></tr>)}</tbody></table></div>}
+      </section>
+      <section className="account-card"><h2>Mutual Friends</h2>{mutual.error?<p>Unable to load mutual friends.</p>:!mutual.data?.length?<p>No shared mutual friends to display.</p>:mutual.data.map((p:{id:string;display_name:string})=><p key={p.id}><Link href={"/members/"+p.id} style={{textDecoration:"underline"}}>{p.display_name}</Link></p>)}</section>
+    </>}
+  </div></main>;
+}
