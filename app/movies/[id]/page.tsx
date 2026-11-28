@@ -543,7 +543,7 @@ export default async function MoviePage({
                     key={`${credit.credit_type}-${person?.name ?? index}-${index}`}
                   >
                     <div className="credit-person-name">
-                      {person?.name ?? "Unknown person"}
+                      {person?.id ? <Link href={"/people/" + person.id} style={{textDecoration:"underline",textUnderlineOffset:3}}>{person.name}</Link> : person?.name ?? "Unknown person"}
                     </div>
 
                     <div className="credit-role">
