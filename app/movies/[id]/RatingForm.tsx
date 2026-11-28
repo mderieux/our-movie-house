@@ -29,6 +29,8 @@ export default function RatingForm({
   existingRating,
   saveRating,
 }: RatingFormProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
   const [scores, setScores] = useState<Record<CategoryKey, number>>({
     story_score: existingRating?.story_score ?? 5,
     performances_score: existingRating?.performances_score ?? 5,
@@ -44,7 +46,9 @@ export default function RatingForm({
 
   const [watchAgain, setWatchAgain] = useState(
     existingRating
-      ? existingRating.would_watch_again ? "yes" : "no"
+      ? existingRating.would_watch_again
+        ? "yes"
+        : "no"
       : ""
   );
 
@@ -54,86 +58,154 @@ export default function RatingForm({
     0
   );
 
+  const savedScore = existingRating
+    ? categories.reduce(
+        (total, category) =>
+          total +
+          Number(existingRating[category.key]) *
+            (category.weight / 100),
+        0
+      )
+    : null;
+
   return (
     <section className="detail-section rating-form-section">
-      <h2>{existingRating ? "Edit Your Rating" : "Rate This Movie"}</h2>
 
-      <p>
-        Rate each category from 1 to 10 using the
-        Our Movie House weighted rating system.
-      </p>
+      <div className="personal-rating-summary">
+        <div>
+          <span className="detail-label">
+            Your Rating
+          </span>
 
-      <form action={saveRating} className="rating-form">
-        <input type="hidden" name="movieId" value={movieId} />
-
-        {categories.map((category) => (
-          <div className="rating-category" key={category.key}>
-            <label htmlFor={category.key}>
-              <strong>{category.label}</strong>
-              <span> ({category.weight}%)</span>
-            </label>
-
-            <div className="rating-slider-row">
-              <input
-                id={category.key}
-                name={category.key}
-                type="range"
-                min="1"
-                max="10"
-                step="0.1"
-                value={scores[category.key]}
-                onChange={(event) =>
-                  setScores((previous) => ({
-                    ...previous,
-                    [category.key]: Number(event.target.value),
-                  }))
-                }
-              />
-
-              <strong>
-                {scores[category.key].toFixed(1)}
-              </strong>
-            </div>
-          </div>
-        ))}
-
-        <fieldset className="watch-again-field">
-          <legend>Would you watch this movie again?</legend>
-
-          <label>
-            <input
-              type="radio"
-              name="would_watch_again"
-              value="yes"
-              checked={watchAgain === "yes"}
-              onChange={() => setWatchAgain("yes")}
-              required
-            />
-            Yes
-          </label>
-
-          <label>
-            <input
-              type="radio"
-              name="would_watch_again"
-              value="no"
-              checked={watchAgain === "no"}
-              onChange={() => setWatchAgain("no")}
-              required
-            />
-            No
-          </label>
-        </fieldset>
-
-        <div className="rating-total">
-          <span>Your Overall Rating</span>
-          <strong>{overallScore.toFixed(3)} / 10</strong>
+          <strong>
+            {savedScore !== null
+              ? `${savedScore.toFixed(3)} / 10`
+              : "Not yet rated"}
+          </strong>
         </div>
 
-        <button type="submit" className="button-primary">
-          {existingRating ? "Update My Rating" : "Submit My Rating"}
+        <button
+          type="button"
+          className="button-secondary"
+          aria-expanded={isExpanded}
+          aria-controls="personal-rating-editor"
+          onClick={() => setIsExpanded(!isExpanded)}
+        >
+          {isExpanded
+            ? "Close ▲"
+            : existingRating
+              ? "Update My Rating ▼"
+              : "Rate This Movie ▼"}
         </button>
-      </form>
+      </div>
+
+      {isExpanded && (
+        <div
+          id="personal-rating-editor"
+          className="personal-rating-editor"
+        >
+          <h2>
+            {existingRating
+              ? "Edit Your Rating"
+              : "Rate This Movie"}
+          </h2>
+
+          <p>
+            Rate each category from 1 to 10 using the
+            Our Movie House weighted rating system.
+          </p>
+
+          <form action={saveRating} className="rating-form">
+            <input
+              type="hidden"
+              name="movieId"
+              value={movieId}
+            />
+
+            {categories.map((category) => (
+              <div
+                className="rating-category"
+                key={category.key}
+              >
+                <label htmlFor={category.key}>
+                  <strong>{category.label}</strong>
+                  <span> ({category.weight}%)</span>
+                </label>
+
+                <div className="rating-slider-row">
+                  <input
+                    id={category.key}
+                    name={category.key}
+                    type="range"
+                    min="1"
+                    max="10"
+                    step="0.1"
+                    value={scores[category.key]}
+                    onChange={(event) =>
+                      setScores((previous) => ({
+                        ...previous,
+                        [category.key]: Number(
+                          event.target.value
+                        ),
+                      }))
+                    }
+                  />
+
+                  <strong>
+                    {scores[category.key].toFixed(1)}
+                  </strong>
+                </div>
+              </div>
+            ))}
+
+            <fieldset className="watch-again-field">
+              <legend>
+                Would you watch this movie again?
+              </legend>
+
+              <label>
+                <input
+                  type="radio"
+                  name="would_watch_again"
+                  value="yes"
+                  checked={watchAgain === "yes"}
+                  onChange={() => setWatchAgain("yes")}
+                  required
+                />
+                Yes
+              </label>
+
+              <label>
+                <input
+                  type="radio"
+                  name="would_watch_again"
+                  value="no"
+                  checked={watchAgain === "no"}
+                  onChange={() => setWatchAgain("no")}
+                  required
+                />
+                No
+              </label>
+            </fieldset>
+
+            <div className="rating-total">
+              <span>Your Overall Rating</span>
+              <strong>
+                {overallScore.toFixed(3)} / 10
+              </strong>
+            </div>
+
+            <button
+              type="submit"
+              className="button-primary"
+            >
+              {existingRating
+                ? "Save Updated Rating"
+                : "Submit My Rating"}
+            </button>
+          </form>
+        </div>
+      )}
     </section>
   );
 }
