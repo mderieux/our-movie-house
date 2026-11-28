@@ -38,6 +38,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
         <p className="profile-watchlist-link"><Link href="/watchlist" className="button-primary">Open My Watchlist</Link></p>
         <p className="profile-watchlist-link"><Link href="/families" className="button-secondary">Manage Family Groups</Link></p>
+        <p className="profile-watchlist-link"><Link href="/friends" className="button-secondary">Manage Friends</Link></p>
 
         <section className="account-card">
           <form action={updateProfile} className="account-form">
