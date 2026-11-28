@@ -7,6 +7,7 @@ import {
 } from "../../lib/movies";
 import { createClient } from "../../lib/supabase/server";
 import { addToWatchlist, removeFromWatchlist } from "../../watchlist/actions";
+import { addToFamilyWatchlist, removeFromFamilyWatchlist } from "../../families/actions";
 
 type MoviePageProps = {
   params: Promise<{ id: string }>;
@@ -29,6 +30,8 @@ export default async function MoviePage({ params }: MoviePageProps) {
   ]);
 
   let isInWatchlist = false;
+  let familyGroups: { id: string; name: string }[] = [];
+  let savedFamilyGroupIds = new Set<string>();
   if (user) {
     const { data: savedItem } = await supabase
       .from("watchlist_items")
@@ -37,6 +40,24 @@ export default async function MoviePage({ params }: MoviePageProps) {
       .eq("movie_id", movie.id)
       .maybeSingle();
     isInWatchlist = Boolean(savedItem);
+
+    const { data: memberships } = await supabase
+      .from("family_group_members")
+      .select("group_id, family_group:family_groups!family_group_members_group_id_fkey(id, name)")
+      .eq("user_id", user.id);
+
+    familyGroups = (memberships ?? []).flatMap((membership: any) => {
+      const group = Array.isArray(membership.family_group)
+        ? membership.family_group[0]
+        : membership.family_group;
+      return group ? [{ id: group.id, name: group.name }] : [];
+    });
+
+    const { data: familyItems } = await supabase
+      .from("family_group_watchlist_items")
+      .select("group_id")
+      .eq("movie_id", movie.id);
+    savedFamilyGroupIds = new Set((familyItems ?? []).map((item: { group_id: string }) => item.group_id));
   }
 
   const genres = [movie.genre_1, movie.genre_2].filter(Boolean).join(" / ");
@@ -109,6 +130,36 @@ export default async function MoviePage({ params }: MoviePageProps) {
                 <Link href="/login" className="button-primary">Sign in to add to your watchlist</Link>
               )}
             </div>
+
+            {user && (
+              <section className="family-movie-control">
+                <h2>Add to a Family Watchlist</h2>
+                {familyGroups.length === 0 ? (
+                  <p><Link href="/families">Create a family group</Link> to start a shared movie list.</p>
+                ) : (
+                  <div className="family-movie-actions">
+                    {familyGroups.map((group) => (
+                      <div className="family-movie-action" key={group.id}>
+                        <span>{group.name}</span>
+                        {savedFamilyGroupIds.has(group.id) ? (
+                          <form action={removeFromFamilyWatchlist}>
+                            <input type="hidden" name="groupId" value={group.id} />
+                            <input type="hidden" name="movieId" value={movie.id} />
+                            <button type="submit" className="button-secondary">Saved — Remove</button>
+                          </form>
+                        ) : (
+                          <form action={addToFamilyWatchlist}>
+                            <input type="hidden" name="groupId" value={group.id} />
+                            <input type="hidden" name="movieId" value={movie.id} />
+                            <button type="submit" className="button-primary">＋ Add</button>
+                          </form>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
 
             {movie.synopsis && (
               <div className="detail-section">
