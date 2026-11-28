@@ -76,3 +76,18 @@ export async function updateProfilePrivacy(formData: FormData) {
   revalidatePath("/","layout");
   redirect("/profile?message=Privacy%20settings%20saved.#privacy");
 }
+
+export async function updateDiscoverySettings(formData: FormData) {
+  const username=String(formData.get("username")??"").trim().toLowerCase().replace(/^@/,"");
+  const emailDiscoverable=formData.get("emailDiscoverable")==="on";
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user) redirect("/login");
+  const fail=(message:string):never=>redirect("/profile?error="+encodeURIComponent(message)+"#discovery");
+  if(username&&!/^[a-z0-9_]{3,30}$/.test(username)) fail("Username must be 3–30 letters, numbers or underscores.");
+  const {data,error}=await supabase.from("profiles").update({username:username||null,email_discoverable:emailDiscoverable}).eq("id",user.id).select("id").maybeSingle();
+  if(error?.code==="23505") fail("That username is already taken.");
+  if(error||!data) fail("Unable to save discovery settings.");
+  revalidatePath("/","layout");
+  redirect("/profile?message=Discovery%20settings%20saved.#discovery");
+}
