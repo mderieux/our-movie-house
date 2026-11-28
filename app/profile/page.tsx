@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
-import { signOut, updateProfile, changePassword, updateProfilePrivacy } from "./actions";
+import { signOut, updateProfile, changePassword, updateProfilePrivacy, updateDiscoverySettings } from "./actions";
 
 type ProfilePageProps = {
   searchParams: Promise<{ error?: string; message?: string }>;
@@ -17,6 +17,8 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
   const { data: profile } = await supabase
     .rpc("get_shared_profile", { p_target: user.id })
     .maybeSingle();
+
+  const {data:discovery,error:discoveryError}=await supabase.rpc("get_my_discovery_settings").maybeSingle();
 
   const displayName =
     profile?.display_name ||
@@ -161,6 +163,19 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
             <textarea id="profileBio" name="bio" rows={5} maxLength={500} defaultValue={profile?.bio ?? ""} placeholder="Tell the community a little about your love of movies." />
             <button className="button-primary account-submit" type="submit">Save profile</button>
           </form>
+        </section>
+
+        <section id="discovery" className="account-card" style={{marginTop:24}}>
+          <h2>How Others Can Find Me</h2>
+          <p>Your display name remains searchable by signed-in members. Set an optional unique username to make it easier for friends to find you.</p>
+          {discoveryError?<p role="alert">Discovery settings could not be loaded.</p>:<form action={updateDiscoverySettings} className="account-form">
+            <label htmlFor="memberUsername">Username (optional)</label>
+            <input id="memberUsername" name="username" defaultValue={discovery?.username??""} minLength={3} maxLength={30} pattern="[A-Za-z0-9_]{3,30}" placeholder="classic_movie_fan" autoComplete="off"/>
+            <p className="detail-muted">3–30 letters, numbers or underscores. Usernames are searchable and displayed to signed-in members. Leave blank to remove yours.</p>
+            <label style={{display:"flex",alignItems:"center",gap:10}}><input style={{width:"auto"}} type="checkbox" name="emailDiscoverable" defaultChecked={Boolean(discovery?.email_discoverable)}/> Allow members to find me using my exact email address</label>
+            <p className="detail-muted">Off by default. Your email address is never returned in search results. Enabling this lets someone who already knows the address discover your account.</p>
+            <button className="button-primary account-submit" type="submit">Save Discovery Settings</button>
+          </form>}
         </section>
 
         <section id="privacy" className="account-card" style={{marginTop:24}}>
