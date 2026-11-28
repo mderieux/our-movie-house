@@ -1,0 +1,88 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "../lib/supabase/server";
+import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight } from "./actions";
+import { EventTime, EventTimeInput } from "./EventTime";
+
+export default async function EventsPage({ searchParams }: { searchParams: Promise<{ movie?: string; error?: string; message?: string }> }) {
+  const query = await searchParams;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const movieId = typeof query.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.movie) ? query.movie : null;
+  const [events, invites, friendships, selected] = await Promise.all([
+    supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,movie:movies!movie_nights_movie_id_fkey(title),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
+    supabase.from("movie_night_invitations").select("event_id,invitee_id,response"),
+    supabase.from("friendships").select("user_low_id,user_high_id").or(`user_low_id.eq.${user.id},user_high_id.eq.${user.id}`),
+    movieId ? supabase.from("movies").select("id,title").eq("id",movieId).maybeSingle() : Promise.resolve({data:null,error:null}),
+  ]);
+  const ids = (friendships.data ?? []).map(f => f.user_low_id === user.id ? f.user_high_id : f.user_low_id);
+  const names = [...new Set([...ids,...(invites.data ?? []).map(i=>i.invitee_id)])];
+  const profiles = names.length ? await supabase.from("profiles").select("id,display_name").in("id",names) : {data:[],error:null};
+  const nameById = new Map((profiles.data ?? []).map(p=>[p.id,p.display_name]));
+  const now = Date.now();
+  const rows = events.data ?? [];
+  const upcoming = rows.filter(e=>!e.cancelled && Date.parse(e.starts_at)>now);
+  const past = rows.filter(e=>e.cancelled || Date.parse(e.starts_at)<=now);
+  return <main className="account-page"><div className="account-shell">
+    <Link href="/profile" className="back-link">← Back to My Profile</Link>
+    <div className="eyebrow">Enjoy cinema together</div><h1>Movie Nights &amp; Events</h1>
+    <p className="account-intro">Host a movie night, invite friends, and see who is coming. Only hosts and invited members can see event details.</p>
+    {query.error && <p className="account-alert account-error" role="alert">{query.error}</p>}
+    {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}
+    <section className="account-card" style={{marginBottom:28}}>
+      <h2>Plan a Movie Night</h2>
+      {selected.error ? <p>Unable to load the movie.</p> : selected.data ? <form action={createMovieNight} className="account-form">
+        <input type="hidden" name="movieId" value={selected.data.id}/>
+        <p>Selected film: <strong>{selected.data.title}</strong></p>
+        <label htmlFor="eventTitle">Event name</label><input id="eventTitle" name="title" defaultValue={selected.data.title.slice(0,108) + " Movie Night"} maxLength={120} required/>
+        <EventTimeInput/>
+        <label htmlFor="eventLocation">Location or viewing link (optional)</label><input id="eventLocation" name="location" maxLength={500} placeholder="Address, theater, or online viewing link"/>
+        <label htmlFor="eventNotes">Message to guests (optional)</label><textarea id="eventNotes" name="notes" rows={3} maxLength={1000}/>
+        <button type="submit" className="button-primary account-submit">Create Movie Night</button>
+      </form> : <><p>Choose a movie from the library to plan your next gathering.</p><Link href="/#movies" className="button-primary">Choose a Movie</Link></>}
+    </section>
+    {events.error || invites.error ? <p role="alert">Unable to load events. Please refresh.</p> : <>
+      {[{title:"Upcoming Movie Nights",items:upcoming},{title:"Past or Cancelled Events",items:past}].map(section=><section key={section.title} style={{marginBottom:32}}>
+        <h2 style={{marginBottom:16}}>{section.title}</h2>
+        {!section.items.length && <p className="detail-muted">No events here yet.</p>}
+        {section.items.map(event=>{
+          const hosted = event.host_id===user.id;
+          const active = !event.cancelled && Date.parse(event.starts_at)>now;
+          const eventInvites = (invites.data ?? []).filter(i=>i.event_id===event.id);
+          const mine = eventInvites.find(i=>i.invitee_id===user.id);
+          const available = ids.filter(id=>!eventInvites.some(i=>i.invitee_id===id));
+          const movie = Array.isArray(event.movie)?event.movie[0]:event.movie;
+          const host = Array.isArray(event.host)?event.host[0]:event.host;
+          return <article key={event.id} className="account-card" style={{marginBottom:16}}>
+            <div className="eyebrow">{event.cancelled?"Cancelled":hosted?"You're hosting":"You're invited"}</div>
+            <h3 style={{fontSize:24}}>{event.title}</h3>
+            <p><Link href={"/movies/"+event.movie_id} style={{color:"var(--burgundy)",textDecoration:"underline"}}>{movie?.title??"Movie"}</Link></p>
+            <p><EventTime value={event.starts_at}/></p>
+            <p>Hosted by {hosted?"you":host?.display_name??"Member"}</p>
+            {event.location && <p style={{overflowWrap:"anywhere"}}><strong>Location / viewing link:</strong> {event.location}</p>}
+            {event.notes && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{event.notes}</p>}
+            {hosted ? <>
+              <h4 style={{marginTop:16}}>Guest responses</h4>
+              {!eventInvites.length && <p>No invitations yet.</p>}
+              {eventInvites.map(i=><p key={i.invitee_id}>{nameById.get(i.invitee_id)??"Member"} — {i.response}</p>)}
+              {active && <>
+                {friendships.error || profiles.error ? <p>Unable to load friends.</p> : available.length ? <form action={inviteToMovieNight} style={{marginTop:16}}>
+                  <input type="hidden" name="eventId" value={event.id}/>
+                  <fieldset style={{border:"1px solid var(--border)",padding:12,marginBottom:12}}><legend>Invite friends</legend>
+                  {available.map(id=><label key={id} style={{display:"flex",alignItems:"center",gap:8,padding:5}}><input type="checkbox" name="friendId" value={id}/>{nameById.get(id)??"Member"}</label>)}
+                  </fieldset><button type="submit" className="button-primary">Send Invitations</button>
+                </form> : <p style={{marginTop:12}}>No additional friends to invite. <Link href="/friends">Manage friends</Link>.</p>}
+                <form action={cancelMovieNight} style={{marginTop:16}}><input type="hidden" name="eventId" value={event.id}/><button type="submit" className="button-secondary">Cancel Event</button></form>
+              </>}
+            </> : mine && <><p><strong>Your RSVP:</strong> {mine.response}</p>{active && <form action={respondToMovieNight} style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
+              <input type="hidden" name="eventId" value={event.id}/>
+              {[["going","Going"],["maybe","Maybe"],["declined","Can't Go"]].map(([value,label])=><button key={value} name="response" value={value} type="submit" className={mine.response===value?"button-primary":"button-secondary"}>{label}</button>)}
+            </form>}</>}
+          </article>;
+        })}
+      </section>)}
+      <p className="detail-muted">Showing up to 100 events. Times are displayed in your device's local timezone.</p>
+    </>}
+  </div></main>;
+}
