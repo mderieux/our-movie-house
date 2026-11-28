@@ -169,3 +169,36 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1
 .signed-in-indicator { display: inline-flex; align-items: center; gap: 7px; color: #d8c9a8; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
 .signed-in-indicator::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #79b58a; display: inline-block; }
 @media (max-width: 600px) { .header-signout-form { display: inline-flex; } .signed-in-indicator { font-size: 10px; } }
+
+
+/* Family groups and shared watchlists */
+.account-form select {
+  width: 100%;
+  padding: 12px 13px;
+  color: var(--foreground);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.family-create-card { max-width: 680px; margin-bottom: 42px; }
+.family-create-card h2 { font-size: 25px; margin-bottom: 8px; }
+.family-create-card > p { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+.family-groups-section { margin-top: 35px; }
+.family-groups-section > h2 { font-size: 28px; margin-bottom: 18px; }
+.family-group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.family-group-card { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; }
+.family-group-card h3 { font-size: 23px; }
+.family-group-card .button-primary { margin-top: auto; }
+.family-movie-control { margin: 24px 0 30px; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+.family-movie-control h2 { font-size: 23px; margin-bottom: 14px; }
+.family-movie-control > p { color: var(--muted); }
+.family-movie-control > p a { color: var(--burgundy); font-weight: 700; text-decoration: underline; }
+.family-movie-actions { display: flex; flex-direction: column; gap: 12px; }
+.family-movie-action { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.family-movie-action > span { font-weight: 600; }
+.family-movie-action button { white-space: nowrap; }
+@media (max-width: 900px) { .family-group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .family-group-grid { grid-template-columns: 1fr; }
+  .family-movie-action { align-items: flex-start; flex-direction: column; }
+}
