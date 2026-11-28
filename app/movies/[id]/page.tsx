@@ -75,7 +75,25 @@ export default async function MoviePage({ params }: MoviePageProps) {
               </div>
             </div>
 
-            {movie.synopsis && (
+
+            <div className="movie-watchlist-control">
+              {user ? (
+                isInWatchlist ? (
+                  <form action={removeFromWatchlist}>
+                    <input type="hidden" name="movieId" value={movie.id} />
+                    <button type="submit" className="button-secondary">✓ Saved to My Watchlist — Remove</button>
+                  </form>
+                ) : (
+                  <form action={addToWatchlist}>
+                    <input type="hidden" name="movieId" value={movie.id} />
+                    <button type="submit" className="button-primary">＋ Add to My Watchlist</button>
+                  </form>
+                )
+              ) : (
+                <Link href="/login" className="button-primary">Sign in to add to your watchlist</Link>
+              )}
+            </div>
+\n            {movie.synopsis && (
               <div className="detail-section">
                 <h2>About the Film</h2>
                 <p className="detail-prose">{movie.synopsis}</p>
