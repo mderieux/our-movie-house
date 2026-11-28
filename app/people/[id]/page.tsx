@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "../../lib/supabase/server";
+
+type Film = {id:string;title:string;release_year:number|null;poster_url:string|null;genre_1:string|null;genre_2:string|null;imdb_rating:number|null};
+type Credit = {credit_type:string|null;role_importance:string|null;character_name:string|null};
+export default async function PersonPage({params}:{params:Promise<{id:string}>}) {
+  const {id}=await params;
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
+  const supabase=await createClient();
+  const {data:person,error}=await supabase.from("people").select("id,person_id,name,birth_year,death_year,birth_date,death_date,biography,photo_url").eq("id",id).maybeSingle();
+  if(error) throw new Error("Unable to load person");
+  if(!person) notFound();
+  const {data:{user}}=await supabase.auth.getUser();
+  const films=new Map<string,{movie:Film;credits:Credit[]}>();
+  let creditError=false;
+  for(let offset=0;;offset+=500){
+    const {data,error}=await supabase.from("movie_cast").select("id,credit_type,role_importance,character_name,movie:movies!movie_cast_movie_id_fkey(id,title,release_year,poster_url,genre_1,genre_2,imdb_rating)").eq("person_id",person.person_id).order("id").range(offset,offset+499);
+    if(error){creditError=true;break;}
+    for(const r of data??[]){
+      const movie=(Array.isArray(r.movie)?r.movie[0]:r.movie) as Film|null;
+      if(!movie)continue;
+      const item=films.get(movie.id)??{movie,credits:[]};
+      item.credits.push({credit_type:r.credit_type,role_importance:r.role_importance,character_name:r.character_name});
+      films.set(movie.id,item);
+    }
+    if(!data||data.length<500)break;
+  }
+  const collection=[...films.values()].sort((a,b)=>(b.movie.release_year??0)-(a.movie.release_year??0)||a.movie.title.localeCompare(b.movie.title));
+  const roles=[...new Set(collection.flatMap(f=>f.credits.map(c=>c.credit_type?.trim()==="Lead Actor"?"Actor":c.credit_type?.trim()).filter(Boolean)))].sort();
+  const ratings:Record<string,number>={};
+  let ratingsError=false;
+  if(user){
+    const ids=[...films.keys()];
+    for(let i=0;i<ids.length;i+=100){
+      const {data,error}=await supabase.from("ratings").select("movie_id,score").eq("user_id",user.id).in("movie_id",ids.slice(i,i+100));
+      if(error){ratingsError=true;break;}
+      for(const r of data??[])if(r.score!=null&&Number.isFinite(Number(r.score)))ratings[r.movie_id]=Number(r.score);
+    }
+  }
+  return <main className="movie-detail-page"><div className="container">
+    <Link href="/people" className="back-link">← Back to People of Cinema</Link>
+    <section className="movie-detail">
+      <div className="movie-detail-poster">{person.photo_url?<img src={person.photo_url} alt={person.name}/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{person.name}</strong></div>}</div>
+      <div className="movie-detail-info">
+        <div className="eyebrow">Behind the Magic</div><h1>{person.name}</h1>
+        <p className="movie-detail-year">{person.birth_year??""}{person.death_year?"–"+person.death_year:""}</p>
+        <p className="movie-detail-genres">{roles.join(" · ")}</p>
+        {!creditError&&<p>{collection.length} films in the Our Movie House collection</p>}
+        {person.biography&&<section className="detail-section"><h2>Biography</h2><p className="detail-prose" style={{whiteSpace:"pre-wrap"}}>{person.biography}</p></section>}
+      </div>
+    </section>
+    <section className="detail-section">
+      <div className="eyebrow">Explore the collection</div><h2>Filmography</h2>
+      <p className="detail-muted">Films currently included in Our Movie House, not a complete career filmography.</p>
+      {creditError?<p role="alert">Unable to load filmography. Please refresh.</p>:!collection.length?<p>No linked films yet.</p>:<>
+        {ratingsError&&<p role="alert">Your ratings could not be fully loaded.</p>}
+        <div className="movie-grid" style={{marginTop:20}}>
+          {collection.map(({movie,credits})=><Link href={"/movies/"+movie.id} className="movie-card" key={movie.id}>
+            <div className="movie-poster">{movie.poster_url?<img src={movie.poster_url} alt={movie.title+" poster"} loading="lazy"/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{movie.title}</strong></div>}</div>
+            <div className="movie-card-content"><h3>{movie.title}</h3><p>{movie.release_year??"Year unknown"}</p>
+              {credits.map((c,i)=><p key={i}>{[c.credit_type?.trim(),c.role_importance?.trim()!==c.credit_type?.trim()?c.role_importance:null,c.character_name?"as "+c.character_name:null].filter(Boolean).join(" · ")}</p>)}
+              {user&&!ratingsError&&<div style={{padding:8,marginTop:8,background:ratings[movie.id]!=null?"var(--burgundy)":"var(--background)",color:ratings[movie.id]!=null?"#fffdf8":"var(--muted)",textAlign:"center",borderRadius:4}}><span style={{display:"block",fontSize:10,fontWeight:700}}>MY RATING</span><strong>{ratings[movie.id]!=null?ratings[movie.id].toFixed(3):"Not yet rated"}</strong></div>}
+              {movie.imdb_rating!=null&&<p className="movie-rating">IMDb {movie.imdb_rating}</p>}
+            </div>
+          </Link>)}
+        </div>
+      </>}
+    </section>
+  </div></main>;
+}
