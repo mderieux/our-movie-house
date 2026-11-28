@@ -1,0 +1,55 @@
+"use server";
+import { createClient } from "../lib/supabase/server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function requireUser() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  return { supabase, user };
+}
+function finish(message: string, error = false): never {
+  revalidatePath("/events");
+  redirect("/events?" + (error ? "error=" : "message=") + encodeURIComponent(message));
+}
+export async function createMovieNight(form: FormData) {
+  const { supabase, user } = await requireUser();
+  const movie = String(form.get("movieId") ?? "");
+  const title = String(form.get("title") ?? "").trim();
+  const starts = String(form.get("startsAt") ?? "");
+  const location = String(form.get("location") ?? "").trim();
+  const notes = String(form.get("notes") ?? "").trim();
+  if (!uuid.test(movie) || !title || title.length > 120 || !Number.isFinite(Date.parse(starts)) || Date.parse(starts) <= Date.now() || location.length > 500 || notes.length > 1000) finish("Please choose a movie, event title and future date, and check the field lengths.", true);
+  const { error } = await supabase.from("movie_nights").insert({host_id:user.id,movie_id:movie,title,starts_at:starts,location,notes});
+  if (error) finish("Unable to create movie night.", true);
+  finish("Movie night created! Invite your friends below.");
+}
+export async function inviteToMovieNight(form: FormData) {
+  const { supabase, user } = await requireUser();
+  const event = String(form.get("eventId") ?? "");
+  const ids = [...new Set(form.getAll("friendId").map(String))];
+  if (!uuid.test(event) || !ids.length || ids.length > 100 || ids.some(id => !uuid.test(id) || id === user.id)) finish("Choose at least one valid friend.", true);
+  const { error } = await supabase.from("movie_night_invitations").insert(ids.map(id => ({event_id:event,host_id:user.id,invitee_id:id})));
+  if (error) finish(error.code === "23505" ? "One of these friends has already been invited. Refresh and try again." : "Unable to invite friends to this event.", true);
+  finish("Invitations sent!");
+}
+export async function respondToMovieNight(form: FormData) {
+  const { supabase, user } = await requireUser();
+  const event = String(form.get("eventId") ?? "");
+  const response = String(form.get("response") ?? "");
+  if (!uuid.test(event) || !["going","maybe","declined"].includes(response)) finish("Invalid RSVP.", true);
+  const { data: active } = await supabase.from("movie_nights").select("id").eq("id",event).eq("cancelled",false).gt("starts_at",new Date().toISOString()).maybeSingle();
+  if (!active) finish("This event is no longer accepting RSVPs.", true);
+  const { data, error } = await supabase.from("movie_night_invitations").update({response}).eq("event_id",event).eq("invitee_id",user.id).select("event_id").maybeSingle();
+  if (error || !data) finish("Unable to save your RSVP.",true);
+  finish("Your RSVP has been saved.");
+}
+export async function cancelMovieNight(form: FormData) {
+  const { supabase, user } = await requireUser();
+  const event = String(form.get("eventId") ?? "");
+  if (!uuid.test(event)) finish("Invalid event.",true);
+  const { data, error } = await supabase.from("movie_nights").update({cancelled:true}).eq("id",event).eq("host_id",user.id).select("id").maybeSingle();
+  if (error || !data) finish("Unable to cancel this event.",true);
+  finish("Movie night cancelled.");
+}
