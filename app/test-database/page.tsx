@@ -23,9 +23,9 @@ export default async function TestDatabasePage() {
       <main style={{ padding: '40px' }}>
         <h1>Database Connection Error</h1>
        <p>Please check the Supabase configuration.</p>
-<p>
-  Error details: {error instanceof Error ? error.message : String(error)}
-</p>
+<pre>
+  {JSON.stringify(error, null, 2)}
+</pre>
       </main>
     )
   }
