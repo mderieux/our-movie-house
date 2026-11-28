@@ -27,6 +27,7 @@ export default async function SiteHeader() {
             <>
               <Link href="/watchlist">My Watchlist</Link>
               <Link href="/families">My Families</Link>
+              <Link href="/classrooms">My Classrooms</Link>
               <Link href="/friends">My Friends</Link>
               <Link href="/events">Events</Link>
               <Link href="/notifications" aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`} style={{display:"inline-flex",alignItems:"center",gap:5,whiteSpace:"nowrap"}}>
