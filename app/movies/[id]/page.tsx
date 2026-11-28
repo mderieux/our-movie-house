@@ -300,6 +300,12 @@ export default async function MoviePage({
               </section>
             )}
 
+            {user && (
+              <div className="movie-watchlist-control">
+                <Link href={"/recommendations?movie=" + movie.id} className="button-secondary">Recommend to a Friend</Link>
+              </div>
+            )}
+
             {/* Personal watchlist */}
 
             <div className="movie-watchlist-control">
