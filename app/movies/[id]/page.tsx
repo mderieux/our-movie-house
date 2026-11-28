@@ -123,7 +123,7 @@ export default async function MoviePage({ params }: MoviePageProps) {
           ) : (
             <div className="credits-grid">
               {credits.map((credit, index) => {
-                const person = credit.people;
+                const person = credit.people?.[0] ?? null;
                 return (
                   <article className="credit-card" key={`${credit.credit_type}-${person?.name ?? index}-${index}`}>
                     <div className="credit-person-name">{person?.name ?? "Unknown person"}</div>
