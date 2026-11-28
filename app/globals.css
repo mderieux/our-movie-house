@@ -202,3 +202,18 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1
   .family-group-grid { grid-template-columns: 1fr; }
   .family-movie-action { align-items: flex-start; flex-direction: column; }
 }
+
+
+/* Family invitations and public group discovery */
+.family-invite-card { max-width: 760px; margin: 0 0 34px; }
+.family-invite-card > p { color: var(--muted); font-size: 14px; margin: 8px 0 18px; }
+.family-invitation-list { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 20px; }
+.family-invitation-list h3 { font-size: 20px; margin-bottom: 12px; }
+.family-invitation-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.family-invitation-row > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.family-invitation-row strong { overflow-wrap: anywhere; }
+.family-invitation-row small { color: var(--muted); font-size: 12px; }
+.invite-link-card { max-width: 760px; margin-bottom: 28px; }
+.invite-link-card > p { color: var(--muted); margin-top: 8px; }
+.invite-link-value { padding: 12px; background: #f1eee8; border: 1px solid var(--border); border-radius: 3px; overflow-wrap: anywhere; font-size: 13px; }
+.invite-link-value a { color: var(--burgundy); text-decoration: underline; }
