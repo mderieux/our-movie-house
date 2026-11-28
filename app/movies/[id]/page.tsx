@@ -306,6 +306,8 @@ export default async function MoviePage({
               </div>
             )}
 
+            {user && <div className="movie-watchlist-control"><Link href={"/events?movie=" + movie.id} className="button-secondary">Plan a Movie Night</Link></div>}
+
             {/* Personal watchlist */}
 
             <div className="movie-watchlist-control">
