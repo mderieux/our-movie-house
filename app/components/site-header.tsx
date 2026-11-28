@@ -21,6 +21,7 @@ export default async function SiteHeader() {
           <Link href="/people">People</Link>
           <Link href="/#timeline">Timeline</Link>
           <Link href="/#community">Community</Link>
+          <Link href="/trivia">Trivia Battle</Link>
           {user ? (
             <>
               <Link href="/watchlist">My Watchlist</Link>
