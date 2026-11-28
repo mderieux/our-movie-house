@@ -109,7 +109,8 @@ export default async function MoviePage({ params }: MoviePageProps) {
                 <Link href="/login" className="button-primary">Sign in to add to your watchlist</Link>
               )}
             </div>
-\n            {movie.synopsis && (
+
+            {movie.synopsis && (
               <div className="detail-section">
                 <h2>About the Film</h2>
                 <p className="detail-prose">{movie.synopsis}</p>
