@@ -36,7 +36,7 @@ export async function getMovieCast(movieId: string) {
   const { data, error } = await supabase
     .from("movie_cast")
     .select(
-      "credit_type, role_importance, character_name, people!movie_cast_person_id_fkey(name, birth_year, death_year, biography, photo_url)"
+      "credit_type, role_importance, character_name, people!movie_cast_person_id_fkey(id, name, birth_year, death_year, biography, photo_url)"
     )
     .eq("movie_id", movieId)
     .order("credit_type", { ascending: true });
