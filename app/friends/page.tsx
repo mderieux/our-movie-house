@@ -17,7 +17,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
   ]);
   let searchResults: Profile[] = [];
   if (query.length >= 2) {
-    const { data } = await supabase.from("profiles").select("id, display_name, avatar_url, bio").ilike("display_name", `%${query}%`).neq("id", user.id).order("display_name").limit(20);
+    const { data } = await supabase.from("omh_member_directory").select("id, display_name, avatar_url, bio").ilike("display_name", `%${query}%`).neq("id", user.id).order("display_name").limit(20);
     searchResults = (data ?? []) as Profile[];
   }
   const pendingRequests = (requests ?? []) as FriendRequest[];
@@ -26,7 +26,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
   const friendRows = friendships ?? [];
   const friendIds = friendRows.map((friend: any) => friend.user_low_id === user.id ? friend.user_high_id : friend.user_low_id);
   const profileIds = [...new Set([...incoming.map((request) => request.from_user_id), ...outgoing.map((request) => request.to_user_id), ...friendIds, ...searchResults.map((profile) => profile.id)])];
-  const { data: relatedProfiles } = profileIds.length ? await supabase.from("profiles").select("id, display_name, avatar_url, bio").in("id", profileIds) : { data: [] as Profile[] };
+  const { data: relatedProfiles } = profileIds.length ? await supabase.from("omh_member_directory").select("id, display_name, avatar_url, bio").in("id", profileIds) : { data: [] as Profile[] };
   const profiles = new Map((relatedProfiles ?? []).map((profile: Profile) => [profile.id, profile]));
   const friendIdSet = new Set(friendIds);
   const incomingIdSet = new Set(incoming.map((request) => request.from_user_id));
@@ -47,7 +47,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
         {query.length >= 2 && <div className="friends-list">{searchResults.length === 0 ? <p className="detail-muted">No members found matching “{query}”.</p> : searchResults.map((profile) => (
           <article className="friend-row" key={profile.id}>
             <div className="friend-avatar">{profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span>{profile.display_name.slice(0, 1).toUpperCase()}</span>}</div>
-            <div className="friend-person"><strong>{profile.display_name}</strong>{profile.bio && <p>{profile.bio}</p>}</div>
+            <div className="friend-person"><strong><Link href={"/members/" + profile.id} style={{textDecoration:"underline"}}>{profile.display_name}</Link></strong>{profile.bio && <p>{profile.bio}</p>}</div>
             <div className="friend-row-action">{friendIdSet.has(profile.id) ? <span className="friend-status">Friends</span> : incomingIdSet.has(profile.id) ? <span className="friend-status">Request received</span> : outgoingIdSet.has(profile.id) ? <span className="friend-status">Request sent</span> : <form action={sendFriendRequest}><input type="hidden" name="userId" value={profile.id} /><button className="button-primary" type="submit">Add Friend</button></form>}</div>
           </article>
         ))}</div>}
@@ -71,8 +71,8 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
           const friendId = friend.user_low_id === user.id ? friend.user_high_id : friend.user_low_id;
           const profile = profiles.get(friendId);
           return <article className="friend-row" key={friend.id}>
-            <div className="friend-avatar">{profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span>{(profile?.display_name ?? "M").slice(0, 1).toUpperCase()}</span>}</div>
-            <div className="friend-person"><strong>{profile?.display_name ?? "Our Movie House member"}</strong>{profile?.bio && <p>{profile.bio}</p>}</div>
+            <Link href={"/members/" + friendId} className="friend-avatar" aria-label="View friend profile">{profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span>{(profile?.display_name ?? "M").slice(0, 1).toUpperCase()}</span>}</Link>
+            <div className="friend-person"><strong><Link href={"/members/" + friendId} style={{textDecoration:"underline"}}>{profile?.display_name ?? "Our Movie House member"}</Link></strong>{profile?.bio && <p>{profile.bio}</p>}<Link href={"/members/" + friendId} style={{color:"var(--burgundy)",fontSize:13}}>View Profile →</Link></div>
             <form action={removeFriendship}><input type="hidden" name="friendshipId" value={friend.id} /><button className="button-secondary" type="submit">Remove Friend</button></form>
           </article>;
         })}</div>}
