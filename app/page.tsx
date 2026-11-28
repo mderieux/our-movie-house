@@ -237,6 +237,7 @@ export default async function Home() {
                 and connect with a community that
                 loves the history of cinema.
               </p>
+              <a href="/trivia" className="button-primary" style={{marginTop:16}}>Play Trivia Battle</a>
             </div>
           </div>
         </section>
