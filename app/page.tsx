@@ -192,6 +192,7 @@ export default async function Home() {
                 writers, and artists who brought
                 classic cinema to life.
               </p>
+              <a href="/people" className="button-primary" style={{marginTop:16}}>Explore People of Cinema</a>
             </div>
           </div>
         </section>
