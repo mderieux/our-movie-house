@@ -31,7 +31,8 @@ export default function MovieCollection({
   const [decade, setDecade] = useState("all");
   const [ratingFilter, setRatingFilter] = useState("all");
   const [imdbFilter, setImdbFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("newest");
+  const defaultSort = isSignedIn ? "personal-high" : "imdb-high";
+  const [sortBy, setSortBy] = useState(defaultSort);
 
   const genres = useMemo(
     () =>
@@ -146,7 +147,11 @@ export default function MovieCollection({
         }
       }
 
-      if (imdbFilter !== "all") {
+      if (imdbFilter === "unrated") {
+        if (movie.imdb_rating != null) return false;
+      } else if (imdbFilter === "rated") {
+        if (movie.imdb_rating == null) return false;
+      } else if (imdbFilter !== "all") {
         if (
           movie.imdb_rating == null ||
           Number(movie.imdb_rating) < Number(imdbFilter)
@@ -173,22 +178,26 @@ export default function MovieCollection({
           ) || a.title.localeCompare(b.title);
 
         case "imdb-high":
-          return (
-            Number(b.imdb_rating ?? -1) -
-            Number(a.imdb_rating ?? -1)
-          );
-
+        case "imdb-low":
+        case "imdb-unrated":
         case "personal-high":
-          return (
-            (personalRatings[b.id] ?? -1) -
-            (personalRatings[a.id] ?? -1)
-          );
-
         case "personal-low":
-          return (
-            (personalRatings[a.id] ?? Infinity) -
-            (personalRatings[b.id] ?? Infinity)
-          ) || a.title.localeCompare(b.title);
+        case "personal-unrated": {
+          const personal = sortBy.startsWith("personal-") && isSignedIn;
+          const aScore = personal ? personalRatings[a.id] : a.imdb_rating;
+          const bScore = personal ? personalRatings[b.id] : b.imdb_rating;
+          const aRated = aScore != null && Number.isFinite(Number(aScore));
+          const bRated = bScore != null && Number.isFinite(Number(bScore));
+          const unratedFirst = sortBy.endsWith("-unrated");
+          if (aRated !== bRated) return (aRated ? -1 : 1) * (unratedFirst ? -1 : 1);
+          if (aRated && bRated) {
+            const difference = sortBy.endsWith("-low")
+              ? Number(aScore) - Number(bScore)
+              : Number(bScore) - Number(aScore);
+            if (difference) return difference;
+          }
+          return a.title.localeCompare(b.title) || (a.release_year ?? 0) - (b.release_year ?? 0) || a.id.localeCompare(b.id);
+        }
 
         default:
           return (
@@ -217,7 +226,7 @@ export default function MovieCollection({
     setDecade("all");
     setRatingFilter("all");
     setImdbFilter("all");
-    setSortBy("newest");
+    setSortBy(defaultSort);
   }
 
   const fieldStyle = {
@@ -389,6 +398,8 @@ export default function MovieCollection({
               style={fieldStyle}
             >
               <option value="all">All IMDb Ratings</option>
+              <option value="rated">Has IMDb Rating</option>
+              <option value="unrated">No IMDb Rating</option>
 
               {[9, 8, 7, 6, 5].map((score) => (
                 <option key={score} value={score}>
@@ -414,24 +425,24 @@ export default function MovieCollection({
               }
               style={fieldStyle}
             >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="title-az">Title A–Z</option>
-              <option value="title-za">Title Z–A</option>
-              <option value="imdb-high">
-                Highest IMDb Rating
-              </option>
-
               {isSignedIn && (
-                <>
-                  <option value="personal-high">
-                    My Highest Ratings
-                  </option>
-                  <option value="personal-low">
-                    My Lowest Ratings
-                  </option>
-                </>
+                <optgroup label="My Ratings">
+                  <option value="personal-high">Highest Personal Score First</option>
+                  <option value="personal-low">Lowest Personal Score First</option>
+                  <option value="personal-unrated">Unrated Movies First</option>
+                </optgroup>
               )}
+              <optgroup label="IMDb Ratings">
+                <option value="imdb-high">Highest IMDb Score First</option>
+                <option value="imdb-low">Lowest IMDb Score First</option>
+                <option value="imdb-unrated">No IMDb Score First</option>
+              </optgroup>
+              <optgroup label="Release Date and Title">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="title-az">Title A–Z</option>
+                <option value="title-za">Title Z–A</option>
+              </optgroup>
             </select>
           </div>
         </div>
