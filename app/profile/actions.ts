@@ -64,3 +64,15 @@ export async function changePassword(formData: FormData) {
   revalidatePath("/", "layout");
   redirect("/profile?message=Your%20password%20has%20been%20changed.#password");
 }
+
+export async function updateProfilePrivacy(formData: FormData) {
+  const visibility=String(formData.get("visibility") ?? "");
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user) redirect("/login");
+  if(!["private","connections","members"].includes(visibility)) redirect("/profile?error=Invalid%20privacy%20setting.#privacy");
+  const {data,error}=await supabase.from("profiles").update({profile_visibility:visibility}).eq("id",user.id).select("id").maybeSingle();
+  if(error || !data) redirect("/profile?error=Unable%20to%20save%20privacy%20settings.#privacy");
+  revalidatePath("/","layout");
+  redirect("/profile?message=Privacy%20settings%20saved.#privacy");
+}
