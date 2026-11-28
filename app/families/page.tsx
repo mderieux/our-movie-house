@@ -1,17 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
-import { createFamilyGroup } from "./actions";
-
-type FamilyGroup = {
-  id: string;
-  name: string;
-  visibility: "private" | "public";
-  role: string;
-};
+import { createFamilyGroup, joinPublicFamilyGroup } from "./actions";
 
 type FamiliesPageProps = {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; inviteUrl?: string }>;
 };
 
 export default async function FamiliesPage({ searchParams }: FamiliesPageProps) {
@@ -20,18 +13,26 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data, error } = await supabase
+  const { data: memberships, error } = await supabase
     .from("family_group_members")
     .select("group_id, role, family_group:family_groups!family_group_members_group_id_fkey(id, name, visibility)")
     .eq("user_id", user.id)
     .order("joined_at", { ascending: true });
 
-  const groups: FamilyGroup[] = (data ?? []).flatMap((membership: any) => {
-    const group = Array.isArray(membership.family_group)
-      ? membership.family_group[0]
-      : membership.family_group;
+  const groups = (memberships ?? []).flatMap((membership: any) => {
+    const group = Array.isArray(membership.family_group) ? membership.family_group[0] : membership.family_group;
     return group ? [{ ...group, role: membership.role }] : [];
   });
+  const memberGroupIds = new Set(groups.map((group: { id: string }) => group.id));
+
+  const { data: publicGroups } = await supabase
+    .from("family_groups")
+    .select("id, name, created_at")
+    .eq("visibility", "public")
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  const discoverableGroups = (publicGroups ?? []).filter((group: { id: string }) => !memberGroupIds.has(group.id));
 
   return (
     <main className="account-page">
@@ -45,6 +46,13 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
         </p>
 
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
+        {params.inviteUrl && (
+          <section className="account-card invite-link-card">
+            <h2>Invitation link created</h2>
+            <p>Share this link with the person you invited. It expires in seven days and only works for the email address you entered.</p>
+            <p className="invite-link-value"><a href={params.inviteUrl}>{params.inviteUrl}</a></p>
+          </section>
+        )}
         {error && <p className="account-alert account-error" role="alert">We couldn't load your groups. Please try again.</p>}
 
         <section className="account-card family-create-card">
@@ -56,7 +64,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
             <label htmlFor="familyGroupVisibility">Who can find this group?</label>
             <select id="familyGroupVisibility" name="visibility" defaultValue="private">
               <option value="private">Private — members only</option>
-              <option value="public">Public — discoverable by members</option>
+              <option value="public">Public — anyone can join</option>
             </select>
             <button className="button-primary account-submit" type="submit">Create Group</button>
           </form>
@@ -65,14 +73,35 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
         <section className="family-groups-section">
           <h2>Your groups</h2>
           {groups.length === 0 ? (
-            <p className="detail-muted">You haven't joined a family group yet. Create your first group above.</p>
+            <p className="detail-muted">You haven't joined a family group yet. Create your first group above or join a public one below.</p>
           ) : (
             <div className="family-group-grid">
-              {groups.map((group) => (
+              {groups.map((group: any) => (
                 <article className="account-card family-group-card" key={group.id}>
                   <div className="eyebrow">{group.visibility} group · {group.role}</div>
                   <h3>{group.name}</h3>
                   <Link href={`/families/${group.id}`} className="button-primary">Open Shared Watchlist</Link>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="family-groups-section">
+          <h2>Discover public groups</h2>
+          <p className="account-intro">Public groups can be joined without an invitation. Private groups require an invitation link.</p>
+          {discoverableGroups.length === 0 ? (
+            <p className="detail-muted">There are no other public groups available right now.</p>
+          ) : (
+            <div className="family-group-grid">
+              {discoverableGroups.map((group: any) => (
+                <article className="account-card family-group-card" key={group.id}>
+                  <div className="eyebrow">Public group</div>
+                  <h3>{group.name}</h3>
+                  <form action={joinPublicFamilyGroup}>
+                    <input type="hidden" name="groupId" value={group.id} />
+                    <button className="button-primary" type="submit">Join Group</button>
+                  </form>
                 </article>
               ))}
             </div>
