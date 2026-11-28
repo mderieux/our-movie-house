@@ -1,0 +1,139 @@
+
+"use client";
+
+import { useState } from "react";
+
+const categories = [
+  { key: "story_score", label: "Story & Structure", weight: 25 },
+  { key: "performances_score", label: "Performances", weight: 25 },
+  { key: "direction_visuals_score", label: "Direction & Visuals", weight: 20 },
+  { key: "dialogue_writing_score", label: "Dialogue & Writing", weight: 15 },
+  { key: "themes_timelessness_score", label: "Themes & Timelessness", weight: 10 },
+  { key: "overall_impression_score", label: "Overall Impression", weight: 5 },
+] as const;
+
+type CategoryKey = (typeof categories)[number]["key"];
+
+type Rating = Record<CategoryKey, number> & {
+  would_watch_again: boolean;
+};
+
+type RatingFormProps = {
+  movieId: string;
+  existingRating?: Rating | null;
+  saveRating: (formData: FormData) => Promise<void>;
+};
+
+export default function RatingForm({
+  movieId,
+  existingRating,
+  saveRating,
+}: RatingFormProps) {
+  const [scores, setScores] = useState<Record<CategoryKey, number>>({
+    story_score: existingRating?.story_score ?? 5,
+    performances_score: existingRating?.performances_score ?? 5,
+    direction_visuals_score:
+      existingRating?.direction_visuals_score ?? 5,
+    dialogue_writing_score:
+      existingRating?.dialogue_writing_score ?? 5,
+    themes_timelessness_score:
+      existingRating?.themes_timelessness_score ?? 5,
+    overall_impression_score:
+      existingRating?.overall_impression_score ?? 5,
+  });
+
+  const [watchAgain, setWatchAgain] = useState(
+    existingRating
+      ? existingRating.would_watch_again ? "yes" : "no"
+      : ""
+  );
+
+  const overallScore = categories.reduce(
+    (total, category) =>
+      total + scores[category.key] * (category.weight / 100),
+    0
+  );
+
+  return (
+    <section className="detail-section rating-form-section">
+      <h2>{existingRating ? "Edit Your Rating" : "Rate This Movie"}</h2>
+
+      <p>
+        Rate each category from 1 to 10 using the
+        Our Movie House weighted rating system.
+      </p>
+
+      <form action={saveRating} className="rating-form">
+        <input type="hidden" name="movieId" value={movieId} />
+
+        {categories.map((category) => (
+          <div className="rating-category" key={category.key}>
+            <label htmlFor={category.key}>
+              <strong>{category.label}</strong>
+              <span> ({category.weight}%)</span>
+            </label>
+
+            <div className="rating-slider-row">
+              <input
+                id={category.key}
+                name={category.key}
+                type="range"
+                min="1"
+                max="10"
+                step="0.1"
+                value={scores[category.key]}
+                onChange={(event) =>
+                  setScores((previous) => ({
+                    ...previous,
+                    [category.key]: Number(event.target.value),
+                  }))
+                }
+              />
+
+              <strong>
+                {scores[category.key].toFixed(1)}
+              </strong>
+            </div>
+          </div>
+        ))}
+
+        <fieldset className="watch-again-field">
+          <legend>Would you watch this movie again?</legend>
+
+          <label>
+            <input
+              type="radio"
+              name="would_watch_again"
+              value="yes"
+              checked={watchAgain === "yes"}
+              onChange={() => setWatchAgain("yes")}
+              required
+            />
+            Yes
+          </label>
+
+          <label>
+            <input
+              type="radio"
+              name="would_watch_again"
+              value="no"
+              checked={watchAgain === "no"}
+              onChange={() => setWatchAgain("no")}
+              required
+            />
+            No
+          </label>
+        </fieldset>
+
+        <div className="rating-total">
+          <span>Your Overall Rating</span>
+          <strong>{overallScore.toFixed(3)} / 10</strong>
+        </div>
+
+        <button type="submit" className="button-primary">
+          {existingRating ? "Update My Rating" : "Submit My Rating"}
+        </button>
+      </form>
+    </section>
+  );
+}
