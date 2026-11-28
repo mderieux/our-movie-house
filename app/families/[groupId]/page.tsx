@@ -51,6 +51,36 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
     .eq("group_id", groupId)
     .order("created_at", { ascending: false });
 
+  const { data: groupMembers, error: membersError } = await supabase
+    .from("family_group_members").select("user_id").eq("group_id", groupId);
+  const memberIds = (groupMembers ?? []).map(m => m.user_id);
+  let familyRatingError = Boolean(membersError) || !memberIds.includes(user.id);
+  type FamilyFilm = { id: string; title: string; year: number | null; total: number; count: number };
+  const familyFilms = new Map<string, FamilyFilm>();
+  if (!familyRatingError) {
+    for (let start = 0; start < memberIds.length; start += 100) {
+      for (let offset = 0; ; offset += 500) {
+        const { data: rows, error: ratingsError } = await supabase.from("ratings")
+          .select("movie_id, score, movie:movies!ratings_movie_id_fkey(title, release_year)")
+          .in("user_id", memberIds.slice(start, start + 100))
+          .order("movie_id").order("user_id").range(offset, offset + 499);
+        if (ratingsError) { familyRatingError = true; break; }
+        for (const row of rows ?? []) {
+          if (row.score == null || !Number.isFinite(Number(row.score))) continue;
+          const movie = Array.isArray(row.movie) ? row.movie[0] : row.movie;
+          if (!movie) continue;
+          const film = familyFilms.get(row.movie_id) ?? { id: row.movie_id, title: movie.title, year: movie.release_year, total: 0, count: 0 };
+          film.total += Number(row.score);
+          film.count += 1;
+          familyFilms.set(row.movie_id, film);
+        }
+        if (!rows || rows.length < 500) break;
+      }
+      if (familyRatingError) break;
+    }
+  }
+  const rankedFilms = [...familyFilms.values()].sort((a, b) => b.total / b.count - a.total / a.count || b.count - a.count || a.title.localeCompare(b.title));
+
   const items = (data ?? []) as unknown as Item[];
   const canManageInvites = ["owner", "admin"].includes(membership.role);
   let invitations: any[] = [];
@@ -119,6 +149,30 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
             )}
           </section>
         )}
+
+        <section className="account-card" style={{ marginBottom: 32 }}>
+          <h2>Family Movie Ratings</h2>
+          <p>Movies rated by current members of this group, ranked by average saved score. Unrated members are not included in the average.</p>
+          {familyRatingError ? <p role="alert">Family ratings could not be loaded. Please refresh.</p> : rankedFilms.length === 0 ? <p>No family members have rated a movie yet.</p> : (
+            <>
+              <p>{memberIds.length} members · {rankedFilms.length} movies rated</p>
+              {rankedFilms.slice(0, 5).map(film => (
+                <Link key={film.id} href={"/movies/" + film.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "12px 0", borderTop: "1px solid var(--border)" }}>
+                  <span><strong>{film.title}</strong> {film.year ?? ""}<br /><small>{film.count} of {memberIds.length} members rated</small></span>
+                  <strong style={{ color: "var(--burgundy)" }}>{(film.total / film.count).toFixed(3)}</strong>
+                </Link>
+              ))}
+              {rankedFilms.length > 5 && <details style={{ marginTop: 16 }}><summary style={{ cursor: "pointer", fontWeight: 700 }}>View all {rankedFilms.length} rated movies</summary>
+                {rankedFilms.map(film => (
+                  <Link key={film.id} href={"/movies/" + film.id} style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
+                    <span>{film.title} {film.year ?? ""} · {film.count} rated</span><strong style={{ color: "var(--burgundy)" }}>{(film.total / film.count).toFixed(3)}</strong>
+                  </Link>
+                ))}
+              </details>}
+            </>
+          )}
+        </section>
+        <h2 style={{ marginBottom: 18 }}>Shared Watchlist</h2>
 
         {items.length === 0 && !error ? (
           <section className="account-card watchlist-empty">
