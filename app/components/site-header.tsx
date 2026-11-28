@@ -18,7 +18,7 @@ export default async function SiteHeader() {
         <nav className="main-nav" aria-label="Main navigation">
           <Link href="/">Home</Link>
           <Link href="/#movies">Movies</Link>
-          <Link href="/#people">People</Link>
+          <Link href="/people">People</Link>
           <Link href="/#timeline">Timeline</Link>
           <Link href="/#community">Community</Link>
           {user ? (
