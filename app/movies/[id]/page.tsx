@@ -5,6 +5,8 @@ import {
   getMovieCast,
   getMovieRatingSummary,
 } from "../../lib/movies";
+import { createClient } from "../../lib/supabase/server";
+import { addToWatchlist, removeFromWatchlist } from "../../watchlist/actions";
 
 type MoviePageProps = {
   params: Promise<{ id: string }>;
@@ -18,10 +20,24 @@ export default async function MoviePage({ params }: MoviePageProps) {
     notFound();
   }
 
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
   const [credits, ratingSummary] = await Promise.all([
     getMovieCast(movie.movie_id),
     getMovieRatingSummary(movie.id),
   ]);
+
+  let isInWatchlist = false;
+  if (user) {
+    const { data: savedItem } = await supabase
+      .from("watchlist_items")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("movie_id", movie.id)
+      .maybeSingle();
+    isInWatchlist = Boolean(savedItem);
+  }
 
   const genres = [movie.genre_1, movie.genre_2].filter(Boolean).join(" / ");
 
