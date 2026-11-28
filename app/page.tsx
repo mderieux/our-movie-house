@@ -1,46 +1,104 @@
-import Link from "next/link";
-import { getMovies } from "./lib/movies";
 
-type Movie = {
-  id: string;
-  title: string;
-  release_year: number | null;
-  poster_url: string | null;
-  genre_1: string | null;
-  genre_2: string | null;
-  imdb_rating: number | null;
-  runtime_minutes: number | null;
-};
+import { getMovies } from "./lib/movies";
+import { createClient } from "./lib/supabase/server";
+import MovieCollection, {
+  type Movie,
+} from "./MovieCollection";
 
 export default async function Home() {
   let movies: Movie[] = [];
   let movieLoadError = false;
+  let personalRatingLoadError = false;
+
+  const personalRatings: Record<string, number> = {};
+
+  // Retrieve the signed-in member.
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Retrieve the movie collection.
 
   try {
     movies = (await getMovies()) as Movie[];
   } catch (error) {
-    console.error("Unable to load the movie collection:", error);
+    console.error(
+      "Unable to load the movie collection:",
+      error
+    );
+
     movieLoadError = true;
+  }
+
+  // Retrieve the signed-in member's saved ratings.
+  // Use the stored score so historical ratings are preserved.
+
+  if (user) {
+    const pageSize = 500;
+
+    for (let offset = 0; ; offset += pageSize) {
+      const { data: ratings, error } = await supabase
+        .from("ratings")
+        .select("movie_id, score")
+        .eq("user_id", user.id)
+        .order("movie_id", { ascending: true })
+        .range(offset, offset + pageSize - 1);
+
+      if (error) {
+        console.error(
+          "Unable to load personal ratings:",
+          error
+        );
+
+        personalRatingLoadError = true;
+        break;
+      }
+
+      for (const rating of ratings ?? []) {
+        if (
+          rating.score != null &&
+          Number.isFinite(Number(rating.score))
+        ) {
+          personalRatings[rating.movie_id] =
+            Number(rating.score);
+        }
+      }
+
+      if (!ratings || ratings.length < pageSize) {
+        break;
+      }
+    }
   }
 
   return (
     <>
-
-
       <main>
         <section className="hero" id="home">
-          <div className="eyebrow">Celebrating the Golden Age of Cinema</div>
+          <div className="eyebrow">
+            Celebrating the Golden Age of Cinema
+          </div>
+
           <h1>
             Great Movies.
             <br />
             Timeless Stories.
           </h1>
+
           <p>
-            Discover the films that shaped cinema. Explore legendary performers,
-            uncover fascinating movie history, and share your love of classic
+            Discover the films that shaped cinema.
+            Explore legendary performers,
+            uncover fascinating movie history,
+            and share your love of classic
             film with others.
           </p>
-          <a href="#movies" className="button-primary">
+
+          <a
+            href="#movies"
+            className="button-primary"
+          >
             Explore the Movie Library
           </a>
         </section>
@@ -48,62 +106,74 @@ export default async function Home() {
         <section className="section" id="movies">
           <div className="container">
             <div className="section-heading">
-              <div className="eyebrow">The Collection</div>
+              <div className="eyebrow">
+                The Collection
+              </div>
+
               <h2>Discover Classic Cinema</h2>
+
               <p>
-                Revisit unforgettable stories and the films that continue to
-                inspire generations.
+                Revisit unforgettable stories and
+                the films that continue to inspire
+                generations.
               </p>
+
               {!movieLoadError && (
                 <p className="collection-count">
-                  {movies.length} {movies.length === 1 ? "film" : "films"} in the collection
+                  {movies.length}{" "}
+                  {movies.length === 1
+                    ? "film"
+                    : "films"}{" "}
+                  in the collection
                 </p>
               )}
             </div>
 
+            {personalRatingLoadError && (
+              <p
+                className="account-alert account-error"
+                role="alert"
+              >
+                Your personal ratings could not be
+                fully loaded. Please refresh the page.
+              </p>
+            )}
+
             {movieLoadError ? (
-              <div className="collection-message" role="alert">
-                <h3>We couldn't load the movie collection.</h3>
-                <p>Please check the Supabase connection and try again.</p>
+              <div
+                className="collection-message"
+                role="alert"
+              >
+                <h3>
+                  We couldn't load the movie collection.
+                </h3>
+
+                <p>
+                  Please check the Supabase connection
+                  and try again.
+                </p>
               </div>
             ) : movies.length === 0 ? (
               <div className="collection-message">
-                <h3>Your collection is ready for its first film.</h3>
-                <p>Movies added to the database will appear here.</p>
+                <h3>
+                  Your collection is ready
+                  for its first film.
+                </h3>
+
+                <p>
+                  Movies added to the database
+                  will appear here.
+                </p>
               </div>
             ) : (
-              <div className="movie-grid">
-                {movies.map((movie) => {
-                  const genres = [movie.genre_1, movie.genre_2]
-                    .filter(Boolean)
-                    .join(" / ");
-
-                  return (
-                    <Link href={`/movies/${movie.id}`} className="movie-card" key={movie.id} aria-label={`View ${movie.title}`} >
-                      <div className="movie-poster">
-                        {movie.poster_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={movie.poster_url} alt={`${movie.title} poster`} />
-                        ) : (
-                          <div className="poster-placeholder">
-                            <span>OUR MOVIE HOUSE</span>
-                            <strong>{movie.title}</strong>
-                            {movie.release_year && <small>{movie.release_year}</small>}
-                          </div>
-                        )}
-                      </div>
-                      <div className="movie-card-content">
-                        <h3>{movie.title}</h3>
-                        <p>{movie.release_year ?? "Year unknown"}</p>
-                        {genres && <p>{genres}</p>}
-                        {movie.imdb_rating != null && (
-                          <p className="movie-rating">IMDb {movie.imdb_rating}</p>
-                        )}
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
+              <MovieCollection
+                movies={movies}
+                personalRatings={personalRatings}
+                isSignedIn={
+                  Boolean(user) &&
+                  !personalRatingLoadError
+                }
+              />
             )}
           </div>
         </section>
@@ -111,24 +181,42 @@ export default async function Home() {
         <section className="section" id="people">
           <div className="container">
             <div className="section-heading">
-              <div className="eyebrow">Behind the Magic</div>
+              <div className="eyebrow">
+                Behind the Magic
+              </div>
+
               <h2>Meet the Legends</h2>
+
               <p>
-                Discover the actors, directors, writers, and artists who brought
+                Discover the actors, directors,
+                writers, and artists who brought
                 classic cinema to life.
               </p>
             </div>
           </div>
         </section>
 
-        <section className="hero" id="timeline" style={{ background: "#792f3b" }}>
-          <div className="eyebrow">A Journey Through Time</div>
+        <section
+          className="hero"
+          id="timeline"
+          style={{ background: "#792f3b" }}
+        >
+          <div className="eyebrow">
+            A Journey Through Time
+          </div>
+
           <h1>Explore Cinema History</h1>
+
           <p>
-            Travel through the decades and discover how movies evolved from the
-            silent era to the golden age and beyond.
+            Travel through the decades and discover
+            how movies evolved from the silent era
+            to the golden age and beyond.
           </p>
-          <a href="#movies" className="button-primary">
+
+          <a
+            href="#movies"
+            className="button-primary"
+          >
             Explore the Collection
           </a>
         </section>
@@ -136,12 +224,17 @@ export default async function Home() {
         <section className="section" id="community">
           <div className="container">
             <div className="section-heading">
-              <div className="eyebrow">More Than a Movie Database</div>
+              <div className="eyebrow">
+                More Than a Movie Database
+              </div>
+
               <h2>A House for Movie Lovers</h2>
+
               <p>
-                Share your opinions, rate your favorite films, discover new
-                classics, and connect with a community that loves the history of
-                cinema.
+                Share your opinions, rate your
+                favorite films, discover new classics,
+                and connect with a community that
+                loves the history of cinema.
               </p>
             </div>
           </div>
@@ -152,9 +245,12 @@ export default async function Home() {
         <div className="logo">
           OUR <span>MOVIE</span> HOUSE
         </div>
+
         <p style={{ marginTop: "12px" }}>
-          Celebrating the history, artistry, and timeless magic of cinema.
+          Celebrating the history, artistry,
+          and timeless magic of cinema.
         </p>
+
         <p style={{ marginTop: "20px" }}>
           © {new Date().getFullYear()} Our Movie House
         </p>
