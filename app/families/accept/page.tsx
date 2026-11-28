@@ -10,7 +10,7 @@ type AcceptPageProps = {
 export default async function AcceptFamilyInvitationPage({ searchParams }: AcceptPageProps) {
   const params = await searchParams;
   const token = params.token ?? "";
-  const validToken = /^[a-f0-9]{64}$/i.test(token);
+  const validToken = /^[a-f0-9]{128}$/i.test(token);
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
