@@ -2,12 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { removeFriendship, respondToFriendRequest, sendFriendRequest } from "./actions";
-type FriendsPageProps = { searchParams: Promise<{ q?: string; error?: string; message?: string }> };
-type Profile = { id: string; display_name: string; avatar_url: string | null; bio: string | null };
+type FriendsPageProps = { searchParams: Promise<{ q?: string; mode?: string; error?: string; message?: string }> };
+type Profile = { id: string; display_name: string; avatar_url: string | null; bio: string | null; username?: string | null };
 type FriendRequest = { id: string; from_user_id: string; to_user_id: string; created_at: string };
 export default async function FriendsPage({ searchParams }: FriendsPageProps) {
   const params = await searchParams;
-  const query = (params.q ?? "").trim().slice(0, 60);
+  const query = typeof params.q === "string" ? params.q.trim().slice(0,254) : "";
+  const mode = typeof params.mode === "string" && ["all","name","username","email"].includes(params.mode) ? params.mode : "all";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -16,8 +17,10 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
     supabase.from("friendships").select("id, user_low_id, user_high_id, created_at").or(`user_low_id.eq.${user.id},user_high_id.eq.${user.id}`).order("created_at", { ascending: false }),
   ]);
   let searchResults: Profile[] = [];
+  let searchError = false;
   if (query.length >= 2) {
-    const { data } = await supabase.from("omh_member_directory").select("id, display_name, avatar_url, bio").ilike("display_name", `%${query}%`).neq("id", user.id).order("display_name").limit(20);
+    const { data, error } = await supabase.rpc("search_members",{p_query:query,p_mode:mode});
+    searchError=Boolean(error);
     searchResults = (data ?? []) as Profile[];
   }
   const pendingRequests = (requests ?? []) as FriendRequest[];
@@ -41,13 +44,23 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
       <p style={{ marginBottom: 24 }}><Link href="/recommendations" className="button-secondary">Movie Recommendations</Link></p>
       <p style={{marginBottom:24}}><Link href="/events" className="button-secondary">Movie Nights &amp; Events</Link></p>
       <section className="account-card friends-search-card">
-        <h2>Find movie lovers</h2><p>Search by a member's display name. You need at least two characters.</p>
-        <form action="/friends" method="get" className="friends-search-form"><input name="q" type="search" defaultValue={query} minLength={2} maxLength={60} placeholder="Search display names..." aria-label="Search members by display name" /><button className="button-primary" type="submit">Search</button></form>
+        <h2>Find movie lovers</h2><p>Search by full or partial display name, username, or exact email address (if the member has enabled email discovery).</p>
+        <form action="/friends" method="get" className="account-form">
+          <label htmlFor="memberSearchMode">Search by</label>
+          <select id="memberSearchMode" name="mode" defaultValue={mode}>
+            <option value="all">All search methods</option><option value="name">Display name</option><option value="username">Username</option><option value="email">Exact email address</option>
+          </select>
+          <label htmlFor="memberSearchQuery">Find a member</label>
+          <input id="memberSearchQuery" name="q" type="search" defaultValue={query} minLength={2} maxLength={254} placeholder="Name, @username, or email address" autoComplete="off" required/>
+          <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button className="button-primary" type="submit">Search</button><Link className="button-secondary" href="/friends">Clear Search</Link></div>
+        </form>
+        <p className="detail-muted" style={{marginTop:12}}>Only members who opt in can be found by email. Email addresses are never shown in results.</p>
+        {searchError && <p role="alert" className="account-alert account-error">Search is temporarily unavailable. Please try again.</p>}
         {query.length > 0 && query.length < 2 && <p className="detail-muted">Enter at least two characters to search.</p>}
-        {query.length >= 2 && <div className="friends-list">{searchResults.length === 0 ? <p className="detail-muted">No members found matching “{query}”.</p> : searchResults.map((profile) => (
+        {query.length >= 2 && !searchError && <div className="friends-list">{searchResults.length === 0 ? <p className="detail-muted">No members found matching “{query}”.</p> : searchResults.map((profile) => (
           <article className="friend-row" key={profile.id}>
             <div className="friend-avatar">{profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span>{profile.display_name.slice(0, 1).toUpperCase()}</span>}</div>
-            <div className="friend-person"><strong><Link href={"/members/" + profile.id} style={{textDecoration:"underline"}}>{profile.display_name}</Link></strong>{profile.bio && <p>{profile.bio}</p>}</div>
+            <div className="friend-person"><strong><Link href={"/members/" + profile.id} style={{textDecoration:"underline"}}>{profile.display_name}</Link></strong>{profile.username && <small>@{profile.username}</small>}{profile.bio && <p>{profile.bio}</p>}</div>
             <div className="friend-row-action">{friendIdSet.has(profile.id) ? <span className="friend-status">Friends</span> : incomingIdSet.has(profile.id) ? <span className="friend-status">Request received</span> : outgoingIdSet.has(profile.id) ? <span className="friend-status">Request sent</span> : <form action={sendFriendRequest}><input type="hidden" name="userId" value={profile.id} /><button className="button-primary" type="submit">Add Friend</button></form>}</div>
           </article>
         ))}</div>}
