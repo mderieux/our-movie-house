@@ -1,4 +1,5 @@
 
+import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "../../lib/supabase/server";
 
@@ -6,7 +7,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const next = searchParams.get("next") ?? "/profile";
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/profile";
+  const safeNext = next.startsWith("/") && !next.startsWith("//") && !/[\\\x00-\x20]/.test(next) ? next : "/profile";
 
   const verifierCookiePresent = request.cookies
     .getAll()
@@ -37,6 +38,12 @@ export async function GET(request: NextRequest) {
         error: userError,
       } = await supabase.auth.getUser();
 
+      if (safeNext === "/reset-password") {
+        if (!user || userError) return NextResponse.redirect(new URL("/forgot-password", origin));
+        const jar = await cookies();
+        jar.set("omh-recovery-user",user.id,{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:600});
+        return NextResponse.redirect(new URL("/reset-password",origin));
+      }
       if (user && !userError) {
         const displayName =
           String(user.user_metadata?.display_name ?? "").trim() ||
@@ -46,7 +53,7 @@ export async function GET(request: NextRequest) {
           .from("profiles")
           .upsert(
             { id: user.id, display_name: displayName },
-            { onConflict: "id" }
+            { onConflict: "id", ignoreDuplicates: true }
           );
 
         if (profileError) {
@@ -64,6 +71,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  if (safeNext === "/reset-password") return NextResponse.redirect(new URL("/forgot-password?invalid=link",origin));
   return NextResponse.redirect(
     new URL(
       "/login?error=That%20confirmation%20link%20is%20invalid%20or%20has%20expired.%20Please%20request%20a%20new%20one.",
