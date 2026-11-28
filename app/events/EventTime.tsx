@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 export function EventTimeInput() {
   const [iso,setIso] = useState("");
   return <>
@@ -9,5 +9,7 @@ export function EventTimeInput() {
   </>;
 }
 export function EventTime({ value }: { value: string }) {
-  return <time dateTime={value} suppressHydrationWarning>{new Date(value).toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"})}</time>;
+  const [mounted,setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return <time dateTime={value}>{mounted ? new Date(value).toLocaleString(undefined,{dateStyle:"full",timeStyle:"short"}) : new Date(value).toISOString().replace("T"," ").slice(0,16)+" UTC"}</time>;
 }
