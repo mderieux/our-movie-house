@@ -1,0 +1,103 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "../lib/supabase/server";
+import { removeFromWatchlist } from "./actions";
+
+type Movie = {
+  id: string;
+  title: string;
+  release_year: number | null;
+  poster_url: string | null;
+};
+
+type WatchlistItem = {
+  id: string;
+  created_at: string;
+  movie: Movie | null;
+};
+
+type WatchlistPageProps = {
+  searchParams: Promise<{ error?: string }>;
+};
+
+export default async function WatchlistPage({ searchParams }: WatchlistPageProps) {
+  const params = await searchParams;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) redirect("/login");
+
+  const { data, error } = await supabase
+    .from("watchlist_items")
+    .select("id, created_at, movie:movies!watchlist_items_movie_id_fkey(id, title, release_year, poster_url)")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  const items = (data ?? []) as unknown as WatchlistItem[];
+
+  return (
+    <main className="account-page">
+      <div className="account-shell">
+        <Link href="/" className="back-link">← Back to Our Movie House</Link>
+        <div className="eyebrow">Your personal collection</div>
+        <h1>My Watchlist</h1>
+        <p className="account-intro">
+          Keep track of the movies you want to watch. Only you can see and manage this list.
+        </p>
+
+        {params.error && (
+          <p className="account-alert account-error" role="alert">{params.error}</p>
+        )}
+        {error && (
+          <p className="account-alert account-error" role="alert">
+            We couldn't load your watchlist. Please try again.
+          </p>
+        )}
+
+        {items.length === 0 && !error ? (
+          <section className="account-card watchlist-empty">
+            <h2>Your watchlist is waiting for its first movie.</h2>
+            <p>Browse the collection and add films you want to watch later.</p>
+            <Link href="/#movies" className="button-primary">Explore the Movie Library</Link>
+          </section>
+        ) : (
+          <div className="watchlist-grid">
+            {items.map((item) => {
+              const movie = item.movie;
+              if (!movie) return null;
+
+              return (
+                <article className="watchlist-card" key={item.id}>
+                  <Link href={`/movies/${movie.id}`} className="watchlist-poster-link">
+                    <div className="watchlist-poster">
+                      {movie.poster_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={movie.poster_url} alt={`${movie.title} poster`} />
+                      ) : (
+                        <div className="poster-placeholder">
+                          <span>OUR MOVIE HOUSE</span>
+                          <strong>{movie.title}</strong>
+                          {movie.release_year && <small>{movie.release_year}</small>}
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                  <div className="watchlist-card-content">
+                    <h2><Link href={`/movies/${movie.id}`}>{movie.title}</Link></h2>
+                    <p>{movie.release_year ?? "Year unknown"}</p>
+                    <form action={removeFromWatchlist}>
+                      <input type="hidden" name="movieId" value={movie.id} />
+                      <button type="submit" className="button-secondary watchlist-remove">
+                        Remove
+                      </button>
+                    </form>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
