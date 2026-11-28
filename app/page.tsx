@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getMovies } from "./lib/movies";
 
 type Movie = {
@@ -92,7 +93,7 @@ export default async function Home() {
                     .join(" / ");
 
                   return (
-                    <article className="movie-card" key={movie.id}>
+                    <Link href={`/movies/${movie.id}`} className="movie-card" key={movie.id} aria-label={`View ${movie.title}`} >
                       <div className="movie-poster">
                         {movie.poster_url ? (
                           // eslint-disable-next-line @next/next/no-img-element
@@ -113,7 +114,7 @@ export default async function Home() {
                           <p className="movie-rating">IMDb {movie.imdb_rating}</p>
                         )}
                       </div>
-                    </article>
+                    </Link>
                   );
                 })}
               </div>
