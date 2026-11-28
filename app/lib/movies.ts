@@ -49,26 +49,13 @@ export async function getMovieCast(movieId: string) {
   return data;
 }
 
-// Calculate a public average from the individual ratings.
+// Public aggregate only; individual ratings are protected by profile privacy.
 export async function getMovieRatingSummary(movieId: string) {
-  const { data, error } = await supabase
-    .from("ratings")
-    .select("score")
-    .eq("movie_id", movieId);
-
+  const { data, error } = await supabase.from("omh_community_rating_summary")
+    .select("average,rating_count").eq("movie_id",movieId).maybeSingle();
   if (error) {
-    console.error("Error fetching movie ratings:", error.message);
-    throw error;
+    console.error("Error fetching community rating:",error.message);
+    return {average:null,count:0};
   }
-
-  const scores = (data ?? []).map((rating) => Number(rating.score));
-  const average =
-    scores.length > 0
-      ? scores.reduce((total, score) => total + score, 0) / scores.length
-      : null;
-
-  return {
-    average: average === null ? null : Math.round(average * 100) / 100,
-    count: scores.length,
-  };
+  return {average:data?.average == null ? null : Number(data.average),count:Number(data?.rating_count ?? 0)};
 }
