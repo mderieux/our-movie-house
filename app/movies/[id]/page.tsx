@@ -115,6 +115,26 @@ export default async function MoviePage({
     );
   }
 
+  const familyRatings = await Promise.all(familyGroups.map(async group => {
+    const { data: members, error: memberError } = await supabase
+      .from("family_group_members").select("user_id").eq("group_id", group.id);
+    if (memberError || !members?.some(m => m.user_id === user?.id)) return { ...group, error: true, total: 0, scores: [] as { name: string; score: number }[] };
+    const scores: { name: string; score: number }[] = [];
+    const ids = members.map(m => m.user_id);
+    for (let i = 0; i < ids.length; i += 100) {
+      const { data, error } = await supabase.from("ratings")
+        .select("score, profile:profiles!ratings_user_id_fkey(display_name)")
+        .eq("movie_id", movie.id).in("user_id", ids.slice(i, i + 100));
+      if (error) return { ...group, error: true, total: ids.length, scores: [] as typeof scores };
+      for (const row of data ?? []) {
+        if (row.score == null || !Number.isFinite(Number(row.score))) continue;
+        const profile = Array.isArray(row.profile) ? row.profile[0] : row.profile;
+        scores.push({ name: profile?.display_name ?? "Member", score: Number(row.score) });
+      }
+    }
+    return { ...group, error: false, total: ids.length, scores };
+  }));
+
   const genres = [movie.genre_1, movie.genre_2]
     .filter(Boolean)
     .join(" / ");
@@ -211,6 +231,29 @@ export default async function MoviePage({
                 </small>
               </div>
             </div>
+
+            {familyRatings.length > 0 && (
+              <section className="family-movie-control">
+                <h2>My Family Ratings</h2>
+                {familyRatings.map(group => (
+                  <div key={group.id} style={{ padding: "14px 0", borderTop: "1px solid var(--border)" }}>
+                    <Link href={"/families/" + group.id} style={{ fontWeight: 700 }}>{group.name}</Link>
+                    {group.error ? <p>Family ratings unavailable.</p> : (
+                      <>
+                        <div style={{ color: "var(--burgundy)", fontSize: 24, fontWeight: 700 }}>
+                          {group.scores.length ? (group.scores.reduce((sum, r) => sum + r.score, 0) / group.scores.length).toFixed(3) + " / 10" : "Not rated yet"}
+                        </div>
+                        <p>{group.scores.length} of {group.total} members rated</p>
+                        {group.scores.length > 0 && <details style={{ marginTop: 8 }}>
+                          <summary style={{ cursor: "pointer" }}>Compare member ratings</summary>
+                          {group.scores.map((r, i) => <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "5px 0" }}><span>{r.name}</span><strong>{r.score.toFixed(3)}</strong></div>)}
+                        </details>}
+                      </>
+                    )}
+                  </div>
+                ))}
+              </section>
+            )}
 
             {/* Rating saved confirmation */}
 
