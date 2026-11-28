@@ -8,6 +8,8 @@ import {
 import { createClient } from "../../lib/supabase/server";
 import { addToWatchlist, removeFromWatchlist } from "../../watchlist/actions";
 import { addToFamilyWatchlist, removeFromFamilyWatchlist } from "../../families/actions";
+import RatingForm from "./RatingForm";
+import { saveRating } from "./actions";
 
 type MoviePageProps = {
   params: Promise<{ id: string }>;
