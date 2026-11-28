@@ -1,6 +1,6 @@
 "use server";
 
-import { createHash, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -73,7 +73,7 @@ export async function createFamilyInvitation(formData: FormData) {
   const groupId = String(formData.get("groupId") ?? "");
   const invitedEmail = String(formData.get("email") ?? "").trim().toLowerCase();
 
-  if (!UUID_PATTERN.test(groupId) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invitedEmail)) {
+  if (!UUID_PATTERN.test(groupId) || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(invitedEmail)) {
     redirect(`/families/${groupId}?error=Enter%20a%20valid%20email%20address.`);
   }
 
@@ -81,18 +81,13 @@ export async function createFamilyInvitation(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const token = randomBytes(32).toString("hex");
-  const tokenHash = createHash("sha256").update(token).digest("hex");
-
-  const { error } = await supabase.from("family_group_invitations").insert({
-    group_id: groupId,
-    invited_email: invitedEmail,
-    token_hash: tokenHash,
-    invited_by: user.id,
+  const { data: token, error } = await supabase.rpc("create_family_group_invitation", {
+    p_group_id: groupId,
+    p_invited_email: invitedEmail,
   });
 
-  if (error) {
-    redirect(`/families/${groupId}?error=${encodeURIComponent(error.message)}`);
+  if (error || !token) {
+    redirect(`/families/${groupId}?error=${encodeURIComponent(error?.message ?? "Could not create the invitation.")}`);
   }
 
   const origin = await getSiteOrigin();
@@ -128,7 +123,7 @@ export async function revokeFamilyInvitation(formData: FormData) {
 
 export async function acceptFamilyInvitation(formData: FormData) {
   const token = String(formData.get("token") ?? "");
-  if (!/^[a-f0-9]{64}$/i.test(token)) redirect("/families?error=That%20invitation%20link%20is%20invalid.");
+  if (!/^[a-f0-9]{128}$/i.test(token)) redirect("/families?error=That%20invitation%20link%20is%20invalid.");
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
