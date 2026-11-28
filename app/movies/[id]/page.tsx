@@ -1,18 +1,40 @@
 
-import { getMovies } from "./lib/movies";
-import { createClient } from "./lib/supabase/server";
-import MovieCollection, {
-  type Movie,
-} from "./MovieCollection";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  getMovieById,
+  getMovieCast,
+  getMovieRatingSummary,
+} from "../../lib/movies";
+import { createClient } from "../../lib/supabase/server";
+import {
+  addToWatchlist,
+  removeFromWatchlist,
+} from "../../watchlist/actions";
+import {
+  addToFamilyWatchlist,
+  removeFromFamilyWatchlist,
+} from "../../families/actions";
+import RatingForm from "./RatingForm";
+import { saveRating } from "./actions";
 
-export default async function Home() {
-  let movies: Movie[] = [];
-  let movieLoadError = false;
-  let personalRatingLoadError = false;
+type MoviePageProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ rating?: string }>;
+};
 
-  const personalRatings: Record<string, number> = {};
+export default async function MoviePage({
+  params,
+  searchParams,
+}: MoviePageProps) {
+  const { id } = await params;
+  const { rating } = await searchParams;
 
-  // Retrieve the signed-in member.
+  const movie = await getMovieById(id);
+
+  if (!movie) {
+    notFound();
+  }
 
   const supabase = await createClient();
 
@@ -20,241 +42,492 @@ export default async function Home() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Retrieve the movie collection.
+  // Load the member's existing personal rating
 
-  try {
-    movies = (await getMovies()) as Movie[];
-  } catch (error) {
-    console.error(
-      "Unable to load the movie collection:",
-      error
-    );
+  const { data: existingRating, error: ratingError } = user
+    ? await supabase
+        .from("ratings")
+        .select(`
+          story_score,
+          performances_score,
+          direction_visuals_score,
+          dialogue_writing_score,
+          themes_timelessness_score,
+          overall_impression_score,
+          would_watch_again
+        `)
+        .eq("movie_id", movie.id)
+        .eq("user_id", user.id)
+        .maybeSingle()
+    : { data: null, error: null };
 
-    movieLoadError = true;
-  }
+  // Load cast and community ratings
 
-  // Retrieve the signed-in member's saved ratings.
-  // Use the stored score so historical ratings are preserved.
+  const [credits, ratingSummary] = await Promise.all([
+    getMovieCast(movie.movie_id),
+    getMovieRatingSummary(movie.id),
+  ]);
+
+  // Load personal and family watchlists
+
+  let isInWatchlist = false;
+  let familyGroups: { id: string; name: string }[] = [];
+  let savedFamilyGroupIds = new Set<string>();
 
   if (user) {
-    const pageSize = 500;
+    const { data: savedItem } = await supabase
+      .from("watchlist_items")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("movie_id", movie.id)
+      .maybeSingle();
 
-    for (let offset = 0; ; offset += pageSize) {
-      const { data: ratings, error } = await supabase
-        .from("ratings")
-        .select("movie_id, score")
-        .eq("user_id", user.id)
-        .order("movie_id", { ascending: true })
-        .range(offset, offset + pageSize - 1);
+    isInWatchlist = Boolean(savedItem);
 
-      if (error) {
-        console.error(
-          "Unable to load personal ratings:",
-          error
-        );
+    const { data: memberships } = await supabase
+      .from("family_group_members")
+      .select(
+        "group_id, family_group:family_groups!family_group_members_group_id_fkey(id, name)"
+      )
+      .eq("user_id", user.id);
 
-        personalRatingLoadError = true;
-        break;
+    familyGroups = (memberships ?? []).flatMap(
+      (membership: any) => {
+        const group = Array.isArray(membership.family_group)
+          ? membership.family_group[0]
+          : membership.family_group;
+
+        return group
+          ? [{ id: group.id, name: group.name }]
+          : [];
       }
+    );
 
-      for (const rating of ratings ?? []) {
-        if (
-          rating.score != null &&
-          Number.isFinite(Number(rating.score))
-        ) {
-          personalRatings[rating.movie_id] =
-            Number(rating.score);
-        }
-      }
+    const { data: familyItems } = await supabase
+      .from("family_group_watchlist_items")
+      .select("group_id")
+      .eq("movie_id", movie.id);
 
-      if (!ratings || ratings.length < pageSize) {
-        break;
-      }
-    }
+    savedFamilyGroupIds = new Set(
+      (familyItems ?? []).map(
+        (item: { group_id: string }) => item.group_id
+      )
+    );
   }
 
+  const genres = [movie.genre_1, movie.genre_2]
+    .filter(Boolean)
+    .join(" / ");
+
   return (
-    <>
-      <main>
-        <section className="hero" id="home">
-          <div className="eyebrow">
-            Celebrating the Golden Age of Cinema
+    <main className="movie-detail-page">
+      <div className="container">
+
+        {/* Back to movie collection */}
+
+        <Link href="/#movies" className="back-link">
+          ← Back to the movie collection
+        </Link>
+
+        <section className="movie-detail">
+
+          {/* Movie poster */}
+
+          <div className="movie-detail-poster">
+            {movie.poster_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={movie.poster_url}
+                alt={`${movie.title} poster`}
+              />
+            ) : (
+              <div className="poster-placeholder">
+                <span>OUR MOVIE HOUSE</span>
+                <strong>{movie.title}</strong>
+                {movie.release_year && (
+                  <small>{movie.release_year}</small>
+                )}
+              </div>
+            )}
           </div>
 
-          <h1>
-            Great Movies.
-            <br />
-            Timeless Stories.
-          </h1>
+          <div className="movie-detail-info">
 
-          <p>
-            Discover the films that shaped cinema.
-            Explore legendary performers,
-            uncover fascinating movie history,
-            and share your love of classic
-            film with others.
-          </p>
+            {/* Movie title and basic information */}
 
-          <a
-            href="#movies"
-            className="button-primary"
-          >
-            Explore the Movie Library
-          </a>
-        </section>
+            <div className="eyebrow">
+              From the Our Movie House collection
+            </div>
 
-        <section className="section" id="movies">
-          <div className="container">
-            <div className="section-heading">
-              <div className="eyebrow">
-                The Collection
+            <h1>{movie.title}</h1>
+
+            <p className="movie-detail-year">
+              {movie.release_year ?? "Release year unknown"}
+
+              {movie.runtime_minutes
+                ? ` · ${movie.runtime_minutes} minutes`
+                : ""}
+
+              {movie.film_type_color_b_w
+                ? ` · ${movie.film_type_color_b_w}`
+                : ""}
+            </p>
+
+            {genres && (
+              <p className="movie-detail-genres">
+                {genres}
+              </p>
+            )}
+
+            {/* IMDb and community ratings */}
+
+            <div className="movie-detail-rating">
+              <div>
+                <span className="detail-label">
+                  IMDb
+                </span>
+
+                <strong>
+                  {movie.imdb_rating ?? "Not listed"}
+                </strong>
               </div>
 
-              <h2>Discover Classic Cinema</h2>
+              <div>
+                <span className="detail-label">
+                  Community rating
+                </span>
 
-              <p>
-                Revisit unforgettable stories and
-                the films that continue to inspire
-                generations.
-              </p>
+                <strong>
+                  {ratingSummary.average === null
+                    ? "Not rated yet"
+                    : `${ratingSummary.average} / 10`}
+                </strong>
 
-              {!movieLoadError && (
-                <p className="collection-count">
-                  {movies.length}{" "}
-                  {movies.length === 1
-                    ? "film"
-                    : "films"}{" "}
-                  in the collection
+                <small>
+                  {ratingSummary.count}{" "}
+                  {ratingSummary.count === 1
+                    ? "rating"
+                    : "ratings"}
+                </small>
+              </div>
+            </div>
+
+            {/* Rating saved confirmation */}
+
+            {user && rating === "saved" && (
+              <div
+                className="rating-success"
+                role="status"
+              >
+                ✓ Your rating has been saved successfully!
+              </div>
+            )}
+
+            {/* Personal movie rating form */}
+
+            {user ? (
+              ratingError ? (
+                <p>
+                  Unable to load your rating.
+                  Please refresh the page.
                 </p>
+              ) : (
+                <RatingForm
+                  key={`${movie.id}-${user.id}`}
+                  movieId={movie.id}
+                  existingRating={existingRating}
+                  saveRating={saveRating}
+                />
+              )
+            ) : (
+              <section className="detail-section">
+                <h2>Rate This Movie</h2>
+
+                <p>
+                  Join the Our Movie House community
+                  and share your rating.
+                </p>
+
+                <Link
+                  href="/login"
+                  className="button-primary"
+                >
+                  Sign in to Rate This Movie
+                </Link>
+              </section>
+            )}
+
+            {/* Personal watchlist */}
+
+            <div className="movie-watchlist-control">
+              {user ? (
+                isInWatchlist ? (
+                  <form action={removeFromWatchlist}>
+                    <input
+                      type="hidden"
+                      name="movieId"
+                      value={movie.id}
+                    />
+
+                    <button
+                      type="submit"
+                      className="button-secondary"
+                    >
+                      ✓ Saved to My Watchlist — Remove
+                    </button>
+                  </form>
+                ) : (
+                  <form action={addToWatchlist}>
+                    <input
+                      type="hidden"
+                      name="movieId"
+                      value={movie.id}
+                    />
+
+                    <button
+                      type="submit"
+                      className="button-primary"
+                    >
+                      ＋ Add to My Watchlist
+                    </button>
+                  </form>
+                )
+              ) : (
+                <Link
+                  href="/login"
+                  className="button-primary"
+                >
+                  Sign in to add to your watchlist
+                </Link>
               )}
             </div>
 
-            {personalRatingLoadError && (
-              <p
-                className="account-alert account-error"
-                role="alert"
-              >
-                Your personal ratings could not be
-                fully loaded. Please refresh the page.
-              </p>
+            {/* Family watchlists */}
+
+            {user && (
+              <section className="family-movie-control">
+                <h2>Add to a Family Watchlist</h2>
+
+                {familyGroups.length === 0 ? (
+                  <p>
+                    <Link href="/families">
+                      Create a family group
+                    </Link>{" "}
+                    to start a shared movie list.
+                  </p>
+                ) : (
+                  <div className="family-movie-actions">
+                    {familyGroups.map((group) => (
+                      <div
+                        className="family-movie-action"
+                        key={group.id}
+                      >
+                        <span>{group.name}</span>
+
+                        {savedFamilyGroupIds.has(group.id) ? (
+                          <form action={removeFromFamilyWatchlist}>
+                            <input
+                              type="hidden"
+                              name="groupId"
+                              value={group.id}
+                            />
+
+                            <input
+                              type="hidden"
+                              name="movieId"
+                              value={movie.id}
+                            />
+
+                            <button
+                              type="submit"
+                              className="button-secondary"
+                            >
+                              Saved — Remove
+                            </button>
+                          </form>
+                        ) : (
+                          <form action={addToFamilyWatchlist}>
+                            <input
+                              type="hidden"
+                              name="groupId"
+                              value={group.id}
+                            />
+
+                            <input
+                              type="hidden"
+                              name="movieId"
+                              value={movie.id}
+                            />
+
+                            <button
+                              type="submit"
+                              className="button-primary"
+                            >
+                              ＋ Add
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
             )}
 
-            {movieLoadError ? (
-              <div
-                className="collection-message"
-                role="alert"
-              >
-                <h3>
-                  We couldn't load the movie collection.
-                </h3>
+            {/* Movie synopsis */}
 
-                <p>
-                  Please check the Supabase connection
-                  and try again.
+            {movie.synopsis && (
+              <div className="detail-section">
+                <h2>About the Film</h2>
+
+                <p className="detail-prose">
+                  {movie.synopsis}
                 </p>
               </div>
-            ) : movies.length === 0 ? (
-              <div className="collection-message">
-                <h3>
-                  Your collection is ready
-                  for its first film.
-                </h3>
-
-                <p>
-                  Movies added to the database
-                  will appear here.
-                </p>
-              </div>
-            ) : (
-              <MovieCollection
-                movies={movies}
-                personalRatings={personalRatings}
-                isSignedIn={
-                  Boolean(user) &&
-                  !personalRatingLoadError
-                }
-              />
             )}
+
+            {/* Setting, themes, and central message */}
+
+            {(movie.setting ||
+              movie.major_themes ||
+              movie.central_message) && (
+              <div className="detail-section">
+                <h2>Inside the Story</h2>
+
+                {movie.setting && (
+                  <p>
+                    <strong>Setting:</strong>{" "}
+                    {movie.setting}
+                  </p>
+                )}
+
+                {movie.major_themes && (
+                  <p>
+                    <strong>Major themes:</strong>{" "}
+                    {movie.major_themes}
+                  </p>
+                )}
+
+                {movie.central_message && (
+                  <p>
+                    <strong>Central message:</strong>{" "}
+                    {movie.central_message}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Production information */}
+
+            {(movie.production_studio ||
+              movie.mpaa_rating) && (
+              <div className="detail-section">
+                <h2>Production</h2>
+
+                {movie.production_studio && (
+                  <p>
+                    <strong>Studio:</strong>{" "}
+                    {movie.production_studio}
+                  </p>
+                )}
+
+                {movie.mpaa_rating && (
+                  <p>
+                    <strong>MPAA rating:</strong>{" "}
+                    {movie.mpaa_rating}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Director's intent */}
+
+            {movie.directors_intent && (
+              <div className="detail-section">
+                <h2>Director's Intent</h2>
+
+                <p className="detail-prose">
+                  {movie.directors_intent}
+                </p>
+              </div>
+            )}
+
+            {/* Interesting facts */}
+
+            {movie.three_interesting_facts && (
+              <div className="detail-section">
+                <h2>Interesting Facts</h2>
+
+                <p className="detail-prose">
+                  {movie.three_interesting_facts}
+                </p>
+              </div>
+            )}
+
           </div>
         </section>
 
-        <section className="section" id="people">
-          <div className="container">
-            <div className="section-heading">
-              <div className="eyebrow">
-                Behind the Magic
-              </div>
+        {/* Cast and crew */}
 
-              <h2>Meet the Legends</h2>
-
-              <p>
-                Discover the actors, directors,
-                writers, and artists who brought
-                classic cinema to life.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="hero"
-          id="timeline"
-          style={{ background: "#792f3b" }}
-        >
+        <section className="detail-section cast-section">
           <div className="eyebrow">
-            A Journey Through Time
+            The People Behind the Picture
           </div>
 
-          <h1>Explore Cinema History</h1>
+          <h2>Cast &amp; Crew</h2>
 
-          <p>
-            Travel through the decades and discover
-            how movies evolved from the silent era
-            to the golden age and beyond.
-          </p>
+          {credits.length === 0 ? (
+            <p className="detail-muted">
+              Cast and crew information will appear
+              here as it is added to the collection.
+            </p>
+          ) : (
+            <div className="credits-grid">
+              {credits.map((credit, index) => {
+                const person = credit.people?.[0] ?? null;
 
-          <a
-            href="#movies"
-            className="button-primary"
-          >
-            Explore the Collection
-          </a>
-        </section>
+                return (
+                  <article
+                    className="credit-card"
+                    key={`${credit.credit_type}-${person?.name ?? index}-${index}`}
+                  >
+                    <div className="credit-person-name">
+                      {person?.name ?? "Unknown person"}
+                    </div>
 
-        <section className="section" id="community">
-          <div className="container">
-            <div className="section-heading">
-              <div className="eyebrow">
-                More Than a Movie Database
-              </div>
+                    <div className="credit-role">
+                      {credit.credit_type}
+                    </div>
 
-              <h2>A House for Movie Lovers</h2>
+                    {credit.role_importance && (
+                      <div className="credit-detail">
+                        {credit.role_importance}
+                      </div>
+                    )}
 
-              <p>
-                Share your opinions, rate your
-                favorite films, discover new classics,
-                and connect with a community that
-                loves the history of cinema.
-              </p>
+                    {credit.character_name && (
+                      <div className="credit-detail">
+                        as {credit.character_name}
+                      </div>
+                    )}
+
+                    {person?.birth_year && (
+                      <div className="credit-years">
+                        {person.birth_year}
+
+                        {person.death_year
+                          ? `–${person.death_year}`
+                          : ""}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
             </div>
-          </div>
+          )}
         </section>
-      </main>
 
-      <footer className="site-footer">
-        <div className="logo">
-          OUR <span>MOVIE</span> HOUSE
-        </div>
-
-        <p style={{ marginTop: "12px" }}>
-          Celebrating the history, artistry,
-          and timeless magic of cinema.
-        </p>
-
-        <p style={{ marginTop: "20px" }}>
-          © {new Date().getFullYear()} Our Movie House
-        </p>
-      </footer>
-    </>
+      </div>
+    </main>
   );
 }
