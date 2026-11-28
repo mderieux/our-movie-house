@@ -2,11 +2,12 @@ import Link from "next/link";
 import { signIn, signUp } from "./actions";
 
 type LoginPageProps = {
-  searchParams: Promise<{ error?: string; message?: string }>;
+  searchParams: Promise<{ error?: string; message?: string; next?: string }>;
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
+  const next = params.next?.startsWith("/") && !params.next.startsWith("//") ? params.next : "/profile";
 
   return (
     <main className="account-page">
@@ -26,6 +27,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <h2>Create an account</h2>
             <p>New here? Start with your name, email address, and a password.</p>
             <form action={signUp} className="account-form">
+              <input type="hidden" name="next" value={next} />
               <label htmlFor="displayName">Display name</label>
               <input id="displayName" name="displayName" type="text" autoComplete="name" required maxLength={60} />
               <label htmlFor="signupEmail">Email address</label>
@@ -41,6 +43,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <h2>Already a member?</h2>
             <p>Sign in to return to your profile.</p>
             <form action={signIn} className="account-form">
+              <input type="hidden" name="next" value={next} />
               <label htmlFor="signinEmail">Email address</label>
               <input id="signinEmail" name="email" type="email" autoComplete="email" required />
               <label htmlFor="signinPassword">Password</label>
