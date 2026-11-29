@@ -1,3 +1,5 @@
+import {publicMetadata} from "../lib/seo";
+export const metadata=publicMetadata("People of Cinema","Discover the actors, actresses and filmmakers behind our movie collection.","/people");
 import Link from "next/link";
 import { createClient } from "../lib/supabase/server";
 

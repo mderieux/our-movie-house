@@ -1,3 +1,5 @@
+import {publicMetadata} from "./lib/seo";
+export const metadata=publicMetadata("Discover Great Movies","Explore classic and modern films, cinema history, community ratings, and curated movie collections.","/");
 
 import {loadAwards,type Award} from "./lib/awards";
 import Link from "next/link";

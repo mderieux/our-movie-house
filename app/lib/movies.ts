@@ -2,17 +2,14 @@ import { supabase } from "./supabase";
 
 // Retrieve the complete movie collection.
 export async function getMovies() {
-  const { data, error } = await supabase
-    .from("movies")
-    .select("*")
-    .order("release_year", { ascending: false });
-
-  if (error) {
-    console.error("Error fetching movies:", error.message);
-    throw error;
+  const movies = [];
+  for(let offset=0;;offset+=500){
+    const {data,error}=await supabase.from("movies").select("id,title,release_year,poster_url,genre_1,genre_2,imdb_rating,runtime_minutes").order("release_year",{ascending:false}).order("id").range(offset,offset+499);
+    if(error)throw error;
+    movies.push(...(data??[]));
+    if((data??[]).length<500)break;
   }
-
-  return data;
+  return movies;
 }
 
 // Retrieve one movie using its internal UUID.

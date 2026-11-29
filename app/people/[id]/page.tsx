@@ -1,4 +1,7 @@
 import Link from "next/link";
+import type {Metadata} from "next";
+import {supabase as publicClient} from "../../lib/supabase";
+import {publicMetadata,cleanDescription,imageUrl,uuidPattern,jsonLd,SITE_ORIGIN} from "../../lib/seo";
 import {changeFollow} from "../follow-actions";
 import {loadAwards,awardOrganization} from "../../lib/awards";
 import { notFound } from "next/navigation";
@@ -6,6 +9,11 @@ import { createClient } from "../../lib/supabase/server";
 
 type Film = {id:string;title:string;release_year:number|null;poster_url:string|null;genre_1:string|null;genre_2:string|null;imdb_rating:number|null};
 type Credit = {credit_type:string|null;role_importance:string|null;character_name:string|null};
+export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{
+ const {id}=await params;if(!uuidPattern.test(id))return {title:"Person not found",robots:{index:false,follow:false}};
+ const {data,error}=await publicClient.from("people").select("name,biography,photo_url").eq("id",id).maybeSingle();if(error)throw error;if(!data)return {title:"Person not found",robots:{index:false,follow:false}};
+ return publicMetadata(data.name,cleanDescription(data.biography,"Explore the films and career of "+data.name+" at Our Movie House."),"/people/"+id,imageUrl(data.photo_url));
+}
 export default async function PersonPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{follow?:string}>}) {
   const {id}=await params;const followStatus=(await searchParams).follow;
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
@@ -43,7 +51,7 @@ export default async function PersonPage({params,searchParams}:{params:Promise<{
   }
   const {awards,failed:awardError}=await loadAwards();
   const personAwards=awards.filter(a=>films.has(a.movie_id)&&a.recipient?.split(",").some(n=>n.trim().toLowerCase()===person.name.trim().toLowerCase()));
-  return <main className="movie-detail-page omh-person-page"><div className="container">
+  return <main className="movie-detail-page omh-person-page"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({"@context":"https://schema.org","@type":"Person",name:person.name,url:SITE_ORIGIN+"/people/"+id,...(imageUrl(person.photo_url)?{image:imageUrl(person.photo_url)}:{})})}}/><div className="container">
     <Link href="/people" className="back-link">← Back to People of Cinema</Link>
     <section className="movie-detail omh-detail-hero">
       <div className="movie-detail-poster">{person.photo_url?<img src={person.photo_url} alt={person.name}/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{person.name}</strong></div>}</div>

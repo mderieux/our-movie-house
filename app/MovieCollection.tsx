@@ -32,6 +32,7 @@ export default function MovieCollection({
   const [awardYear,setAwardYear]=useState("all");
   const awardYears=[...new Set(Object.values(awardsByMovie??{}).flat().map(a=>a.event_year))].sort((a,b)=>a-b);
   const [search, setSearch] = useState("");
+  const [limit,setLimit]=useState(40);
   const [genre, setGenre] = useState("all");
   const [decade, setDecade] = useState("all");
   const [ratingFilter, setRatingFilter] = useState("all");
@@ -473,7 +474,7 @@ export default function MovieCollection({
             aria-live="polite"
             style={{ margin: 0 }}
           >
-            Showing {filteredMovies.length} of{" "}
+            Showing {Math.min(limit,filteredMovies.length)} of {filteredMovies.length} matching films ·{" "}
             {movies.length} films
           </p>
 
@@ -494,7 +495,7 @@ export default function MovieCollection({
         </div>
       ) : (
         <div className="movie-grid">
-          {filteredMovies.map((movie) => {
+          {filteredMovies.slice(0,limit).map((movie) => {
             const movieGenres = [
               movie.genre_1,
               movie.genre_2,
@@ -518,6 +519,7 @@ export default function MovieCollection({
                       src={movie.poster_url}
                       alt={`${movie.title} poster`}
                       loading="lazy"
+                      decoding="async"
                     />
                   ) : (
                     <div className="poster-placeholder">
@@ -603,6 +605,7 @@ export default function MovieCollection({
           })}
         </div>
       )}
+      {filteredMovies.length>limit&&<div className="omh-load-more"><button type="button" className="button-secondary" onClick={()=>setLimit(n=>n+40)}>Show 40 more films</button></div>}
     </>
   );
 }

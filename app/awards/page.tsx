@@ -1,3 +1,5 @@
+import {publicMetadata} from "../lib/seo";
+export const metadata=publicMetadata("Awards & Recognition","Explore recorded cinema awards and film preservation recognition.","/awards");
 import Link from "next/link";
 import {loadAwards,awardOrganization} from "../lib/awards";
 import {createClient} from "../lib/supabase/server";

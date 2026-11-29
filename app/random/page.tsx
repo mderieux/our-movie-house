@@ -1,3 +1,5 @@
+import {publicMetadata} from "../lib/seo";
+export const metadata=publicMetadata("Pick My Movie","Discover a random film using genre, decade and running-time filters.","/random");
 import Link from "next/link";
 import {createClient} from "../lib/supabase/server";
 import RandomPicker from "./picker";

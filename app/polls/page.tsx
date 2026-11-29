@@ -1,3 +1,5 @@
+import {publicMetadata} from "../lib/seo";
+export const metadata=publicMetadata("Community Polls","Vote on cinema topics and discover community poll results.","/polls");
 import Link from "next/link";
 import {createClient} from "../lib/supabase/server";
 import {votePoll} from "./actions";

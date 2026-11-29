@@ -1,3 +1,5 @@
+import {publicMetadata} from "../lib/seo";
+export const metadata=publicMetadata("Seasonal Movie Collections","Explore curated seasonal and themed film collections.","/collections");
 import Link from "next/link";
 import {createClient} from "../lib/supabase/server";
 const seasons=["Any time","Winter","Spring","Summer","Fall","Christmas","Halloween"];

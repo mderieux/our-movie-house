@@ -1,3 +1,5 @@
+import {publicMetadata} from "../lib/seo";
+export const metadata=publicMetadata("Global Top 100 Movies","Discover the highest-rated films in the Our Movie House community.","/rankings");
 import Link from "next/link";
 import {loadLibrary,topCommunity} from "../lib/library";
 import RankedFilms from "../components/ranked-films";
