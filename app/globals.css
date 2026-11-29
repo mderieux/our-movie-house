@@ -346,3 +346,5 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1
 .omh-community-page .account-shell>h1,.omh-directory .account-shell>h1{font-size:clamp(38px,6vw,58px)}.omh-community-page .account-card,.omh-directory .account-card{border-radius:8px;border-top:3px solid var(--gold)}.omh-community-page .friend-row{border-radius:6px}
 @media(max-width:850px){.omh-film-body{grid-template-columns:1fr}.omh-detail-hero{grid-template-columns:minmax(120px,180px) minmax(0,1fr)}}
 @media(max-width:540px){.omh-detail-hero{grid-template-columns:1fr}.omh-detail-hero .movie-detail-poster{width:min(75%,220px);margin:auto}.omh-detail-hero .movie-detail-info h1{font-size:36px}.omh-film-body{gap:16px}.omh-detail-nav a{font-size:12px}}
+
+.omh-community-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}.omh-community-grid .account-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;border-radius:8px;border-top:3px solid var(--gold)}.omh-community-grid .account-card p{flex:1;color:var(--muted)}
