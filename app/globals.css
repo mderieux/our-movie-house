@@ -377,3 +377,8 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1
 @media(max-width:360px){.omh-timeline-filters{grid-template-columns:1fr}.omh-wordmark{white-space:normal}.omh-hero h1{font-size:38px}.omh-stat-grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.movie-card,.button-primary,.button-secondary{transition:none}}
 
 .omh-image-credit{font-size:.8rem;line-height:1.5;overflow-wrap:anywhere;color:var(--muted);margin:8px 0 14px}.omh-image-credit a,.omh-credit-footer a{text-decoration:underline;text-underline-offset:3px}.omh-credit-footer{padding:18px 16px;text-align:center;border-top:1px solid var(--border);font-size:.85rem;color:var(--muted)}
+
+
+/* Catalog portraits only: Jimmy Stewart retains original color. */
+.omh-person-photo { filter: grayscale(100%); }
+.omh-person-photo[data-person-id="5aa26970-1148-456e-a171-b22e392f402c"] { filter: none; }
