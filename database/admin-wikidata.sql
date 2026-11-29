@@ -26,7 +26,7 @@ begin
   if current_movie.runtime_minutes is null and p_runtime is not null then fields:=array_append(fields,'runtime_minutes');end if;
   if nullif(btrim(current_movie.genre_1),'') is null and p_genre1 is not null then fields:=array_append(fields,'genre_1');end if;
   if nullif(btrim(current_movie.genre_2),'') is null and p_genre2 is not null and lower(p_genre2) is distinct from lower(coalesce(nullif(btrim(current_movie.genre_1),''),p_genre1)) then fields:=array_append(fields,'genre_2');end if;
-  update public.movies set release_year=coalesce(release_year,p_year),runtime_minutes=coalesce(runtime_minutes,p_runtime),genre_1=coalesce(nullif(btrim(genre_1),''),p_genre1),genre_2=case when nullif(btrim(genre_2),'') is null and lower(p_genre2) is distinct from lower(coalesce(nullif(btrim(genre_1),''),p_genre1)) then p_genre2 else genre_2 end,wikidata_id=p_qid,wikidata_checked_at=now(),wikidata_imported_fields=array(select distinct x from unnest(fields) x order by x) where id=p_target returning id into new_id;
+  update public.movies set release_year=coalesce(release_year,p_year),runtime_minutes=coalesce(runtime_minutes,p_runtime),genre_1=case when nullif(btrim(genre_1),'') is null and p_genre1 is not null then p_genre1 else genre_1 end,genre_2=case when nullif(btrim(genre_2),'') is null and lower(p_genre2) is distinct from lower(coalesce(nullif(btrim(genre_1),''),p_genre1)) then p_genre2 else genre_2 end,wikidata_id=p_qid,wikidata_checked_at=now(),wikidata_imported_fields=array(select distinct x from unnest(fields) x order by x) where id=p_target returning id into new_id;
  end if;
  return new_id;
 end $$;
