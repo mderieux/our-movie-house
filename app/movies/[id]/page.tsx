@@ -1,5 +1,8 @@
 
 import Link from "next/link";
+import {cache} from "react";
+import type {Metadata} from "next";
+import {cleanDescription,imageUrl,publicMetadata,jsonLd,SITE_ORIGIN,uuidPattern} from "../../lib/seo";
 import {loadAwards,awardOrganization} from "../../lib/awards";
 import { notFound } from "next/navigation";
 import {
@@ -24,6 +27,13 @@ type MoviePageProps = {
   searchParams: Promise<{ rating?: string; from?: string }>;
 };
 
+const movieById=cache(getMovieById);
+export async function generateMetadata({params}:MoviePageProps):Promise<Metadata>{
+ const {id}=await params;if(!uuidPattern.test(id))return {title:"Film not found",robots:{index:false,follow:false}};
+ const movie=await movieById(id);if(!movie)return {title:"Film not found",robots:{index:false,follow:false}};
+ const title=movie.title+(movie.release_year?" ("+movie.release_year+")":"");
+ return publicMetadata(title,cleanDescription(movie.synopsis,"Discover "+title+" at Our Movie House."),"/movies/"+id,imageUrl(movie.poster_url));
+}
 export default async function MoviePage({
   params,
   searchParams,
@@ -31,7 +41,8 @@ export default async function MoviePage({
   const { id } = await params;
   const { rating, from } = await searchParams;
 
-  const movie = await getMovieById(id);
+  if(!uuidPattern.test(id))notFound();
+  const movie = await movieById(id);
 
   if (!movie) {
     notFound();
@@ -144,6 +155,7 @@ export default async function MoviePage({
 
   return (
     <main className="movie-detail-page omh-film-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({"@context":"https://schema.org","@type":"Movie",name:movie.title,url:SITE_ORIGIN+"/movies/"+id,description:cleanDescription(movie.synopsis,"Discover "+movie.title+" at Our Movie House."),...(movie.release_year?{datePublished:String(movie.release_year)}:{}),...(movie.runtime_minutes>0?{duration:"PT"+movie.runtime_minutes+"M"}:{}),...(imageUrl(movie.poster_url)?{image:imageUrl(movie.poster_url)}:{}),genre:[movie.genre_1,movie.genre_2].filter(Boolean)})}}/>
       <div className="container">
         <Link href={from==="timeline"?"/timeline":"/#movies"} className="back-link">
           {from==="timeline"?"← Back to Cinema Timeline":"← Back to the movie collection"}
