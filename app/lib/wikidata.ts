@@ -25,13 +25,24 @@ export async function filmDetails(id:string){
  const images=[...values(item,"P3383"),...values(item,"P18")].filter((x):x is string=>typeof x==="string"&&x.length<250);
  return {id,title:item.labels.en.value,year:year(item),runtime:runtime(item),genres:names(genreIds),directors:names(directorIds),cast:names(castIds),credits:[...directorIds.map(qid=>({qid,role:"Director" as const})),...castIds.map(qid=>({qid,role:"Performer" as const}))].flatMap(c=>labels[c.qid]?.labels?.en?.value?[{...c,name:labels[c.qid].labels!.en.value}]:[]),images:[...new Set(images)].slice(0,3)};
 }
-type ImageInfo={url?:string;descriptionurl?:string;mime?:string;extmetadata?:Record<string,{value:string}>};
+type ImageInfo={url?:string;thumburl?:string;descriptionurl?:string;mime?:string;extmetadata?:Record<string,{value:string}>};
+const cleanText=(v:string|undefined)=>(v??"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/\s+/g," ").trim().slice(0,1000);
+const allowedLicenses:Record<string,string>={"CC0":"https://creativecommons.org/publicdomain/zero/1.0/","CC BY 3.0":"https://creativecommons.org/licenses/by/3.0/","CC BY 4.0":"https://creativecommons.org/licenses/by/4.0/","CC BY-SA 3.0":"https://creativecommons.org/licenses/by-sa/3.0/","CC BY-SA 4.0":"https://creativecommons.org/licenses/by-sa/4.0/"};
+function approvedImageUrl(raw:string|undefined){try{const u=new URL(raw??"");return u.protocol==="https:"&&u.hostname==="upload.wikimedia.org"&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&u.pathname.startsWith("/wikipedia/commons/")?u.href:null;}catch{return null;}}
 export async function commonsReview(filename:string){
- const data=await api<{query?:{pages?:{title:string;missing?:boolean;imageinfo?:ImageInfo[]}[]}}>("commons.wikimedia.org",{action:"query",titles:"File:"+filename,prop:"imageinfo",iiprop:"url|mime|extmetadata",iiextmetadatafilter:"LicenseShortName|LicenseUrl|Artist|Credit|Restrictions|AttributionRequired"});
- const page=data.query?.pages?.[0],info=page?.imageinfo?.[0];if(!page||page.missing||!info)return null;
- const m=info.extmetadata??{},license=m.LicenseShortName?.value??"Unknown",licenseUrl=m.LicenseUrl?.value??"",restricted=Boolean(m.Restrictions?.value?.trim());
- const candidate=/^(CC0|CC BY(?:-SA)? [234]\.[05])$/i.test(license)&&!restricted;
- return {filename:page.title,source:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replaceAll(" ","_")),license,licenseUrl,candidate,restricted};
+ const name=filename.replace(/^File:/i,"").trim();if(!name||name.length>250||/[|\x00-\x1f]/.test(name))throw Error("Invalid Commons filename");
+ const data=await api<{query?:{pages?:{title:string;missing?:boolean;imageinfo?:ImageInfo[]}[]}}>("commons.wikimedia.org",{action:"query",titles:"File:"+name,prop:"imageinfo",iiprop:"url|mime|extmetadata",iiurlwidth:"480",iiextmetadatalanguage:"en",iiextmetadatafilter:"LicenseShortName|LicenseUrl|Artist|Credit|Restrictions|AttributionRequired|Attribution|Permission"});
+ const page=data.query?.pages?.[0],info=page?.imageinfo?.[0];if(!page||page.missing||!info||!page.title.startsWith("File:"))return null;
+ const m=info.extmetadata??{},license=cleanText(m.LicenseShortName?.value)||"Unknown",licenseUrl=allowedLicenses[license]??"",restricted=Boolean(cleanText(m.Restrictions?.value));
+ const actualUrl=(m.LicenseUrl?.value??"").trim().replace(/^http:/,"https:").replace(/\/?$/,"/");
+ const url=approvedImageUrl(info.thumburl??info.url);const artist=cleanText(m.Artist?.value),credit=cleanText(m.Credit?.value),attribution=cleanText(m.Attribution?.value);
+ const candidate=Boolean(licenseUrl&&actualUrl===licenseUrl&&url&&["image/jpeg","image/png","image/webp"].includes(info.mime??"")&&!restricted);
+ return {filename:page.title,source:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replaceAll(" ","_")),license,licenseUrl,candidate,restricted,url,artist,credit,attribution};
+}
+export async function searchCommons(q:string){
+ const text=q.trim().slice(0,180);if(!text)return [];
+ const r=await api<{query?:{search?:{title:string}[]}}>("commons.wikimedia.org",{action:"query",list:"search",srsearch:text,srnamespace:"6",srlimit:"10"});
+ return (r.query?.search??[]).map(x=>x.title).filter(x=>x.startsWith("File:"));
 }
 
 function lifeDate(item:Item,property:string){
