@@ -5,5 +5,11 @@
             "development": false,
             "main": true
         }
-    }
+    },
+    "crons": [
+        {
+            "path": "/api/cron/monthly-email",
+            "schedule": "0 14 * * *"
+        }
+    ]
 }
