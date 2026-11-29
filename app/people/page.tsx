@@ -53,7 +53,7 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
       {!filtered.length?<p>No matching people found.</p>:<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(145px,1fr))",gap:18}}>
         {filtered.slice((current-1)*size,current*size).map(p=><Link key={p.id} href={"/people/"+p.id} className="movie-card">
           <div style={{aspectRatio:"3 / 4",overflow:"hidden",background:"var(--background)",display:"flex",alignItems:"center",justifyContent:"center"}}>
-            {p.photo_url?<img src={p.photo_url} alt={p.name} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:48,color:"var(--burgundy)"}}>{p.name.slice(0,1)}</span>}
+            {p.photo_url?<img className="omh-person-photo" data-person-id={p.id} src={p.photo_url} alt={p.name} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:48,color:"var(--burgundy)"}}>{p.name.slice(0,1)}</span>}
           </div><div className="movie-card-content"><h3>{p.name}</h3><p>{p.birth_year??""}{p.death_year?"–"+p.death_year:""}</p><p>{[...(roles.get(p.person_id)??[])].join(" · ")||"Film contributor"}</p><p>{films.get(p.person_id)?.size??0} films in collection</p></div>
         </Link>)}
       </div>}
