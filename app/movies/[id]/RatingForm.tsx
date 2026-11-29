@@ -3,14 +3,8 @@
 
 import { useState } from "react";
 
-const categories = [
-  { key: "story_score", label: "Story & Structure", weight: 25 },
-  { key: "performances_score", label: "Performances", weight: 25 },
-  { key: "direction_visuals_score", label: "Direction & Visuals", weight: 20 },
-  { key: "dialogue_writing_score", label: "Dialogue & Writing", weight: 15 },
-  { key: "themes_timelessness_score", label: "Themes & Timelessness", weight: 10 },
-  { key: "overall_impression_score", label: "Overall Impression", weight: 5 },
-] as const;
+import Link from "next/link";
+import { lenses as categories } from "../../education/rubric";
 
 type CategoryKey = (typeof categories)[number]["key"];
 
@@ -115,6 +109,8 @@ export default function RatingForm({
             Our Movie House weighted rating system.
           </p>
 
+          <p><Link href="/education" target="_blank" rel="noopener noreferrer">Learn how to rate movies (opens in a new tab)</Link></p>
+
           <form action={saveRating} className="rating-form">
             <input
               type="hidden"
@@ -131,6 +127,13 @@ export default function RatingForm({
                   <strong>{category.label}</strong>
                   <span> ({category.weight}%)</span>
                 </label>
+
+                <details style={{margin:"8px 0 12px"}}>
+                  <summary>What should I look for?</summary>
+                  <p>{category.watchFor}</p>
+                  <ul style={{paddingLeft:24}}>{category.questions.map(question => <li key={question}>{question}</li>)}</ul>
+                  <Link href={"/education#"+category.id} target="_blank" rel="noopener noreferrer">Study this lens (new tab)</Link>
+                </details>
 
                 <div className="rating-slider-row">
                   <input

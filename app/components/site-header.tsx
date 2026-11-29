@@ -18,13 +18,16 @@ export default async function SiteHeader() {
         <nav className="main-nav" aria-label="Main navigation">
           <Link href="/">Home</Link>
           <Link href="/#movies">Movies</Link>
-          <Link href="/people">People</Link>
+          <Link href="/people">People</Link><Link href="/awards">Awards</Link>
           <Link href="/#timeline">Timeline</Link>
           <Link href="/#community">Community</Link>
+          <Link href="/trivia">Trivia Battle</Link>
+          <Link href="/education">Film Education</Link>
           {user ? (
             <>
               <Link href="/watchlist">My Watchlist</Link>
               <Link href="/families">My Families</Link>
+              <Link href="/classrooms">My Classrooms</Link>
               <Link href="/friends">My Friends</Link>
               <Link href="/events">Events</Link>
               <Link href="/notifications" aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`} style={{display:"inline-flex",alignItems:"center",gap:5,whiteSpace:"nowrap"}}>

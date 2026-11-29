@@ -49,6 +49,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <label htmlFor="signinPassword">Password</label>
               <input id="signinPassword" name="password" type="password" autoComplete="current-password" required />
               <button className="button-primary account-submit" type="submit">Sign in</button>
+              <Link href="/forgot-password">Forgot your password?</Link>
             </form>
           </section>
         </div>

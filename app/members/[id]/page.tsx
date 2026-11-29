@@ -13,7 +13,7 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
   if(id===user.id) redirect("/profile");
   const [identity,details,friendship]=await Promise.all([
     supabase.from("profiles").select("id,display_name").eq("id",id).maybeSingle(),
-    supabase.rpc("get_shared_profile",{p_target:id}).maybeSingle(),
+    supabase.rpc("get_shared_profile",{p_target:id}).maybeSingle().overrideTypes<{ id: string; display_name: string; avatar_url: string | null; bio: string | null; profile_visibility: string }, { merge: false }>(),
     supabase.from("friendships").select("id").eq("user_low_id",[user.id,id].sort()[0]).eq("user_high_id",[user.id,id].sort()[1]).maybeSingle()
   ]);
   if(!identity.data) notFound();
@@ -40,6 +40,11 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
     profile?supabase.rpc("get_shared_mutual_friends",{p_target:id}):Promise.resolve({data:[],error:null}),
     friend?supabase.from("movies").select("id,title,release_year").order("title").limit(1000):Promise.resolve({data:[],error:null})
   ]);
+  const mutualFriends = Array.isArray(mutual.data) ? mutual.data.filter((row: unknown): row is { id: string; display_name: string } => {
+    if (!row || typeof row !== "object") return false;
+    const candidate = row as Record<string, unknown>;
+    return typeof candidate.id === "string" && typeof candidate.display_name === "string";
+  }) : [];
   const ranked=[...their.rows].sort((a,b)=>b.score-a.score||(a.movie?.title??"").localeCompare(b.movie?.title??""));
   const mineById=new Map(mine.rows.map(r=>[r.movie_id,r.score]));
   const common=ranked.filter(r=>mineById.has(r.movie_id));
@@ -83,7 +88,7 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
         <h2>Compare Your Movie Ratings</h2>
         {their.error||mine.error?<p>Comparison unavailable.</p>:!common.length?<p>You haven't both rated the same movie yet.</p>:<div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr><th style={{padding:10}}>Movie</th><th style={{padding:10}}>Your rating</th><th style={{padding:10}}>{name}'s rating</th></tr></thead><tbody>{common.map(r=><tr key={r.movie_id} style={{borderTop:"1px solid var(--border)"}}><td style={{padding:10}}><Link href={"/movies/"+r.movie_id}>{r.movie?.title??"Movie"}</Link></td><td style={{padding:10}}>{mineById.get(r.movie_id)?.toFixed(3)}</td><td style={{padding:10}}>{r.score.toFixed(3)}</td></tr>)}</tbody></table></div>}
       </section>
-      <section className="account-card"><h2>Mutual Friends</h2>{mutual.error?<p>Unable to load mutual friends.</p>:!mutual.data?.length?<p>No shared mutual friends to display.</p>:mutual.data.map((p:{id:string;display_name:string})=><p key={p.id}><Link href={"/members/"+p.id} style={{textDecoration:"underline"}}>{p.display_name}</Link></p>)}</section>
+      <section className="account-card"><h2>Mutual Friends</h2>{mutual.error?<p>Unable to load mutual friends.</p>:!mutualFriends.length?<p>No shared mutual friends to display.</p>:mutualFriends.map((p:{id:string;display_name:string})=><p key={p.id}><Link href={"/members/"+p.id} style={{textDecoration:"underline"}}>{p.display_name}</Link></p>)}</section>
     </>}
   </div></main>;
 }

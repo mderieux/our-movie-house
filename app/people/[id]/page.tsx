@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {loadAwards,awardOrganization} from "../../lib/awards";
 import { notFound } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 
@@ -38,6 +39,8 @@ export default async function PersonPage({params}:{params:Promise<{id:string}>})
       for(const r of data??[])if(r.score!=null&&Number.isFinite(Number(r.score)))ratings[r.movie_id]=Number(r.score);
     }
   }
+  const {awards,failed:awardError}=await loadAwards();
+  const personAwards=awards.filter(a=>films.has(a.movie_id)&&a.recipient?.split(",").some(n=>n.trim().toLowerCase()===person.name.trim().toLowerCase()));
   return <main className="movie-detail-page"><div className="container">
     <Link href="/people" className="back-link">← Back to People of Cinema</Link>
     <section className="movie-detail">
@@ -51,7 +54,7 @@ export default async function PersonPage({params}:{params:Promise<{id:string}>})
       </div>
     </section>
     <section className="detail-section">
-      <div className="eyebrow">Explore the collection</div><h2>Filmography</h2>
+      <h2>Awards &amp; Recognition</h2><p className="detail-muted">Recorded awards for this person in catalog films; not a complete career history.</p>{awardError?<p>Awards temporarily unavailable.</p>:personAwards.length===0?<p>No matching award records added yet.</p>:personAwards.map(a=><p key={a.id}><strong>{a.result==="Won"?"🏆 Won":a.result}</strong> · {awardOrganization(a.organization)} ({a.event_year}) · {a.category} — <Link href={"/movies/"+a.movie_id}>{films.get(a.movie_id)?.movie.title}</Link></p>)}</section><section className="detail-section"><div className="eyebrow">Explore the collection</div><h2>Filmography</h2>
       <p className="detail-muted">Films currently included in Our Movie House, not a complete career filmography.</p>
       {creditError?<p role="alert">Unable to load filmography. Please refresh.</p>:!collection.length?<p>No linked films yet.</p>:<>
         {ratingsError&&<p role="alert">Your ratings could not be fully loaded.</p>}

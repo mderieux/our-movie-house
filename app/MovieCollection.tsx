@@ -17,21 +17,27 @@ export type Movie = {
 
 type MovieCollectionProps = {
   movies: Movie[];
+  awardsByMovie?: Record<string,{organization:string;event_year:number;category:string;result:string}[]>;
   personalRatings: Record<string, number>;
   isSignedIn: boolean;
 };
 
 export default function MovieCollection({
   movies,
+  awardsByMovie,
   personalRatings,
   isSignedIn,
 }: MovieCollectionProps) {
+  const [awardFilter,setAwardFilter]=useState("all");
+  const [awardYear,setAwardYear]=useState("all");
+  const awardYears=[...new Set(Object.values(awardsByMovie??{}).flat().map(a=>a.event_year))].sort((a,b)=>a-b);
   const [search, setSearch] = useState("");
   const [genre, setGenre] = useState("all");
   const [decade, setDecade] = useState("all");
   const [ratingFilter, setRatingFilter] = useState("all");
   const [imdbFilter, setImdbFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("newest");
+  const defaultSort = isSignedIn ? "personal-high" : "imdb-high";
+  const [sortBy, setSortBy] = useState(defaultSort);
 
   const genres = useMemo(
     () =>
@@ -70,6 +76,9 @@ export default function MovieCollection({
     const query = search.toLowerCase().trim();
 
     const results = movies.filter((movie) => {
+      const awards=(awardsByMovie?.[movie.id]??[]).filter(a=>awardYear==="all"||a.event_year===Number(awardYear));
+      if(awardYear!=="all"&&!awards.length)return false;
+      if(awardFilter!=="all"&&!awards.some(a=>a.result==="Won"&&(awardFilter==="any"||(awardFilter==="picture"?a.organization==="AMPAS"&&/^(best (motion )?picture|outstanding (production|motion picture))$/i.test(a.category):a.organization===awardFilter))))return false;
       const personalRating = personalRatings[movie.id];
 
       const movieGenres = [
@@ -146,7 +155,11 @@ export default function MovieCollection({
         }
       }
 
-      if (imdbFilter !== "all") {
+      if (imdbFilter === "unrated") {
+        if (movie.imdb_rating != null) return false;
+      } else if (imdbFilter === "rated") {
+        if (movie.imdb_rating == null) return false;
+      } else if (imdbFilter !== "all") {
         if (
           movie.imdb_rating == null ||
           Number(movie.imdb_rating) < Number(imdbFilter)
@@ -173,22 +186,26 @@ export default function MovieCollection({
           ) || a.title.localeCompare(b.title);
 
         case "imdb-high":
-          return (
-            Number(b.imdb_rating ?? -1) -
-            Number(a.imdb_rating ?? -1)
-          );
-
+        case "imdb-low":
+        case "imdb-unrated":
         case "personal-high":
-          return (
-            (personalRatings[b.id] ?? -1) -
-            (personalRatings[a.id] ?? -1)
-          );
-
         case "personal-low":
-          return (
-            (personalRatings[a.id] ?? Infinity) -
-            (personalRatings[b.id] ?? Infinity)
-          ) || a.title.localeCompare(b.title);
+        case "personal-unrated": {
+          const personal = sortBy.startsWith("personal-") && isSignedIn;
+          const aScore = personal ? personalRatings[a.id] : a.imdb_rating;
+          const bScore = personal ? personalRatings[b.id] : b.imdb_rating;
+          const aRated = aScore != null && Number.isFinite(Number(aScore));
+          const bRated = bScore != null && Number.isFinite(Number(bScore));
+          const unratedFirst = sortBy.endsWith("-unrated");
+          if (aRated !== bRated) return (aRated ? -1 : 1) * (unratedFirst ? -1 : 1);
+          if (aRated && bRated) {
+            const difference = sortBy.endsWith("-low")
+              ? Number(aScore) - Number(bScore)
+              : Number(bScore) - Number(aScore);
+            if (difference) return difference;
+          }
+          return a.title.localeCompare(b.title) || (a.release_year ?? 0) - (b.release_year ?? 0) || a.id.localeCompare(b.id);
+        }
 
         default:
           return (
@@ -207,17 +224,19 @@ export default function MovieCollection({
     decade,
     ratingFilter,
     imdbFilter,
+    awardFilter,awardYear,awardsByMovie,
     sortBy,
     isSignedIn,
   ]);
 
   function resetFilters() {
+    setAwardFilter("all");setAwardYear("all");
     setSearch("");
     setGenre("all");
     setDecade("all");
     setRatingFilter("all");
     setImdbFilter("all");
-    setSortBy("newest");
+    setSortBy(defaultSort);
   }
 
   const fieldStyle = {
@@ -389,6 +408,8 @@ export default function MovieCollection({
               style={fieldStyle}
             >
               <option value="all">All IMDb Ratings</option>
+              <option value="rated">Has IMDb Rating</option>
+              <option value="unrated">No IMDb Rating</option>
 
               {[9, 8, 7, 6, 5].map((score) => (
                 <option key={score} value={score}>
@@ -398,6 +419,7 @@ export default function MovieCollection({
             </select>
           </div>
 
+          {awardsByMovie&&<><div><label htmlFor="award-filter" style={labelStyle}>RECORDED AWARDS</label><select id="award-filter" style={fieldStyle} value={awardFilter} onChange={e=>setAwardFilter(e.target.value)}><option value="all">All films</option><option value="any">Any award winner</option><option value="picture">Oscar Best Picture winners</option><option value="AMPAS">Oscar winners</option><option value="HFPA">Golden Globe winners</option><option value="BAFTA">BAFTA winners</option>{[...new Set(Object.values(awardsByMovie).flat().map(a=>a.organization))].filter(o=>!["AMPAS","HFPA","BAFTA"].includes(o)).sort().map(o=><option key={o} value={o}>{o} winners</option>)}</select></div><div><label htmlFor="award-year" style={labelStyle}>CEREMONY YEAR</label><select id="award-year" style={fieldStyle} value={awardYear} onChange={e=>setAwardYear(e.target.value)}><option value="all">All years</option>{awardYears.map(y=><option key={y} value={y}>{y}</option>)}</select></div></>}
           <div>
             <label
               htmlFor="movie-sort"
@@ -414,24 +436,24 @@ export default function MovieCollection({
               }
               style={fieldStyle}
             >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="title-az">Title A–Z</option>
-              <option value="title-za">Title Z–A</option>
-              <option value="imdb-high">
-                Highest IMDb Rating
-              </option>
-
               {isSignedIn && (
-                <>
-                  <option value="personal-high">
-                    My Highest Ratings
-                  </option>
-                  <option value="personal-low">
-                    My Lowest Ratings
-                  </option>
-                </>
+                <optgroup label="My Ratings">
+                  <option value="personal-high">Highest Personal Score First</option>
+                  <option value="personal-low">Lowest Personal Score First</option>
+                  <option value="personal-unrated">Unrated Movies First</option>
+                </optgroup>
               )}
+              <optgroup label="IMDb Ratings">
+                <option value="imdb-high">Highest IMDb Score First</option>
+                <option value="imdb-low">Lowest IMDb Score First</option>
+                <option value="imdb-unrated">No IMDb Score First</option>
+              </optgroup>
+              <optgroup label="Release Date and Title">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="title-az">Title A–Z</option>
+                <option value="title-za">Title Z–A</option>
+              </optgroup>
             </select>
           </div>
         </div>
