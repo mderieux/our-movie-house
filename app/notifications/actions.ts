@@ -15,3 +15,9 @@ export async function markNotificationsRead(form: FormData) {
   revalidatePath("/", "layout");
   redirect("/notifications");
 }
+
+export async function saveMonthlyEmailPreference(formData:FormData){
+ const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
+ const {error}=await supabase.from("member_email_preferences").upsert({user_id:user.id,monthly_ballot_email:formData.get("monthly_ballot_email")==="on",updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ revalidatePath("/notifications");redirect("/notifications?"+(error?"error=Unable%20to%20save%20email%20preferences":"message=Email%20preferences%20saved"));
+}
