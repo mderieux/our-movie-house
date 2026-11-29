@@ -1,18 +1,20 @@
 import Link from "next/link";
+import {changeFollow} from "../follow-actions";
 import {loadAwards,awardOrganization} from "../../lib/awards";
 import { notFound } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 
 type Film = {id:string;title:string;release_year:number|null;poster_url:string|null;genre_1:string|null;genre_2:string|null;imdb_rating:number|null};
 type Credit = {credit_type:string|null;role_importance:string|null;character_name:string|null};
-export default async function PersonPage({params}:{params:Promise<{id:string}>}) {
-  const {id}=await params;
+export default async function PersonPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{follow?:string}>}) {
+  const {id}=await params;const followStatus=(await searchParams).follow;
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const supabase=await createClient();
   const {data:person,error}=await supabase.from("people").select("id,person_id,name,birth_year,death_year,birth_date,death_date,biography,photo_url").eq("id",id).maybeSingle();
   if(error) throw new Error("Unable to load person");
   if(!person) notFound();
   const {data:{user}}=await supabase.auth.getUser();
+  const following=user?await supabase.from("omh_person_follows").select("person_id").eq("user_id",user.id).eq("person_id",id).maybeSingle():{data:null,error:null};
   const films=new Map<string,{movie:Film;credits:Credit[]}>();
   let creditError=false;
   for(let offset=0;;offset+=500){
@@ -50,6 +52,7 @@ export default async function PersonPage({params}:{params:Promise<{id:string}>})
         <p className="movie-detail-year">{person.birth_year??""}{person.death_year?"–"+person.death_year:""}</p>
         <p className="movie-detail-genres">{roles.join(" · ")}</p>
         {!creditError&&<p>{collection.length} films in the Our Movie House collection</p>}
+        {user&&!following.error&&<form action={changeFollow}><input type="hidden" name="person" value={id}/><input type="hidden" name="action" value={following.data?"unfollow":"follow"}/><button className="button-secondary" type="submit">{following.data?"Unfollow":"Follow person"}</button></form>}{!user&&<Link href="/login" className="button-secondary">Sign in to follow</Link>}{following.error||followStatus==="error"?<p role="alert">Following unavailable.</p>:followStatus==="saved"?<p role="status">Follow list updated.</p>:null}
         <nav className="omh-detail-nav" aria-label="Person sections"><a href="#biography">Biography</a><a href="#filmography">Filmography</a><a href="#recognition">Awards</a></nav>
       </div>
     </section>
