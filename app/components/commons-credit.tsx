@@ -5,5 +5,5 @@ export function validCommonsCredit(value:unknown,url:string|null|undefined):valu
 }
 export default function CommonsCredit({credit,url}:{credit:unknown;url:string|null|undefined}){
  if(!validCommonsCredit(credit,url))return null;
- return <p className="omh-image-credit">Image: <a href={credit.source}>{credit.filename.replace(/^File:/,"")}</a> · {credit.author} · <a href={credit.license_url}>{credit.license}</a> · Display resized to fit.{credit.notes?" "+credit.notes:""}</p>;
+ return <p className="omh-image-credit">Image: <a href={credit.source}>{credit.filename.replace(/^File:/,"")}</a> · {credit.author} · <a href={credit.license_url}>{credit.license}</a> · Display may be resized or cropped to fit.{credit.notes?" "+credit.notes:""}</p>;
 }
