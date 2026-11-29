@@ -33,10 +33,10 @@ export async function commonsReview(filename:string){
  const name=filename.replace(/^File:/i,"").trim();if(!name||name.length>250||/[|\x00-\x1f]/.test(name))throw Error("Invalid Commons filename");
  const data=await api<{query?:{pages?:{title:string;missing?:boolean;imageinfo?:ImageInfo[]}[]}}>("commons.wikimedia.org",{action:"query",titles:"File:"+name,prop:"imageinfo",iiprop:"url|mime|extmetadata",iiurlwidth:"480",iiextmetadatalanguage:"en",iiextmetadatafilter:"LicenseShortName|LicenseUrl|Artist|Credit|Restrictions|AttributionRequired|Attribution|Permission"});
  const page=data.query?.pages?.[0],info=page?.imageinfo?.[0];if(!page||page.missing||!info||!page.title.startsWith("File:"))return null;
- const m=info.extmetadata??{},reportedLicense=cleanText(m.LicenseShortName?.value)||"Unknown",license=reportedLicense==="CC0 1.0"?"CC0":reportedLicense,licenseUrl=allowedLicenses[license]??"",restricted=Boolean(cleanText(m.Restrictions?.value));
+ const m=info.extmetadata??{},reportedLicense=cleanText(m.LicenseShortName?.value)||"Unknown",license=reportedLicense==="CC0 1.0"?"CC0":/^(public domain|PDM|public domain mark)$/i.test(reportedLicense)?"Public domain":reportedLicense,licenseUrl=license==="Public domain"?"https://creativecommons.org/publicdomain/mark/1.0/":allowedLicenses[license]??"",restricted=Boolean(cleanText(m.Restrictions?.value));
  const actualUrl=(m.LicenseUrl?.value??"").trim().replace(/^http:/,"https:").replace(/\/?$/,"/");
  const url=approvedImageUrl(info.thumburl??info.url);const artist=cleanText(m.Artist?.value),credit=cleanText(m.Credit?.value),attribution=cleanText(m.Attribution?.value);
- const candidate=Boolean(licenseUrl&&actualUrl===licenseUrl&&url&&["image/jpeg","image/png","image/webp"].includes(info.mime??"")&&!restricted);
+ const candidate=Boolean(licenseUrl&&(actualUrl===licenseUrl||(license==="Public domain"&&(!m.LicenseUrl?.value||actualUrl===licenseUrl)))&&url&&["image/jpeg","image/png","image/webp"].includes(info.mime??"")&&!restricted);
  return {filename:page.title,source:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replaceAll(" ","_")),license,licenseUrl,candidate,restricted,url,artist,credit,attribution};
 }
 export async function searchCommons(q:string){
