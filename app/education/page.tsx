@@ -1,3 +1,5 @@
+import {publicMetadata} from "../lib/seo";
+export const metadata=publicMetadata("Film Education","Learn to evaluate movies using the Our Movie House six-category rating rubric.","/education");
 import Link from "next/link";
 import { supabase } from "../lib/supabase";
 import { lenses, studySections } from "./rubric";
