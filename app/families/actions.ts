@@ -73,7 +73,8 @@ export async function createFamilyInvitation(formData: FormData) {
   const groupId = String(formData.get("groupId") ?? "");
   const invitedEmail = String(formData.get("email") ?? "").trim().toLowerCase();
 
-  if (!UUID_PATTERN.test(groupId) || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(invitedEmail)) {
+  if (!UUID_PATTERN.test(groupId)) redirect("/families?error=Invalid%20group.");
+  if (invitedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invitedEmail)) {
     redirect(`/families/${groupId}?error=Enter%20a%20valid%20email%20address.`);
   }
 
