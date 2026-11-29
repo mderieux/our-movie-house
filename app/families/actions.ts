@@ -194,3 +194,39 @@ export async function removeFromFamilyWatchlist(formData: FormData) {
   revalidatePath(`/families/${groupId}`);
   revalidatePath(`/movies/${movieId}`);
 }
+
+export async function sendDirectFamilyInvitation(form:FormData){
+ const groupId=String(form.get("groupId")??""),email=String(form.get("email")??"").trim().toLowerCase();
+ if(!UUID_PATTERN.test(groupId))redirect("/families?error=Invalid%20group.");
+ const back="/families/"+groupId;
+ if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))redirect(back+"?error=Enter%20a%20valid%20email%20address.");
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login");
+ const {error}=await s.rpc("omh_send_family_invite",{g:groupId,email});
+ if(error)redirect(back+"?error="+encodeURIComponent(error.message));
+ revalidatePath("/","layout");redirect(back+"?message="+encodeURIComponent("Invitation sent to their Our Movie House notifications."));
+}
+export async function respondDirectFamilyInvitation(form:FormData){
+ const id=String(form.get("invite")??""),response=String(form.get("response")??"");
+ const back=form.get("from")==="notifications"?"/notifications":"/families";
+ if(!UUID_PATTERN.test(id)||!["accept","decline"].includes(response))redirect(back+"?error=Invalid%20invitation.");
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login");
+ const {data,error}=await s.rpc("omh_respond_family_invite",{invite:id,response});
+ if(error||typeof data!=="string"||!UUID_PATTERN.test(data))redirect(back+"?error=Invitation%20unavailable%20or%20expired.");
+ revalidatePath("/","layout");
+ redirect(response==="accept"?"/families/"+data+"?message=You%20joined%20the%20family%20group.":back+"?message=Invitation%20declined.");
+}
+export async function changeFamilyMemberRole(form:FormData){
+ const g=String(form.get("groupId")??""),f=String(form.get("memberId")??""),operation=String(form.get("role")??"");
+ if(!UUID_PATTERN.test(g)||!UUID_PATTERN.test(f)||!["admin","member"].includes(operation)||form.get("confirm")!=="yes")redirect("/families?error=Invalid%20role%20change.");
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login");
+ const {error}=await s.rpc("omh_manage_family_member",{g,f,operation});
+ revalidatePath("/families/"+g);redirect("/families/"+g+(error?"?error=Only%20the%20owner%20can%20change%20member%20roles.":"?message=Member%20role%20updated."));
+}
+export async function deleteFamilyGroup(form:FormData){
+ const g=String(form.get("groupId")??""),confirmation=String(form.get("confirmation")??"");
+ if(!UUID_PATTERN.test(g)||form.get("confirm")!=="yes")redirect("/families?error=Invalid%20deletion%20request.");
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login");
+ const {error}=await s.rpc("omh_delete_family_group",{g,confirmation});
+ if(error)redirect("/families/"+g+"?error="+encodeURIComponent("Group deletion rejected. Check your ownership and exact group name."));
+ revalidatePath("/","layout");redirect("/families?message=Family%20group%20deleted.%20Personal%20ratings%20preserved.");
+}
