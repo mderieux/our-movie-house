@@ -312,6 +312,8 @@ export default async function MoviePage({
 
             {user && <div className="movie-watchlist-control"><Link href={"/events?movie=" + movie.id} className="button-secondary">Plan a Movie Night</Link></div>}
 
+            {user && <div className="omh-link-grid"><Link href={"/my-movie-house/library?movie="+movie.id+"#diary"}>Log a viewing →</Link><Link href={"/my-movie-house/library?movie="+movie.id+"#ownership"}>Record ownership →</Link><Link href={"/my-movie-house/library?movie="+movie.id+"#lists"}>Add to a custom list →</Link></div>}
+
             {/* Personal watchlist */}
 
             <div className="movie-watchlist-control">
