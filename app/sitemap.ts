@@ -3,7 +3,7 @@ import {supabase} from "./lib/supabase";
 import {SITE_ORIGIN} from "./lib/seo";
 export const dynamic="force-dynamic";
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
- const paths=["/","/timeline","/rankings","/rankings/people","/people","/awards","/education","/about","/community","/polls","/movie-of-the-month","/collections","/compare","/random"];
+ const paths=["/","/timeline","/rankings","/rankings/people","/people","/awards","/education","/about","/image-credits","/community","/polls","/movie-of-the-month","/collections","/compare","/random"];
  const entries:MetadataRoute.Sitemap=paths.map(path=>({url:SITE_ORIGIN+path}));
  for(const table of ["movies","people","omh_editorial_collections"] as const){
   for(let offset=0;;offset+=500){
