@@ -9,8 +9,8 @@ export async function approveImage(f:FormData){
  if(!["movie","person"].includes(kind)||!uuidPattern.test(id)||f.get("confirm")!=="yes"||!author||author.length>1000||notes.length>1000)redirect("/admin/wikidata/images?error=1");
  const back="/admin/wikidata/images?"+new URLSearchParams({kind,id,file:filename});
  let image:Awaited<ReturnType<typeof commonsReview>>;try{image=await commonsReview(filename);}catch{redirect(back+"&error=1");}
- if(!image?.candidate||!image.url||image.url!==String(f.get("reviewed_url")??"")||image.license!==String(f.get("reviewed_license")??""))redirect(back+"&error=1");
- const {error}=await supabase.rpc("omh_admin_approve_commons_image",{p_kind:kind,p_target:id,p_url:image.url,p_source:image.source,p_filename:image.filename,p_license:image.license,p_license_url:image.licenseUrl,p_author:author,p_notes:notes});
+ if((image?.license==="Public domain"&&!notes)||!image?.candidate||!image.url||image.url!==String(f.get("reviewed_url")??"")||image.license!==String(f.get("reviewed_license")??""))redirect(back+"&error=1");
+ const {error}=await supabase.rpc("omh_admin_approve_commons_image_v2",{p_kind:kind,p_target:id,p_url:image.url,p_source:image.source,p_filename:image.filename,p_license:image.license,p_license_url:image.licenseUrl,p_author:author,p_notes:notes,p_replace:f.get("replace")==="yes"});
  revalidatePath("/","layout");redirect(back+(error?"&error=1":"&saved=1"));
 }
 export async function removeImage(f:FormData){
