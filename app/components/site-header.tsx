@@ -6,6 +6,7 @@ export default async function SiteHeader() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { count: unreadCount } = user ? await supabase.from("member_notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null) : { count: 0 };
+  const {data:adminMembership}=user?await supabase.from("omh_catalog_admins").select("user_id").eq("user_id",user.id).maybeSingle():{data:null};
   return (
     <header className="site-header omh-header">
       <div className="omh-header-top">
@@ -14,6 +15,7 @@ export default async function SiteHeader() {
           {user ? <>
             <Link href="/my-movie-house" className="omh-member-link">My Movie House</Link>
             <Link href="/notifications" aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}>Notifications{Boolean(unreadCount) && <span className="omh-notice">{unreadCount}</span>}</Link>
+            {adminMembership&&<Link href="/admin">Admin</Link>}
             <Link href="/profile">Account</Link>
             <form action={signOut} className="header-signout-form"><button type="submit" className="header-signout-button">Sign Out</button></form>
           </> : <Link href="/login" className="omh-member-link">Sign In / Join</Link>}
