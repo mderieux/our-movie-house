@@ -51,7 +51,7 @@ export default async function TriviaPage(){
   return <main className="account-page"><div className="account-shell">
     <Link href="/" className="back-link">← Back to Our Movie House</Link>
     <div className="eyebrow">Game night at Our Movie House</div>
-    <h1>Trivia Battle</h1>
+    <h1>Trivia Battle</h1><p><Link href="/trivia/awards">Play Awards Trivia</Link></p>
     <p className="account-intro">Gather your family and friends, choose your teams, and see who knows the most about the movies.</p>
     {failed?<p role="alert" className="account-alert account-error">The trivia collection could not be loaded. Please refresh.</p>:<TriviaGame movies={movies} credits={credits} ratedIds={ratingError?[]:ratedIds} isSignedIn={Boolean(user)} ratingError={ratingError} familyPools={familyPools} storageKey={user?.id??"guest"}/>}
   </div></main>;
