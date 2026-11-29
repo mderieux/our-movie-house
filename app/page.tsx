@@ -101,7 +101,7 @@ export default async function Home() {
         </section>
         <section className="section omh-rankings"><div className="container"><div className="omh-section-heading"><div><div className="eyebrow">Rated by our community</div><h2>Community Top 10</h2></div><Link href="/rankings" className="button-secondary">Global Top 100 →</Link></div><p className="omh-section-note">Rankings include films with at least three member ratings. More films will qualify as the community grows.</p>{rankingFailed?<p role="alert">Community rankings are temporarily unavailable.</p>:<RankedFilms films={ranked} ranked/>}</div></section>
         <section className="section"><div className="container"><div className="eyebrow">New to the collection</div><h2>Recently Added Movies</h2>{rankingFailed?<p role="alert">Recent additions temporarily unavailable.</p>:recent.length?<RankedFilms films={recent}/>:<p className="omh-section-note">Newly cataloged films will appear here as they are added.</p>}</div></section>
-        <section className="omh-discovery"><div className="container"><h2>Explore cinema</h2><div className="omh-link-grid">{[["Movies & genres","/#movies"],["Cinema people","/people"],["Film history","/#timeline"],["Awards & recognition","/awards"],["Trivia Battle","/trivia"],["Film education","/education"]].map(([label,href])=><Link key={label} href={href}>{label} →</Link>)}</div></div></section>
+        <section className="omh-discovery"><div className="container"><h2>Explore cinema</h2><div className="omh-link-grid">{[["Movies & genres","/#movies"],["Seasonal collections","/collections"],["Compare movies","/compare"],["Pick my movie","/random"],["Cinema people","/people"],["Film history","/timeline"],["Awards & recognition","/awards"],["Trivia Battle","/trivia"],["Film education","/education"]].map(([label,href])=><Link key={label} href={href}>{label} →</Link>)}</div></div></section>
         <section className="section" id="movies">
           <div className="container">
             <div className="section-heading">
@@ -215,10 +215,10 @@ export default async function Home() {
           </p>
 
           <a
-            href="#movies"
-            className="button-primary"
+            href="/timeline"
+            className="omh-outline-button"
           >
-            Explore the Collection
+            Explore the Cinema Timeline
           </a>
         </section>
 

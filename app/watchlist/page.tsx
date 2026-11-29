@@ -45,6 +45,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
           Keep track of the movies you want to watch. Only you can see and manage this list.
         </p>
 
+        <p><Link href="/random?source=watchlist" className="button-secondary">Pick a movie from your watchlist →</Link></p>
         {params.error && (
           <p className="account-alert account-error" role="alert">{params.error}</p>
         )}

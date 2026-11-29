@@ -26,11 +26,11 @@ export default async function SiteHeader() {
       <nav className="omh-main-nav" aria-label="Main navigation">
         <Link href="/">Home</Link>
         <Link href="/#movies">Movies</Link>
-        <Link href="/rankings">Rankings</Link>
+        <Link href="/rankings">Rankings</Link><details><summary>Discover</summary><div><Link href="/collections">Seasonal Collections</Link><Link href="/compare">Compare Movies</Link><Link href="/random">Pick My Movie</Link><Link href="/rankings/people">Actor &amp; Director Rankings</Link>{user&&<Link href="/my-movie-house/following">People I Follow</Link>}</div></details>
         <Link href="/people">People</Link>
-        <details><summary>Film History</summary><div><Link href="/#timeline">Timeline</Link><Link href="/awards">Awards & Recognition</Link></div></details>
-        <details><summary>Community</summary><div><Link href="/community">Community Home</Link><Link href="/lists">Community Lists</Link><Link href="/movie-of-the-month">Movie of the Month</Link>{user && <><Link href="/clubs">Movie Clubs</Link><Link href="/friends">My Friends</Link><Link href="/families">My Families</Link><Link href="/events">Movie Nights</Link><Link href="/recommendations">Recommendations from Friends</Link></>}</div></details>
-        <details><summary>Activities</summary><div><Link href="/trivia">Trivia Battle</Link><Link href="/education">Film Education</Link>{user && <Link href="/classrooms">My Classrooms</Link>}</div></details>
+        <details><summary>Film History</summary><div><Link href="/timeline">Timeline</Link><Link href="/awards">Awards & Recognition</Link></div></details>
+        <details><summary>Community</summary><div><Link href="/community">Community Home</Link><Link href="/lists">Community Lists</Link><Link href="/movie-of-the-month">Movie of the Month</Link><Link href="/polls">Community Polls</Link>{user && <><Link href="/clubs">Movie Clubs</Link><Link href="/friends">My Friends</Link><Link href="/families">My Families</Link><Link href="/events">Movie Nights</Link><Link href="/recommendations">Recommendations from Friends</Link></>}</div></details>
+        <details><summary>Activities</summary><div><Link href="/trivia">Trivia Battle</Link><Link href="/education">Film Education</Link>{user && <><Link href="/classrooms">My Classrooms</Link><Link href="/my-movie-house/challenges">Viewing Challenges</Link></>}</div></details>
         {user && <Link href="/watchlist">Watchlist</Link>}
       </nav>
     </header>
