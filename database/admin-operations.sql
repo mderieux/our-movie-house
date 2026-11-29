@@ -50,7 +50,8 @@ alter table public.omh_site_settings enable row level security;
 revoke all on public.omh_site_settings from public,anon,authenticated;
 grant select on public.omh_site_settings to anon,authenticated;
 grant update(announcement,announcement_enabled) on public.omh_site_settings to authenticated;
-create policy public_settings_read on public.omh_site_settings for select to anon,authenticated using(true);
+create policy public_settings_read on public.omh_site_settings for select to anon,authenticated using(announcement_enabled);
+create policy admin_settings_read on public.omh_site_settings for select to authenticated using(exists(select 1 from public.omh_catalog_admins where user_id=(select auth.uid())));
 create policy admin_settings_update on public.omh_site_settings for update to authenticated
  using(exists(select 1 from public.omh_catalog_admins where user_id=(select auth.uid())))
  with check(exists(select 1 from public.omh_catalog_admins where user_id=(select auth.uid())));
