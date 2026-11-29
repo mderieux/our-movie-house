@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import {loadAwards,awardOrganization} from "../../lib/awards";
 import { notFound } from "next/navigation";
 import {
   getMovieById,
@@ -135,6 +136,8 @@ export default async function MoviePage({
     return { ...group, error: false, total: ids.length, scores };
   }));
 
+  const {awards,failed:awardsFailed}=await loadAwards(movie.id);
+  const awardGroups=[...new Set(awards.map(a=>a.organization+"|"+a.event_year))];
   const genres = [movie.genre_1, movie.genre_2]
     .filter(Boolean)
     .join(" / ");
@@ -199,6 +202,7 @@ export default async function MoviePage({
               </p>
             )}
 
+            {awards.length>0&&<p><a href="#awards" style={{color:"var(--burgundy)",fontWeight:700}}>🏆 {awards.filter(a=>a.result==="Won").length} recorded wins · {awards.filter(a=>a.result==="Nominated").length} other nominations</a></p>}
             {/* IMDb and community ratings */}
 
             <div className="movie-detail-rating">
@@ -518,6 +522,7 @@ export default async function MoviePage({
           </div>
         </section>
 
+        <section className="detail-section" id="awards"><h2>Awards &amp; Recognition</h2><p className="detail-muted">Recorded awards in our collection; historical coverage is still being expanded.</p>{awardsFailed?<p>Awards temporarily unavailable.</p>:!awards.length?<p>No award records added yet.</p>:awardGroups.map(key=>{const rows=awards.filter(a=>a.organization+"|"+a.event_year===key);return <details key={key} style={{padding:"12px 0",borderBottom:"1px solid var(--border)"}}><summary style={{cursor:"pointer",fontWeight:700}}>{awardOrganization(rows[0].organization)} — {rows[0].event_year} · {rows.filter(a=>a.result==="Won").length} wins · {rows.filter(a=>a.result==="Nominated").length} other nominations</summary>{rows.map(a=><p key={a.id} style={{margin:"8px 0"}}><strong>{a.result==="Won"?"🏆 Won":a.result}</strong> — {a.category}{a.recipient?" · "+a.recipient:""}</p>)}</details>})}</section>
         {/* Cast and crew */}
 
         <section className="detail-section cast-section">
