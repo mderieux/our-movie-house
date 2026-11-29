@@ -55,8 +55,8 @@ export default async function PersonPage({params,searchParams}:{params:Promise<{
   return <main className="movie-detail-page omh-person-page"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({"@context":"https://schema.org","@type":"Person",name:person.name,url:SITE_ORIGIN+"/people/"+id,...(imageUrl(person.photo_url)?{image:imageUrl(person.photo_url)}:{})})}}/><div className="container">
     <Link href="/people" className="back-link">← Back to People of Cinema</Link>
     <section className="movie-detail omh-detail-hero">
-      <div className="movie-detail-poster">{person.photo_url?<img src={person.photo_url} alt={person.name}/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{person.name}</strong></div>}</div>
-      <div className="movie-detail-info"><CommonsCredit credit={person.commons_image_credit} url={person.photo_url}/>
+      <div className="movie-detail-poster">{person.photo_url?<img className="omh-person-photo" data-person-id={person.id} src={person.photo_url} alt={person.name}/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{person.name}</strong></div>}</div>
+      <div className="movie-detail-info"><CommonsCredit credit={person.commons_image_credit} url={person.photo_url} displayGrayscale={person.id!=="5aa26970-1148-456e-a171-b22e392f402c"}/>
         <div className="eyebrow">Behind the Magic</div><h1>{person.name}</h1>
         <p className="movie-detail-year">{person.birth_year??""}{person.death_year?"–"+person.death_year:""}</p>
         <p className="movie-detail-genres">{roles.join(" · ")}</p>{person.wikidata_id&&<p className="detail-muted">Selected metadata: <a href={"https://www.wikidata.org/wiki/"+person.wikidata_id} target="_blank" rel="noopener noreferrer">Wikidata ({person.wikidata_id}) ↗</a></p>}
