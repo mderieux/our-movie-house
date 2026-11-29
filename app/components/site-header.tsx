@@ -6,14 +6,18 @@ export default async function SiteHeader() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const { count: unreadCount } = user ? await supabase.from("member_notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null) : { count: 0 };
+  const {data:adminMembership}=user?await supabase.from("omh_catalog_admins").select("user_id").eq("user_id",user.id).maybeSingle():{data:null};
+  const {data:settings}=await supabase.from("omh_site_settings").select("announcement,announcement_enabled").eq("singleton",true).maybeSingle();
   return (
     <header className="site-header omh-header">
+      {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
       <div className="omh-header-top">
         <Link href="/" className="logo omh-wordmark">OUR <span>MOVIE</span> HOUSE<small>THE ART OF CINEMA</small></Link>
         <div className="omh-account-nav">
           {user ? <>
             <Link href="/my-movie-house" className="omh-member-link">My Movie House</Link>
             <Link href="/notifications" aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}>Notifications{Boolean(unreadCount) && <span className="omh-notice">{unreadCount}</span>}</Link>
+            {adminMembership&&<Link href="/admin">Admin</Link>}
             <Link href="/profile">Account</Link>
             <form action={signOut} className="header-signout-form"><button type="submit" className="header-signout-button">Sign Out</button></form>
           </> : <Link href="/login" className="omh-member-link">Sign In / Join</Link>}
@@ -25,7 +29,7 @@ export default async function SiteHeader() {
         <Link href="/rankings">Rankings</Link>
         <Link href="/people">People</Link>
         <details><summary>Film History</summary><div><Link href="/#timeline">Timeline</Link><Link href="/awards">Awards & Recognition</Link></div></details>
-        <details><summary>Community</summary><div><Link href="/community">Community Home</Link>{user && <><Link href="/friends">My Friends</Link><Link href="/families">My Families</Link><Link href="/events">Movie Nights</Link><Link href="/recommendations">Recommendations from Friends</Link></>}</div></details>
+        <details><summary>Community</summary><div><Link href="/community">Community Home</Link><Link href="/lists">Community Lists</Link><Link href="/movie-of-the-month">Movie of the Month</Link>{user && <><Link href="/clubs">Movie Clubs</Link><Link href="/friends">My Friends</Link><Link href="/families">My Families</Link><Link href="/events">Movie Nights</Link><Link href="/recommendations">Recommendations from Friends</Link></>}</div></details>
         <details><summary>Activities</summary><div><Link href="/trivia">Trivia Battle</Link><Link href="/education">Film Education</Link>{user && <Link href="/classrooms">My Classrooms</Link>}</div></details>
         {user && <Link href="/watchlist">Watchlist</Link>}
       </nav>

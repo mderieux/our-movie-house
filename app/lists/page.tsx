@@ -1,0 +1,7 @@
+import Link from "next/link";
+import {createClient} from "../lib/supabase/server";
+export default async function PublicLists({searchParams}:{searchParams:Promise<{page?:string}>}){
+ const s=await createClient();const p=await searchParams;const page=Math.max(1,Math.min(10000,Math.floor(Number(p.page)||1)));const size=30;
+ const {data,error,count}=await s.from("omh_movie_lists").select("id,name,description",{count:"exact"}).eq("visibility","public").order("created_at",{ascending:false}).order("id").range((page-1)*size,page*size-1);
+ return <main className="section"><div className="container"><Link href="/community" className="back-link">← Community</Link><h1 className="omh-page-title">Community Movie Lists</h1><p>Explore collections explicitly published by members. Personal diaries, ownership and private lists are not shared.</p><Link className="button-secondary" href="/my-movie-house/library#lists">Manage my lists</Link>{error?<p role="alert">Public lists unavailable.</p>:<><p>{count??0} published lists</p><div className="omh-community-grid">{(data??[]).map(l=><article className="account-card" key={l.id}><h2>{l.name}</h2><p>{l.description}</p><Link href={"/lists/"+l.id}>Explore list →</Link></article>)}</div><nav className="omh-admin-actions">{page>1&&<Link href={"/lists?page="+(page-1)}>Previous</Link>}{(count??0)>page*size&&<Link href={"/lists?page="+(page+1)}>Next</Link>}</nav></>}</div></main>;
+}

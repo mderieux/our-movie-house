@@ -2,6 +2,9 @@ import Link from "next/link";
 import {createClient} from "../lib/supabase/server";
 
 const areas=[
+ {title:"Community Movie Lists",description:"Discover film collections shared by members.",href:"/lists",public:true},
+ {title:"Movie of the Month",description:"Nominate, vote for and discover the community’s selected film.",href:"/movie-of-the-month",public:true},
+ {title:"Movie Clubs",description:"Join a cinema club and discuss films with other members.",href:"/clubs"},
  {title:"Friends",description:"Find members, build friendships and compare movie tastes.",href:"/friends"},
  {title:"Family Groups",description:"Share watchlists and discover your family's movie ratings.",href:"/families"},
  {title:"Movie Nights",description:"Plan screenings, invite friends and manage your RSVPs.",href:"/events"},

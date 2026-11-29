@@ -1,0 +1,7 @@
+import Link from "next/link";
+import {requireCatalogAdmin} from "../access";
+import {setFeatured} from "./actions";
+export default async function Featured({searchParams}:{searchParams:Promise<{saved?:string;error?:string}>}){
+ const {supabase:s}=await requireCatalogAdmin();const p=await searchParams;const [films,current]=await Promise.all([s.from("movies").select("id,title,release_year").order("title").limit(1000),s.from("omh_featured_film").select("movie_id").eq("singleton",true).maybeSingle()]);
+ return <main className="section"><div className="container"><Link href="/admin" className="back-link">← Catalog Management</Link><h1 className="omh-page-title">Featured Film</h1><p className="account-intro">Pin a specific film to the public homepage or restore the automatic weekly rotation.</p>{p.saved&&<p role="status">Featured film saved.</p>}{p.error&&<p role="alert">Unable to save selection.</p>}{films.error||current.error||!current.data?<p role="alert">Featured film settings unavailable.</p>:<form action={setFeatured} className="account-form account-card"><label>Homepage film<select name="movie" defaultValue={current.data.movie_id??""}><option value="">Automatic weekly selection</option>{films.data?.map(m=><option key={m.id} value={m.id}>{m.title} ({m.release_year??"?"})</option>)}</select></label><button className="button-primary" type="submit">Save homepage selection</button></form>}</div></main>;
+}

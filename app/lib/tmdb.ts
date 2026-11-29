@@ -1,0 +1,14 @@
+import "server-only";
+export function tmdbLogo(){const raw=process.env.TMDB_APPROVED_LOGO_URL??"";try{const u=new URL(raw);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null;}catch{return null;}}
+export function tmdbReady(){return Boolean(process.env.TMDB_READ_ACCESS_TOKEN&&process.env.TMDB_LICENSE_CONFIRMED==="true"&&tmdbLogo());}
+async function get<T>(path:string,params:Record<string,string>){
+ if(!tmdbReady())throw Error("TMDB integration is not configured.");
+ const url=new URL("https://api.themoviedb.org/3/"+path);url.search=new URLSearchParams(params).toString();
+ const r=await fetch(url,{headers:{Authorization:"Bearer "+process.env.TMDB_READ_ACCESS_TOKEN,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(12000)});
+ if(!r.ok)throw Error("Movie provider request failed.");return await r.json() as T;
+}
+export type Hit={id:number;title:string;release_date?:string;poster_path?:string|null;adult?:boolean};
+export type Details=Hit&{runtime?:number;genres?:{name:string}[];imdb_id?:string|null;credits?:{cast?:{name:string;character:string}[];crew?:{name:string;job:string}[]}};
+export async function searchTmdb(title:string,year:string){const r=await get<{results:Hit[]}>("search/movie",{query:title,language:"en-US",include_adult:"false",...(year?{year}:{})});return (r.results??[]).filter(x=>!x.adult&&Number.isInteger(x.id)&&x.id>0).slice(0,20);}
+export async function movieTmdb(id:number){if(!Number.isSafeInteger(id)||id<1||id>2147483647)throw Error("Invalid movie ID");const d=await get<Details>("movie/"+id,{language:"en-US",append_to_response:"credits"});if(d.id!==id||d.adult)throw Error("Movie unavailable");return d;}
+export function posterUrl(path?:string|null){return path&&/^\/[A-Za-z0-9_.-]+$/.test(path)?"https://image.tmdb.org/t/p/w500"+path:null;}
