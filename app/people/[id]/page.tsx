@@ -41,20 +41,21 @@ export default async function PersonPage({params}:{params:Promise<{id:string}>})
   }
   const {awards,failed:awardError}=await loadAwards();
   const personAwards=awards.filter(a=>films.has(a.movie_id)&&a.recipient?.split(",").some(n=>n.trim().toLowerCase()===person.name.trim().toLowerCase()));
-  return <main className="movie-detail-page"><div className="container">
+  return <main className="movie-detail-page omh-person-page"><div className="container">
     <Link href="/people" className="back-link">← Back to People of Cinema</Link>
-    <section className="movie-detail">
+    <section className="movie-detail omh-detail-hero">
       <div className="movie-detail-poster">{person.photo_url?<img src={person.photo_url} alt={person.name}/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{person.name}</strong></div>}</div>
       <div className="movie-detail-info">
         <div className="eyebrow">Behind the Magic</div><h1>{person.name}</h1>
         <p className="movie-detail-year">{person.birth_year??""}{person.death_year?"–"+person.death_year:""}</p>
         <p className="movie-detail-genres">{roles.join(" · ")}</p>
         {!creditError&&<p>{collection.length} films in the Our Movie House collection</p>}
-        {person.biography&&<section className="detail-section"><h2>Biography</h2><p className="detail-prose" style={{whiteSpace:"pre-wrap"}}>{person.biography}</p></section>}
+        <nav className="omh-detail-nav" aria-label="Person sections"><a href="#biography">Biography</a><a href="#filmography">Filmography</a><a href="#recognition">Awards</a></nav>
       </div>
     </section>
-    <section className="detail-section">
-      <h2>Awards &amp; Recognition</h2><p className="detail-muted">Recorded awards for this person in catalog films; not a complete career history.</p>{awardError?<p>Awards temporarily unavailable.</p>:personAwards.length===0?<p>No matching award records added yet.</p>:personAwards.map(a=><p key={a.id}><strong>{a.result==="Won"?"🏆 Won":a.result}</strong> · {awardOrganization(a.organization)} ({a.event_year}) · {a.category} — <Link href={"/movies/"+a.movie_id}>{films.get(a.movie_id)?.movie.title}</Link></p>)}</section><section className="detail-section"><div className="eyebrow">Explore the collection</div><h2>Filmography</h2>
+    <section id="biography" className="detail-section omh-editorial"><h2>Biography</h2>{person.biography?<p className="detail-prose">{person.biography}</p>:<p className="detail-muted">Biography not yet added.</p>}</section>
+    <section id="recognition" className="detail-section omh-editorial">
+      <h2>Awards &amp; Recognition</h2><p className="detail-muted">Recorded awards for this person in catalog films; not a complete career history.</p>{awardError?<p>Awards temporarily unavailable.</p>:personAwards.length===0?<p>No matching award records added yet.</p>:personAwards.map(a=><p key={a.id}><strong>{a.result==="Won"?"🏆 Won":a.result}</strong> · {awardOrganization(a.organization)} ({a.event_year}) · {a.category} — <Link href={"/movies/"+a.movie_id}>{films.get(a.movie_id)?.movie.title}</Link></p>)}</section><section id="filmography" className="detail-section omh-editorial"><div className="eyebrow">Explore the collection</div><h2>Filmography</h2>
       <p className="detail-muted">Films currently included in Our Movie House, not a complete career filmography.</p>
       {creditError?<p role="alert">Unable to load filmography. Please refresh.</p>:!collection.length?<p>No linked films yet.</p>:<>
         {ratingsError&&<p role="alert">Your ratings could not be fully loaded.</p>}
