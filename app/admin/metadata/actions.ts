@@ -1,0 +1,14 @@
+"use server";
+import {redirect} from "next/navigation";
+import {revalidatePath} from "next/cache";
+import {requireCatalogAdmin} from "../access";
+import {movieTmdb,posterUrl} from "../../lib/tmdb";
+export async function importMetadata(form:FormData){
+ const {supabase}=await requireCatalogAdmin();const id=Number(form.get("id"));
+ if(form.get("confirm")!=="yes"||!Number.isSafeInteger(id)||id<1||id>2147483647)redirect("/admin/metadata?error=1");
+ let d:Awaited<ReturnType<typeof movieTmdb>>;try{d=await movieTmdb(id);}catch{redirect("/admin/metadata?error=1");}
+ const year=Number(d.release_date?.slice(0,4));if(!Number.isInteger(year)||!d.title?.trim())redirect("/admin/metadata?id="+id+"&error=1");
+ const {data,error}=await supabase.rpc("omh_admin_import_tmdb",{p_id:id,p_title:d.title,p_year:year,p_runtime:d.runtime&&d.runtime>0?d.runtime:null,p_genre1:d.genres?.[0]?.name??null,p_genre2:d.genres?.[1]?.name??null,p_poster:form.get("poster")==="yes"?posterUrl(d.poster_path):null});
+ if(error||typeof data!=="string")redirect("/admin/metadata?id="+id+"&error=1");
+ revalidatePath("/");revalidatePath("/admin");redirect("/admin/movies/"+data+"?saved=1");
+}
