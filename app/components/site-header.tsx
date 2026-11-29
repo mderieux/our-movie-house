@@ -29,7 +29,7 @@ export default async function SiteHeader() {
         <Link href="/rankings">Rankings</Link>
         <Link href="/people">People</Link>
         <details><summary>Film History</summary><div><Link href="/#timeline">Timeline</Link><Link href="/awards">Awards & Recognition</Link></div></details>
-        <details><summary>Community</summary><div><Link href="/community">Community Home</Link>{user && <><Link href="/clubs">Movie Clubs</Link><Link href="/friends">My Friends</Link><Link href="/families">My Families</Link><Link href="/events">Movie Nights</Link><Link href="/recommendations">Recommendations from Friends</Link></>}</div></details>
+        <details><summary>Community</summary><div><Link href="/community">Community Home</Link><Link href="/lists">Community Lists</Link><Link href="/movie-of-the-month">Movie of the Month</Link>{user && <><Link href="/clubs">Movie Clubs</Link><Link href="/friends">My Friends</Link><Link href="/families">My Families</Link><Link href="/events">Movie Nights</Link><Link href="/recommendations">Recommendations from Friends</Link></>}</div></details>
         <details><summary>Activities</summary><div><Link href="/trivia">Trivia Battle</Link><Link href="/education">Film Education</Link>{user && <Link href="/classrooms">My Classrooms</Link>}</div></details>
         {user && <Link href="/watchlist">Watchlist</Link>}
       </nav>
