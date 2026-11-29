@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {SITE_ORIGIN} from "./lib/seo";
 import SiteHeader from "./components/site-header";
 import "./globals.css";
@@ -24,6 +25,7 @@ export default function RootLayout({
         <a className="omh-skip-link" href="#omh-page-content">Skip to content</a>
         <SiteHeader />
         <div id="omh-page-content" tabIndex={-1}>{children}</div>
+        <footer className="omh-credit-footer"><Link href="/about">Data sources</Link> · <Link href="/image-credits">Image credits and licenses</Link></footer>
       </body>
     </html>
   );

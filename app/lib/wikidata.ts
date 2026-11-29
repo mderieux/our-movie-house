@@ -1,0 +1,69 @@
+import "server-only";
+const qidPattern=/^Q[1-9][0-9]{0,11}$/;
+export const validQid=(v:string)=>qidPattern.test(v);
+const agent="OurMovieHouse/1.0 (https://our-movie-house.vercel.app)";
+async function api<T>(host:"www.wikidata.org"|"commons.wikimedia.org",params:Record<string,string>):Promise<T>{
+ const u=new URL("https://"+host+"/w/api.php");u.search=new URLSearchParams({format:"json",formatversion:"2",maxlag:"5",...params}).toString();
+ const r=await fetch(u,{headers:{"User-Agent":agent,Accept:"application/json"},signal:AbortSignal.timeout(10000),cache:"no-store",redirect:"error"});
+ if(!r.ok)throw Error("Wikimedia request failed");const body=await r.json();if(body.error)throw Error("Wikimedia API unavailable");return body as T;
+}
+type Value={id?:string;time?:string;precision?:number;amount?:string;unit?:string;calendarmodel?:string}|string;
+type Claim={rank:string;mainsnak:{snaktype:string;datavalue?:{value:Value}}};
+type Item={id:string;missing?:boolean;labels?:Record<string,{value:string}>;claims?:Record<string,Claim[]>};
+export type SearchHit={id:string;label:string;description?:string};
+function values(item:Item,p:string):Value[]{const c=(item.claims?.[p]??[]).filter(x=>x.rank!=="deprecated"&&x.mainsnak.snaktype==="value"&&x.mainsnak.datavalue);const ranked=c.some(x=>x.rank==="preferred")?c.filter(x=>x.rank==="preferred"):c;return ranked.map(x=>x.mainsnak.datavalue!.value);}
+function ids(item:Item,p:string){return [...new Set(values(item,p).flatMap(v=>typeof v!=="string"&&v.id&&validQid(v.id)?[v.id]:[]))];}
+async function entities(qids:string[],props="labels|claims"){const filtered=[...new Set(qids)].filter(validQid).slice(0,50);if(!filtered.length)return {} as Record<string,Item>;const d=await api<{entities:Record<string,Item>}>("www.wikidata.org",{action:"wbgetentities",ids:filtered.join("|"),props,languages:"en",languagefallback:"1"});return d.entities??{};}
+export async function searchFilms(q:string):Promise<SearchHit[]>{if(validQid(q))return [{id:q,label:q,description:"Review exact item"}];const d=await api<{search:SearchHit[]}>("www.wikidata.org",{action:"wbsearchentities",search:q.slice(0,200),language:"en",uselang:"en",type:"item",limit:"20"});return (d.search??[]).filter(x=>validQid(x.id));}
+function year(item:Item){const years=values(item,"P577").flatMap(v=>{if(typeof v==="string"||!v.time||(v.precision??0)<9)return [];const m=/^\+(\d{4})-/.exec(v.time);const n=Number(m?.[1]);return Number.isInteger(n)&&n>=1880&&n<=new Date().getFullYear()+10?[n]:[];});return years.length?Math.min(...years):null;}
+function runtime(item:Item){const n=values(item,"P2047").flatMap(v=>{if(typeof v==="string"||!v.amount)return [];const a=Number(v.amount);const unit=v.unit?.split("/").pop();const minutes=unit==="Q7727"?a:unit==="Q11574"?a/60:unit==="Q25235"?a*60:NaN;return Number.isFinite(minutes)&&minutes>=1&&minutes<=10000?[Math.round(minutes)]:[];});return n.length&&n.every(x=>x===n[0])?n[0]:null;}
+async function filmType(item:Item){let current=ids(item,"P31");const seen=new Set<string>();for(let depth=0;depth<4&&current.length;depth++){if(current.includes("Q11424"))return true;current=current.filter(x=>!seen.has(x)).slice(0,40);current.forEach(x=>seen.add(x));const types=await entities(current,"claims");current=[...new Set(Object.values(types).flatMap(x=>ids(x,"P279")))];}return false;}
+export async function filmDetails(id:string){
+ if(!validQid(id))throw Error("Invalid item");const item=(await entities([id]))[id];if(!item||item.missing||!item.labels?.en?.value||!await filmType(item))throw Error("Not a confirmed film item");
+ const genreIds=ids(item,"P136").slice(0,12),directorIds=ids(item,"P57").slice(0,8),castIds=ids(item,"P161").slice(0,20);
+ const labels=await entities([...genreIds,...directorIds,...castIds],"labels");const names=(list:string[])=>list.flatMap(k=>labels[k]?.labels?.en?.value?[labels[k].labels!.en.value]:[]);
+ const images=[...values(item,"P3383"),...values(item,"P18")].filter((x):x is string=>typeof x==="string"&&x.length<250);
+ return {id,title:item.labels.en.value,year:year(item),runtime:runtime(item),genres:names(genreIds),directors:names(directorIds),cast:names(castIds),credits:[...directorIds.map(qid=>({qid,role:"Director" as const})),...castIds.map(qid=>({qid,role:"Performer" as const}))].flatMap(c=>labels[c.qid]?.labels?.en?.value?[{...c,name:labels[c.qid].labels!.en.value}]:[]),images:[...new Set(images)].slice(0,3)};
+}
+type ImageInfo={url?:string;thumburl?:string;descriptionurl?:string;mime?:string;extmetadata?:Record<string,{value:string}>};
+const cleanText=(v:string|undefined)=>(v??"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/\s+/g," ").trim().slice(0,1000);
+const allowedLicenses:Record<string,string>={"CC0":"https://creativecommons.org/publicdomain/zero/1.0/","CC BY 3.0":"https://creativecommons.org/licenses/by/3.0/","CC BY 4.0":"https://creativecommons.org/licenses/by/4.0/","CC BY-SA 3.0":"https://creativecommons.org/licenses/by-sa/3.0/","CC BY-SA 4.0":"https://creativecommons.org/licenses/by-sa/4.0/"};
+function approvedImageUrl(raw:string|undefined){try{const u=new URL(raw??"");return u.protocol==="https:"&&u.hostname==="upload.wikimedia.org"&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&u.pathname.startsWith("/wikipedia/commons/")?u.href:null;}catch{return null;}}
+export async function commonsReview(filename:string){
+ const name=filename.replace(/^File:/i,"").trim();if(!name||name.length>250||/[|\x00-\x1f]/.test(name))throw Error("Invalid Commons filename");
+ const data=await api<{query?:{pages?:{title:string;missing?:boolean;imageinfo?:ImageInfo[]}[]}}>("commons.wikimedia.org",{action:"query",titles:"File:"+name,prop:"imageinfo",iiprop:"url|mime|extmetadata",iiurlwidth:"480",iiextmetadatalanguage:"en",iiextmetadatafilter:"LicenseShortName|LicenseUrl|Artist|Credit|Restrictions|AttributionRequired|Attribution|Permission"});
+ const page=data.query?.pages?.[0],info=page?.imageinfo?.[0];if(!page||page.missing||!info||!page.title.startsWith("File:"))return null;
+ const m=info.extmetadata??{},license=cleanText(m.LicenseShortName?.value)||"Unknown",licenseUrl=allowedLicenses[license]??"",restricted=Boolean(cleanText(m.Restrictions?.value));
+ const actualUrl=(m.LicenseUrl?.value??"").trim().replace(/^http:/,"https:").replace(/\/?$/,"/");
+ const url=approvedImageUrl(info.thumburl??info.url);const artist=cleanText(m.Artist?.value),credit=cleanText(m.Credit?.value),attribution=cleanText(m.Attribution?.value);
+ const candidate=Boolean(licenseUrl&&actualUrl===licenseUrl&&url&&["image/jpeg","image/png","image/webp"].includes(info.mime??"")&&!restricted);
+ return {filename:page.title,source:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replaceAll(" ","_")),license,licenseUrl,candidate,restricted,url,artist,credit,attribution};
+}
+export async function searchCommons(q:string){
+ const text=q.trim().slice(0,180);if(!text)return [];
+ const r=await api<{query?:{search?:{title:string}[]}}>("commons.wikimedia.org",{action:"query",list:"search",srsearch:text,srnamespace:"6",srlimit:"10"});
+ return (r.query?.search??[]).map(x=>x.title).filter(x=>x.startsWith("File:"));
+}
+
+function lifeDate(item:Item,property:string){
+ const dates=values(item,property).flatMap(v=>{
+  if(typeof v==="string"||!v.time||(v.precision??0)<9)return [];
+  const match=/^\+(\d{4})-(\d{2})-(\d{2})T/.exec(v.time);if(!match)return [];
+  const year=Number(match[1]);if(year<1000||year>new Date().getFullYear())return [];
+  const date=match.slice(1).join("-");
+  const valid=(v.precision??0)>=11&&v.calendarmodel?.endsWith("/Q1985727")&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
+  return [{year,date:valid?date:null}];
+ });
+ if(!dates.length||dates.some(x=>x.year!==dates[0].year))return {year:null,date:null};
+ const exact=[...new Set(dates.flatMap(x=>x.date?[x.date]:[]))];
+ return {year:dates[0].year,date:exact.length===1?exact[0]:null};
+}
+export async function personDetails(id:string){
+ if(!validQid(id))throw Error("Invalid item");const item=(await entities([id]))[id];
+ if(!item||item.missing||!item.labels?.en?.value||!ids(item,"P31").includes("Q5"))throw Error("Not a confirmed human");
+ const occupations=ids(item,"P106").slice(0,20);const labels=await entities(occupations,"labels");
+ const birth=lifeDate(item,"P569"),death=lifeDate(item,"P570");
+ if(birth.year!==null&&death.year!==null&&death.year<birth.year)throw Error("Conflicting life dates");
+ if(birth.date&&death.date&&death.date<birth.date)throw Error("Conflicting life dates");
+ return {id,name:item.labels.en.value,birth,death,occupations:occupations.flatMap(k=>labels[k]?.labels?.en?.value?[labels[k].labels!.en.value]:[]),images:values(item,"P18").filter((v):v is string=>typeof v==="string"&&v.length<250).slice(0,3)};
+}

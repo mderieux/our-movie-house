@@ -1,0 +1,10 @@
+import Link from "next/link";
+import {supabase} from "../lib/supabase";
+import CommonsCredit from "../components/commons-credit";
+export const dynamic="force-dynamic";
+export const metadata={title:"Image Credits",description:"Attribution and licensing for reviewed Wikimedia Commons images."};
+export default async function ImageCredits({searchParams}:{searchParams:Promise<{page?:string}>}){
+ const p=await searchParams;const page=Math.max(1,Math.min(10000,Math.floor(Number(p.page)||1))),size=50,offset=(page-1)*size;
+ const [movies,people]=await Promise.all([supabase.from("movies").select("id,title,poster_url,commons_image_credit",{count:"exact"}).not("commons_image_credit","is",null).order("title").order("id").range(offset,offset+size-1),supabase.from("people").select("id,name,photo_url,commons_image_credit",{count:"exact"}).not("commons_image_credit","is",null).order("name").order("id").range(offset,offset+size-1)]);
+ return <main className="section"><div className="container"><Link href="/about" className="back-link">← Data sources</Link><h1 className="omh-page-title">Image Credits</h1><p>Reviewed Wikimedia Commons image credits, including file sources, creators and licenses. Older catalog images not yet reviewed are not represented here.</p>{(movies.error||people.error)?<p role="alert">Image credits temporarily unavailable.</p>:<><h2>Movie posters</h2>{(movies.data??[]).map(m=><div key={m.id} className="omh-list-row"><div><Link href={"/movies/"+m.id}>{m.title}</Link><CommonsCredit credit={m.commons_image_credit} url={m.poster_url}/></div></div>)}<h2>People photographs</h2>{(people.data??[]).map(m=><div key={m.id} className="omh-list-row"><div><Link href={"/people/"+m.id}>{m.name}</Link><CommonsCredit credit={m.commons_image_credit} url={m.photo_url}/></div></div>)}<nav className="omh-admin-actions">{page>1&&<Link href={"/image-credits?page="+(page-1)}>Previous</Link>}{Math.max(movies.count??0,people.count??0)>page*size&&<Link href={"/image-credits?page="+(page+1)}>Next</Link>}</nav></>}</div></main>;
+}

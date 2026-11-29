@@ -1,0 +1,4 @@
+export const movieFields=[["title","Title"],["release_year","Release year"],["runtime_minutes","Running time"],["genre_1","Primary genre"],["genre_2","Secondary genre"],["production_studio","Studio"],["mpaa_rating","Content rating"],["film_type_color_b&w","Film format / color"],["synopsis","Synopsis"],["setting","Setting"],["major_themes","Major themes"],["central_message","Central message"],["directors_intent","Director's intent"],["three_interesting_facts","Interesting facts"]] as const;
+export const personFields=[["name","Name"],["birth_year","Birth year"],["birth_date","Birth date"],["death_year","Death year"],["death_date","Death date"],["biography","Biography"]] as const;
+export const fieldsFor=(kind:string)=>kind==="person"?personFields:movieFields;
+export const fieldLabel=(key:string)=>[...movieFields,...personFields].find(x=>x[0]===key)?.[1]??key;
