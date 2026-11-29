@@ -254,7 +254,7 @@ export default async function Home() {
         </p>
 
         <p style={{ marginTop: "20px" }}>
-          © {new Date().getFullYear()} Our Movie House
+          © {new Date().getFullYear()} Our Movie House · <Link href="/about">About &amp; data credits</Link>
         </p>
       </footer>
     </>
