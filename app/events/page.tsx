@@ -24,9 +24,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const rows = events.data ?? [];
   const upcoming = rows.filter(e=>!e.cancelled && Date.parse(e.starts_at)>now);
   const past = rows.filter(e=>e.cancelled || Date.parse(e.starts_at)<=now);
-  return <main className="account-page"><div className="account-shell">
-    <Link href="/profile" className="back-link">← Back to My Profile</Link>
-    <div className="eyebrow">Enjoy cinema together</div><h1>Movie Nights &amp; Events</h1>
+  return <main className="account-page omh-community-page"><div className="account-shell">
+    <Link href="/my-movie-house" className="back-link">← My Movie House</Link>
+    <div className="eyebrow">Enjoy cinema together</div><h1 className="omh-page-title">Movie Nights &amp; Events</h1>
     <p className="account-intro">Host a movie night, invite friends, and see who is coming. Only hosts and invited members can see event details.</p>
     {query.error && <p className="account-alert account-error" role="alert">{query.error}</p>}
     {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}

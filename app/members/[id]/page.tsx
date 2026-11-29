@@ -48,6 +48,11 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
   const ranked=[...their.rows].sort((a,b)=>b.score-a.score||(a.movie?.title??"").localeCompare(b.movie?.title??""));
   const mineById=new Map(mine.rows.map(r=>[r.movie_id,r.score]));
   const common=ranked.filter(r=>mineById.has(r.movie_id));
+  // Compare only ratings already visible under the existing profile and ratings policies.
+  const comparisons=common.filter(r=>r.score>=1&&r.score<=10&&mineById.get(r.movie_id)!>=1&&mineById.get(r.movie_id)!<=10).map(r=>({...r,gap:Math.abs(r.score-mineById.get(r.movie_id)!)}));
+  const meanGap=comparisons.length?comparisons.reduce((sum,r)=>sum+r.gap,0)/comparisons.length:null;
+  const compatibility=comparisons.length>=5&&meanGap!==null?Math.round(100*(1-meanGap/9)):null;
+  const sharedFavorites=comparisons.filter(r=>r.score>=8&&mineById.get(r.movie_id)!>=8).sort((a,b)=>Math.min(b.score,mineById.get(b.movie_id)!)-Math.min(a.score,mineById.get(a.movie_id)!)||a.movie_id.localeCompare(b.movie_id)).slice(0,5);
   const average=ranked.length?ranked.reduce((sum,r)=>sum+r.score,0)/ranked.length:null;
   const genres=new Map<string,number>();
   for(const r of ranked) for(const genre of new Set([r.movie?.genre_1,r.movie?.genre_2])) if(genre) genres.set(genre,(genres.get(genre)??0)+1);
@@ -86,6 +91,8 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
       </section>
       <section className="account-card" style={{marginBottom:24}}>
         <h2>Compare Your Movie Ratings</h2>
+        {!their.error&&!mine.error&&<div className="omh-taste-panel"><div className="detail-label">Movie taste compatibility</div>{compatibility===null?<p>At least five mutually visible ratings are needed for a compatibility score. You currently share {comparisons.length}.</p>:<><strong className="omh-taste-score">{compatibility}%</strong><meter min={0} max={100} value={compatibility} aria-label="Rating agreement"/><p>Based on {comparisons.length} films you both rated. Average score difference: {meanGap!.toFixed(3)} points.</p><p className="detail-muted">Agreement is calculated as 100 × (1 − average absolute rating difference ÷ 9). This is rating agreement, not a prediction of your relationship.</p></>}
+        {sharedFavorites.length>0&&<><h3>Shared favorites</h3>{sharedFavorites.map(r=><div key={r.movie_id} className="omh-list-row"><Link href={"/movies/"+r.movie_id}>{r.movie?.title??"Movie"}</Link><span>{mineById.get(r.movie_id)!.toFixed(3)} / {r.score.toFixed(3)}</span></div>)}</>}</div>}
         {their.error||mine.error?<p>Comparison unavailable.</p>:!common.length?<p>You haven't both rated the same movie yet.</p>:<div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr><th style={{padding:10}}>Movie</th><th style={{padding:10}}>Your rating</th><th style={{padding:10}}>{name}'s rating</th></tr></thead><tbody>{common.map(r=><tr key={r.movie_id} style={{borderTop:"1px solid var(--border)"}}><td style={{padding:10}}><Link href={"/movies/"+r.movie_id}>{r.movie?.title??"Movie"}</Link></td><td style={{padding:10}}>{mineById.get(r.movie_id)?.toFixed(3)}</td><td style={{padding:10}}>{r.score.toFixed(3)}</td></tr>)}</tbody></table></div>}
       </section>
       <section className="account-card"><h2>Mutual Friends</h2>{mutual.error?<p>Unable to load mutual friends.</p>:!mutualFriends.length?<p>No shared mutual friends to display.</p>:mutualFriends.map((p:{id:string;display_name:string})=><p key={p.id}><Link href={"/members/"+p.id} style={{textDecoration:"underline"}}>{p.display_name}</Link></p>)}</section>

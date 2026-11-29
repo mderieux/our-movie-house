@@ -85,6 +85,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
                   <div className="watchlist-card-content">
                     <h2><Link href={`/movies/${movie.id}`}>{movie.title}</Link></h2>
                     <p>{movie.release_year ?? "Year unknown"}</p>
+                    <p><a className="button-secondary" href={"https://www.justwatch.com/us/search?q="+encodeURIComponent(movie.title)} target="_blank" rel="noopener noreferrer">Check where to watch ↗</a></p>
                     <form action={removeFromWatchlist}>
                       <input type="hidden" name="movieId" value={movie.id} />
                       <button type="submit" className="button-secondary watchlist-remove">

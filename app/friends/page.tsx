@@ -35,14 +35,13 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
   const incomingIdSet = new Set(incoming.map((request) => request.from_user_id));
   const outgoingIdSet = new Set(outgoing.map((request) => request.to_user_id));
   return (
-    <main className="account-page"><div className="account-shell">
-      <Link href="/profile" className="back-link">← Back to My Profile</Link>
-      <div className="eyebrow">The Our Movie House community</div><h1>My Friends</h1>
+    <main className="account-page omh-community-page"><div className="account-shell">
+      <Link href="/my-movie-house" className="back-link">← My Movie House</Link>
+      <div className="eyebrow">The Our Movie House community</div><h1 className="omh-page-title">My Friends</h1>
       <p className="account-intro">Connect with other movie lovers. Friendships are mutual, so both people must accept before you become friends.</p>
       {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
       {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
-      <p style={{ marginBottom: 24 }}><Link href="/recommendations" className="button-secondary">Movie Recommendations</Link></p>
-      <p style={{marginBottom:24}}><Link href="/events" className="button-secondary">Movie Nights &amp; Events</Link></p>
+      <div className="omh-link-grid omh-directory-links"><Link href="/recommendations">Movie Recommendations →</Link><Link href="/events">Movie Nights &amp; Events →</Link><Link href="/families">Family Groups →</Link></div>
       <section className="account-card friends-search-card">
         <h2>Find movie lovers</h2><p>Search by full or partial display name, username, or exact email address (if the member has enabled email discovery).</p>
         <form action="/friends" method="get" className="account-form">
