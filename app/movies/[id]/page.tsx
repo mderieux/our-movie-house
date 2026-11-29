@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import CommonsCredit from "../../components/commons-credit";
 import {cache} from "react";
 import type {Metadata} from "next";
 import {cleanDescription,imageUrl,publicMetadata,jsonLd,SITE_ORIGIN,uuidPattern} from "../../lib/seo";
@@ -184,6 +185,7 @@ export default async function MoviePage({
           </div>
 
           <div className="movie-detail-info">
+            <CommonsCredit credit={movie.commons_image_credit} url={movie.poster_url}/>
 
             {/* Movie title and basic information */}
 
