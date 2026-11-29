@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CommonsCredit from "../../components/commons-credit";
 import type {Metadata} from "next";
 import {supabase as publicClient} from "../../lib/supabase";
 import {publicMetadata,cleanDescription,imageUrl,uuidPattern,jsonLd,SITE_ORIGIN} from "../../lib/seo";
@@ -18,7 +19,7 @@ export default async function PersonPage({params,searchParams}:{params:Promise<{
   const {id}=await params;const followStatus=(await searchParams).follow;
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const supabase=await createClient();
-  const {data:person,error}=await supabase.from("people").select("id,person_id,name,birth_year,death_year,birth_date,death_date,biography,photo_url,wikidata_id").eq("id",id).maybeSingle();
+  const {data:person,error}=await supabase.from("people").select("id,person_id,name,birth_year,death_year,birth_date,death_date,biography,photo_url,wikidata_id,commons_image_credit").eq("id",id).maybeSingle();
   if(error) throw new Error("Unable to load person");
   if(!person) notFound();
   const {data:{user}}=await supabase.auth.getUser();
@@ -55,7 +56,7 @@ export default async function PersonPage({params,searchParams}:{params:Promise<{
     <Link href="/people" className="back-link">← Back to People of Cinema</Link>
     <section className="movie-detail omh-detail-hero">
       <div className="movie-detail-poster">{person.photo_url?<img src={person.photo_url} alt={person.name}/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{person.name}</strong></div>}</div>
-      <div className="movie-detail-info">
+      <div className="movie-detail-info"><CommonsCredit credit={person.commons_image_credit} url={person.photo_url}/>
         <div className="eyebrow">Behind the Magic</div><h1>{person.name}</h1>
         <p className="movie-detail-year">{person.birth_year??""}{person.death_year?"–"+person.death_year:""}</p>
         <p className="movie-detail-genres">{roles.join(" · ")}</p>{person.wikidata_id&&<p className="detail-muted">Selected metadata: <a href={"https://www.wikidata.org/wiki/"+person.wikidata_id} target="_blank" rel="noopener noreferrer">Wikidata ({person.wikidata_id}) ↗</a></p>}
