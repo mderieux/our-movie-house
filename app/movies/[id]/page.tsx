@@ -143,7 +143,7 @@ export default async function MoviePage({
     .join(" / ");
 
   return (
-    <main className="movie-detail-page">
+    <main className="movie-detail-page omh-film-page">
       <div className="container">
 
         {/* Back to movie collection */}
@@ -152,7 +152,7 @@ export default async function MoviePage({
           ← Back to the movie collection
         </Link>
 
-        <section className="movie-detail">
+        <section className="movie-detail omh-detail-hero">
 
           {/* Movie poster */}
 
@@ -191,7 +191,7 @@ export default async function MoviePage({
                 ? ` · ${movie.runtime_minutes} minutes`
                 : ""}
 
-              {movie.film_type_color_b_w
+              {movie["film_type_color_b&w"]
                 ? ` · ${movie.film_type_color_b_w}`
                 : ""}
             </p>
@@ -224,7 +224,7 @@ export default async function MoviePage({
                 <strong>
                   {ratingSummary.average === null
                     ? "Not rated yet"
-                    : `${ratingSummary.average} / 10`}
+                    : `${ratingSummary.average.toFixed(3)} / 10`}
                 </strong>
 
                 <small>
@@ -236,6 +236,106 @@ export default async function MoviePage({
               </div>
             </div>
 
+            {movie.central_message&&<p className="omh-film-message">{movie.central_message}</p>}
+            <nav className="omh-detail-nav" aria-label="Movie sections"><a href="#about-film">About the film</a><a href="#my-film">Ratings &amp; library</a><a href="#awards">Awards</a><a href="#cast">Cast &amp; crew</a></nav>
+          </div>
+        </section>
+        <div className="omh-film-body">
+          <section id="about-film" className="omh-editorial">
+            <div className="eyebrow">The story behind the screen</div>
+            {/* Movie synopsis */}
+
+            {movie.synopsis && (
+              <div className="detail-section">
+                <h2>About the Film</h2>
+
+                <p className="detail-prose">
+                  {movie.synopsis}
+                </p>
+              </div>
+            )}
+
+            {/* Setting, themes, and central message */}
+
+            {(movie.setting ||
+              movie.major_themes ||
+              movie.central_message) && (
+              <div className="detail-section">
+                <h2>Inside the Story</h2>
+
+                {movie.setting && (
+                  <p>
+                    <strong>Setting:</strong>{" "}
+                    {movie.setting}
+                  </p>
+                )}
+
+                {movie.major_themes && (
+                  <p>
+                    <strong>Major themes:</strong>{" "}
+                    {movie.major_themes}
+                  </p>
+                )}
+
+                {movie.central_message && (
+                  <p>
+                    <strong>Central message:</strong>{" "}
+                    {movie.central_message}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Production information */}
+
+            {(movie.production_studio ||
+              movie.mpaa_rating) && (
+              <div className="detail-section">
+                <h2>Production</h2>
+
+                {movie.production_studio && (
+                  <p>
+                    <strong>Studio:</strong>{" "}
+                    {movie.production_studio}
+                  </p>
+                )}
+
+                {movie.mpaa_rating && (
+                  <p>
+                    <strong>MPAA rating:</strong>{" "}
+                    {movie.mpaa_rating}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Director's intent */}
+
+            {movie.directors_intent && (
+              <div className="detail-section">
+                <h2>Director's Intent</h2>
+
+                <p className="detail-prose">
+                  {movie.directors_intent}
+                </p>
+              </div>
+            )}
+
+            {/* Interesting facts */}
+
+            {movie.three_interesting_facts && (
+              <div className="detail-section">
+                <h2>Interesting Facts</h2>
+
+                <p className="detail-prose">
+                  {movie.three_interesting_facts}
+                </p>
+              </div>
+            )}
+
+          </section>
+          <section id="my-film" className="omh-film-tools">
+            <div className="eyebrow">Your Movie House</div><h2>Rate, watch &amp; collect</h2>
             {familyRatings.length > 0 && (
               <section className="family-movie-control">
                 <h2>My Family Ratings</h2>
@@ -433,103 +533,14 @@ export default async function MoviePage({
               </section>
             )}
 
-            {/* Movie synopsis */}
 
-            {movie.synopsis && (
-              <div className="detail-section">
-                <h2>About the Film</h2>
+          </section>
+        </div>
 
-                <p className="detail-prose">
-                  {movie.synopsis}
-                </p>
-              </div>
-            )}
-
-            {/* Setting, themes, and central message */}
-
-            {(movie.setting ||
-              movie.major_themes ||
-              movie.central_message) && (
-              <div className="detail-section">
-                <h2>Inside the Story</h2>
-
-                {movie.setting && (
-                  <p>
-                    <strong>Setting:</strong>{" "}
-                    {movie.setting}
-                  </p>
-                )}
-
-                {movie.major_themes && (
-                  <p>
-                    <strong>Major themes:</strong>{" "}
-                    {movie.major_themes}
-                  </p>
-                )}
-
-                {movie.central_message && (
-                  <p>
-                    <strong>Central message:</strong>{" "}
-                    {movie.central_message}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {/* Production information */}
-
-            {(movie.production_studio ||
-              movie.mpaa_rating) && (
-              <div className="detail-section">
-                <h2>Production</h2>
-
-                {movie.production_studio && (
-                  <p>
-                    <strong>Studio:</strong>{" "}
-                    {movie.production_studio}
-                  </p>
-                )}
-
-                {movie.mpaa_rating && (
-                  <p>
-                    <strong>MPAA rating:</strong>{" "}
-                    {movie.mpaa_rating}
-                  </p>
-                )}
-              </div>
-            )}
-
-            {/* Director's intent */}
-
-            {movie.directors_intent && (
-              <div className="detail-section">
-                <h2>Director's Intent</h2>
-
-                <p className="detail-prose">
-                  {movie.directors_intent}
-                </p>
-              </div>
-            )}
-
-            {/* Interesting facts */}
-
-            {movie.three_interesting_facts && (
-              <div className="detail-section">
-                <h2>Interesting Facts</h2>
-
-                <p className="detail-prose">
-                  {movie.three_interesting_facts}
-                </p>
-              </div>
-            )}
-
-          </div>
-        </section>
-
-        <section className="detail-section" id="awards"><h2>Awards &amp; Recognition</h2><p className="detail-muted">Recorded awards in our collection; historical coverage is still being expanded.</p>{awardsFailed?<p>Awards temporarily unavailable.</p>:!awards.length?<p>No award records added yet.</p>:awardGroups.map(key=>{const rows=awards.filter(a=>a.organization+"|"+a.event_year===key);return <details key={key} style={{padding:"12px 0",borderBottom:"1px solid var(--border)"}}><summary style={{cursor:"pointer",fontWeight:700}}>{awardOrganization(rows[0].organization)} — {rows[0].event_year} · {rows.filter(a=>a.result==="Won").length} wins · {rows.filter(a=>a.result==="Nominated").length} other nominations</summary>{rows.map(a=><p key={a.id} style={{margin:"8px 0"}}><strong>{a.result==="Won"?"🏆 Won":a.result}</strong> — {a.category}{a.recipient?" · "+a.recipient:""}</p>)}</details>})}</section>
+        <section className="detail-section omh-editorial" id="awards"><h2>Awards &amp; Recognition</h2><p className="detail-muted">Recorded awards in our collection; historical coverage is still being expanded.</p>{awardsFailed?<p>Awards temporarily unavailable.</p>:!awards.length?<p>No award records added yet.</p>:awardGroups.map(key=>{const rows=awards.filter(a=>a.organization+"|"+a.event_year===key);return <details key={key} style={{padding:"12px 0",borderBottom:"1px solid var(--border)"}}><summary style={{cursor:"pointer",fontWeight:700}}>{awardOrganization(rows[0].organization)} — {rows[0].event_year} · {rows.filter(a=>a.result==="Won").length} wins · {rows.filter(a=>a.result==="Nominated").length} other nominations</summary>{rows.map(a=><p key={a.id} style={{margin:"8px 0"}}><strong>{a.result==="Won"?"🏆 Won":a.result}</strong> — {a.category}{a.recipient?" · "+a.recipient:""}</p>)}</details>})}</section>
         {/* Cast and crew */}
 
-        <section className="detail-section cast-section">
+        <section className="detail-section cast-section omh-editorial" id="cast">
           <div className="eyebrow">
             The People Behind the Picture
           </div>
@@ -544,13 +555,14 @@ export default async function MoviePage({
           ) : (
             <div className="credits-grid">
               {credits.map((credit, index) => {
-                const person = credit.people?.[0] ?? null;
+                const person = (Array.isArray(credit.people) ? credit.people[0] : credit.people) ?? null;
 
                 return (
                   <article
                     className="credit-card"
                     key={`${credit.credit_type}-${person?.name ?? index}-${index}`}
                   >
+                    {person?.photo_url && <img className="omh-credit-photo" src={person.photo_url} alt="" loading="lazy"/>}
                     <div className="credit-person-name">
                       {person?.id ? <Link href={"/people/" + person.id} style={{textDecoration:"underline",textUnderlineOffset:3}}>{person.name}</Link> : person?.name ?? "Unknown person"}
                     </div>
