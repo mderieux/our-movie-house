@@ -1,0 +1,35 @@
+import "server-only";
+const qidPattern=/^Q[1-9][0-9]{0,11}$/;
+export const validQid=(v:string)=>qidPattern.test(v);
+const agent="OurMovieHouse/1.0 (https://our-movie-house.vercel.app)";
+async function api<T>(host:"www.wikidata.org"|"commons.wikimedia.org",params:Record<string,string>):Promise<T>{
+ const u=new URL("https://"+host+"/w/api.php");u.search=new URLSearchParams({format:"json",formatversion:"2",maxlag:"5",...params}).toString();
+ const r=await fetch(u,{headers:{"User-Agent":agent,Accept:"application/json"},signal:AbortSignal.timeout(10000),cache:"no-store",redirect:"error"});
+ if(!r.ok)throw Error("Wikimedia request failed");const body=await r.json();if(body.error)throw Error("Wikimedia API unavailable");return body as T;
+}
+type Value={id?:string;time?:string;precision?:number;amount?:string;unit?:string}|string;
+type Claim={rank:string;mainsnak:{snaktype:string;datavalue?:{value:Value}}};
+type Item={id:string;missing?:boolean;labels?:Record<string,{value:string}>;claims?:Record<string,Claim[]>};
+export type SearchHit={id:string;label:string;description?:string};
+function values(item:Item,p:string):Value[]{const c=(item.claims?.[p]??[]).filter(x=>x.rank!=="deprecated"&&x.mainsnak.snaktype==="value"&&x.mainsnak.datavalue);const ranked=c.some(x=>x.rank==="preferred")?c.filter(x=>x.rank==="preferred"):c;return ranked.map(x=>x.mainsnak.datavalue!.value);}
+function ids(item:Item,p:string){return [...new Set(values(item,p).flatMap(v=>typeof v!=="string"&&v.id&&validQid(v.id)?[v.id]:[]))];}
+async function entities(qids:string[],props="labels|claims"){const filtered=[...new Set(qids)].filter(validQid).slice(0,50);if(!filtered.length)return {} as Record<string,Item>;const d=await api<{entities:Record<string,Item>}>("www.wikidata.org",{action:"wbgetentities",ids:filtered.join("|"),props,languages:"en",languagefallback:"1"});return d.entities??{};}
+export async function searchFilms(q:string):Promise<SearchHit[]>{if(validQid(q))return [{id:q,label:q,description:"Review exact item"}];const d=await api<{search:SearchHit[]}>("www.wikidata.org",{action:"wbsearchentities",search:q.slice(0,200),language:"en",uselang:"en",type:"item",limit:"20"});return (d.search??[]).filter(x=>validQid(x.id));}
+function year(item:Item){const years=values(item,"P577").flatMap(v=>{if(typeof v==="string"||!v.time||(v.precision??0)<9)return [];const m=/^\+(\d{4})-/.exec(v.time);const n=Number(m?.[1]);return Number.isInteger(n)&&n>=1880&&n<=new Date().getFullYear()+10?[n]:[];});return years.length?Math.min(...years):null;}
+function runtime(item:Item){const n=values(item,"P2047").flatMap(v=>{if(typeof v==="string"||!v.amount)return [];const a=Number(v.amount);const unit=v.unit?.split("/").pop();const minutes=unit==="Q7727"?a:unit==="Q11574"?a/60:unit==="Q25235"?a*60:NaN;return Number.isFinite(minutes)&&minutes>=1&&minutes<=10000?[Math.round(minutes)]:[];});return n.length&&n.every(x=>x===n[0])?n[0]:null;}
+async function filmType(item:Item){let current=ids(item,"P31");const seen=new Set<string>();for(let depth=0;depth<4&&current.length;depth++){if(current.includes("Q11424"))return true;current=current.filter(x=>!seen.has(x)).slice(0,40);current.forEach(x=>seen.add(x));const types=await entities(current,"claims");current=[...new Set(Object.values(types).flatMap(x=>ids(x,"P279")))];}return false;}
+export async function filmDetails(id:string){
+ if(!validQid(id))throw Error("Invalid item");const item=(await entities([id]))[id];if(!item||item.missing||!item.labels?.en?.value||!await filmType(item))throw Error("Not a confirmed film item");
+ const genreIds=ids(item,"P136").slice(0,12),directorIds=ids(item,"P57").slice(0,8),castIds=ids(item,"P161").slice(0,20);
+ const labels=await entities([...genreIds,...directorIds,...castIds],"labels");const names=(list:string[])=>list.flatMap(k=>labels[k]?.labels?.en?.value?[labels[k].labels!.en.value]:[]);
+ const images=[...values(item,"P3383"),...values(item,"P18")].filter((x):x is string=>typeof x==="string"&&x.length<250);
+ return {id,title:item.labels.en.value,year:year(item),runtime:runtime(item),genres:names(genreIds),directors:names(directorIds),cast:names(castIds),images:[...new Set(images)].slice(0,3)};
+}
+type ImageInfo={url?:string;descriptionurl?:string;mime?:string;extmetadata?:Record<string,{value:string}>};
+export async function commonsReview(filename:string){
+ const data=await api<{query?:{pages?:{title:string;missing?:boolean;imageinfo?:ImageInfo[]}[]}}>("commons.wikimedia.org",{action:"query",titles:"File:"+filename,prop:"imageinfo",iiprop:"url|mime|extmetadata",iiextmetadatafilter:"LicenseShortName|LicenseUrl|Artist|Credit|Restrictions|AttributionRequired"});
+ const page=data.query?.pages?.[0],info=page?.imageinfo?.[0];if(!page||page.missing||!info)return null;
+ const m=info.extmetadata??{},license=m.LicenseShortName?.value??"Unknown",licenseUrl=m.LicenseUrl?.value??"",restricted=Boolean(m.Restrictions?.value?.trim());
+ const candidate=/^(CC0|CC BY(?:-SA)? [234]\.[05])$/i.test(license)&&!restricted;
+ return {filename:page.title,source:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replaceAll(" ","_")),license,licenseUrl,candidate,restricted};
+}
