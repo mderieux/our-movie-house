@@ -1,3 +1,5 @@
+import {publicMetadata} from "../lib/seo";
+export const metadata=publicMetadata("Cinema Timeline","Explore movies chronologically by decade, with genre and rating filters.","/timeline");
 import Link from "next/link";
 import {loadLibrary,loadOwnRatings} from "../lib/library";
 import Timeline from "./timeline";
