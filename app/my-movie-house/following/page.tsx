@@ -1,0 +1,22 @@
+import Link from "next/link";
+import {redirect} from "next/navigation";
+import {createClient} from "../../lib/supabase/server";
+import {changeFollow} from "../../people/follow-actions";
+type Person={id:string;person_id:string;name:string;photo_url:string|null};
+type Film={id:string;movie_id:string;title:string;release_year:number|null;poster_url:string|null;created_at:string|null};
+export default async function Following({searchParams}:{searchParams:Promise<{follow?:string}>}){
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login");const p=await searchParams;
+ const people:Person[]=[];const matched=new Map<string,{film:Film;names:Set<string>}>();let failed=false;
+ try{
+ for(let offset=0;;offset+=500){const {data,error}=await s.from("omh_person_follows").select("person_id,person:people!omh_person_follows_person_id_fkey(id,person_id,name,photo_url)").eq("user_id",user.id).order("person_id").range(offset,offset+499);if(error)throw error;for(const r of data??[]){const person=(Array.isArray(r.person)?r.person[0]:r.person) as Person|null;if(person)people.push(person);}if((data??[]).length<500)break;}
+ const names=new Map(people.map(person=>[person.person_id,person.name]));const ids=[...names.keys()];
+ for(let i=0;i<ids.length;i+=100)for(let offset=0;;offset+=500){
+ const {data,error}=await s.from("movie_cast").select("person_id,movie:movies!movie_cast_movie_id_fkey(id,movie_id,title,release_year,poster_url,created_at)").in("person_id",ids.slice(i,i+100)).order("id").range(offset,offset+499);if(error)throw error;
+ for(const r of data??[]){const film=(Array.isArray(r.movie)?r.movie[0]:r.movie) as Film|null;if(!film?.created_at||!Number.isFinite(Date.parse(film.created_at)))continue;const item=matched.get(film.id)??{film,names:new Set<string>()};item.names.add(names.get(r.person_id)??"Followed person");matched.set(film.id,item);}if((data??[]).length<500)break;
+ }
+ }catch{failed=true;}
+ const recent=[...matched.values()].sort((a,b)=>Date.parse(b.film.created_at!)-Date.parse(a.film.created_at!)||a.film.title.localeCompare(b.film.title)).slice(0,24);
+ return <main className="section"><div className="container"><Link className="back-link" href="/my-movie-house">← My Movie House</Link><h1 className="omh-page-title">People I Follow</h1><p className="account-intro">Keep a private list of your favorite performers and filmmakers. Discover their films as they are added to our catalog.</p><Link href="/people" className="button-secondary">Discover people →</Link>{p.follow==="error"&&<p role="alert">Unable to update follow list.</p>}{p.follow==="saved"&&<p role="status">Follow list updated.</p>}
+ {failed?<p role="alert">Following data could not be fully loaded.</p>:<><section className="omh-dashboard-section"><h2>My favorites ({people.length})</h2>{!people.length?<p>Follow a person from their profile to get started.</p>:<div className="omh-community-grid">{people.sort((a,b)=>a.name.localeCompare(b.name)).map(person=><article className="account-card" key={person.id}><Link className="omh-ranking-person" href={"/people/"+person.id}>{person.photo_url?<img src={person.photo_url} alt="" loading="lazy"/>:<span className="omh-person-initial">{person.name.slice(0,1)}</span>}<strong>{person.name}</strong></Link><form action={changeFollow}><input type="hidden" name="person" value={person.id}/><input type="hidden" name="action" value="unfollow"/><input type="hidden" name="return" value="following"/><button className="button-secondary" type="submit">Unfollow</button></form></article>)}</div>}</section>
+ <section className="omh-dashboard-section"><h2>Recently cataloged films</h2><p className="detail-muted">Up to 24 films involving people you follow, ordered by known catalog addition date. Older entries with unknown addition dates are excluded.</p>{!recent.length?<p>No matching films with recorded addition dates yet.</p>:<div className="movie-grid">{recent.map(({film,names})=><Link href={"/movies/"+film.id} className="movie-card" key={film.id}><div className="movie-poster">{film.poster_url?<img src={film.poster_url} alt="" loading="lazy"/>:<div className="poster-placeholder">{film.title}</div>}</div><div className="movie-card-content"><h3>{film.title}</h3><p>{film.release_year??"Unknown year"}</p><p>{[...names].sort().join(", ")}</p><p>Cataloged {film.created_at?.slice(0,10)}</p></div></Link>)}</div>}</section></>}</div></main>;
+}
