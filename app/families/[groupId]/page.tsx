@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
-import { createFamilyInvitation, removeFromFamilyWatchlist, revokeFamilyInvitation } from "../actions";
+import { sendDirectFamilyInvitation, removeFromFamilyWatchlist, revokeFamilyInvitation, changeFamilyMemberRole, deleteFamilyGroup } from "../actions";
+
+import FamilyRatings, {type FamilyFilm} from "../FamilyRatings";
 
 type FamilyPageProps = {
   params: Promise<{ groupId: string }>;
@@ -52,16 +54,19 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
     .order("created_at", { ascending: false });
 
   const { data: groupMembers, error: membersError } = await supabase
-    .from("family_group_members").select("user_id").eq("group_id", groupId);
+    .from("family_group_members").select("user_id,role").eq("group_id", groupId);
+  const memberNames = new Map<string,string>();
+  let namesError=false;
+  for(let i=0;i<(groupMembers??[]).length;i+=100){const ids=(groupMembers??[]).slice(i,i+100).map(m=>m.user_id);const r=await supabase.from("profiles").select("id,display_name").in("id",ids);if(r.error)namesError=true;else for(const p of r.data??[])memberNames.set(p.id,p.display_name);}
+  const members=(groupMembers??[]).map(m=>({id:m.user_id,role:m.role,name:memberNames.get(m.user_id)??"Member"}));
   const memberIds = (groupMembers ?? []).map(m => m.user_id);
   let familyRatingError = Boolean(membersError) || !memberIds.includes(user.id);
-  type FamilyFilm = { id: string; title: string; year: number | null; total: number; count: number };
   const familyFilms = new Map<string, FamilyFilm>();
   if (!familyRatingError) {
     for (let start = 0; start < memberIds.length; start += 100) {
       for (let offset = 0; ; offset += 500) {
         const { data: rows, error: ratingsError } = await supabase.from("ratings")
-          .select("movie_id, score, movie:movies!ratings_movie_id_fkey(title, release_year)")
+          .select("movie_id, user_id, score, movie:movies!ratings_movie_id_fkey(title, release_year)")
           .in("user_id", memberIds.slice(start, start + 100))
           .order("movie_id").order("user_id").range(offset, offset + 499);
         if (ratingsError) { familyRatingError = true; break; }
@@ -69,9 +74,10 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
           if (row.score == null || !Number.isFinite(Number(row.score))) continue;
           const movie = Array.isArray(row.movie) ? row.movie[0] : row.movie;
           if (!movie) continue;
-          const film = familyFilms.get(row.movie_id) ?? { id: row.movie_id, title: movie.title, year: movie.release_year, total: 0, count: 0 };
+          const film = familyFilms.get(row.movie_id) ?? { id: row.movie_id, title: movie.title, year: movie.release_year, total: 0, count: 0, scores:{} };
           film.total += Number(row.score);
           film.count += 1;
+          film.scores[row.user_id]=Number(row.score);
           familyFilms.set(row.movie_id, film);
         }
         if (!rows || rows.length < 500) break;
@@ -88,7 +94,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
   if (canManageInvites) {
     const { data: inviteRows } = await supabase
       .from("family_group_invitations")
-      .select("id, invited_email, created_at, expires_at, accepted_at, revoked_at")
+      .select("id, invited_email, created_at, expires_at, accepted_at, revoked_at, declined_at")
       .eq("group_id", groupId)
       .order("created_at", { ascending: false })
       .limit(25);
@@ -118,12 +124,12 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
         {canManageInvites && (
           <section className="account-card family-invite-card">
             <h2>Invite someone to this group</h2>
-            <p>Enter the email address they use for their Our Movie House account. You can share the generated invitation link with them.</p>
-            <form action={createFamilyInvitation} className="account-form">
+            <p>Enter the email address they use for their confirmed Our Movie House account. They can accept or decline in Notifications or My Family Groups.</p>
+            <form action={sendDirectFamilyInvitation} className="account-form">
               <input type="hidden" name="groupId" value={groupId} />
               <label htmlFor="inviteEmail">Their email address</label>
               <input id="inviteEmail" name="email" type="email" required placeholder="friend@example.com" />
-              <button className="button-primary account-submit" type="submit">Create Invitation Link</button>
+              <button className="button-primary account-submit" type="submit">Send Invitation</button>
             </form>
             {invitations.length > 0 && (
               <div className="family-invitation-list">
@@ -133,7 +139,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
                     <div>
                       <strong>{invite.invited_email}</strong>
                       <small>
-                        {invite.accepted_at ? "Accepted" : invite.revoked_at ? "Revoked" : new Date(invite.expires_at) < new Date() ? "Expired" : "Pending"}
+                        {invite.accepted_at ? "Accepted" : invite.declined_at ? "Declined" : invite.revoked_at ? "Revoked" : new Date(invite.expires_at) < new Date() ? "Expired" : "Pending"}
                       </small>
                     </div>
                     {!invite.accepted_at && !invite.revoked_at && new Date(invite.expires_at) > new Date() && (
@@ -150,28 +156,12 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
           </section>
         )}
 
-        <section className="account-card" style={{ marginBottom: 32 }}>
-          <h2>Family Movie Ratings</h2>
-          <p>Movies rated by current members of this group, ranked by average saved score. Unrated members are not included in the average.</p>
-          {familyRatingError ? <p role="alert">Family ratings could not be loaded. Please refresh.</p> : rankedFilms.length === 0 ? <p>No family members have rated a movie yet.</p> : (
-            <>
-              <p>{memberIds.length} members · {rankedFilms.length} movies rated</p>
-              {rankedFilms.slice(0, 5).map(film => (
-                <Link key={film.id} href={"/movies/" + film.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: "12px 0", borderTop: "1px solid var(--border)" }}>
-                  <span><strong>{film.title}</strong> {film.year ?? ""}<br /><small>{film.count} of {memberIds.length} members rated</small></span>
-                  <strong style={{ color: "var(--burgundy)" }}>{(film.total / film.count).toFixed(3)}</strong>
-                </Link>
-              ))}
-              {rankedFilms.length > 5 && <details style={{ marginTop: 16 }}><summary style={{ cursor: "pointer", fontWeight: 700 }}>View all {rankedFilms.length} rated movies</summary>
-                {rankedFilms.map(film => (
-                  <Link key={film.id} href={"/movies/" + film.id} style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
-                    <span>{film.title} {film.year ?? ""} · {film.count} rated</span><strong style={{ color: "var(--burgundy)" }}>{(film.total / film.count).toFixed(3)}</strong>
-                  </Link>
-                ))}
-              </details>}
-            </>
-          )}
+        <FamilyRatings films={rankedFilms} members={members.map(m=>({id:m.id,name:m.name}))} failed={familyRatingError||namesError}/>
+        <section className="account-card">
+          <h2>Group Members</h2>
+          {namesError||membersError?<p role="alert">Members could not be fully loaded.</p>:members.map(m=><div key={m.id} className="omh-list-row"><div><strong>{m.name}{m.id===user.id?" (you)":""}</strong><p>{m.role==="owner"?"Owner":m.role==="admin"?"Administrator":"Member"}</p></div>{membership.role==="owner"&&m.role!=="owner"&&<form action={changeFamilyMemberRole} className="account-form"><input type="hidden" name="groupId" value={groupId}/><input type="hidden" name="memberId" value={m.id}/><input type="hidden" name="role" value={m.role==="admin"?"member":"admin"}/><label><input type="checkbox" name="confirm" value="yes" required/> Confirm role change</label><button className="button-secondary">{m.role==="admin"?"Remove admin access":"Make administrator"}</button></form>}</div>)}
         </section>
+        {membership.role==="owner"&&<section className="account-card"><h2>Delete Family Group</h2><p>Permanently removes the group, memberships, shared watchlist and invitations. Members' own movie ratings, accounts and personal watchlists are preserved.</p><details><summary>Delete group options</summary><form action={deleteFamilyGroup} className="account-form"><input type="hidden" name="groupId" value={groupId}/><label>Type the exact group name ({group.name})<input name="confirmation" required autoComplete="off"/></label><label><input type="checkbox" name="confirm" value="yes" required/> I understand that this permanently deletes the group.</label><button className="button-secondary" type="submit">Permanently delete group</button></form></details></section>}
         <h2 style={{ marginBottom: 18 }}>Shared Watchlist</h2>
 
         {items.length === 0 && !error ? (

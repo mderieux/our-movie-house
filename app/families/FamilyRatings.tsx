@@ -1,0 +1,12 @@
+"use client";
+import Link from "next/link";
+import {useState} from "react";
+export type FamilyFilm={id:string;title:string;year:number|null;total:number;count:number;scores:Record<string,number>};
+export default function FamilyRatings({films,members,failed}:{films:FamilyFilm[];members:{id:string;name:string}[];failed:boolean}){
+ const [selected,setSelected]=useState("");const [expanded,setExpanded]=useState(false);
+ const person=members.find(m=>m.id===selected);
+ return <section className="account-card" style={{marginBottom:32}}><h2>Family Movie Ratings</h2><p>Family averages use visible ratings from current group members. Unrated or private scores are excluded. Selecting a member does not change the family average.</p>
+ <label htmlFor="family-rating-member">Compare with a family member</label><select id="family-rating-member" value={selected} onChange={e=>setSelected(e.target.value)} style={{margin:"8px 0 16px",maxWidth:"100%"}}><option value="">Family average only</option>{members.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select>
+ {failed?<p role="alert">Family ratings could not be loaded. Please refresh.</p>:!films.length?<p>No visible family ratings yet.</p>:<><p>{members.length} members · {films.length} movies rated</p><div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={{textAlign:"left",padding:"8px"}}>Movie</th><th style={{textAlign:"right",padding:"8px"}}>Family average</th>{person&&<><th style={{textAlign:"right",padding:"8px"}}>{person.name}</th><th style={{textAlign:"right",padding:"8px"}}>Difference</th></>}</tr></thead><tbody>{(expanded?films:films.slice(0,5)).map(f=>{const avg=f.total/f.count,score=person?f.scores[person.id]:undefined,delta=score===undefined?null:score-avg;return <tr key={f.id} style={{borderTop:"1px solid var(--border)"}}><td style={{padding:"10px 8px"}}><Link href={"/movies/"+f.id}>{f.title} {f.year??""}</Link><small style={{display:"block"}}>{f.count} of {members.length} rated</small></td><td style={{textAlign:"right",padding:"8px"}}><strong>{avg.toFixed(3)}</strong></td>{person&&<><td style={{textAlign:"right",padding:"8px"}}>{score===undefined?"—":score.toFixed(3)}</td><td style={{textAlign:"right",padding:"8px"}}>{delta===null?"—":(delta>0?"+":"")+delta.toFixed(3)}</td></>}</tr>})}</tbody></table></div>{films.length>5&&<button className="button-secondary" type="button" onClick={()=>setExpanded(!expanded)}>{expanded?"Show top five":"View all "+films.length+" movies"}</button>}</>}
+ </section>;
+}

@@ -1,10 +1,11 @@
 import Link from "next/link";
+import PendingInvitations from "./PendingInvitations";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { createFamilyGroup, joinPublicFamilyGroup } from "./actions";
 
 type FamiliesPageProps = {
-  searchParams: Promise<{ error?: string; inviteUrl?: string }>;
+  searchParams: Promise<{ error?: string; inviteUrl?: string; message?:string }>;
 };
 
 export default async function FamiliesPage({ searchParams }: FamiliesPageProps) {
@@ -45,6 +46,8 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
           Your personal watchlist stays separate.
         </p>
 
+        {params.message&&<p className="account-alert account-success" role="status">{params.message}</p>}
+        <PendingInvitations from="families"/>
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.inviteUrl && (
           <section className="account-card invite-link-card">
@@ -89,7 +92,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
 
         <section className="family-groups-section">
           <h2>Discover public groups</h2>
-          <p className="account-intro">Public groups can be joined without an invitation. Private groups require an invitation link.</p>
+          <p className="account-intro">Public groups can be joined without an invitation. Private groups require an invitation from an owner or administrator.</p>
           {discoverableGroups.length === 0 ? (
             <p className="detail-muted">There are no other public groups available right now.</p>
           ) : (

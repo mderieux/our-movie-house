@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PendingInvitations from "../families/PendingInvitations";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { markNotificationsRead } from "./actions";
@@ -11,9 +12,9 @@ const descriptions: Record<string,{title:string;body:string;href:string;icon:str
  movie_night:{title:"Movie night invitation",body:"A friend invited you to an event. View details and RSVP.",href:"/events",icon:"📅"},
  event_cancelled:{title:"Movie night cancelled",body:"The host cancelled an event you were invited to.",href:"/events",icon:"📅"},
  event_rsvp:{title:"Movie night RSVP",body:"A guest updated their response to your event.",href:"/events",icon:"📅"},
- family_invitation:{title:"Family group invitation",body:"You were invited to a family group. Ask the inviter for the original invitation link to join.",href:"/families",icon:"👪"},
+ family_invitation:{title:"Family group invitation",body:"You were invited to a family group. Review any pending invitation above or in My Family Groups.",href:"/families",icon:"👪"},
 };
-export default async function NotificationsPage({searchParams}:{searchParams:Promise<{error?:string}>}) {
+export default async function NotificationsPage({searchParams}:{searchParams:Promise<{error?:string;message?:string}>}) {
  const params = await searchParams;
  const supabase = await createClient();
  const {data:{user}} = await supabase.auth.getUser();
@@ -24,6 +25,8 @@ export default async function NotificationsPage({searchParams}:{searchParams:Pro
    <Link href="/profile" className="back-link">← Back to My Profile</Link>
    <div className="eyebrow">Stay connected</div><h1>Notifications</h1>
    <p className="account-intro">Your private updates from friends, family groups and movie nights.</p>
+   {params.message&&<p role="status" className="account-alert account-success">{params.message}</p>}
+   <PendingInvitations from="notifications"/>
    {params.error && <p role="alert" className="account-alert account-error">{params.error}</p>}
    {error ? <p role="alert">Unable to load notifications. Please refresh.</p> : <>
      <form action={markNotificationsRead} style={{marginBottom:20}}><input type="hidden" name="id" value="all"/><button type="submit" className="button-secondary">Mark All as Read</button></form>
