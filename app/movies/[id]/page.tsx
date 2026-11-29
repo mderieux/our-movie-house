@@ -21,7 +21,7 @@ import { saveRating } from "./actions";
 
 type MoviePageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ rating?: string }>;
+  searchParams: Promise<{ rating?: string; from?: string }>;
 };
 
 export default async function MoviePage({
@@ -29,7 +29,7 @@ export default async function MoviePage({
   searchParams,
 }: MoviePageProps) {
   const { id } = await params;
-  const { rating } = await searchParams;
+  const { rating, from } = await searchParams;
 
   const movie = await getMovieById(id);
 
@@ -145,6 +145,7 @@ export default async function MoviePage({
   return (
     <main className="movie-detail-page omh-film-page">
       <div className="container">
+        {from==="timeline"&&<Link href="/timeline" className="back-link">← Back to Cinema Timeline</Link>
 
         {/* Back to movie collection */}
 
