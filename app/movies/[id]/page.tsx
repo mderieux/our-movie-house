@@ -203,6 +203,7 @@ export default async function MoviePage({
             )}
 
             {awards.length>0&&<p><a href="#awards" style={{color:"var(--burgundy)",fontWeight:700}}>🏆 {awards.filter(a=>a.result==="Won").length} recorded wins · {awards.filter(a=>a.result==="Nominated").length} other nominations</a></p>}
+            {movie.tmdb_id&&<p className="detail-muted">Selected metadata from <a href={"https://www.themoviedb.org/movie/"+movie.tmdb_id} target="_blank" rel="noopener noreferrer">TMDB</a> · <Link href="/about">Data credits</Link></p>}
             {/* IMDb and community ratings */}
 
             <div className="movie-detail-rating">
