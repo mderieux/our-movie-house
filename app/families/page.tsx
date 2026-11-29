@@ -35,11 +35,11 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
   const discoverableGroups = (publicGroups ?? []).filter((group: { id: string }) => !memberGroupIds.has(group.id));
 
   return (
-    <main className="account-page">
+    <main className="account-page omh-community-page">
       <div className="account-shell">
-        <Link href="/profile" className="back-link">← Back to My Profile</Link>
+        <Link href="/my-movie-house" className="back-link">← My Movie House</Link>
         <div className="eyebrow">Watch movies together</div>
-        <h1>My Family Groups</h1>
+        <h1 className="omh-page-title">My Family Groups</h1>
         <p className="account-intro">
           Create a group for your family or friends and keep a shared list of movies everyone wants to watch.
           Your personal watchlist stays separate.
@@ -80,7 +80,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
                 <article className="account-card family-group-card" key={group.id}>
                   <div className="eyebrow">{group.visibility} group · {group.role}</div>
                   <h3>{group.name}</h3>
-                  <Link href={`/families/${group.id}`} className="button-primary">Open Shared Watchlist</Link>
+                  <Link href={`/families/${group.id}`} className="button-primary">Open Family Group</Link>
                 </article>
               ))}
             </div>
