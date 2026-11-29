@@ -1,0 +1,18 @@
+"use server";
+import {redirect} from "next/navigation";
+import {revalidatePath} from "next/cache";
+import {requireCatalogAdmin} from "../access";
+import {filmDetails,validQid} from "../../lib/wikidata";
+import {uuidPattern} from "../../lib/seo";
+export async function importWikidata(form:FormData){
+ const {supabase}=await requireCatalogAdmin();
+ const id=String(form.get("qid")??""),target=String(form.get("target")??"");
+ if(!validQid(id)||form.get("confirm")!=="yes"||(target&&!uuidPattern.test(target)))redirect("/admin/wikidata?error=1");
+ let d:Awaited<ReturnType<typeof filmDetails>>;
+ try{d=await filmDetails(id);}catch{redirect("/admin/wikidata?id="+id+"&error=1");}
+ if(!d.year||!d.title.trim())redirect("/admin/wikidata?id="+id+"&error=1");
+ const {data,error}=await supabase.rpc("omh_admin_import_wikidata",{p_qid:id,p_title:d.title,p_year:d.year,p_runtime:d.runtime,p_genre1:d.genres[0]??null,p_genre2:d.genres[1]??null,p_target:target||null});
+ if(error||typeof data!=="string")redirect("/admin/wikidata?id="+id+"&error=1");
+ revalidatePath("/");revalidatePath("/admin");revalidatePath("/movies/"+data);
+ redirect("/admin/movies/"+data+"?saved=1");
+}
