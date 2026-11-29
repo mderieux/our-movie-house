@@ -1,4 +1,5 @@
 
+import {loadAwards,type Award} from "./lib/awards";
 import { getMovies } from "./lib/movies";
 import { createClient } from "./lib/supabase/server";
 import MovieCollection, {
@@ -73,6 +74,9 @@ export default async function Home() {
     }
   }
 
+  const {awards,failed:awardError}=await loadAwards();
+  const awardsByMovie:Record<string,Pick<Award,"organization"|"event_year"|"category"|"result">[]>={};
+  for(const a of awards)(awardsByMovie[a.movie_id]??=[]).push({organization:a.organization,event_year:a.event_year,category:a.category,result:a.result});
   return (
     <>
       <main>
@@ -168,6 +172,7 @@ export default async function Home() {
             ) : (
               <MovieCollection
                 movies={movies}
+                awardsByMovie={awardError?undefined:awardsByMovie}
                 personalRatings={personalRatings}
                 isSignedIn={
                   Boolean(user) &&
