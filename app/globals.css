@@ -348,3 +348,6 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1
 @media(max-width:540px){.omh-detail-hero{grid-template-columns:1fr}.omh-detail-hero .movie-detail-poster{width:min(75%,220px);margin:auto}.omh-detail-hero .movie-detail-info h1{font-size:36px}.omh-film-body{gap:16px}.omh-detail-nav a{font-size:12px}}
 
 .omh-community-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}.omh-community-grid .account-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;border-radius:8px;border-top:3px solid var(--gold)}.omh-community-grid .account-card p{flex:1;color:var(--muted)}
+
+/* Catalog administration */
+.omh-admin-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}.omh-admin-form-grid label,.account-card.account-form>label{display:block;min-width:0}.omh-admin-form-grid input,.account-card.account-form>label textarea{display:block;width:100%;margin-top:6px}.omh-admin-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.omh-admin-actions a{font-weight:600}
