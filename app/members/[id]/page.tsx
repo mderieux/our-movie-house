@@ -13,7 +13,7 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
   if(id===user.id) redirect("/profile");
   const [identity,details,friendship]=await Promise.all([
     supabase.from("profiles").select("id,display_name").eq("id",id).maybeSingle(),
-    supabase.rpc("get_shared_profile",{p_target:id}).maybeSingle(),
+    supabase.rpc("get_shared_profile",{p_target:id}).maybeSingle().overrideTypes<{ id: string; display_name: string; avatar_url: string | null; bio: string | null; profile_visibility: string }, { merge: false }>(),
     supabase.from("friendships").select("id").eq("user_low_id",[user.id,id].sort()[0]).eq("user_high_id",[user.id,id].sort()[1]).maybeSingle()
   ]);
   if(!identity.data) notFound();
@@ -37,7 +37,7 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
   const [their,mine,mutual,movies]=await Promise.all([
     profile?loadRatings(id):Promise.resolve({rows:[] as Rated[],error:false}),
     profile?loadRatings(user.id):Promise.resolve({rows:[] as Rated[],error:false}),
-    profile?supabase.rpc("get_shared_mutual_friends",{p_target:id}):Promise.resolve({data:[],error:null}),
+    profile?supabase.rpc("get_shared_mutual_friends",{p_target:id}).overrideTypes<{ id: string; display_name: string }[], { merge: false }>():Promise.resolve({data:[],error:null}),
     friend?supabase.from("movies").select("id,title,release_year").order("title").limit(1000):Promise.resolve({data:[],error:null})
   ]);
   const ranked=[...their.rows].sort((a,b)=>b.score-a.score||(a.movie?.title??"").localeCompare(b.movie?.title??""));
