@@ -17,15 +17,20 @@ export type Movie = {
 
 type MovieCollectionProps = {
   movies: Movie[];
+  awardsByMovie?: Record<string,{organization:string;event_year:number;category:string;result:string}[]>;
   personalRatings: Record<string, number>;
   isSignedIn: boolean;
 };
 
 export default function MovieCollection({
   movies,
+  awardsByMovie,
   personalRatings,
   isSignedIn,
 }: MovieCollectionProps) {
+  const [awardFilter,setAwardFilter]=useState("all");
+  const [awardYear,setAwardYear]=useState("all");
+  const awardYears=[...new Set(Object.values(awardsByMovie??{}).flat().map(a=>a.event_year))].sort((a,b)=>a-b);
   const [search, setSearch] = useState("");
   const [genre, setGenre] = useState("all");
   const [decade, setDecade] = useState("all");
@@ -71,6 +76,9 @@ export default function MovieCollection({
     const query = search.toLowerCase().trim();
 
     const results = movies.filter((movie) => {
+      const awards=(awardsByMovie?.[movie.id]??[]).filter(a=>awardYear==="all"||a.event_year===Number(awardYear));
+      if(awardYear!=="all"&&!awards.length)return false;
+      if(awardFilter!=="all"&&!awards.some(a=>a.result==="Won"&&(awardFilter==="any"||(awardFilter==="picture"?a.organization==="AMPAS"&&/^(best (motion )?picture|outstanding (production|motion picture))$/i.test(a.category):a.organization===awardFilter))))return false;
       const personalRating = personalRatings[movie.id];
 
       const movieGenres = [
@@ -216,11 +224,13 @@ export default function MovieCollection({
     decade,
     ratingFilter,
     imdbFilter,
+    awardFilter,awardYear,awardsByMovie,
     sortBy,
     isSignedIn,
   ]);
 
   function resetFilters() {
+    setAwardFilter("all");setAwardYear("all");
     setSearch("");
     setGenre("all");
     setDecade("all");
@@ -409,6 +419,7 @@ export default function MovieCollection({
             </select>
           </div>
 
+          {awardsByMovie&&<><div><label htmlFor="award-filter" style={labelStyle}>RECORDED AWARDS</label><select id="award-filter" style={fieldStyle} value={awardFilter} onChange={e=>setAwardFilter(e.target.value)}><option value="all">All films</option><option value="any">Any award winner</option><option value="picture">Oscar Best Picture winners</option><option value="AMPAS">Oscar winners</option><option value="HFPA">Golden Globe winners</option><option value="BAFTA">BAFTA winners</option></select></div><div><label htmlFor="award-year" style={labelStyle}>CEREMONY YEAR</label><select id="award-year" style={fieldStyle} value={awardYear} onChange={e=>setAwardYear(e.target.value)}><option value="all">All years</option>{awardYears.map(y=><option key={y} value={y}>{y}</option>)}</select></div></>}
           <div>
             <label
               htmlFor="movie-sort"
