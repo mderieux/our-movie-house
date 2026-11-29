@@ -39,3 +39,8 @@ export async function removeListItem(form:FormData){
  const {s,user}=await session();const list_id=field(form,"list"),movie_id=field(form,"movie");if(!uuid.test(list_id)||!uuid.test(movie_id))finish("lists",false);
  const {data,error}=await s.from("omh_movie_list_items").delete().eq("user_id",user.id).eq("list_id",list_id).eq("movie_id",movie_id).select("movie_id");finish("lists",!error&&Boolean(data?.length));
 }
+
+export async function setListVisibility(form:FormData){
+ const {s,user}=await session();const id=field(form,"list"),visibility=field(form,"visibility");if(!uuid.test(id)||!["private","public"].includes(visibility)||(visibility==="public"&&form.get("confirm")!=="yes"))finish("lists",false);
+ const {data,error}=await s.from("omh_movie_lists").update({visibility}).eq("id",id).eq("user_id",user.id).select("id").maybeSingle();revalidatePath("/lists");revalidatePath("/lists/"+id);finish("lists",!error&&Boolean(data));
+}
