@@ -1,5 +1,8 @@
 
 import {loadAwards,type Award} from "./lib/awards";
+import Link from "next/link";
+import {loadLibrary,topCommunity} from "./lib/library";
+import RankedFilms from "./components/ranked-films";
 import { getMovies } from "./lib/movies";
 import { createClient } from "./lib/supabase/server";
 import MovieCollection, {
@@ -74,39 +77,27 @@ export default async function Home() {
     }
   }
 
+  let library:Awaited<ReturnType<typeof loadLibrary>>=[];let rankingFailed=false;
+  try{library=await loadLibrary();}catch{rankingFailed=true;}
+  const ranked=topCommunity(library,10);
+  // Rotate through existing films every week; not a fabricated trending claim.
+  const featurePool=[...movies].sort((a,b)=>a.id.localeCompare(b.id));
+  const featured=featurePool.length?featurePool[Math.floor(Date.now()/604800000)%featurePool.length]:null;
   const {awards,failed:awardError}=await loadAwards();
   const awardsByMovie:Record<string,Pick<Award,"organization"|"event_year"|"category"|"result">[]>={};
   for(const a of awards)(awardsByMovie[a.movie_id]??=[]).push({organization:a.organization,event_year:a.event_year,category:a.category,result:a.result});
   return (
     <>
       <main>
-        <section className="hero" id="home">
-          <div className="eyebrow">
-            Celebrating the Golden Age of Cinema
-          </div>
-
-          <h1>
-            Great Movies.
-            <br />
-            Timeless Stories.
-          </h1>
-
-          <p>
-            Discover the films that shaped cinema.
-            Explore legendary performers,
-            uncover fascinating movie history,
-            and share your love of classic
-            film with others.
-          </p>
-
-          <a
-            href="#movies"
-            className="button-primary"
-          >
-            Explore the Movie Library
-          </a>
+        <section className="omh-hero" id="home">
+          <div className="container omh-hero-inner"><div><div className="eyebrow">A home for cinema lovers</div>
+            <h1>Great movies.<br/>Timeless stories.</h1>
+            <p>Discover remarkable films, explore cinema history, and share your love of storytelling.</p>
+            <div className="omh-hero-actions"><a href="#movies" className="button-primary">Explore the collection</a><Link href={user?"/my-movie-house":"/login"} className="omh-outline-button">{user?"My Movie House":"Join the community"}</Link></div>
+          </div>{featured&&<Link className="omh-featured" href={"/movies/"+featured.id}><div className="movie-poster">{featured.poster_url?<img src={featured.poster_url} alt={featured.title+" poster"}/>:<div className="poster-placeholder"><strong>{featured.title}</strong></div>}</div><div><div className="eyebrow">Featured film · weekly selection</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}</div>
         </section>
-
+        <section className="section omh-rankings"><div className="container"><div className="omh-section-heading"><div><div className="eyebrow">Rated by our community</div><h2>Community Top 10</h2></div><Link href="/rankings" className="button-secondary">Global Top 100 →</Link></div><p className="omh-section-note">Rankings include films with at least three member ratings. More films will qualify as the community grows.</p>{rankingFailed?<p role="alert">Community rankings are temporarily unavailable.</p>:<RankedFilms films={ranked} ranked/>}</div></section>
+        <section className="omh-discovery"><div className="container"><h2>Explore cinema</h2><div className="omh-link-grid">{[["Movies & genres","/#movies"],["Cinema people","/people"],["Film history","/#timeline"],["Awards & recognition","/awards"],["Trivia Battle","/trivia"],["Film education","/education"]].map(([label,href])=><Link key={label} href={href}>{label} →</Link>)}</div></div></section>
         <section className="section" id="movies">
           <div className="container">
             <div className="section-heading">
