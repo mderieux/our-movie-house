@@ -2,6 +2,7 @@ import Link from "next/link";
 import {createClient} from "../lib/supabase/server";
 
 const areas=[
+ {title:"Movie Clubs",description:"Join a cinema club and discuss films with other members.",href:"/clubs"},
  {title:"Friends",description:"Find members, build friendships and compare movie tastes.",href:"/friends"},
  {title:"Family Groups",description:"Share watchlists and discover your family's movie ratings.",href:"/families"},
  {title:"Movie Nights",description:"Plan screenings, invite friends and manage your RSVPs.",href:"/events"},
