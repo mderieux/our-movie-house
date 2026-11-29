@@ -19,8 +19,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <a className="omh-skip-link" href="#omh-page-content">Skip to content</a>
         <SiteHeader />
-        {children}
+        <div id="omh-page-content" tabIndex={-1}>{children}</div>
       </body>
     </html>
   );
