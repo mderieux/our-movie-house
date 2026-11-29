@@ -7,7 +7,7 @@ async function api<T>(host:"www.wikidata.org"|"commons.wikimedia.org",params:Rec
  const r=await fetch(u,{headers:{"User-Agent":agent,Accept:"application/json"},signal:AbortSignal.timeout(10000),cache:"no-store",redirect:"error"});
  if(!r.ok)throw Error("Wikimedia request failed");const body=await r.json();if(body.error)throw Error("Wikimedia API unavailable");return body as T;
 }
-type Value={id?:string;time?:string;precision?:number;amount?:string;unit?:string}|string;
+type Value={id?:string;time?:string;precision?:number;amount?:string;unit?:string;calendarmodel?:string}|string;
 type Claim={rank:string;mainsnak:{snaktype:string;datavalue?:{value:Value}}};
 type Item={id:string;missing?:boolean;labels?:Record<string,{value:string}>;claims?:Record<string,Claim[]>};
 export type SearchHit={id:string;label:string;description?:string};
@@ -23,7 +23,7 @@ export async function filmDetails(id:string){
  const genreIds=ids(item,"P136").slice(0,12),directorIds=ids(item,"P57").slice(0,8),castIds=ids(item,"P161").slice(0,20);
  const labels=await entities([...genreIds,...directorIds,...castIds],"labels");const names=(list:string[])=>list.flatMap(k=>labels[k]?.labels?.en?.value?[labels[k].labels!.en.value]:[]);
  const images=[...values(item,"P3383"),...values(item,"P18")].filter((x):x is string=>typeof x==="string"&&x.length<250);
- return {id,title:item.labels.en.value,year:year(item),runtime:runtime(item),genres:names(genreIds),directors:names(directorIds),cast:names(castIds),images:[...new Set(images)].slice(0,3)};
+ return {id,title:item.labels.en.value,year:year(item),runtime:runtime(item),genres:names(genreIds),directors:names(directorIds),cast:names(castIds),credits:[...directorIds.map(qid=>({qid,role:"Director" as const})),...castIds.map(qid=>({qid,role:"Performer" as const}))].flatMap(c=>labels[c.qid]?.labels?.en?.value?[{...c,name:labels[c.qid].labels!.en.value}]:[]),images:[...new Set(images)].slice(0,3)};
 }
 type ImageInfo={url?:string;descriptionurl?:string;mime?:string;extmetadata?:Record<string,{value:string}>};
 export async function commonsReview(filename:string){
@@ -32,4 +32,27 @@ export async function commonsReview(filename:string){
  const m=info.extmetadata??{},license=m.LicenseShortName?.value??"Unknown",licenseUrl=m.LicenseUrl?.value??"",restricted=Boolean(m.Restrictions?.value?.trim());
  const candidate=/^(CC0|CC BY(?:-SA)? [234]\.[05])$/i.test(license)&&!restricted;
  return {filename:page.title,source:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(page.title.replaceAll(" ","_")),license,licenseUrl,candidate,restricted};
+}
+
+function lifeDate(item:Item,property:string){
+ const dates=values(item,property).flatMap(v=>{
+  if(typeof v==="string"||!v.time||(v.precision??0)<9)return [];
+  const match=/^\+(\d{4})-(\d{2})-(\d{2})T/.exec(v.time);if(!match)return [];
+  const year=Number(match[1]);if(year<1000||year>new Date().getFullYear())return [];
+  const date=match.slice(1).join("-");
+  const valid=(v.precision??0)>=11&&v.calendarmodel?.endsWith("/Q1985727")&&Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date;
+  return [{year,date:valid?date:null}];
+ });
+ if(!dates.length||dates.some(x=>x.year!==dates[0].year))return {year:null,date:null};
+ const exact=[...new Set(dates.flatMap(x=>x.date?[x.date]:[]))];
+ return {year:dates[0].year,date:exact.length===1?exact[0]:null};
+}
+export async function personDetails(id:string){
+ if(!validQid(id))throw Error("Invalid item");const item=(await entities([id]))[id];
+ if(!item||item.missing||!item.labels?.en?.value||!ids(item,"P31").includes("Q5"))throw Error("Not a confirmed human");
+ const occupations=ids(item,"P106").slice(0,20);const labels=await entities(occupations,"labels");
+ const birth=lifeDate(item,"P569"),death=lifeDate(item,"P570");
+ if(birth.year!==null&&death.year!==null&&death.year<birth.year)throw Error("Conflicting life dates");
+ if(birth.date&&death.date&&death.date<birth.date)throw Error("Conflicting life dates");
+ return {id,name:item.labels.en.value,birth,death,occupations:occupations.flatMap(k=>labels[k]?.labels?.en?.value?[labels[k].labels!.en.value]:[]),images:values(item,"P18").filter((v):v is string=>typeof v==="string"&&v.length<250).slice(0,3)};
 }
