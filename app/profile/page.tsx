@@ -16,9 +16,10 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
   const { data: profile } = await supabase
     .rpc("get_shared_profile", { p_target: user.id })
-    .maybeSingle();
+    .maybeSingle()
+    .overrideTypes<{ id: string; display_name: string; avatar_url: string | null; bio: string | null; profile_visibility: string }, { merge: false }>();
 
-  const {data:discovery,error:discoveryError}=await supabase.rpc("get_my_discovery_settings").maybeSingle();
+  const {data:discovery,error:discoveryError}=await supabase.rpc("get_my_discovery_settings").maybeSingle().overrideTypes<{ username: string | null; email_discoverable: boolean }, { merge: false }>();
 
   const displayName =
     profile?.display_name ||
