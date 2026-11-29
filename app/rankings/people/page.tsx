@@ -1,3 +1,5 @@
+import {publicMetadata} from "../../lib/seo";
+export const metadata=publicMetadata("Actor & Director Rankings","Explore performers and directors ranked by community reception of their catalog films.","/rankings/people");
 import Link from "next/link";
 import {loadLibrary} from "../../lib/library";
 import {loadCinemaCredits,cinemaRole} from "../../lib/person-credits";
