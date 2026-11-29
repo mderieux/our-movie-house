@@ -1,3 +1,11 @@
+import type {Metadata} from "next";
+import {supabase as publicClient} from "../../lib/supabase";
+import {publicMetadata,cleanDescription,uuidPattern} from "../../lib/seo";
+export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{
+ const {id}=await params;if(!uuidPattern.test(id))return {title:"Collection not found",robots:{index:false,follow:false}};
+ const {data,error}=await publicClient.from("omh_editorial_collections").select("name,description").eq("id",id).eq("published",true).maybeSingle();if(error)throw error;if(!data)return {title:"Collection not found",robots:{index:false,follow:false}};
+ return publicMetadata(data.name,cleanDescription(data.description,"Discover "+data.name+" at Our Movie House."),"/collections/"+id);
+}
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {createClient} from "../../lib/supabase/server";
