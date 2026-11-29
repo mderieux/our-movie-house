@@ -351,3 +351,5 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1
 
 /* Catalog administration */
 .omh-admin-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}.omh-admin-form-grid label,.account-card.account-form>label{display:block;min-width:0}.omh-admin-form-grid input,.account-card.account-form>label textarea{display:block;width:100%;margin-top:6px}.omh-admin-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.omh-admin-actions a{font-weight:600}
+
+.omh-admin-table{border-collapse:collapse;width:100%;font-size:14px}.omh-admin-table td,.omh-admin-table th{padding:9px 12px;border-bottom:1px solid var(--border);text-align:left;white-space:normal}.omh-admin-table th{font-weight:700;color:var(--burgundy)}.omh-admin-table tbody tr:nth-child(even){background:var(--background)}
