@@ -145,12 +145,8 @@ export default async function MoviePage({
   return (
     <main className="movie-detail-page omh-film-page">
       <div className="container">
-        {from==="timeline"&&<Link href="/timeline" className="back-link">← Back to Cinema Timeline</Link>
-
-        {/* Back to movie collection */}
-
-        <Link href="/#movies" className="back-link">
-          ← Back to the movie collection
+        <Link href={from==="timeline"?"/timeline":"/#movies"} className="back-link">
+          {from==="timeline"?"← Back to Cinema Timeline":"← Back to the movie collection"}
         </Link>
 
         <section className="movie-detail omh-detail-hero">
