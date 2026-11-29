@@ -27,13 +27,13 @@ export async function filmDetails(id:string){
 }
 type ImageInfo={url?:string;thumburl?:string;descriptionurl?:string;mime?:string;extmetadata?:Record<string,{value:string}>};
 const cleanText=(v:string|undefined)=>(v??"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/\s+/g," ").trim().slice(0,1000);
-const allowedLicenses:Record<string,string>={"CC0":"https://creativecommons.org/publicdomain/zero/1.0/","CC BY 3.0":"https://creativecommons.org/licenses/by/3.0/","CC BY 4.0":"https://creativecommons.org/licenses/by/4.0/","CC BY-SA 3.0":"https://creativecommons.org/licenses/by-sa/3.0/","CC BY-SA 4.0":"https://creativecommons.org/licenses/by-sa/4.0/"};
+const allowedLicenses:Record<string,string>={"CC BY 2.0":"https://creativecommons.org/licenses/by/2.0/","CC BY-SA 2.0":"https://creativecommons.org/licenses/by-sa/2.0/","CC BY 2.5":"https://creativecommons.org/licenses/by/2.5/","CC BY-SA 2.5":"https://creativecommons.org/licenses/by-sa/2.5/","CC0":"https://creativecommons.org/publicdomain/zero/1.0/","CC BY 3.0":"https://creativecommons.org/licenses/by/3.0/","CC BY 4.0":"https://creativecommons.org/licenses/by/4.0/","CC BY-SA 3.0":"https://creativecommons.org/licenses/by-sa/3.0/","CC BY-SA 4.0":"https://creativecommons.org/licenses/by-sa/4.0/"};
 function approvedImageUrl(raw:string|undefined){try{const u=new URL(raw??"");return u.protocol==="https:"&&u.hostname==="upload.wikimedia.org"&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&u.pathname.startsWith("/wikipedia/commons/")?u.href:null;}catch{return null;}}
 export async function commonsReview(filename:string){
  const name=filename.replace(/^File:/i,"").trim();if(!name||name.length>250||/[|\x00-\x1f]/.test(name))throw Error("Invalid Commons filename");
  const data=await api<{query?:{pages?:{title:string;missing?:boolean;imageinfo?:ImageInfo[]}[]}}>("commons.wikimedia.org",{action:"query",titles:"File:"+name,prop:"imageinfo",iiprop:"url|mime|extmetadata",iiurlwidth:"480",iiextmetadatalanguage:"en",iiextmetadatafilter:"LicenseShortName|LicenseUrl|Artist|Credit|Restrictions|AttributionRequired|Attribution|Permission"});
  const page=data.query?.pages?.[0],info=page?.imageinfo?.[0];if(!page||page.missing||!info||!page.title.startsWith("File:"))return null;
- const m=info.extmetadata??{},license=cleanText(m.LicenseShortName?.value)||"Unknown",licenseUrl=allowedLicenses[license]??"",restricted=Boolean(cleanText(m.Restrictions?.value));
+ const m=info.extmetadata??{},reportedLicense=cleanText(m.LicenseShortName?.value)||"Unknown",license=reportedLicense==="CC0 1.0"?"CC0":reportedLicense,licenseUrl=allowedLicenses[license]??"",restricted=Boolean(cleanText(m.Restrictions?.value));
  const actualUrl=(m.LicenseUrl?.value??"").trim().replace(/^http:/,"https:").replace(/\/?$/,"/");
  const url=approvedImageUrl(info.thumburl??info.url);const artist=cleanText(m.Artist?.value),credit=cleanText(m.Credit?.value),attribution=cleanText(m.Attribution?.value);
  const candidate=Boolean(licenseUrl&&actualUrl===licenseUrl&&url&&["image/jpeg","image/png","image/webp"].includes(info.mime??"")&&!restricted);
