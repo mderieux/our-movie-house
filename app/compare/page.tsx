@@ -1,3 +1,5 @@
+import {publicMetadata} from "../lib/seo";
+export const metadata=publicMetadata("Compare Movies","Compare films using our six-category rating rubric.","/compare");
 import Link from "next/link";
 import {createClient} from "../lib/supabase/server";
 import {lenses} from "../education/rubric";
