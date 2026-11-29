@@ -32,6 +32,6 @@ export default async function EducationPage() {
       <h3>Questions to Ask</h3><ul style={{paddingLeft:24,lineHeight:1.7}}>{s.questions.map(q=><li key={q}>{q}</li>)}</ul>
       <p><strong>Catalog example:</strong> {m?<Link href={"/movies/"+m.id}>{m.title} ({m.release_year})</Link>:s.movieTitle}</p>
     </section>})}
-    <section className="account-card" style={{marginTop:24}}><h2>Put your learning into practice</h2><p>Watch a movie, discuss the six lenses, and record your own scores on its movie page.</p><Link className="button-primary" href="/#movies">Explore the Movie Library</Link></section>
+    <section className="account-card" style={{marginTop:24}}><h2>Put your learning into practice</h2><p><Link href="/awards">Explore award history and the Best Picture viewing challenge</Link></p><p>Watch a movie, discuss the six lenses, and record your own scores on its movie page.</p><Link className="button-primary" href="/#movies">Explore the Movie Library</Link></section>
   </div></main>;
 }
