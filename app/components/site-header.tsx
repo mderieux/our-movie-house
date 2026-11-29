@@ -7,8 +7,10 @@ export default async function SiteHeader() {
   const { data: { user } } = await supabase.auth.getUser();
   const { count: unreadCount } = user ? await supabase.from("member_notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null) : { count: 0 };
   const {data:adminMembership}=user?await supabase.from("omh_catalog_admins").select("user_id").eq("user_id",user.id).maybeSingle():{data:null};
+  const {data:settings}=await supabase.from("omh_site_settings").select("announcement,announcement_enabled").eq("singleton",true).maybeSingle();
   return (
     <header className="site-header omh-header">
+      {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
       <div className="omh-header-top">
         <Link href="/" className="logo omh-wordmark">OUR <span>MOVIE</span> HOUSE<small>THE ART OF CINEMA</small></Link>
         <div className="omh-account-nav">
