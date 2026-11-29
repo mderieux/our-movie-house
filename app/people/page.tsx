@@ -8,7 +8,6 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
   const query=await searchParams;
   const q=typeof query.q==="string"?query.q.trim().slice(0,80):"";
   const role=typeof query.role==="string"?query.role:"all";
-  const page=Math.max(1,Math.min(100000,Math.floor(Number(query.page)||1)));
   const supabase=await createClient();
   const roles=new Map<string,Set<string>>();
   const films=new Map<string,Set<string>>();
@@ -32,10 +31,6 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
     if(!data||data.length<500)break;
   }
   const filtered=people.filter(p=>(!q||p.name.toLowerCase().includes(q.toLowerCase()))&&(role==="all"||roles.get(p.person_id)?.has(role)));
-  const size=48;
-  const pages=Math.max(1,Math.ceil(filtered.length/size));
-  const current=Math.min(page,pages);
-  const href=(n:number)=>"/people?"+new URLSearchParams({q,role,page:String(n)}).toString();
   return <main className="account-page omh-directory"><div className="account-shell">
     <Link href="/" className="back-link">← Back to Our Movie House</Link>
     <div className="eyebrow">Behind the magic</div><h1 className="omh-page-title">People of Cinema</h1>
@@ -51,13 +46,12 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
     {failed?<p role="alert">Unable to load the People directory. Please refresh.</p>:<>
       <p className="collection-count" style={{marginBottom:16}}>{filtered.length} people found</p>
       {!filtered.length?<p>No matching people found.</p>:<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(145px,1fr))",gap:18}}>
-        {filtered.slice((current-1)*size,current*size).map(p=><Link key={p.id} href={"/people/"+p.id} className="movie-card">
+        {filtered.map(p=><Link key={p.id} href={"/people/"+p.id} className="movie-card" style={{contentVisibility:"auto",containIntrinsicSize:"auto 270px"}}>
           <div style={{aspectRatio:"3 / 4",overflow:"hidden",background:"var(--background)",display:"flex",alignItems:"center",justifyContent:"center"}}>
-            {p.photo_url?<img className="omh-person-photo" data-person-id={p.id} src={p.photo_url} alt={p.name} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:48,color:"var(--burgundy)"}}>{p.name.slice(0,1)}</span>}
+            {p.photo_url?<img className="omh-person-photo" data-person-id={p.id} src={p.photo_url} alt={p.name} loading="lazy" decoding="async" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:48,color:"var(--burgundy)"}}>{p.name.slice(0,1)}</span>}
           </div><div className="movie-card-content"><h3>{p.name}</h3><p>{p.birth_year??""}{p.death_year?"–"+p.death_year:""}</p><p>{[...(roles.get(p.person_id)??[])].join(" · ")||"Film contributor"}</p><p>{films.get(p.person_id)?.size??0} films in collection</p></div>
         </Link>)}
       </div>}
-      {pages>1&&<nav aria-label="People directory pages" style={{display:"flex",justifyContent:"center",alignItems:"center",gap:16,marginTop:28}}>{current>1&&<Link className="button-secondary" href={href(current-1)}>Previous</Link>}<span>Page {current} of {pages}</span>{current<pages&&<Link className="button-secondary" href={href(current+1)}>Next</Link>}</nav>}
     </>}
   </div></main>;
 }
