@@ -2,8 +2,8 @@
 import {useMemo,useState} from "react";
 import Link from "next/link";
 import type {PickerFilm} from "./page";
-export default function RandomPicker({films,watchlist,canUseWatchlist}:{films:PickerFilm[];watchlist:string[];canUseWatchlist:boolean}){
- const [source,setSource]=useState("all"),[genre,setGenre]=useState("all"),[decade,setDecade]=useState("all"),[runtime,setRuntime]=useState("all"),[picked,setPicked]=useState<string|null>(null);
+export default function RandomPicker({films,watchlist,canUseWatchlist,initialSource}:{films:PickerFilm[];watchlist:string[];canUseWatchlist:boolean;initialSource:string}){
+ const [source,setSource]=useState(initialSource),[genre,setGenre]=useState("all"),[decade,setDecade]=useState("all"),[runtime,setRuntime]=useState("all"),[picked,setPicked]=useState<string|null>(null);
  const watchIds=useMemo(()=>new Set(watchlist),[watchlist]);
  const genres=useMemo(()=>[...new Set(films.flatMap(m=>[m.genre_1,m.genre_2].filter((g):g is string=>Boolean(g))))].sort(),[films]);
  const decades=useMemo(()=>[...new Set(films.flatMap(m=>m.release_year==null?[]:[Math.floor(m.release_year/10)*10]))].sort((a,b)=>a-b),[films]);
