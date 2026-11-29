@@ -34,10 +34,11 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
   const pages=Math.max(1,Math.ceil(filtered.length/size));
   const current=Math.min(page,pages);
   const href=(n:number)=>"/people?"+new URLSearchParams({q,role,page:String(n)}).toString();
-  return <main className="account-page"><div className="account-shell">
+  return <main className="account-page omh-directory"><div className="account-shell">
     <Link href="/" className="back-link">← Back to Our Movie House</Link>
-    <div className="eyebrow">Behind the magic</div><h1>People of Cinema</h1>
+    <div className="eyebrow">Behind the magic</div><h1 className="omh-page-title">People of Cinema</h1>
     <p className="account-intro">Discover the actors, actresses, directors and filmmakers behind the movies in our collection.</p>
+    <div className="omh-link-grid omh-directory-links">{[["Everyone","all"],["Actors","Actor"],["Actresses","Actress"],["Directors","Director"]].map(([label,value])=><Link key={value} href={"/people?"+new URLSearchParams({q,role:value}).toString()} aria-current={role===value?"page":undefined}>{label} →</Link>)}</div>
     <section className="account-card" style={{marginBottom:24}}>
       <form action="/people" method="get" className="account-form">
         <label htmlFor="personSearch">Search by name</label><input id="personSearch" name="q" type="search" defaultValue={q} placeholder="Find a performer or filmmaker..." maxLength={80}/>
