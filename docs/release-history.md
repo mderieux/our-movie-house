@@ -7,3 +7,5 @@
 - Run regression tests and build before deployment; no previews. After production, reconcile the archive on the next staged update. The archive is a maintained snapshot, not an automatic feed. Live Vercel dashboard remains authoritative.
 
 Record published database-only content updates separately from staged code releases and actual deployment attempts. Keep the data update date, affected records, verified outcome and whether a deployment or schema change occurred. Both pages of available historical deployment records were retrieved; the snapshot includes 151 attempts.
+
+The no-deploy Production release notes workflow checks pull requests targeting main for app, public asset, database, dependency or configuration changes without a corresponding release-history JSON update. It is an automated check, not a required branch protection rule unless configured by the repository owner. Direct pushes are not blocked by this workflow; retain the documented pre-release review. Draft downloads remain administrator-only.

@@ -14,3 +14,5 @@ test("release routes enforce administrator access",()=>{
 });
 
 test("published content updates are separated from deployment attempts",()=>{assert.ok(data.dataUpdates.some(x=>x.title==="Seasonal & Themed Collections"));assert.ok(data.dataUpdates.every(x=>x.date&&x.status&&x.description));});
+
+test("release notes check applies to production pull requests without deploying",()=>{const wf=readFileSync(new URL('../.github/workflows/release-notes.yml',import.meta.url),'utf8');assert.match(wf,/pull_request:/);assert.match(wf,/branches: \[main\]/);assert.match(wf,/Production-bound changes require updated release notes/);assert.doesNotMatch(wf,/vercel deploy/);});

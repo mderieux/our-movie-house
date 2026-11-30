@@ -1629,17 +1629,20 @@
         "Historical deployment snapshot and detailed recent release summaries"
       ],
       "improvements": [
-        "Separate staged release preview from actual deployment outcomes"
+        "Separate staged release preview from actual deployment outcomes",
+        "Automated release-note check for future production pull requests; archived deployment and content records remain separate."
       ],
       "fixes": [],
       "security": [],
       "database": [],
       "tests": [
         "Release-note regression tests and clean build required",
-        "Workflow 46502063798 passed: 10/10 tests, successful TypeScript and application build, zero known npm vulnerabilities. The expanded archive requires a fresh build."
+        "Workflow 46502063798 passed: 10/10 tests, successful TypeScript and application build, zero known npm vulnerabilities. The expanded archive requires a fresh build.",
+        "Expanded 151-record archive and published-content separation passed workflow 46502431927; see workflow logs for details."
       ],
       "deferred": [
-        "Backup verification, staged database migrations, test account activation, live browser verification"
+        "Backup verification, staged database migrations, test account activation, live browser verification",
+        "Archive remains a maintained snapshot, not a live Vercel feed. Branch-protection enforcement of the release-note check has not been configured."
       ]
     }
   },

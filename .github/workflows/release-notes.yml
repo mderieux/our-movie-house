@@ -1,0 +1,26 @@
+name: Production release notes (no deploy)
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  release-notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check release-note changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --name-only "$BASE_SHA" "$HEAD_SHA" > /tmp/omh-changed-files
+          if grep -Eq '^(app/|public/|database/|package(-lock)?\.json$|vercel\.json$|proxy\.ts$|next\.config)' /tmp/omh-changed-files; then
+            grep -Fxq 'app/admin/releases/release-history.json' /tmp/omh-changed-files || { echo "Production-bound changes require updated release notes."; exit 1; }
+            node -e 'const fs=require("node:fs");const r=JSON.parse(fs.readFileSync("app/admin/releases/release-history.json","utf8"));if(!r.draft?.title?.trim()||!r.draft?.sections||!Object.values(r.draft.sections).some(v=>Array.isArray(v)&&v.length)){throw Error("Release draft must describe changes")}'
+          fi
