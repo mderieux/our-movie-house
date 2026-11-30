@@ -127,6 +127,12 @@ const sections=[
         "Search for a title. Select it and add an edition, choosing the format and quantity. Enter optional edition, purchase date, distributor, barcode, location and notes. Save; repeat for another format or edition. Edit or remove an edition when your collection changes."
       ],
       [
+        "Browse your library with posters",
+        "/my-movie-house/collection",
+        "Choose Carousel, Poster grid or Quick list. The library defaults to Carousel, and ownership lookup defaults to Quick list.",
+        "Swipe through posters or use the arrow buttons. Tap the centered poster to open the film, or choose Manage owned formats to edit your copies. Use Next or Previous for more pages of up to 30 titles. Enable Click sound or Vibration if your browser supports it. These optional controls start off, and your browsing choice and feedback settings are saved on this device, not across devices."
+      ],
+      [
         "Do I Own It?",
         "/my-movie-house/collection?mode=check",
         "Check ownership quickly when shopping at a thrift store, used movie shop or online.",
