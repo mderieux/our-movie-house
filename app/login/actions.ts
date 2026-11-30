@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import {safeNextPath,trustedAuthOrigin} from "../lib/auth-redirect";
 
+const validEmail=(email:string)=>email.length<=254&&/^\S+@\S+\.\S+$/.test(email);
+
 function loginNotice(next:string,kind:"error"|"message",message:string):never { redirect("/login?"+new URLSearchParams({next,[kind]:message}).toString()); }
 
 async function getSiteOrigin() {
@@ -19,7 +21,7 @@ export async function signUp(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? "/profile"));
 
-  if (!displayName || displayName.length>60 || !email || email.length>254 || password.length < 8 || password.length>128) {
+  if (!displayName || displayName.length>60 || !validEmail(email) || password.length < 8 || password.length>128) {
     loginNotice(next,"error","Enter your name and email, and use a password of 8 to 128 characters.");
   }
 
@@ -43,10 +45,11 @@ export async function signIn(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? "/profile"));
 
-  if(email.length>254||!email||!password||password.length>128)loginNotice(next,"error","Unable to sign in. Check your email and password or try again later.");
+  if(!validEmail(email)||!password||password.length>128)loginNotice(next,"error","Unable to sign in. Check your email and password or try again later.");
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
+  if(error?.status===429)loginNotice(next,"error","Too many requests. Please try again later.");
   if (error) loginNotice(next,"error",error.code==="email_not_confirmed"?"Please confirm your email before signing in.":"Unable to sign in. Check your email and password or try again later.");
 
   revalidatePath("/", "layout");
@@ -58,8 +61,8 @@ export async function resendConfirmation(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const next = safeNextPath(String(formData.get("next") ?? "/profile"));
 
-  if (!email) {
-    loginNotice(next,"error","Please enter your email address.");
+  if (!validEmail(email)) {
+    loginNotice(next,"error","Please enter a valid email address.");
   }
 
   const supabase = await createClient();

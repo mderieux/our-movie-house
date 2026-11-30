@@ -24,5 +24,11 @@ jobs:
             echo "WARNING: audit covers newly resolved dependencies, not the exact deployed build."
           fi
           node -e 'const p=require("./package-lock.json"); for(const [n,v] of Object.entries(p.packages||{})) if(/^node_modules\/(@[^/]+\/[^/]+|[^/]+)$/.test(n)) {const root=require("./package.json");const k=n.slice(13);if(k in (root.dependencies||{})||k in (root.devDependencies||{})) console.log(k+" "+v.version)}'
+      - name: Preserve generated dependency lockfile
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: audited-package-lock
+          path: package-lock.json
+          retention-days: 7
       - name: Audit known vulnerabilities
         run: npm audit --audit-level=high
