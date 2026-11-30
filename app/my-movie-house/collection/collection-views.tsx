@@ -59,7 +59,7 @@ export default function CollectionViews({mode,detail,items,children}:Props){
    e.preventDefault();go(e.key==="Home"?0:e.key==="End"?items.length-1:Math.max(0,Math.min(items.length-1,activeRef.current+(e.key==="ArrowRight"?1:-1))));
   }
  }
- function change(next:View){setView(next);save(viewKey,next);armed.current=false;activeRef.current=0;setActive(0);}
+ function change(next:View){if(next===view)return;setView(next);save(viewKey,next);armed.current=false;activeRef.current=0;setActive(0);}
  if(detail||!items.length)return <>{children}</>;
  const selected=items[Math.min(active,items.length-1)];
  return <div className="omh-collection-views">
