@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
 
 import Link from "next/link";
 import { lenses as categories } from "../../education/rubric";
@@ -16,12 +17,19 @@ type RatingFormProps = {
   movieId: string;
   existingRating?: Rating | null;
   saveRating: (formData: FormData) => Promise<void>;
+  fromTimeline?: boolean;
 };
+
+function RatingSubmit({disabled,existing}:{disabled:boolean;existing:boolean}) {
+  const {pending}=useFormStatus();
+  return <button type="submit" disabled={disabled||pending} className="button-primary" aria-busy={pending}>{pending?"Saving rating…":existing?"Save Updated Rating":"Submit My Rating"}</button>;
+}
 
 export default function RatingForm({
   movieId,
   existingRating,
   saveRating,
+  fromTimeline=false,
 }: RatingFormProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [drafts,setDrafts]=useState<Partial<Record<CategoryKey,string>>>({});
@@ -65,7 +73,7 @@ export default function RatingForm({
     : null;
 
   return (
-    <section className="detail-section rating-form-section">
+    <section id="personal-rating" className="detail-section rating-form-section">
 
       <div className="personal-rating-summary">
         <div>
@@ -114,6 +122,7 @@ export default function RatingForm({
           <p><Link href="/education" target="_blank" rel="noopener noreferrer">Learn how to rate movies (opens in a new tab)</Link></p>
 
           <form action={saveRating} className="rating-form">
+            {fromTimeline&&<input type="hidden" name="from" value="timeline"/>}
             <input
               type="hidden"
               name="movieId"
@@ -184,22 +193,14 @@ export default function RatingForm({
               </label>
             </fieldset>
 
-            <div className="rating-total">
+            <div className="rating-total" aria-live="polite" aria-atomic="true">
               <span>Your Overall Rating</span>
               <strong>
                 {overallScore.toFixed(3)} / 10
               </strong>
             </div>
 
-            <button
-              type="submit"
-              disabled={!validDrafts}
-              className="button-primary"
-            >
-              {existingRating
-                ? "Save Updated Rating"
-                : "Submit My Rating"}
-            </button>
+            <RatingSubmit disabled={!validDrafts} existing={Boolean(existingRating)}/>
           </form>
         </div>
       )}

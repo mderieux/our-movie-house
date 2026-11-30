@@ -23,3 +23,17 @@ test("ownership workflow retains format context, existing actions and offline ac
  assert.ok(page.includes('name="confirm" value="yes" required'));
  assert.ok(page.includes('id="ownership-results"'));
 });
+
+test("movie quick actions use real section anchors and saved rating returns to confirmation",()=>{
+ const page=read("app/movies/[id]/page.tsx");
+ const form=read("app/movies/[id]/RatingForm.tsx");
+ const actions=read("app/movies/[id]/actions.ts");
+ assert.ok(page.includes('href="#personal-rating"'));
+ assert.ok(page.includes('href="#movie-watchlist"'));
+ assert.ok(form.includes('id="personal-rating"'));
+ assert.ok(page.includes('id="movie-watchlist"'));
+ assert.ok(page.includes('id="rating-saved"'));
+ assert.ok(actions.includes('#rating-saved'));
+ assert.ok(form.includes('useFormStatus()'));
+ assert.ok(form.includes('step="0.01"'));
+});

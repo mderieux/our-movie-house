@@ -1,3 +1,4 @@
+.omh-mobile-film-actions { display: none; }
 /* Shared mobile page layout. Screen-only, so print exports retain their layout. */
 @media screen {
 
@@ -31,6 +32,20 @@ html[data-omh-view=mobile] #omh-page-content .omh-people-ranking li > * { min-wi
 html[data-omh-view=mobile] #omh-page-content .omh-ownership-page > .container { width: min(94%,38rem); }
 html[data-omh-view=mobile] #omh-page-content .omh-ownership-page .omh-copy-form-grid { grid-template-columns: minmax(0,1fr); }
 
+
+html[data-omh-view=mobile] #omh-page-content .omh-mobile-film-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 14px; }
+html[data-omh-view=mobile] #omh-page-content .omh-mobile-film-actions > * { min-height: 48px; min-width: 0; padding: 8px 10px; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page :is(#personal-rating,#movie-watchlist,#rating-saved,#cast,#awards,#my-film) { scroll-margin-top: 16px; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page .personal-rating-summary { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page .personal-rating-summary button { flex: 1 1 100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page .rating-form-section { padding: 12px; min-width: 0; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page .rating-category { border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page .rating-category summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page .omh-rating-precise { flex: 0 0 76px; width: 76px; min-height: 48px; font-size: 16px; padding-inline: 4px; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page .rating-slider-row { min-width: 0; gap: 8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page .watch-again-field label { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; gap: 8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page .movie-watchlist-control :is(a,button), html[data-omh-view=mobile] #omh-page-content .omh-film-page .family-movie-action :is(form,button) { width: 100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-film-page .family-movie-action { flex-direction: column; align-items: stretch; gap: 8px; }
 }
 @media screen and (max-width:750px) {
 
@@ -64,4 +79,18 @@ html:not([data-omh-view=desktop]) #omh-page-content .omh-people-ranking li > * {
 html:not([data-omh-view=desktop]) #omh-page-content .omh-ownership-page > .container { width: min(94%,38rem); }
 html:not([data-omh-view=desktop]) #omh-page-content .omh-ownership-page .omh-copy-form-grid { grid-template-columns: minmax(0,1fr); }
 
+
+html:not([data-omh-view=desktop]) #omh-page-content .omh-mobile-film-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 14px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-mobile-film-actions > * { min-height: 48px; min-width: 0; padding: 8px 10px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page :is(#personal-rating,#movie-watchlist,#rating-saved,#cast,#awards,#my-film) { scroll-margin-top: 16px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .personal-rating-summary { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .personal-rating-summary button { flex: 1 1 100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .rating-form-section { padding: 12px; min-width: 0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .rating-category { border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .rating-category summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .omh-rating-precise { flex: 0 0 76px; width: 76px; min-height: 48px; font-size: 16px; padding-inline: 4px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .rating-slider-row { min-width: 0; gap: 8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .watch-again-field label { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; gap: 8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .movie-watchlist-control :is(a,button), html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .family-movie-action :is(form,button) { width: 100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .family-movie-action { flex-direction: column; align-items: stretch; gap: 8px; }
 }

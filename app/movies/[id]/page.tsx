@@ -251,6 +251,7 @@ export default async function MoviePage({
             </div>
 
             {movie.central_message&&<p className="omh-film-message">{movie.central_message}</p>}
+            <div className="omh-mobile-film-actions" aria-label="Quick movie actions"><a className="button-primary" href="#personal-rating">{user?(existingRating?"My rating":"Rate this movie"):"Sign in to rate"}</a><a className="button-secondary" href="#movie-watchlist">Watchlist</a>{user&&<Link className="button-secondary" href={"/my-movie-house/collection?mode=check&film="+movie.id+"#ownership-results"}>My ownership</Link>}<a className="button-secondary" href="#cast">Cast &amp; crew</a></div>
             <nav className="omh-detail-nav" aria-label="Movie sections"><a href="#about-film">About the film</a><a href="#my-film">Ratings &amp; library</a><a href="#awards">Awards</a><a href="#cast">Cast &amp; crew</a>{user&&<Link href={"/report/"+movie.id}>Report an issue</Link>}</nav>
           </div>
         </section>
@@ -377,6 +378,7 @@ export default async function MoviePage({
 
             {user && rating === "saved" && (
               <div
+                id="rating-saved"
                 className="rating-success"
                 role="status"
               >
@@ -388,7 +390,7 @@ export default async function MoviePage({
 
             {user ? (
               ratingError ? (
-                <p>
+                <p id="personal-rating" role="alert">
                   Unable to load your rating.
                   Please refresh the page.
                 </p>
@@ -398,10 +400,11 @@ export default async function MoviePage({
                   movieId={movie.id}
                   existingRating={existingRating}
                   saveRating={saveRating}
+                  fromTimeline={from==="timeline"}
                 />
               )
             ) : (
-              <section className="detail-section">
+              <section id="personal-rating" className="detail-section">
                 <h2>Rate This Movie</h2>
 
                 <p>
@@ -410,7 +413,7 @@ export default async function MoviePage({
                 </p>
 
                 <Link
-                  href="/login"
+                  href={"/login?next="+encodeURIComponent("/movies/"+movie.id+(from==="timeline"?"?from=timeline":"")+"#personal-rating")}
                   className="button-primary"
                 >
                   Sign in to Rate This Movie
@@ -432,7 +435,7 @@ export default async function MoviePage({
 
             {/* Personal watchlist */}
 
-            <div className="movie-watchlist-control">
+            <div id="movie-watchlist" className="movie-watchlist-control">
               {user ? (
                 isInWatchlist ? (
                   <form action={removeFromWatchlist}>

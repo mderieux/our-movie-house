@@ -87,5 +87,5 @@ export async function saveRating(formData: FormData): Promise<void> {
   revalidatePath("/profile");
   revalidatePath("/");
 
-  redirect(`/movies/${movieId}?rating=saved`);
+  redirect(`/movies/${movieId}?rating=saved${formData.get("from")==="timeline"?"&from=timeline":""}#rating-saved`);
 }
