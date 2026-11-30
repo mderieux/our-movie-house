@@ -62,14 +62,40 @@ $$;
 create or replace function omh_private.guard_test_write()
 returns trigger language plpgsql security definer set search_path='' as $$
 declare actor uuid:=auth.uid();
+ old_row jsonb; new_row jsonb; owner_key text; col text; target uuid;
 begin
+ if TG_OP<>'INSERT' then old_row:=to_jsonb(OLD); end if;
+ if TG_OP<>'DELETE' then new_row:=to_jsonb(NEW); end if;
  if not omh_private.is_test_account(actor) then
+  -- Exclude tester notifications without aborting legitimate community notifications.
+  if TG_OP='INSERT' and TG_TABLE_NAME in ('member_notifications','omh_monthly_email_outbox') and omh_private.is_test_account((new_row->>'user_id')::uuid) then return null; end if;
+  -- No ordinary authenticated account can introduce or alter a shared link to a tester.
+  if actor is not null and TG_OP<>'DELETE' and TG_TABLE_NAME in ('friend_requests','friendships','family_friend_invitations','family_group_members','movie_night_invitations','movie_recommendations','classroom_members','omh_club_members','family_group_invitations','omh_catalog_admins') then
+   foreach col in array ARRAY['user_id','from_user_id','to_user_id','user_low_id','user_high_id','invitee_id','inviter_id','host_id','recipient_id','sender_id','accepted_by','invited_by'] loop
+    target:=(new_row->>col)::uuid;
+    if omh_private.is_test_account(target) then raise exception 'Test accounts cannot participate in shared community activity' using errcode='42501'; end if;
+   end loop;
+   if TG_TABLE_NAME='family_group_invitations' and exists(select 1 from auth.users u join omh_private.test_accounts t on t.user_id=u.id where lower(u.email)=lower(new_row->>'invited_email')) then
+    raise exception 'Test accounts cannot receive group invitations' using errcode='42501';
+   end if;
+  end if;
   if TG_OP='DELETE' then return OLD; else return NEW; end if;
  end if;
  if TG_TABLE_NAME not in ('profiles','ratings','rating_history','reviews','watchlist_items','omh_diary_entries','omh_movie_lists','omh_movie_list_items','omh_owned_editions','omh_owned_movie_copies','omh_owned_movies','omh_personal_films','omh_person_follows','member_email_preferences','member_notifications') then
   raise exception 'Shared community changes are disabled for test accounts' using errcode='42501';
  end if;
+ -- SECURITY DEFINER callers still may only touch the tester's own rows.
+ owner_key:=case when TG_TABLE_NAME='profiles' then 'id' else 'user_id' end;
+ if (old_row is not null and (old_row->>owner_key)::uuid is distinct from actor) or (new_row is not null and (new_row->>owner_key)::uuid is distinct from actor) then
+  raise exception 'Test account may modify only its own records' using errcode='42501';
+ end if;
  if TG_OP='DELETE' then return OLD; end if;
+ if TG_TABLE_NAME='omh_movie_list_items' and not exists(select 1 from public.omh_movie_lists l where l.id=(new_row->>'list_id')::uuid and l.user_id=actor) then
+  raise exception 'Test list items must belong to the test account' using errcode='42501';
+ end if;
+ if TG_TABLE_NAME='omh_owned_editions' and new_row->>'personal_film_id' is not null and not exists(select 1 from public.omh_personal_films f where f.id=(new_row->>'personal_film_id')::uuid and f.user_id=actor) then
+  raise exception 'Test editions must reference the test account personal title' using errcode='42501';
+ end if;
  if TG_TABLE_NAME='profiles' then
   NEW.profile_visibility:='private'; NEW.email_discoverable:=false;
  elsif TG_TABLE_NAME='reviews' then NEW.is_published:=false;
