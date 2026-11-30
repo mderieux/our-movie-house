@@ -2,6 +2,7 @@ import Link from "next/link";
 import NavDropdown from "./nav-dropdown";
 import BrandLogo from "./brand-logo";
 import MobileNavigation from "./mobile-navigation";
+import ViewSwitch from "./view-switch";
 import { createClient } from "../lib/supabase/server";
 import { signOut } from "../profile/actions";
 
@@ -15,6 +16,7 @@ export default async function SiteHeader() {
   ]);
   return (
     <header className="site-header omh-header">
+      <div className="omh-view-toolbar"><ViewSwitch/></div>
       {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
       <div className="omh-mobile-header"><Link href="/" className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link>{user?<><Link href="/notifications" aria-label={`Notifications${unreadCount?`, ${unreadCount} unread`:""}`}>🔔{Boolean(unreadCount)&&<span className="omh-notice">{unreadCount}</span>}</Link><form action={signOut}><button type="submit">Sign out</button></form></>:<Link href="/login">Sign in</Link>}</div>
       <div className="omh-header-top">
