@@ -1,4 +1,5 @@
 
+import CatalogImage from "../../components/catalog-image";
 import Link from "next/link";
 import CommonsCredit from "../../components/commons-credit";
 import {cache} from "react";
@@ -169,7 +170,7 @@ export default async function MoviePage({
           <div className="movie-detail-poster">
             {movie.poster_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <CatalogImage
                 src={movie.poster_url}
                 alt={`${movie.title} poster`}
               />
@@ -575,7 +576,7 @@ export default async function MoviePage({
                     className="credit-card"
                     key={`${credit.credit_type}-${person?.name ?? index}-${index}`}
                   >
-                    {person?.photo_url && <img className="omh-credit-photo omh-person-photo" data-person-id={person.id} src={person.photo_url} alt="" loading="lazy"/>}
+                    {person?.photo_url && <CatalogImage className="omh-credit-photo omh-person-photo" data-person-id={person.id} src={person.photo_url} alt="" loading="lazy"/>}
                     <div className="credit-person-name">
                       {person?.id ? <Link href={"/people/" + person.id} style={{textDecoration:"underline",textUnderlineOffset:3}}>{person.name}</Link> : person?.name ?? "Unknown person"}
                     </div>
