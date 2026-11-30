@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {safeNextPath} from "../lib/auth-redirect";
 import BrandLogo from "../components/brand-logo";
 import { resendConfirmation, signIn, signUp } from "./actions";
 
@@ -8,7 +9,7 @@ type LoginPageProps = {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
-  const next = params.next?.startsWith("/") && !params.next.startsWith("//") ? params.next : "/profile";
+  const next = safeNextPath(typeof params.next==="string"?params.next:"/profile");
 
   return (
     <main className="account-page">
@@ -16,7 +17,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <Link href="/" className="back-link">← Back to Our Movie House</Link>
         <div className="omh-login-brand"><BrandLogo variant="icon"/></div>
         <div className="eyebrow">Welcome to the community</div>
-        <h1>Join Our Movie House</h1>
+        <h1>Welcome to Our Movie House</h1>
         <p className="account-intro">
           Create a free account to build your movie profile and take part in our movie-loving community.
         </p>
@@ -26,24 +27,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         <div className="account-grid">
           <section className="account-card">
-            <h2>Create an account</h2>
-            <p>New here? Start with your name, email address, and a password.</p>
-            <form action={signUp} className="account-form">
-              <input type="hidden" name="next" value={next} />
-              <label htmlFor="displayName">Display name</label>
-              <input id="displayName" name="displayName" type="text" autoComplete="name" required maxLength={60} />
-              <label htmlFor="signupEmail">Email address</label>
-              <input id="signupEmail" name="email" type="email" autoComplete="email" required />
-              <label htmlFor="signupPassword">Password</label>
-              <input id="signupPassword" name="password" type="password" autoComplete="new-password" minLength={8} required />
-              <small>Use at least 8 characters.</small>
-              <button className="button-primary account-submit" type="submit">Create free account</button>
-            </form>
-          </section>
-
-          <section className="account-card">
             <h2>Already a member?</h2>
-            <p>Sign in to return to your profile.</p>
+            <p>Sign in to continue to your requested page.</p>
             <form action={signIn} className="account-form">
               <input type="hidden" name="next" value={next} />
               <label htmlFor="signinEmail">Email address</label>
@@ -54,6 +39,23 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <Link href="/forgot-password">Forgot your password?</Link>
             </form>
           </section>
+
+          <section className="account-card">
+            <h2>Create an account</h2>
+            <p>New here? Start with your name, email address, and a password.</p>
+            <form action={signUp} className="account-form">
+              <input type="hidden" name="next" value={next} />
+              <label htmlFor="displayName">Display name</label>
+              <input id="displayName" name="displayName" type="text" autoComplete="name" required maxLength={60} />
+              <label htmlFor="signupEmail">Email address</label>
+              <input id="signupEmail" name="email" type="email" autoComplete="email" required />
+              <label htmlFor="signupPassword">Password</label>
+              <input id="signupPassword" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
+              <small>Use at least 8 characters.</small>
+              <button className="button-primary account-submit" type="submit">Create free account</button>
+            </form>
+          </section>
+
         </div>
 
         <section className="account-card resend-confirmation-card">
