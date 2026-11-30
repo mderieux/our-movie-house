@@ -539,3 +539,14 @@ html[data-omh-view=mobile] .omh-ownership-page .omh-collection-title{display:gri
 .omh-ownership-stats-details{margin:16px 0}.omh-ownership-stats-details summary{cursor:pointer;padding:10px 0;font-weight:600}
 @media(max-width:750px){.omh-ballot-grid{grid-template-columns:1fr}.omh-ballot-card{padding:12px}.omh-rating-precise{font-size:16px}.rating-form .button-primary{width:100%;min-height:48px}.watch-again-field label{min-height:44px;display:inline-flex;align-items:center;gap:8px}.rating-slider-row input[type=range]{min-height:44px}}
 html[data-omh-view=mobile] .omh-ballot-grid{grid-template-columns:1fr}
+
+/* Mobile collection lookup and home-screen safe areas. */
+@media screen and (max-width:750px){
+ .omh-ownership-page .omh-collection-search button,.omh-ownership-page .omh-library-tabs a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+ .omh-ownership-page .omh-collection-search input{min-height:44px}
+ .omh-ownership-page .omh-library-tabs a{white-space:normal}
+ .omh-ownership-page .omh-collection-title h3{overflow-wrap:anywhere}
+ html:not([data-omh-view=desktop]) .omh-mobile-menu{max-height:min(70vh,calc(100dvh - 100px - env(safe-area-inset-bottom,0px)))}
+ html:not([data-omh-view=desktop]) .omh-mobile-tabs a,html:not([data-omh-view=desktop]) .omh-mobile-tabs button{min-width:0;min-height:48px;overflow-wrap:anywhere}
+}
+@media screen{html[data-omh-view=mobile] .omh-mobile-menu{max-height:min(70vh,calc(100dvh - 100px - env(safe-area-inset-bottom,0px)))}}
