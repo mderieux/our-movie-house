@@ -24,13 +24,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const rows = events.data ?? [];
   const upcoming = rows.filter(e=>!e.cancelled && Date.parse(e.starts_at)>now);
   const past = rows.filter(e=>e.cancelled || Date.parse(e.starts_at)<=now);
-  return <main className="account-page omh-community-page"><div className="account-shell">
+  return <main className="account-page omh-community-page omh-events-page"><div className="account-shell">
     <Link href="/my-movie-house" className="back-link">← My Movie House</Link>
     <div className="eyebrow">Enjoy cinema together</div><h1 className="omh-page-title">Movie Nights &amp; Events</h1>
     <p className="account-intro">Host a movie night, invite friends, and see who is coming. Only hosts and invited members can see event details.</p>
     {query.error && <p className="account-alert account-error" role="alert">{query.error}</p>}
     {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}
-    <section className="account-card" style={{marginBottom:28}}>
+    <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#event-upcoming">Upcoming</a><a href="#event-plan">Plan a night</a><a href="#event-past">Past events</a></nav><section id="event-plan" className="account-card" style={{marginBottom:28}}>
       <h2>Plan a Movie Night</h2>
       {selected.error ? <p>Unable to load the movie.</p> : selected.data ? <form action={createMovieNight} className="account-form">
         <input type="hidden" name="movieId" value={selected.data.id}/>
@@ -43,7 +43,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
       </form> : <><p>Choose a movie from the library to plan your next gathering.</p><Link href="/#movies" className="button-primary">Choose a Movie</Link></>}
     </section>
     {events.error || invites.error ? <p role="alert">Unable to load events. Please refresh.</p> : <>
-      {[{title:"Upcoming Movie Nights",items:upcoming},{title:"Past or Cancelled Events",items:past}].map(section=><section key={section.title} style={{marginBottom:32}}>
+      {[{id:"event-upcoming",title:"Upcoming Movie Nights",items:upcoming},{id:"event-past",title:"Past or Cancelled Events",items:past}].map(section=><section id={section.id} key={section.title} style={{marginBottom:32}}>
         <h2 style={{marginBottom:16}}>{section.title}</h2>
         {!section.items.length && <p className="detail-muted">No events here yet.</p>}
         {section.items.map(event=>{
@@ -54,7 +54,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           const available = ids.filter(id=>!eventInvites.some(i=>i.invitee_id===id));
           const movie = Array.isArray(event.movie)?event.movie[0]:event.movie;
           const host = Array.isArray(event.host)?event.host[0]:event.host;
-          return <article key={event.id} className="account-card" style={{marginBottom:16}}>
+          return <article key={event.id} className="account-card omh-event-card" style={{marginBottom:16}}>
             <div className="eyebrow">{event.cancelled?"Cancelled":hosted?"You're hosting":"You're invited"}</div>
             <h3 style={{fontSize:24}}>{event.title}</h3>
             <p><Link href={"/movies/"+event.movie_id} style={{color:"var(--burgundy)",textDecoration:"underline"}}>{movie?.title??"Movie"}</Link></p>
@@ -69,13 +69,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
               {active && <>
                 {friendships.error || profiles.error ? <p>Unable to load friends.</p> : available.length ? <form action={inviteToMovieNight} style={{marginTop:16}}>
                   <input type="hidden" name="eventId" value={event.id}/>
-                  <fieldset style={{border:"1px solid var(--border)",padding:12,marginBottom:12}}><legend>Invite friends</legend>
+                  <fieldset className="omh-event-invite-options" style={{border:"1px solid var(--border)",padding:12,marginBottom:12}}><legend>Invite friends</legend>
                   {available.map(id=><label key={id} style={{display:"flex",alignItems:"center",gap:8,padding:5}}><input type="checkbox" name="friendId" value={id}/>{nameById.get(id)??"Member"}</label>)}
                   </fieldset><button type="submit" className="button-primary">Send Invitations</button>
                 </form> : <p style={{marginTop:12}}>No additional friends to invite. <Link href="/friends">Manage friends</Link>.</p>}
                 <form action={cancelMovieNight} style={{marginTop:16}}><input type="hidden" name="eventId" value={event.id}/><button type="submit" className="button-secondary">Cancel Event</button></form>
               </>}
-            </> : mine && <><p><strong>Your RSVP:</strong> {mine.response}</p>{active && <form action={respondToMovieNight} style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
+            </> : mine && <><p><strong>Your RSVP:</strong> {mine.response}</p>{active && <form className="omh-event-rsvp" action={respondToMovieNight} style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
               <input type="hidden" name="eventId" value={event.id}/>
               {[["going","Going"],["maybe","Maybe"],["declined","Can't Go"]].map(([value,label])=><button key={value} name="response" value={value} type="submit" className={mine.response===value?"button-primary":"button-secondary"}>{label}</button>)}
             </form>}</>}

@@ -83,7 +83,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
   });
 
   return (
-    <main className="account-page">
+    <main className="account-page omh-profile-page">
       <div className="account-shell account-shell-narrow">
         <Link href="/" className="back-link">← Back to Our Movie House</Link>
         <div className="eyebrow">Your place in the community</div>
@@ -93,16 +93,17 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
 
+        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#profile-ratings">My ratings</a><a href="#profile-account">Edit profile</a><a href="#privacy">Privacy</a><a href="#password">Password</a><a href="#discovery">Discovery</a></nav>
         {testAccount===true&&<section className="account-card"><h2>Test account</h2><p>Personal testing only. Ratings are excluded from community averages. Shared actions are disabled.</p><Link href="/profile/test-account" className="button-secondary">Reset test data →</Link></section>}
         <p className="profile-watchlist-link"><Link href="/watchlist" className="button-primary">Open My Watchlist</Link></p>
-        <p><Link href="/profile/features" className="button-secondary">Customize my features</Link> <Link href="/guide" className="button-secondary">Feature guide</Link></p>
+        <p className="omh-profile-primary-links"><Link href="/profile/features" className="button-secondary">Customize my features</Link> <Link href="/guide" className="button-secondary">Feature guide</Link></p>
         {!hidden.includes("community")&&<><p className="profile-watchlist-link"><Link href="/families" className="button-secondary">Manage Family Groups</Link></p>
         <p className="profile-watchlist-link"><Link href="/recommendations" className="button-secondary">Movie Recommendations</Link></p>
         <p className="profile-watchlist-link"><Link href="/events" className="button-secondary">My Movie Nights &amp; Events</Link></p>
         <p className="profile-watchlist-link"><Link href="/friends" className="button-secondary">Manage Friends</Link></p></>}
         <p className="profile-watchlist-link"><Link href="/notifications" className="button-secondary">Notifications &amp; Email Preferences</Link></p>
 
-        <section className="account-card" style={{ marginBottom: 24 }}>
+        <section id="profile-ratings" className="account-card" style={{ marginBottom: 24 }}>
           <div className="eyebrow">Your movie journey</div>
           <h2>{displayName}</h2>
           {ratingsError && <p role="alert" className="account-alert account-error">Your ratings could not be fully loaded. Please refresh to see accurate statistics.</p>}
@@ -136,7 +137,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
               <h3>My Highest-Rated Movies</h3>
               <div style={{ margin: "12px 0 24px" }}>
                 {ranked.slice(0, 5).map(rating => (
-                  <Link key={rating.movie_id} href={"/movies/" + rating.movie_id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--border)" }}>
+                  <Link className="omh-profile-rating-link" key={rating.movie_id} href={"/movies/" + rating.movie_id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--border)" }}>
                     <span>{rating.movie?.title ?? "Movie"} {rating.movie?.release_year ? "(" + rating.movie.release_year + ")" : ""}</span>
                     <strong style={{ color: "var(--burgundy)" }}>{rating.score.toFixed(3)}</strong>
                   </Link>
@@ -146,7 +147,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                 <summary style={{ cursor: "pointer", color: "var(--burgundy)", fontWeight: 700 }}>View all my ratings ({ratings.length})</summary>
                 <div style={{ marginTop: 12 }}>
                   {ranked.map(rating => (
-                    <Link key={rating.movie_id} href={"/movies/" + rating.movie_id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
+                    <Link className="omh-profile-rating-link" key={rating.movie_id} href={"/movies/" + rating.movie_id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
                       <span>{rating.movie?.title ?? "Movie"} {rating.movie?.release_year ? "(" + rating.movie.release_year + ")" : ""}</span>
                       <strong style={{ color: "var(--burgundy)" }}>{rating.score.toFixed(3)}</strong>
                     </Link>
@@ -158,7 +159,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
           {!ratingsError && ratings.length === 0 && <p>Start rating movies to build your personal movie history. <Link href="/#movies" style={{ color: "var(--burgundy)", textDecoration: "underline" }}>Explore the collection</Link>.</p>}
         </section>
 
-        <section className="account-card">
+        <section id="profile-account" className="account-card">
           <h2>Account Settings</h2>
           <form action={updateProfile} className="account-form">
             <label htmlFor="profileEmail">Email address</label>

@@ -59,3 +59,13 @@ test("collection carousel retains private rating scope, alternate views and opt-
  assert.ok(monthly.includes('action={monthlyMemberAction}')&&monthly.includes('<NominationPicker'));
  assert.ok(picker.includes('name="movie" required')&&picker.includes('f.id===selected'));
 });
+
+test("mobile account and event shortcuts retain existing actions and trivia TV mode",()=>{
+ const profile=read("app/profile/page.tsx"),events=read("app/events/page.tsx"),notifications=read("app/notifications/page.tsx"),game=read("app/trivia/TriviaGame.tsx");
+ for(const id of ["profile-ratings","profile-account","privacy","password","discovery"])assert.ok(profile.includes('href="#'+id+'"')&&profile.includes('id="'+id+'"'));
+ for(const id of ["event-plan","event-upcoming","event-past"])assert.ok(events.includes('href="#'+id+'"')&&events.includes('"'+id+'"'));
+ assert.ok(events.includes('action={respondToMovieNight}')&&events.includes('name="response"'));
+ assert.ok(notifications.includes('action={markNotificationsRead}')&&notifications.includes('action={saveMonthlyEmailPreference}'));
+ assert.ok(game.includes('omh-trivia-tv')&&game.includes('className="omh-trivia-answers"'));
+ assert.ok(read("app/mobile-pages.css").includes('.omh-trivia-game:not(.omh-trivia-tv)'));
+});

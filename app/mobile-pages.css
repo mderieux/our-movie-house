@@ -83,6 +83,39 @@ html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .omh-ballot-info 
 html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .omh-ballot-phase { margin:16px 0 10px; font-size:22px; }
 html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .omh-nomination-picker { display:grid; gap:6px; }
 html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .account-form button { width:100%; }
+
+html[data-omh-view=mobile] #omh-page-content :is(.omh-notifications-page,.omh-profile-page,.omh-feature-settings-page) .account-card { padding:14px; margin-block:12px; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-notifications-page,.omh-profile-page,.omh-feature-settings-page) [id] { scroll-margin-top:16px; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-notifications-page,.omh-profile-page,.omh-award-trivia-page) summary { min-height:44px; padding-block:10px; cursor:pointer; }
+html[data-omh-view=mobile] #omh-page-content .omh-notifications-page .omh-library-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-notifications-page .omh-library-tabs a { display:flex; min-height:44px; align-items:center; justify-content:center; text-align:center; padding:8px; border:1px solid var(--border); border-radius:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-notifications-page .omh-library-tabs a[aria-current=page] { background:var(--burgundy); color:white; text-decoration:none; }
+html[data-omh-view=mobile] #omh-page-content .omh-notification-actions { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-notification-actions form { flex:1 1 140px; min-width:0; }
+html[data-omh-view=mobile] #omh-page-content .omh-notification-actions button { width:100%; white-space:normal; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-notifications-page,.omh-profile-page,.omh-feature-settings-page) .account-form button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-notifications-page .omh-admin-actions a { display:inline-flex; align-items:center; padding:8px; min-height:44px; }
+html[data-omh-view=mobile] #omh-page-content .omh-events-page .omh-event-card h3 { overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-events-page .omh-event-invite-options { min-width:0; }
+html[data-omh-view=mobile] #omh-page-content .omh-events-page .omh-event-invite-options label { min-height:44px; overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-events-page .omh-event-rsvp button { flex:1 1 86px; min-height:48px; padding:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-events-page .omh-event-card form:not(.omh-event-rsvp) button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-profile-page .profile-watchlist-link { margin:8px 0; }
+html[data-omh-view=mobile] #omh-page-content .omh-profile-page :is(.profile-watchlist-link,.omh-profile-primary-links) a { width:100%; margin-bottom:6px; }
+html[data-omh-view=mobile] #omh-page-content .omh-profile-rating-link { min-height:44px; align-items:center; overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-profile-rating-link strong { flex-shrink:0; font-variant-numeric:tabular-nums; }
+html[data-omh-view=mobile] #omh-page-content .omh-feature-settings-page .omh-feature-choice { min-height:64px; margin-top:4px; overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-feature-settings-page .omh-feature-choice input { flex:none; width:20px; height:20px; }
+html[data-omh-view=mobile] #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .account-card { padding:14px; }
+html[data-omh-view=mobile] #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-team-entry input { min-width:0; flex:1; }
+html[data-omh-view=mobile] #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-team-entry button { flex:none; padding-inline:10px; }
+html[data-omh-view=mobile] #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-board { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+html[data-omh-view=mobile] #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-board button { padding-inline:6px; }
+html[data-omh-view=mobile] #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-answers { grid-template-columns:minmax(0,1fr) !important; gap:8px !important; }
+html[data-omh-view=mobile] #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-answers button { justify-content:flex-start; min-height:56px !important; overflow-wrap:anywhere; padding:12px !important; }
+html[data-omh-view=mobile] #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-scoreboard { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+html[data-omh-view=mobile] #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .account-form label:has(input[type=checkbox]) { min-height:44px; }
+html[data-omh-view=mobile] #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) summary { min-height:44px; padding-block:9px; }
 }
 @media screen and (max-width:750px) {
 
@@ -166,4 +199,37 @@ html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .omh-ballo
 html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .omh-ballot-phase { margin:16px 0 10px; font-size:22px; }
 html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .omh-nomination-picker { display:grid; gap:6px; }
 html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .account-form button { width:100%; }
+
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-notifications-page,.omh-profile-page,.omh-feature-settings-page) .account-card { padding:14px; margin-block:12px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-notifications-page,.omh-profile-page,.omh-feature-settings-page) [id] { scroll-margin-top:16px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-notifications-page,.omh-profile-page,.omh-award-trivia-page) summary { min-height:44px; padding-block:10px; cursor:pointer; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-notifications-page .omh-library-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-notifications-page .omh-library-tabs a { display:flex; min-height:44px; align-items:center; justify-content:center; text-align:center; padding:8px; border:1px solid var(--border); border-radius:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-notifications-page .omh-library-tabs a[aria-current=page] { background:var(--burgundy); color:white; text-decoration:none; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-notification-actions { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-notification-actions form { flex:1 1 140px; min-width:0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-notification-actions button { width:100%; white-space:normal; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-notifications-page,.omh-profile-page,.omh-feature-settings-page) .account-form button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-notifications-page .omh-admin-actions a { display:inline-flex; align-items:center; padding:8px; min-height:44px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-events-page .omh-event-card h3 { overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-events-page .omh-event-invite-options { min-width:0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-events-page .omh-event-invite-options label { min-height:44px; overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-events-page .omh-event-rsvp button { flex:1 1 86px; min-height:48px; padding:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-events-page .omh-event-card form:not(.omh-event-rsvp) button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-profile-page .profile-watchlist-link { margin:8px 0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-profile-page :is(.profile-watchlist-link,.omh-profile-primary-links) a { width:100%; margin-bottom:6px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-profile-rating-link { min-height:44px; align-items:center; overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-profile-rating-link strong { flex-shrink:0; font-variant-numeric:tabular-nums; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-feature-settings-page .omh-feature-choice { min-height:64px; margin-top:4px; overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-feature-settings-page .omh-feature-choice input { flex:none; width:20px; height:20px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .account-card { padding:14px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-team-entry input { min-width:0; flex:1; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-team-entry button { flex:none; padding-inline:10px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-board { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-board button { padding-inline:6px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-answers { grid-template-columns:minmax(0,1fr) !important; gap:8px !important; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-answers button { justify-content:flex-start; min-height:56px !important; overflow-wrap:anywhere; padding:12px !important; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .omh-trivia-scoreboard { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) .account-form label:has(input[type=checkbox]) { min-height:44px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-trivia-game:not(.omh-trivia-tv) summary { min-height:44px; padding-block:9px; }
 }
