@@ -18,7 +18,7 @@ jobs:
       - name: Scan reachable Git history for credentials (redacted)
         run: python3 tests/scan-credentials.py
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout reviewed source
@@ -52,7 +52,7 @@ jobs:
       - name: Install isolated browser test tooling (no deployment)
         if: github.ref == 'refs/heads/feature/mobile-ownership-flow'
         run: |
-          npm install --prefix "$RUNNER_TEMP/carousel-tools" --no-save --package-lock=false --ignore-scripts playwright@1.55.0
+          npm install --prefix "$RUNNER_TEMP/carousel-tools" --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           "$RUNNER_TEMP/carousel-tools/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Test real carousel component in a loopback-only fixture
         if: github.ref == 'refs/heads/feature/mobile-ownership-flow'

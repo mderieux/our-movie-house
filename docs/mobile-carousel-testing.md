@@ -11,3 +11,6 @@ Tested the carousel's committed CSS and the same scroll-centering calculation in
 
 ## Follow-up
 The diagnostic application build and regression suite passed at d4c33134; the independent history scan failed. Added real-component browser acceptance tests with synthetic data on a temporary loopback-only Next.js fixture in CI (Chromium and WebKit). Fixed reselecting the active display mode resetting the poster state. Test execution is pending; no preview deployment, no production data, no change to security scan. Physical device sound/haptics and authenticated production acceptance remain separate.
+
+## Browser runner correction
+At 00b6dbd8, all 13 regression tests, dependency audit and production compilation passed. Browser install failed before running any component assertions because Playwright 1.55.0 does not support ubuntu-26.04. Pin the diagnostic runner to Ubuntu 24.04 and use patched Playwright 1.55.1; use webpack in the isolated fixture. Rechecked the exact historical blob identified by the history scan: it is a mocked backup test using synthetic passwords, no real database connection. Restored the previously reviewed immutable-blob exception from feature/admin-release-history, for that URL pattern only. No other patterns or blobs exempted. New run pending. No deployment.

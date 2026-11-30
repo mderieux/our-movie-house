@@ -24,7 +24,7 @@ try{
  const items=Array.from({length:count},(_,i)=>({id:String(i),title:"Movie "+(i+1),year:1940+i,formats:["DVD","Blu-ray"],copies:2,poster:null,rating:8.125,detailHref:"/?detail=1",manageHref:"/?detail=1"}));
  return <CollectionViews key={mode+count+p.detail} mode={mode} detail={p.detail==="1"} items={items}><div data-testid="list-content">Existing ownership list or editor</div></CollectionViews>;}
  `);
- server=spawn(process.execPath,[join(root,"node_modules/next/dist/bin/next"),"dev","--hostname","127.0.0.1","--port",String(port)],{cwd:dir,env:{...process.env,NEXT_TELEMETRY_DISABLED:"1"},stdio:"inherit"});
+ server=spawn(process.execPath,[join(root,"node_modules/next/dist/bin/next"),"dev","--webpack","--hostname","127.0.0.1","--port",String(port)],{cwd:dir,env:{...process.env,NEXT_TELEMETRY_DISABLED:"1"},stdio:"inherit"});
  await until(async()=>{try{return (await fetch(base)).ok}catch{return false}},"fixture server");
  for(const [name,engine] of [["chromium",chromium],["webkit",webkit]]){
   const browser=await engine.launch({headless:true});
@@ -39,7 +39,7 @@ try{
    const track=page.getByRole("region",{name:"Swipeable movie posters"});
    const prev=page.getByRole("button",{name:"Previous poster"}),next=page.getByRole("button",{name:"Next poster"});
    const selected=async(n)=>until(async()=>await page.locator(".omh-cover-slide[data-position=center] a").getAttribute("aria-label")==="Open Movie "+n,"selected "+n);
-   await selected(1);assert.equal(await carousel.getAttribute("aria-pressed"),"true");assert.equal(await prev.isDisabled(),true);
+   await page.getByLabel("Click sound",{exact:true}).waitFor();await selected(1);assert.equal(await carousel.getAttribute("aria-pressed"),"true");assert.equal(await prev.isDisabled(),true);
    await next.click();await selected(2);assert.equal(await page.locator(".omh-cover-info h3").innerText(),"Movie 2 (1941)");
    assert.match(await page.locator(".omh-cover-info").innerText(),/8\.125/);
    assert.equal(await page.evaluate(()=>window.__ticks),0);assert.equal(await page.evaluate(()=>window.__vibrations),0);
@@ -52,11 +52,11 @@ try{
    await page.reload();await page.locator(".omh-collection-poster-grid").waitFor();assert.equal(await grid.getAttribute("aria-pressed"),"true");
    await list.click();await page.getByTestId("list-content").waitFor();await page.reload();await page.getByTestId("list-content").waitFor();assert.equal(await list.getAttribute("aria-pressed"),"true");
    await page.goto(base+"/?mode=check");await page.getByTestId("list-content").waitFor();assert.equal(await list.getAttribute("aria-pressed"),"true");
-   await page.goto(base);await carousel.click();await selected(1);
+   await page.goto(base);await page.getByTestId("list-content").waitFor();await carousel.click();await selected(1);await page.getByLabel("Click sound",{exact:true}).waitFor();
    const vib=page.getByLabel("Vibration",{exact:true});
-   if(await vib.count()){await vib.check();await next.click();await selected(2);await until(async()=>await page.evaluate(()=>window.__vibrations)>0,"simulated vibration");await vib.uncheck();}
+   await vib.waitFor();await vib.check();await next.click();await selected(2);await until(async()=>await page.evaluate(()=>window.__vibrations)>0,"simulated vibration");await vib.uncheck();
    const sound=page.getByLabel("Click sound",{exact:true});
-   if(await sound.count()){await sound.check();await page.waitForTimeout(250);await prev.click();await selected(1);await until(async()=>await page.evaluate(()=>window.__ticks)>0,"synthesized sound");await page.reload();await selected(1);await until(async()=>await sound.isChecked(),"sound preference");await sound.uncheck();}
+   {await sound.waitFor();await sound.check();await page.waitForTimeout(250);await prev.click();await selected(1);await until(async()=>await page.evaluate(()=>window.__ticks)>0,"synthesized sound");await page.reload();await selected(1);await until(async()=>await sound.isChecked(),"sound preference");await sound.uncheck();}
    await page.goto(base+"/?count=1");await selected(1);assert.equal(await prev.isDisabled(),true);assert.equal(await next.isDisabled(),true);
    await page.goto(base+"/?count=0");await page.getByTestId("list-content").waitFor();assert.equal(await carousel.count(),0);
    await page.goto(base+"/?detail=1");await page.getByTestId("list-content").waitFor();assert.equal(await carousel.count(),0);
