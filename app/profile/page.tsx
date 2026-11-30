@@ -17,7 +17,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
   if (!user) redirect("/login");
 
   const hidden=await getHiddenFeatures(user);
-  const {data:testAccount}=await supabase.rpc("omh_is_test_account");
+  const {data:testAccount}=process.env.OMH_TEST_ACCOUNT_ENABLED==="true"?await supabase.rpc("omh_is_test_account"):{data:false};
   const { data: profile } = await supabase
     .rpc("get_shared_profile", { p_target: user.id })
     .maybeSingle()

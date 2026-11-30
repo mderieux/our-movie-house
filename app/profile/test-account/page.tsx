@@ -7,6 +7,7 @@ import {createClient} from "../../lib/supabase/server";
 export const dynamic="force-dynamic";
 async function reset(form:FormData){
  "use server";
+ if(process.env.OMH_TEST_ACCOUNT_ENABLED!=="true")notFound();
  const s=await createClient();
  const {data:{user}}=await s.auth.getUser();
  if(!user)redirect("/login");
@@ -20,6 +21,7 @@ async function reset(form:FormData){
  redirect("/profile/test-account?done=1");
 }
 export default async function TestAccount({searchParams}:{searchParams:Promise<{error?:string;done?:string}>}){
+ if(process.env.OMH_TEST_ACCOUNT_ENABLED!=="true")notFound();
  const s=await createClient();
  const {data:{user}}=await s.auth.getUser();
  if(!user)redirect("/login");
