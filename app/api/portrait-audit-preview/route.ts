@@ -44,7 +44,7 @@ export async function GET(request:Request){
   const birth=years(e,"P569"),death=years(e,"P570");
   const identity=!!e&&values(e,"P31").some((x:any)=>x?.id==="Q5")&&nameOK&&p.birth_year!==null&&birth.length>0&&birth.every((x:number)=>x===p.birth_year)&&(!p.death_year||!death.length||death.every((x:number)=>x===p.death_year))&&/actor|actress|film|cinema|screenwriter|director|dancer|producer|performer|comedian|choreograph|writer/i.test(desc);
   const images=identity?[...new Set(values(e,"P18").filter((v:any)=>typeof v==="string"&&v.length<=250))].slice(0,2) as string[]:[];
-  return {name:p.name,year:p.birth_year,existing:!!p.photo_url,qid,label,desc,birth,death,identity,images};
+  return {id:p.id,name:p.name,year:p.birth_year,existing:!!p.photo_url,qid,label,desc,birth,death,identity,images};
  });
  const filenames=[...new Set(matches.flatMap(p=>p.images))];const fileMap=new Map<string,any>();
  for(const batch of chunks(filenames,20)){
@@ -53,6 +53,6 @@ export async function GET(request:Request){
   for(const a of [...(q.normalized??[]),...(q.redirects??[])])aliases.set(a.from,a.to);
   for(const name of batch){let t="File:"+name;for(let i=0;i<5&&aliases.has(t);i++)t=aliases.get(t)!;const p=(q.pages??[]).find((x:any)=>x.title===t);const i=p?.imageinfo?.[0];if(!i||!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(i.url??""))continue;const m=i.extmetadata??{};const read=(k:string)=>clean(m[k]?.value);fileMap.set(name,{filename:p.title.replace(/^File:/,""),url:i.url,preview:i.thumburl,source:i.descriptionurl,license:read("LicenseShortName"),licenseUrl:read("LicenseUrl"),author:read("Artist"),credit:read("Credit"),restrictions:read("Restrictions"),permission:read("Permission"),date:read("DateTimeOriginal"),description:read("ImageDescription"),attribution:read("Attribution"),mime:i.mime,categories:(p.categories??[]).map((c:any)=>c.title).filter((c:string)=>/PD |Public domain|copyright|license|licence|restriction|permission|CC-BY|CC BY/i.test(c)).slice(0,20)});}
  }
- return Response.json({offset:n,scanned:people.length,matched:matches.filter(x=>x.identity).length,candidates:matches.filter(x=>x.identity&&x.images.length).map(({images,...m})=>({...m,files:images.map(x=>fileMap.get(x)).filter(Boolean)})),exceptions:matches.filter(x=>!x.identity||!x.images.length).map(({name,year,existing,label,birth,death,identity})=>({name,year,existing,label,birth,death,reason:identity?"No P18 image":"Identity mismatch or unresolved"}))},{headers});
+ return Response.json({offset:n,scanned:people.length,matched:matches.filter(x=>x.identity).length,candidates:matches.filter(x=>x.identity&&x.images.some(f=>fileMap.has(f))).map(({images,...m})=>({...m,files:images.map(x=>fileMap.get(x)).filter(Boolean)})),exceptions:matches.filter(x=>!x.identity||!x.images.length||!x.images.some(f=>fileMap.has(f))).map(({id,name,year,existing,label,birth,death,identity,images})=>({id,name,year,existing,label,birth,death,reason:!identity?"Identity mismatch or unresolved":images.length?"Commons file metadata unavailable":"No P18 image"}))},{headers});
  }catch(e){console.error("Portrait discovery failed",e instanceof Error?e.message:"Unknown error");return Response.json({error:"Portrait discovery source unavailable; retry later"},{status:502,headers});}
 }
