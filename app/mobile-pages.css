@@ -1,3 +1,4 @@
+.omh-mobile-community-jumps,.omh-mobile-table-note { display:none; }
 .omh-mobile-film-actions { display: none; }
 /* Shared mobile page layout. Screen-only, so print exports retain their layout. */
 @media screen {
@@ -46,6 +47,42 @@ html[data-omh-view=mobile] #omh-page-content .omh-film-page .rating-slider-row {
 html[data-omh-view=mobile] #omh-page-content .omh-film-page .watch-again-field label { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; gap: 8px; }
 html[data-omh-view=mobile] #omh-page-content .omh-film-page .movie-watchlist-control :is(a,button), html[data-omh-view=mobile] #omh-page-content .omh-film-page .family-movie-action :is(form,button) { width: 100%; }
 html[data-omh-view=mobile] #omh-page-content .omh-film-page .family-movie-action { flex-direction: column; align-items: stretch; gap: 8px; }
+
+html[data-omh-view=mobile] #omh-page-content .omh-mobile-community-jumps { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 20px; }
+html[data-omh-view=mobile] #omh-page-content .omh-mobile-community-jumps a { display:inline-flex; align-items:center; justify-content:center; flex:1 1 110px; min-height:44px; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--burgundy); text-align:center; font-weight:600; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-community-page,.omh-monthly-page) [id] { scroll-margin-top:16px; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-community-page,.omh-monthly-page) .account-card { padding:14px; margin-block:12px; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page .friend-row { display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; align-items:start; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page .friend-row :is(.friend-row-action,.friend-row > form) { grid-column:1/-1; width:100%; margin:0; padding:0; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page .friend-row > form { grid-column:1/-1; width:100%; margin:0; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page .friend-row-action > form { flex:1; min-width:0; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page .friend-row :is(button,.friend-row-action form) { width:100%; white-space:normal; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page .friend-person a { overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page .friend-person > a { display:inline-flex; align-items:center; min-height:44px; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page :is(.family-invitation-row,.omh-list-row) { align-items:stretch; flex-direction:column; gap:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page :is(.family-invitation-row,.omh-list-row) form { max-width:100%; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-family-pending,.omh-community-page) .omh-admin-actions button { flex:1 1 100px; }
+html[data-omh-view=mobile] #omh-page-content .omh-family-ratings select { display:block; width:100%; min-height:44px; font-size:16px; padding:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-family-rating-table { max-width:100%; overscroll-behavior-inline:contain; }
+html[data-omh-view=mobile] #omh-page-content .omh-family-rating-table table { min-width:340px; }
+html[data-omh-view=mobile] #omh-page-content .omh-family-rating-table th { overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-family-rating-table td:not(:first-child) { white-space:nowrap; font-variant-numeric:tabular-nums; }
+html[data-omh-view=mobile] #omh-page-content .omh-mobile-table-note { display:block; font-size:13px; margin:8px 0; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page :is(.family-group-card,.omh-community-grid .account-card) :is(.button-primary,.button-secondary,form) { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-community-page .account-form button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-family-detail .watchlist-grid { grid-template-columns:minmax(0,1fr); }
+html[data-omh-view=mobile] #omh-page-content .omh-family-detail .watchlist-card { display:grid; grid-template-columns:80px minmax(0,1fr); align-items:start; }
+html[data-omh-view=mobile] #omh-page-content .omh-family-detail .watchlist-card-content { min-width:0; padding:10px; }
+html[data-omh-view=mobile] #omh-page-content .omh-family-detail .watchlist-card-content button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-clubs-page :is(.omh-discussion-link,.omh-admin-actions a) { display:inline-flex; align-items:center; min-height:44px; color:var(--burgundy); font-weight:600; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-clubs-page,.omh-family-detail) summary { min-height:44px; padding:9px 0; cursor:pointer; }
+html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .omh-ballot-card { grid-template-columns:64px minmax(0,1fr); gap:10px; }
+html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .omh-ballot-poster { width:64px; height:96px; }
+html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .omh-ballot-info h3 { font-size:18px; overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .omh-ballot-info button { min-height:48px; padding:8px; white-space:normal; }
+html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .omh-ballot-phase { margin:16px 0 10px; font-size:22px; }
+html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .omh-nomination-picker { display:grid; gap:6px; }
+html[data-omh-view=mobile] #omh-page-content .omh-monthly-page .account-form button { width:100%; }
 }
 @media screen and (max-width:750px) {
 
@@ -93,4 +130,40 @@ html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .rating-slide
 html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .watch-again-field label { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 12px; gap: 8px; }
 html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .movie-watchlist-control :is(a,button), html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .family-movie-action :is(form,button) { width: 100%; }
 html:not([data-omh-view=desktop]) #omh-page-content .omh-film-page .family-movie-action { flex-direction: column; align-items: stretch; gap: 8px; }
+
+html:not([data-omh-view=desktop]) #omh-page-content .omh-mobile-community-jumps { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 20px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-mobile-community-jumps a { display:inline-flex; align-items:center; justify-content:center; flex:1 1 110px; min-height:44px; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--burgundy); text-align:center; font-weight:600; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-community-page,.omh-monthly-page) [id] { scroll-margin-top:16px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-community-page,.omh-monthly-page) .account-card { padding:14px; margin-block:12px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page .friend-row { display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; align-items:start; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page .friend-row :is(.friend-row-action,.friend-row > form) { grid-column:1/-1; width:100%; margin:0; padding:0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page .friend-row > form { grid-column:1/-1; width:100%; margin:0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page .friend-row-action > form { flex:1; min-width:0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page .friend-row :is(button,.friend-row-action form) { width:100%; white-space:normal; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page .friend-person a { overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page .friend-person > a { display:inline-flex; align-items:center; min-height:44px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page :is(.family-invitation-row,.omh-list-row) { align-items:stretch; flex-direction:column; gap:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page :is(.family-invitation-row,.omh-list-row) form { max-width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-family-pending,.omh-community-page) .omh-admin-actions button { flex:1 1 100px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-family-ratings select { display:block; width:100%; min-height:44px; font-size:16px; padding:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-family-rating-table { max-width:100%; overscroll-behavior-inline:contain; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-family-rating-table table { min-width:340px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-family-rating-table th { overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-family-rating-table td:not(:first-child) { white-space:nowrap; font-variant-numeric:tabular-nums; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-mobile-table-note { display:block; font-size:13px; margin:8px 0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page :is(.family-group-card,.omh-community-grid .account-card) :is(.button-primary,.button-secondary,form) { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-community-page .account-form button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-family-detail .watchlist-grid { grid-template-columns:minmax(0,1fr); }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-family-detail .watchlist-card { display:grid; grid-template-columns:80px minmax(0,1fr); align-items:start; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-family-detail .watchlist-card-content { min-width:0; padding:10px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-family-detail .watchlist-card-content button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-clubs-page :is(.omh-discussion-link,.omh-admin-actions a) { display:inline-flex; align-items:center; min-height:44px; color:var(--burgundy); font-weight:600; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-clubs-page,.omh-family-detail) summary { min-height:44px; padding:9px 0; cursor:pointer; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .omh-ballot-card { grid-template-columns:64px minmax(0,1fr); gap:10px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .omh-ballot-poster { width:64px; height:96px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .omh-ballot-info h3 { font-size:18px; overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .omh-ballot-info button { min-height:48px; padding:8px; white-space:normal; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .omh-ballot-phase { margin:16px 0 10px; font-size:22px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .omh-nomination-picker { display:grid; gap:6px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-monthly-page .account-form button { width:100%; }
 }

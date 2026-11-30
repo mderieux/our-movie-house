@@ -50,3 +50,12 @@ test("collection carousel retains private rating scope, alternate views and opt-
  assert.ok(view.includes('navigator.vibrate(8)'));
  assert.ok(read("app/collection-views.css").includes("scroll-snap-type:x mandatory"));
 });
+
+ test("community mobile links target existing sections and nomination keeps original form field",()=>{
+ const friends=read("app/friends/page.tsx"),family=read("app/families/[groupId]/page.tsx"),monthly=read("app/movie-of-the-month/page.tsx"),picker=read("app/movie-of-the-month/nomination-picker.tsx");
+ for(const id of ["friend-search","friend-requests","my-friends"])assert.ok(friends.includes('href="#'+id+'"')&&friends.includes('id="'+id+'"'));
+ for(const id of ["family-members","family-watchlist"])assert.ok(family.includes('href="#'+id+'"')&&family.includes('id="'+id+'"'));
+ assert.ok(read("app/families/FamilyRatings.tsx").includes('id="family-ratings"'));
+ assert.ok(monthly.includes('action={monthlyMemberAction}')&&monthly.includes('<NominationPicker'));
+ assert.ok(picker.includes('name="movie" required')&&picker.includes('f.id===selected'));
+});

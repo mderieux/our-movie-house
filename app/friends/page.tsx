@@ -43,7 +43,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
       {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
       {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
       <div className="omh-link-grid omh-directory-links"><Link href="/recommendations">Movie Recommendations →</Link><Link href="/events">Movie Nights &amp; Events →</Link><Link href="/families">Family Groups →</Link></div>
-      <section className="account-card friends-search-card">
+      <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#friend-search">Find friends</a><a href="#friend-requests">Requests</a><a href="#my-friends">My friends</a></nav><section id="friend-search" className="account-card friends-search-card">
         <h2>Find movie lovers</h2><p>Search by full or partial display name, username, or exact email address (if the member has enabled email discovery).</p>
         <form action="/friends" method="get" className="account-form">
           <label htmlFor="memberSearchMode">Search by</label>
@@ -51,7 +51,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
             <option value="all">All search methods</option><option value="name">Display name</option><option value="username">Username</option><option value="email">Exact email address</option>
           </select>
           <label htmlFor="memberSearchQuery">Find a member</label>
-          <input id="memberSearchQuery" name="q" type="search" defaultValue={query} minLength={2} maxLength={254} placeholder="Name, @username, or email address" autoComplete="off" required/>
+          <input id="memberSearchQuery" name="q" type="search" defaultValue={query} minLength={2} maxLength={254} placeholder="Name, @username, or email address" autoComplete="off" enterKeyHint="search" required/>
           <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button className="button-primary" type="submit">Search</button><Link className="button-secondary" href="/friends">Clear Search</Link></div>
         </form>
         <p className="detail-muted" style={{marginTop:12}}>Only members who opt in can be found by email. Email addresses are never shown in results.</p>
@@ -65,7 +65,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
           </article>
         ))}</div>}
       </section>
-      <section className="friends-section"><h2>Friend requests {incoming.length > 0 && <span className="friends-count">{incoming.length}</span>}</h2>
+      <section id="friend-requests" className="friends-section"><h2>Friend requests {incoming.length > 0 && <span className="friends-count">{incoming.length}</span>}</h2>
         {incoming.length === 0 ? <p className="detail-muted">You don't have any incoming friend requests.</p> : <div className="friends-list">{incoming.map((request) => {
           const profile = profiles.get(request.from_user_id);
           return <article className="friend-row" key={request.id}>
@@ -79,7 +79,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
         })}</div>}
         {outgoing.length > 0 && <div className="friends-outgoing"><h3>Sent requests</h3>{outgoing.map((request) => <p key={request.id}>{profiles.get(request.to_user_id)?.display_name ?? "Member"} <span>· Pending</span></p>)}</div>}
       </section>
-      <section className="friends-section"><h2>Your friends ({friendRows.length})</h2>
+      <section id="my-friends" className="friends-section"><h2>Your friends ({friendRows.length})</h2>
         {friendRows.length === 0 ? <p className="detail-muted">Your friends will appear here after a request is accepted.</p> : <div className="friends-list">{friendRows.map((friend: any) => {
           const friendId = friend.user_low_id === user.id ? friend.user_high_id : friend.user_low_id;
           const profile = profiles.get(friendId);

@@ -25,7 +25,7 @@ export default async function CommunityPage(){
  user?supabase.from("member_notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).is("read_at",null):Promise.resolve({count:0,error:null}),
  user?supabase.from("friend_requests").select("id",{count:"exact",head:true}).eq("to_user_id",user.id).eq("status","pending"):Promise.resolve({count:0,error:null}),
  user?supabase.from("movie_nights").select("id,title,starts_at").eq("cancelled",false).gt("starts_at",new Date().toISOString()).order("starts_at").limit(3):Promise.resolve({data:[],error:null})]);
- return <main className="section"><div className="container">
+ return <main className="section omh-community-page omh-community-hub"><div className="container">
  <Link href="/" className="back-link">← Home</Link>
  <div className="eyebrow">Cinema brings us together</div>
  <h1 className="omh-page-title">Our Community</h1>

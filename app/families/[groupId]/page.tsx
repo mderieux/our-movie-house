@@ -102,7 +102,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
   }
 
   return (
-    <main className="account-page">
+    <main className="account-page omh-community-page omh-family-detail">
       <div className="account-shell">
         <Link href="/families" className="back-link">← Back to My Family Groups</Link>
         <div className="eyebrow">{group.visibility} family group</div>
@@ -111,6 +111,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
           This is your group's shared movie list. Everyone in the group can add movies and remove movies from it.
         </p>
 
+        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#family-ratings">Ratings</a><a href="#family-members">Members</a><a href="#family-watchlist">Watchlist</a></nav>
         {query.error && <p className="account-alert account-error" role="alert">{query.error}</p>}
         {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}
         {query.inviteUrl && (
@@ -128,7 +129,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
             <form action={sendDirectFamilyInvitation} className="account-form">
               <input type="hidden" name="groupId" value={groupId} />
               <label htmlFor="inviteEmail">Their email address</label>
-              <input id="inviteEmail" name="email" type="email" required placeholder="friend@example.com" />
+              <input id="inviteEmail" name="email" type="email" autoComplete="email" inputMode="email" required placeholder="friend@example.com" />
               <button className="button-primary account-submit" type="submit">Send Invitation</button>
             </form>
             {invitations.length > 0 && (
@@ -157,12 +158,12 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
         )}
 
         <FamilyRatings films={rankedFilms} members={members.map(m=>({id:m.id,name:m.name}))} failed={familyRatingError||namesError}/>
-        <section className="account-card">
+        <section id="family-members" className="account-card">
           <h2>Group Members</h2>
           {namesError||membersError?<p role="alert">Members could not be fully loaded.</p>:members.map(m=><div key={m.id} className="omh-list-row"><div><strong>{m.name}{m.id===user.id?" (you)":""}</strong><p>{m.role==="owner"?"Owner":m.role==="admin"?"Administrator":"Member"}</p></div>{membership.role==="owner"&&m.role!=="owner"&&<form action={changeFamilyMemberRole} className="account-form"><input type="hidden" name="groupId" value={groupId}/><input type="hidden" name="memberId" value={m.id}/><input type="hidden" name="role" value={m.role==="admin"?"member":"admin"}/><label><input type="checkbox" name="confirm" value="yes" required/> Confirm role change</label><button className="button-secondary">{m.role==="admin"?"Remove admin access":"Make administrator"}</button></form>}</div>)}
         </section>
         {membership.role==="owner"&&<section className="account-card"><h2>Delete Family Group</h2><p>Permanently removes the group, memberships, shared watchlist and invitations. Members' own movie ratings, accounts and personal watchlists are preserved.</p><details><summary>Delete group options</summary><form action={deleteFamilyGroup} className="account-form"><input type="hidden" name="groupId" value={groupId}/><label>Type the exact group name ({group.name})<input name="confirmation" required autoComplete="off"/></label><label><input type="checkbox" name="confirm" value="yes" required/> I understand that this permanently deletes the group.</label><button className="button-secondary" type="submit">Permanently delete group</button></form></details></section>}
-        <h2 style={{ marginBottom: 18 }}>Shared Watchlist</h2>
+        <h2 id="family-watchlist" style={{ marginBottom: 18 }}>Shared Watchlist</h2>
 
         {items.length === 0 && !error ? (
           <section className="account-card watchlist-empty">

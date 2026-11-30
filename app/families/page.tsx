@@ -47,7 +47,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
         </p>
 
         {params.message&&<p className="account-alert account-success" role="status">{params.message}</p>}
-        <PendingInvitations from="families"/>
+        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#your-family-groups">My groups</a><a href="#family-pending">Invitations</a><a href="#family-create">Create group</a><a href="#family-discover">Discover</a></nav><div id="family-pending"><PendingInvitations from="families"/></div>
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.inviteUrl && (
           <section className="account-card invite-link-card">
@@ -58,7 +58,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
         )}
         {error && <p className="account-alert account-error" role="alert">We couldn't load your groups. Please try again.</p>}
 
-        <section className="account-card family-create-card">
+        <section id="family-create" className="account-card family-create-card">
           <h2>Create a family group</h2>
           <p>Choose a name and decide whether the group is public or private.</p>
           <form action={createFamilyGroup} className="account-form">
@@ -73,7 +73,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
           </form>
         </section>
 
-        <section className="family-groups-section">
+        <section id="your-family-groups" className="family-groups-section">
           <h2>Your groups</h2>
           {groups.length === 0 ? (
             <p className="detail-muted">You haven't joined a family group yet. Create your first group above or join a public one below.</p>
@@ -90,7 +90,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
           )}
         </section>
 
-        <section className="family-groups-section">
+        <section id="family-discover" className="family-groups-section">
           <h2>Discover public groups</h2>
           <p className="account-intro">Public groups can be joined without an invitation. Private groups require an invitation from an owner or administrator.</p>
           {discoverableGroups.length === 0 ? (
