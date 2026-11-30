@@ -1,4 +1,4 @@
-import {createClient} from "@supabase/supabase-js";
+import {createClient} from "../../lib/supabase/server";
 export const dynamic="force-dynamic";
 export const maxDuration=60;
 const agent="OurMovieHouse/1.0 (https://our-movie-house.vercel.app; public historical image attribution review)";
@@ -15,11 +15,16 @@ const chunks=<T,>(a:T[],n:number)=>Array.from({length:Math.ceil(a.length/n)},(_,
 const values=(e:any,p:string)=>(e?.claims?.[p]??[]).filter((c:any)=>c.rank!=="deprecated"&&c.mainsnak?.snaktype==="value").map((c:any)=>c.mainsnak?.datavalue?.value);
 const years=(e:any,p:string)=>values(e,p).filter((v:any)=>v?.precision>=9&&/^\+\d{4}-/.test(v.time)).map((v:any)=>Number(v.time.slice(1,5)));
 export async function GET(request:Request){
- if(process.env.VERCEL_ENV==="production")return new Response("Not found",{status:404});
+ const headers={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow"};
+ const s=await createClient();
+ const {data:{user},error:authError}=await s.auth.getUser();
+ if(authError||!user)return Response.json({error:"Sign in required"},{status:401,headers});
+ const {data:admin,error:adminError}=await s.from("omh_catalog_admins").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(adminError||!admin)return Response.json({error:"Administrator required"},{status:403,headers});
  const n=Number(new URL(request.url).searchParams.get("offset")??"0");
- if(!Number.isInteger(n)||n<0||n>10000)return new Response("Invalid offset",{status:400});
+ if(!Number.isInteger(n)||n<0||n>10000)return Response.json({error:"Invalid offset"},{status:400,headers});
  try{
- const s=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}});
+
  const {data,error}=await s.from("people").select("id,name,birth_year,death_year,photo_url,wikidata_id").is("commons_image_credit",null).order("name").order("id").range(n,n+49);
  if(error)throw Error("Catalog read: "+error.message);
  const people=(data??[]) as Person[];
@@ -48,6 +53,6 @@ export async function GET(request:Request){
   for(const a of [...(q.normalized??[]),...(q.redirects??[])])aliases.set(a.from,a.to);
   for(const name of batch){let t="File:"+name;for(let i=0;i<5&&aliases.has(t);i++)t=aliases.get(t)!;const p=(q.pages??[]).find((x:any)=>x.title===t);const i=p?.imageinfo?.[0];if(!i||!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(i.url??""))continue;const m=i.extmetadata??{};const read=(k:string)=>clean(m[k]?.value);fileMap.set(name,{filename:p.title.replace(/^File:/,""),url:i.url,preview:i.thumburl,source:i.descriptionurl,license:read("LicenseShortName"),licenseUrl:read("LicenseUrl"),author:read("Artist"),credit:read("Credit"),restrictions:read("Restrictions"),permission:read("Permission"),date:read("DateTimeOriginal"),description:read("ImageDescription"),attribution:read("Attribution"),mime:i.mime,categories:(p.categories??[]).map((c:any)=>c.title).filter((c:string)=>/PD |Public domain|copyright|license|licence|restriction|permission|CC-BY|CC BY/i.test(c)).slice(0,20)});}
  }
- return Response.json({offset:n,scanned:people.length,matched:matches.filter(x=>x.identity).length,candidates:matches.filter(x=>x.identity&&x.images.length).map(({images,...m})=>({...m,files:images.map(x=>fileMap.get(x)).filter(Boolean)})),exceptions:matches.filter(x=>!x.identity||!x.images.length).map(({name,year,existing,label,birth,death,identity})=>({name,year,existing,label,birth,death,reason:identity?"No P18 image":"Identity mismatch or unresolved"}))});
- }catch(e){return Response.json({error:e instanceof Error?e.message:"Bulk lookup failed"},{status:502});}
+ return Response.json({offset:n,scanned:people.length,matched:matches.filter(x=>x.identity).length,candidates:matches.filter(x=>x.identity&&x.images.length).map(({images,...m})=>({...m,files:images.map(x=>fileMap.get(x)).filter(Boolean)})),exceptions:matches.filter(x=>!x.identity||!x.images.length).map(({name,year,existing,label,birth,death,identity})=>({name,year,existing,label,birth,death,reason:identity?"No P18 image":"Identity mismatch or unresolved"}))},{headers});
+ }catch(e){console.error("Portrait discovery failed",e instanceof Error?e.message:"Unknown error");return Response.json({error:"Portrait discovery source unavailable; retry later"},{status:502,headers});}
 }
