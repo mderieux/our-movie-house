@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {SITE_ORIGIN} from "./lib/seo";
+import {policyConfig,policyLinks} from "./lib/policies";
 import SiteHeader from "./components/site-header";
 import "./globals.css";
 
@@ -25,7 +26,7 @@ export default function RootLayout({
         <a className="omh-skip-link" href="#omh-page-content">Skip to content</a>
         <SiteHeader />
         <div id="omh-page-content" tabIndex={-1}>{children}</div>
-        <footer className="omh-credit-footer"><Link href="/about">Data sources</Link> · <Link href="/image-credits">Image credits and licenses</Link></footer>
+        <footer className="omh-credit-footer"><Link href="/about">Data sources</Link> · <Link href="/image-credits">Image credits and licenses</Link>{(policyConfig().published||policyConfig().preview)&&<nav aria-label="Website policies" style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:"8px 18px",marginTop:12}}>{policyLinks.map(([slug,label])=><Link key={slug} href={"/policies/"+slug}>{label}{!policyConfig().published?" (draft)":""}</Link>)}</nav>}</footer>
       </body>
     </html>
   );
