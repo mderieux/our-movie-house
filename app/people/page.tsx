@@ -11,25 +11,30 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
   const supabase=await createClient();
   const roles=new Map<string,Set<string>>();
   const films=new Map<string,Set<string>>();
-  let failed=false;
-  for(let offset=0;;offset+=500){
-    const {data,error}=await supabase.from("movie_cast").select("id,person_id,movie_id,credit_type").order("id").range(offset,offset+499);
-    if(error){failed=true;break;}
-    for(const r of data??[]){
-      const type=String(r.credit_type??"").trim();
-      if(type){const set=roles.get(r.person_id)??new Set<string>();set.add(type==="Lead Actor"?"Actor":type);roles.set(r.person_id,set);}
-      const set=films.get(r.person_id)??new Set<string>();set.add(r.movie_id);films.set(r.person_id,set);
+  async function loadCredits(){
+    for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("movie_cast").select("id,person_id,movie_id,credit_type").order("id").range(offset,offset+499);
+      if(error)return false;
+      for(const r of data??[]){
+        const type=String(r.credit_type??"").trim();
+        if(type){const set=roles.get(r.person_id)??new Set<string>();set.add(type==="Lead Actor"?"Actor":type);roles.set(r.person_id,set);}
+        const set=films.get(r.person_id)??new Set<string>();set.add(r.movie_id);films.set(r.person_id,set);
+      }
+      if(!data||data.length<500)return true;
     }
-    if(!data||data.length<500)break;
   }
-  const options=[...new Set([...roles.values()].flatMap(r=>[...r]))].sort();
   const people:Person[]=[];
-  for(let offset=0;!failed;offset+=500){
-    const {data,error}=await supabase.from("people").select("id,person_id,name,birth_year,death_year,photo_url").order("name").order("id").range(offset,offset+499);
-    if(error){failed=true;break;}
-    people.push(...((data??[]) as Person[]));
-    if(!data||data.length<500)break;
+  async function loadPeople(){
+    for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("people").select("id,person_id,name,birth_year,death_year,photo_url").order("name").order("id").range(offset,offset+499);
+      if(error)return false;
+      people.push(...((data??[]) as Person[]));
+      if(!data||data.length<500)return true;
+    }
   }
+  const [creditsOk,peopleOk]=await Promise.all([loadCredits(),loadPeople()]);
+  const failed=!creditsOk||!peopleOk;
+  const options=[...new Set([...roles.values()].flatMap(r=>[...r]))].sort();
   const filtered=people.filter(p=>(!q||p.name.toLowerCase().includes(q.toLowerCase()))&&(role==="all"||roles.get(p.person_id)?.has(role)));
   return <main className="account-page omh-directory"><div className="account-shell">
     <Link href="/" className="back-link">← Back to Our Movie House</Link>
@@ -46,7 +51,7 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
     {failed?<p role="alert">Unable to load the People directory. Please refresh.</p>:<>
       <p className="collection-count" style={{marginBottom:16}}>{filtered.length} people found</p>
       {!filtered.length?<p>No matching people found.</p>:<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(145px,1fr))",gap:18}}>
-        {filtered.map(p=><Link key={p.id} href={"/people/"+p.id} className="movie-card" style={{contentVisibility:"auto",containIntrinsicSize:"auto 270px"}}>
+        {filtered.map(p=><Link key={p.id} href={"/people/"+p.id} prefetch={false} className="movie-card" style={{contentVisibility:"auto",containIntrinsicSize:"auto 270px"}}>
           <div style={{aspectRatio:"3 / 4",overflow:"hidden",background:"var(--background)",display:"flex",alignItems:"center",justifyContent:"center"}}>
             {p.photo_url?<img className="omh-person-photo" data-person-id={p.id} src={p.photo_url} alt={p.name} loading="lazy" decoding="async" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:48,color:"var(--burgundy)"}}>{p.name.slice(0,1)}</span>}
           </div><div className="movie-card-content"><h3>{p.name}</h3><p>{p.birth_year??""}{p.death_year?"–"+p.death_year:""}</p><p>{[...(roles.get(p.person_id)??[])].join(" · ")||"Film contributor"}</p><p>{films.get(p.person_id)?.size??0} films in collection</p></div>
