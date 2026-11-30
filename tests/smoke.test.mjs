@@ -16,11 +16,11 @@ const publicPages = [
   ["/", /Great movies|Discover Great Movies/i],
   ["/people", /People of Cinema/i],
   ["/timeline", /Cinema Timeline/i],
-  ["/rankings", /Rankings/i],
+  ["/rankings", /Global Top 100|Rankings/i],
   ["/awards", /Awards/i],
   ["/movie-of-the-month", /Movie of the Month/i],
   ["/login", /Sign in|Join Our Movie House/i],
-  ["/education", /Education|Rubric/i],
+  ["/education", /How to Watch|Education|Rubric/i],
   ["/collections", /Collections/i],
 ];
 
@@ -29,7 +29,8 @@ for (const [path, expected] of publicPages) {
     const r = await get(path);
     assert.equal(r.status, 200);
     assert.match(r.headers.get("content-type") || "", /text\/html/i);
-    assert.match(r.body, expected);
+    const heading = r.body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1]?.replace(/<[^>]*>/g, "") || "";
+    assert.match(heading, expected);
     assert.doesNotMatch(r.body, /Application error: a server-side exception|Internal Server Error/);
   });
 }
