@@ -14,6 +14,8 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
   if (!user) redirect("/login");
 
+  const { data: testAccount } = await supabase.rpc("omh_is_test_account");
+
   const { data: profile } = await supabase
     .rpc("get_shared_profile", { p_target: user.id })
     .maybeSingle()
@@ -84,6 +86,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         <Link href="/" className="back-link">← Back to Our Movie House</Link>
         <div className="eyebrow">Your place in the community</div>
         <h1>My Profile</h1>
+        {testAccount===true&&<section className="account-card"><h2>Test account</h2><p>Personal testing only. Ratings are excluded from community averages. Shared actions are disabled.</p><Link href="/profile/test-account" className="button-secondary">Reset test data →</Link></section>}
         <p className="account-intro">Your personal movie ratings, watchlist, and community connections.</p>
 
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
