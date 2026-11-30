@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MemberAvatar from "../components/member-avatar";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { removeFriendship, respondToFriendRequest, sendFriendRequest } from "./actions";
@@ -58,7 +59,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
         {query.length > 0 && query.length < 2 && <p className="detail-muted">Enter at least two characters to search.</p>}
         {query.length >= 2 && !searchError && <div className="friends-list">{searchResults.length === 0 ? <p className="detail-muted">No members found matching “{query}”.</p> : searchResults.map((profile) => (
           <article className="friend-row" key={profile.id}>
-            <div className="friend-avatar">{profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span>{profile.display_name.slice(0, 1).toUpperCase()}</span>}</div>
+            <div className="friend-avatar"><MemberAvatar src={profile.avatar_url} name={profile.display_name}/></div>
             <div className="friend-person"><strong><Link href={"/members/" + profile.id} style={{textDecoration:"underline"}}>{profile.display_name}</Link></strong>{profile.username && <small>@{profile.username}</small>}{profile.bio && <p>{profile.bio}</p>}</div>
             <div className="friend-row-action">{friendIdSet.has(profile.id) ? <span className="friend-status">Friends</span> : incomingIdSet.has(profile.id) ? <span className="friend-status">Request received</span> : outgoingIdSet.has(profile.id) ? <span className="friend-status">Request sent</span> : <form action={sendFriendRequest}><input type="hidden" name="userId" value={profile.id} /><button className="button-primary" type="submit">Add Friend</button></form>}</div>
           </article>
@@ -68,7 +69,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
         {incoming.length === 0 ? <p className="detail-muted">You don't have any incoming friend requests.</p> : <div className="friends-list">{incoming.map((request) => {
           const profile = profiles.get(request.from_user_id);
           return <article className="friend-row" key={request.id}>
-            <div className="friend-avatar">{profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span>{(profile?.display_name ?? "M").slice(0, 1).toUpperCase()}</span>}</div>
+            <div className="friend-avatar"><MemberAvatar src={profile?.avatar_url} name={profile?.display_name}/></div>
             <div className="friend-person"><strong>{profile?.display_name ?? "Our Movie House member"}</strong><small>Sent you a friend request</small></div>
             <div className="friend-row-action friend-response-actions">
               <form action={respondToFriendRequest}><input type="hidden" name="requestId" value={request.id} /><input type="hidden" name="response" value="accepted" /><button className="button-primary" type="submit">Accept</button></form>
@@ -83,7 +84,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
           const friendId = friend.user_low_id === user.id ? friend.user_high_id : friend.user_low_id;
           const profile = profiles.get(friendId);
           return <article className="friend-row" key={friend.id}>
-            <Link href={"/members/" + friendId} className="friend-avatar" aria-label="View friend profile">{profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : <span>{(profile?.display_name ?? "M").slice(0, 1).toUpperCase()}</span>}</Link>
+            <Link href={"/members/" + friendId} className="friend-avatar" aria-label="View friend profile"><MemberAvatar src={profile?.avatar_url} name={profile?.display_name}/></Link>
             <div className="friend-person"><strong><Link href={"/members/" + friendId} style={{textDecoration:"underline"}}>{profile?.display_name ?? "Our Movie House member"}</Link></strong>{profile?.bio && <p>{profile.bio}</p>}<Link href={"/members/" + friendId} style={{color:"var(--burgundy)",fontSize:13}}>View Profile →</Link></div>
             <form action={removeFriendship}><input type="hidden" name="friendshipId" value={friend.id} /><button className="button-secondary" type="submit">Remove Friend</button></form>
           </article>;

@@ -25,3 +25,13 @@ test("catalog import validates CSV format and batch limits",()=>{
  assert.ok(parseMovieCsv(h+"Example,1940,99999,Drama,").errors.length>0);
  assert.ok(parseMovieCsv(h+"Example,1940,90,Drama,\n".repeat(201)).errors.length>0);
 });
+
+import {validProfileAvatar,avatarIcons} from "../app/lib/profile-avatar.ts";
+test("profile avatars accept only approved icons and bounded JPEG or HTTPS",()=>{
+ for(const [id] of avatarIcons)assert.equal(validProfileAvatar("/brand/avatars/"+id+".svg"),true);
+ const jpeg="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCABgAGADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAEE/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AngEbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/2Q==";
+ assert.equal(validProfileAvatar(jpeg),true);
+ for(const bad of ["data:image/svg+xml;base64,AAAA","/unapproved.svg","http://example.invalid/p.jpg","https://user:pass@example.invalid/p.jpg","data:image/jpeg;base64,/9j/","data:image/jpeg;base64,/9j/"+"A".repeat(16000),jpeg.slice(0,-8)])assert.equal(validProfileAvatar(bad),false);
+ assert.equal(validProfileAvatar("https://example.invalid/p.jpg"),true);
+ assert.equal(validProfileAvatar(""),true);
+});

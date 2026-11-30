@@ -54,3 +54,6 @@ Preserve current main feature preferences and navigation; only take the test-acc
 
 ## Profile avatars
 Staged five bundled cinema icons and a client-side 96×96 JPEG crop/resizer, with original file never sent. Stored bounded inline JPEG data avoids adding a storage service; existing profile privacy rules govern visibility. External HTTPS URL remains available. Database constraints explicitly allow only the known local icons, bounded JPEG data or HTTPS URLs; validate database migration, direct API behavior and browser rendering. A bounded payload is not a full server-side image decoder. No storage bucket or paid service added.
+
+## Avatar rendering and regression coverage
+The profile picker and friend/member avatar renderer use bounded JPEG structural checks (96×96 frame, valid base64 and JPEG markers), permitted local icons and HTTPS URLs. Unapproved/invalid or failed images fall back to initials; external image requests omit the referrer. These checks are not a full JPEG decoder, and the database constraint validates the encoded shape rather than decoding every frame. Handbook now describes the picker and account visibility. Signup migration compatibility and rejection of unapproved avatar paths/types were rollback-tested successfully. Browser/device verification remains required.

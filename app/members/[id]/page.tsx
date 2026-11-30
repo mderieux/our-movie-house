@@ -1,4 +1,5 @@
 import Link from "next/link";
+import MemberAvatar from "../../components/member-avatar";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 
@@ -61,7 +62,7 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
     <Link href="/friends" className="back-link">← Back to My Friends</Link>
     <section className="account-card" style={{marginBottom:24}}>
       <div style={{display:"flex",alignItems:"center",gap:16}}>
-        <div className="friend-avatar" style={{width:72,height:72,flexShrink:0}}>{profile?.avatar_url?<img src={profile.avatar_url} alt=""/>:<span>{name.slice(0,1).toUpperCase()}</span>}</div>
+        <div className="friend-avatar" style={{width:72,height:72,flexShrink:0}}><MemberAvatar src={profile?.avatar_url} name={name}/></div>
         <div><div className="eyebrow">{friend?"Your friend":"Our Movie House member"}</div><h1>{name}</h1></div>
       </div>
       {profile?.bio && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginTop:16}}>{profile.bio}</p>}

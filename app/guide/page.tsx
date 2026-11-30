@@ -310,7 +310,7 @@ const sections=[
         "Profile and discovery",
         "/profile",
         "Manage your public-facing identity and how other members can find you.",
-        "In Account Settings, edit your display name, optional photo URL and biography, then save. In How Others Can Find Me, choose an optional username and email discovery preference. In Profile Privacy, select who may view your profile details."
+        "In Account Settings, edit your display name and biography. Choose a cinema icon, select a JPEG/PNG/WebP photo under 5 MB (cropped and resized on your device to 96 × 96), enter an HTTPS image URL, or remove the picture. Click Save profile. Your picture follows your account across devices; profile privacy controls who can see it. External image hosts can receive visitor requests. In How Others Can Find Me, choose an optional username and email discovery preference. In Profile Privacy, select who may view your profile details."
       ],
       [
         "Customize features",
