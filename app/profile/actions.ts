@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
+import {validProfileAvatar} from "../lib/profile-avatar";
 
 export async function updateProfile(formData: FormData) {
   const supabase = await createClient();
@@ -14,12 +15,8 @@ export async function updateProfile(formData: FormData) {
   const bio = String(formData.get("bio") ?? "").trim();
   const avatarUrl = String(formData.get("avatarUrl") ?? "").trim();
 
-  if (displayName.length>60||bio.length>2000||avatarUrl.length>2048) redirect("/profile?error=Profile+fields+are+too+long.");
-  if(avatarUrl){
-    let valid=false;
-    try{const u=new URL(avatarUrl);valid=u.protocol==="https:"&&!u.username&&!u.password;}catch{}
-    if(!valid)redirect("/profile?error=Use+a+valid+HTTPS+profile+photo+URL.");
-  }
+  if (displayName.length>60||bio.length>2000) redirect("/profile?error=Profile+fields+are+too+long.");
+  if(!validProfileAvatar(avatarUrl))redirect("/profile?error=Choose+a+valid+profile+picture.");
   if (!displayName) {
     redirect("/profile?error=Please%20enter%20a%20display%20name.");
   }
@@ -40,6 +37,7 @@ export async function updateProfile(formData: FormData) {
     redirect("/profile?error=Unable+to+save+profile.");
   }
 
+  revalidatePath("/","layout");
   redirect("/profile?message=Your%20profile%20has%20been%20saved.");
 }
 

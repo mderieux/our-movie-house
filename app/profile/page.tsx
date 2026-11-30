@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AvatarPicker from "./avatar-picker";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
@@ -164,8 +165,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
             <input id="profileEmail" type="email" value={user.email ?? ""} disabled />
             <label htmlFor="profileDisplayName">Display name</label>
             <input id="profileDisplayName" name="displayName" type="text" defaultValue={displayName} maxLength={60} required />
-            <label htmlFor="avatarUrl">Profile photo URL <span className="optional-label">(optional)</span></label>
-            <input id="avatarUrl" name="avatarUrl" type="url" defaultValue={profile?.avatar_url ?? ""} placeholder="https://..." />
+            <AvatarPicker current={profile?.avatar_url??null}/>
             <label htmlFor="profileBio">About me <span className="optional-label">(optional)</span></label>
             <textarea id="profileBio" name="bio" rows={5} maxLength={500} defaultValue={profile?.bio ?? ""} placeholder="Tell the community a little about your love of movies." />
             <button className="button-primary account-submit" type="submit">Save profile</button>

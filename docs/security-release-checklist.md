@@ -51,3 +51,6 @@ GitHub Actions run 46496575397 completed successfully: 629 reachable Git blobs s
 
 ## Integrated release candidate
 Preserve current main feature preferences and navigation; only take the test-account page, database scripts and restricted profile link from the older admin branch. Candidate includes the expanded handbook draft, to be refreshed before final release. Backup verification remains a prerequisite to applying the migrations; this is not a production activation. A clean build of the integrated candidate is required. Profile confirmation fallback is bounded to 60 characters; database trigger compatibility must be checked before profile constraint activation.
+
+## Profile avatars
+Staged five bundled cinema icons and a client-side 96×96 JPEG crop/resizer, with original file never sent. Stored bounded inline JPEG data avoids adding a storage service; existing profile privacy rules govern visibility. External HTTPS URL remains available. Database constraints explicitly allow only the known local icons, bounded JPEG data or HTTPS URLs; validate database migration, direct API behavior and browser rendering. A bounded payload is not a full server-side image decoder. No storage bucket or paid service added.
