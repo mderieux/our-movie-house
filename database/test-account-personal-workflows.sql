@@ -135,6 +135,8 @@ begin
  delete from public.rating_history where user_id=u;
  delete from public.member_notifications where user_id=u;
  delete from public.member_email_preferences where user_id=u;
+ -- Clear only synchronized presentation preferences.
+ update auth.users set raw_user_meta_data=jsonb_set(coalesce(raw_user_meta_data,'{}'::jsonb),'{omh_hidden_features_v1}','[]'::jsonb,true) where id=u;
  update public.profiles set display_name='Test Member',bio=null,avatar_url=null,username=null,profile_visibility='private',email_discoverable=false where id=u;
 end $$;
 revoke all on function omh_private.reset_own_test_account() from public,anon,authenticated;
