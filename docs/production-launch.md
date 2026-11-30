@@ -31,3 +31,7 @@ Do not commit, log, paste into chat, or expose server secrets as NEXT_PUBLIC var
 - Confirm production alias and review runtime errors after release.
 
 No credentials, DNS records, email preferences or ballots are modified by this checklist.
+
+## Policy publication gate
+
+Four policy drafts are visible in preview under /policies/privacy, /policies/terms, /policies/copyright and /policies/community, and are marked noindex until published. Before setting POLICIES_PUBLISHED=true in production, review the texts, confirm the proposed minimum age of 13 and actual age/parental-consent procedures (particularly classrooms), confirm hosting and logging practices, establish a monitored public POLICY_CONTACT_EMAIL, set the legal POLICY_OPERATOR_NAME and POLICY_EFFECTIVE_DATE (YYYY-MM-DD), and establish procedures for privacy requests, copyright notices and moderation. Decide whether to register a DMCA designated agent; do not claim safe harbor without meeting applicable requirements. Obtain appropriate legal review. Confirm links and content after release. Publication does not establish legal compliance. The proposed age rule is not yet enforced in signup.
