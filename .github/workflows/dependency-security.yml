@@ -1,0 +1,28 @@
+name: Dependency security audit (no deploy)
+on:
+  push:
+    branches: [feature/security-release-hardening]
+    paths: [package.json, package-lock.json, .github/workflows/dependency-security.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Resolve dependencies without lifecycle scripts
+        run: |
+          node --version
+          npm --version
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            echo "WARNING: audit covers newly resolved dependencies, not the exact deployed build."
+          fi
+          node -e 'const p=require("./package-lock.json"); for(const [n,v] of Object.entries(p.packages||{})) if(/^node_modules\/(@[^/]+\/[^/]+|[^/]+)$/.test(n)) {const root=require("./package.json");const k=n.slice(13);if(k in (root.dependencies||{})||k in (root.devDependencies||{})) console.log(k+" "+v.version)}'
+      - name: Audit known vulnerabilities
+        run: npm audit --audit-level=high
