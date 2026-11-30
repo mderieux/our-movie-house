@@ -1,9 +1,11 @@
 import type {MetadataRoute} from "next";
 import {supabase} from "./lib/supabase";
 import {SITE_ORIGIN} from "./lib/seo";
+import {policyConfig,policyLinks} from "./lib/policies";
 export const dynamic="force-dynamic";
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const paths=["/","/timeline","/rankings","/rankings/people","/people","/awards","/education","/about","/image-credits","/community","/polls","/movie-of-the-month","/collections","/compare","/random"];
+ if(policyConfig().published)paths.push(...policyLinks.map(([slug])=>"/policies/"+slug));
  const entries:MetadataRoute.Sitemap=paths.map(path=>({url:SITE_ORIGIN+path}));
  for(const table of ["movies","people","omh_editorial_collections"] as const){
   for(let offset=0;;offset+=500){
