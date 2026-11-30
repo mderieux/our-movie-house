@@ -1,26 +1,31 @@
 import Link from "next/link";
+import CatalogImage from "../components/catalog-image";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { recommendMovie, saveRecommendedMovie } from "./actions";
 
 type Person = { display_name: string };
-type Movie = { title: string; release_year: number | null };
+type Movie = { title: string; release_year: number | null; poster_url: string | null };
 function one<T>(value: T | T[] | null): T | null {
   return Array.isArray(value) ? value[0] ?? null : value;
 }
-export default async function RecommendationsPage({ searchParams }: { searchParams: Promise<{ movie?: string; message?: string; error?: string }> }) {
+export default async function RecommendationsPage({ searchParams }: { searchParams: Promise<{ movie?: string; friend?: string; message?: string; error?: string }> }) {
   const params = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/login?next="+encodeURIComponent("/recommendations"+(typeof params.movie==="string"?"?movie="+encodeURIComponent(params.movie):"")));
   const movieId = typeof params.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.movie) ? params.movie : null;
-  const [recommendations, friendships, selected] = await Promise.all([
-    supabase.from("movie_recommendations").select("id,sender_id,recipient_id,movie_id,message,created_at,movie:movies!movie_recommendations_movie_id_fkey(title,release_year),sender:profiles!movie_recommendations_sender_id_fkey(display_name),recipient:profiles!movie_recommendations_recipient_id_fkey(display_name)").or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`).order("created_at", { ascending: false }).limit(100),
+  const [recommendations, friendships, selected, catalog, watchlist] = await Promise.all([
+    supabase.from("movie_recommendations").select("id,sender_id,recipient_id,movie_id,message,created_at,movie:movies!movie_recommendations_movie_id_fkey(title,release_year,poster_url),sender:profiles!movie_recommendations_sender_id_fkey(display_name),recipient:profiles!movie_recommendations_recipient_id_fkey(display_name)").or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`).order("created_at", { ascending: false }).limit(100),
     supabase.from("friendships").select("user_low_id,user_high_id").or(`user_low_id.eq.${user.id},user_high_id.eq.${user.id}`),
     movieId ? supabase.from("movies").select("id,title,release_year").eq("id", movieId).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    movieId?Promise.resolve({data:[],error:null}):supabase.from("movies").select("id,title,release_year").order("title").limit(1000),
+    supabase.from("watchlist_items").select("movie_id").eq("user_id",user.id).limit(1000),
   ]);
   const ids = (friendships.data ?? []).map(f => f.user_low_id === user.id ? f.user_high_id : f.user_low_id);
   const friends = ids.length ? await supabase.from("profiles").select("id,display_name").in("id", ids).order("display_name") : { data: [], error: null };
+  const selectedFriend=typeof params.friend==="string"&&ids.includes(params.friend)?params.friend:"";
+  const savedMovies=new Set((watchlist.data??[]).map(x=>x.movie_id));
   const rows = recommendations.data ?? [];
   const received = rows.filter(r => r.recipient_id === user.id);
   const sent = rows.filter(r => r.sender_id === user.id);
@@ -39,12 +44,12 @@ export default async function RecommendationsPage({ searchParams }: { searchPara
           {friends.data?.length ? <form className="account-form" action={recommendMovie}>
             <input type="hidden" name="movieId" value={selected.data.id} />
             <label htmlFor="recipient">Choose a friend</label>
-            <select id="recipient" name="recipientId" defaultValue="" required><option value="" disabled>Select a friend</option>{friends.data.map(friend => <option key={friend.id} value={friend.id}>{friend.display_name}</option>)}</select>
+            <select id="recipient" name="recipientId" defaultValue={selectedFriend} required><option value="" disabled>Select a friend</option>{friends.data.map(friend => <option key={friend.id} value={friend.id}>{friend.display_name}</option>)}</select>
             <label htmlFor="recommendation-message">Personal message (optional)</label>
             <textarea id="recommendation-message" name="message" maxLength={500} rows={3} placeholder="Why would your friend enjoy this movie?" />
             <button type="submit" className="button-primary account-submit">Send Recommendation</button>
           </form> : <Link href="/friends" className="button-secondary">Find and add friends first</Link>}</>
-        ) : <Link className="button-primary" href="/#movies">Choose a movie from the collection</Link>}
+        ) : catalog.error?<p role="alert">Movie selection unavailable.</p>:<form method="get" className="account-form"><input type="hidden" name="friend" value={selectedFriend}/><label htmlFor="recommend-film">Choose a movie</label><select id="recommend-film" name="movie" required defaultValue=""><option value="" disabled>Select a film</option>{(catalog.data??[]).map(m=><option key={m.id} value={m.id}>{m.title} ({m.release_year??"?"})</option>)}</select><button className="button-primary" type="submit">Continue to recommendation</button></form>}
       </section>
       {recommendations.error ? <p role="alert">Unable to load recommendations.</p> : <div className="account-grid">
         {[{ title: "Received", items: received }, { title: "Sent", items: sent }].map(section => (
@@ -56,14 +61,14 @@ export default async function RecommendationsPage({ searchParams }: { searchPara
               const incoming = row.recipient_id === user.id;
               const person = one<Person>(incoming ? row.sender : row.recipient);
               return <article key={row.id} style={{ borderTop: "1px solid var(--border)", padding: "16px 0" }}>
-                <h3><Link href={"/movies/" + row.movie_id}>{movie?.title ?? "Movie"} {movie?.release_year ? "(" + movie.release_year + ")" : ""}</Link></h3>
+                <div style={{display:"flex",gap:12,alignItems:"start"}}><CatalogImage src={movie?.poster_url} alt="" width={54} height={81} loading="lazy" style={{width:54,height:81,objectFit:"contain",flexShrink:0}}/><div style={{minWidth:0}}><h3><Link href={"/movies/" + row.movie_id}>{movie?.title ?? "Movie"} {movie?.release_year ? "(" + movie.release_year + ")" : ""}</Link></h3>
                 <p className="detail-muted">{incoming ? "From" : "To"} {person?.display_name ?? "Member"}</p>
                 {row.message && <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "8px 0" }}>{row.message}</p>}
-                {incoming && <form action={saveRecommendedMovie} style={{ marginTop: 12 }}>
+                {incoming && (savedMovies.has(row.movie_id)?<p><Link href="/watchlist">Already on your watchlist ✓</Link></p>:<form action={saveRecommendedMovie} style={{ marginTop: 12 }}>
                   <input type="hidden" name="recommendationId" value={row.id} />
                   <button className="button-secondary" type="submit">Save to My Watchlist</button>
-                </form>}
-              </article>;
+                </form>)}
+              </div></div></article>;
             })}
           </section>
         ))}
