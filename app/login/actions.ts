@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import {safeNextPath,trustedAuthOrigin} from "../lib/auth-redirect";
 
+function loginNotice(next:string,kind:"error"|"message",message:string):never { redirect("/login?"+new URLSearchParams({next,[kind]:message}).toString()); }
+
 async function getSiteOrigin() {
   const h=await headers();
   return trustedAuthOrigin(h.get("x-forwarded-host")??h.get("host"));
@@ -17,8 +19,8 @@ export async function signUp(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? "/profile"));
 
-  if (!displayName || !email || password.length < 8) {
-    redirect("/login?error=Please%20enter%20your%20name%20and%20email%2C%20and%20use%20a%20password%20of%20at%20least%208%20characters.");
+  if (!displayName || displayName.length>60 || !email || email.length>254 || password.length < 8 || password.length>128) {
+    loginNotice(next,"error","Enter your name and email, and use a password of 8 to 128 characters.");
   }
 
   const supabase = await createClient();
@@ -32,8 +34,8 @@ export async function signUp(formData: FormData) {
     },
   });
 
-  if (error) redirect(`/login?error=${encodeURIComponent(error.message)}`);
-  redirect("/login?message=Check%20your%20email%20for%20the%20confirmation%20link.");
+  if (error) loginNotice(next,"error","Unable to create your account. Check your details or try again later.");
+  loginNotice(next,"message","Check your email for the confirmation link.");
 }
 
 export async function signIn(formData: FormData) {
@@ -44,7 +46,7 @@ export async function signIn(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
-  if (error) redirect(`/login?error=${encodeURIComponent(error.message)}`);
+  if (error) loginNotice(next,"error",error.code==="email_not_confirmed"?"Please confirm your email before signing in.":"Unable to sign in. Check your email and password or try again later.");
 
   revalidatePath("/", "layout");
   redirect(next);
@@ -56,7 +58,7 @@ export async function resendConfirmation(formData: FormData) {
   const next = safeNextPath(String(formData.get("next") ?? "/profile"));
 
   if (!email) {
-    redirect("/login?error=Please%20enter%20your%20email%20address.");
+    loginNotice(next,"error","Please enter your email address.");
   }
 
   const supabase = await createClient();
@@ -70,8 +72,8 @@ export async function resendConfirmation(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/login?error=${encodeURIComponent(error.message)}`);
+    console.error("Confirmation resend failed",error.code??error.status);
   }
 
-  redirect("/login?message=If%20that%20address%20has%20a%20pending%20signup%2C%20a%20new%20confirmation%20email%20has%20been%20sent.%20Check%20your%20inbox%20and%20spam%20folder.");
+  loginNotice(next,"message","If that address has a pending signup, check your inbox and spam folder for a confirmation email.");
 }
