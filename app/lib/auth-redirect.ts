@@ -7,7 +7,7 @@ export function safeNextPath(value:string){
   const decoded=decodeURIComponent(path);
   if(decoded.startsWith("//")||/[\\\x00-\x1f\x7f]/.test(decoded))return "/profile";
   const parsed=new URL(value,"https://our-movie-house.invalid");
-  if(parsed.origin!=="https://our-movie-house.invalid")return "/profile";
+  if(parsed.origin!=="https://our-movie-house.invalid"||parsed.pathname.startsWith("//")||decodeURIComponent(parsed.pathname).startsWith("//"))return "/profile";
   return parsed.pathname+parsed.search+parsed.hash;
  }catch{return "/profile";}
 }
