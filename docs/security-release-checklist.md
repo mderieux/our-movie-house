@@ -43,3 +43,5 @@ GitHub Actions run 46491251796 confirmed SHA-256 of original artifact and exact 
 
 ## Locked dependency validation and no-deploy build gate
 Run 46491582463 succeeded using the committed lockfile. The CI gate is expanded to run local regression tests and next build with placeholder Supabase configuration (no production credentials, no live data mutations, no Vercel deployment). Build success and test results must be checked separately. Any network-dependent prerendering may fail with the deliberately nonfunctional database URL; investigate rather than bypass access controls. Browser checks still required on production.
+
+Added a redacted Git history credential-pattern scan to CI. It checks reachable blobs up to 2 MB, reports categories and abbreviated object IDs only, and fails on a match. This is not a guarantee against arbitrary secrets, deleted/unreachable objects, skipped large blobs, or secrets stored outside Git. Local tests now resolve extensionless TypeScript imports without changing production modules.

@@ -1,6 +1,9 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {safeNextPath,trustedAuthOrigin} from "../app/lib/auth-redirect.ts";
+import {registerHooks} from "node:module";
+// Next resolves extensionless TypeScript imports; mirror that resolution only for these local tests.
+registerHooks({resolve(specifier,context,next){try{return next(specifier,context);}catch(error){if(error.code==="ERR_MODULE_NOT_FOUND"&&specifier.startsWith(".")&&!/\.[a-z]+$/i.test(specifier))return next(specifier+".ts",context);throw error;}}});
+const {safeNextPath,trustedAuthOrigin}=await import("../app/lib/auth-redirect.ts");
 import {parseCollectionCsv} from "../app/lib/collection-csv.ts";
 import {parseMovieCsv} from "../app/admin/import/csv.ts";
 test("safe local redirects and untrusted origins",()=>{
