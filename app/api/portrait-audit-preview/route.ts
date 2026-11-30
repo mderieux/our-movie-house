@@ -25,26 +25,40 @@ export async function GET(request:Request){
  if(!Number.isInteger(n)||n<0||n>10000)return Response.json({error:"Invalid offset"},{status:400,headers});
  try{
 
- const {data,error}=await s.from("people").select("id,name,birth_year,death_year,photo_url,wikidata_id").is("commons_image_credit",null).order("name").order("id").range(n,n+49);
- if(error)throw Error("Catalog read: "+error.message);
- const people=(data??[]) as Person[];
- const pageMap=new Map<string,any>();
- for(const batch of chunks(people,20)){
-  const w=await api("en.wikipedia.org",{action:"query",titles:batch.map(x=>x.name).join("|"),redirects:"1",prop:"pageprops",ppprop:"wikibase_item|disambiguation"});
+ const kind=new URL(request.url).searchParams.get("kind")??"person";
+ if(kind!=="movie"&&kind!=="person")return Response.json({error:"Invalid record type"},{status:400,headers});
+ const size=kind==="movie"?20:50;
+ const response=kind==="movie"
+  ?await s.from("movies").select("id,title,release_year,poster_url,wikidata_id").is("commons_image_credit",null).order("title").order("id").range(n,n+size-1)
+  :await s.from("people").select("id,name,birth_year,death_year,photo_url,wikidata_id").is("commons_image_credit",null).order("name").order("id").range(n,n+size-1);
+ if(response.error)throw Error("Catalog read: "+response.error.message);
+ const people=(response.data??[]).map(row=>"title" in row?{id:row.id,name:row.title,birth_year:row.release_year,death_year:null,photo_url:row.poster_url,wikidata_id:row.wikidata_id}:row) as Person[];
+ const titles=(p:Person)=>kind==="movie"?[p.name+" ("+p.birth_year+" film)",p.name+" (film)",p.name]:[p.name];
+ const pageMap=new Map<string,string[]>();
+ for(const batch of chunks(people,kind==="movie"?15:20)){
+  const w=await api("en.wikipedia.org",{action:"query",titles:[...new Set(batch.flatMap(titles))].join("|"),redirects:"1",prop:"pageprops",ppprop:"wikibase_item|disambiguation"});
   const q=w.query??{};const aliases=new Map<string,string>();
   for(const a of [...(q.normalized??[]),...(q.redirects??[])])aliases.set(a.from,a.to);
-  for(const p of batch){let t=p.name;for(let i=0;i<5&&aliases.has(t);i++)t=aliases.get(t)!;const page=(q.pages??[]).find((x:any)=>x.title===t);if(page?.pageprops?.wikibase_item&&!Object.hasOwn(page.pageprops,"disambiguation"))pageMap.set(p.id,page);}
+  for(const p of batch){const ids=titles(p).flatMap(title=>{let t=title;for(let i=0;i<5&&aliases.has(t);i++)t=aliases.get(t)!;const page=(q.pages??[]).find((x:any)=>x.title===t);return page?.pageprops?.wikibase_item&&!Object.hasOwn(page.pageprops,"disambiguation")?[String(page.pageprops.wikibase_item)]:[];});pageMap.set(p.id,[...new Set(ids)]);}
  }
- const ids=[...new Set(people.map(p=>p.wikidata_id??pageMap.get(p.id)?.pageprops?.wikibase_item).filter(Boolean))];
+ const qids=(p:Person)=>[...new Set([p.wikidata_id,...(pageMap.get(p.id)??[])].filter((v):v is string=>typeof v==="string"&&/^Q[1-9][0-9]{0,11}$/.test(v)))];
+ const ids=[...new Set(people.flatMap(qids))];
  const entities:Record<string,any>={};
  for(const batch of chunks(ids,25)){const d=await api("www.wikidata.org",{action:"wbgetentities",ids:batch.join("|"),props:"labels|aliases|descriptions|claims",languages:"en"});Object.assign(entities,d.entities??{});}
  const matches=people.map(p=>{
-  const qid=p.wikidata_id??pageMap.get(p.id)?.pageprops?.wikibase_item;const e=entities[qid??""];const label=e?.labels?.en?.value??"";const desc=e?.descriptions?.en?.value??"";
-  const nameOK=[label,...(e?.aliases?.en??[]).map((a:any)=>a.value)].some(x=>norm(x)===norm(p.name));
-  const birth=years(e,"P569"),death=years(e,"P570");
-  const identity=!!e&&values(e,"P31").some((x:any)=>x?.id==="Q5")&&nameOK&&p.birth_year!==null&&birth.length>0&&birth.every((x:number)=>x===p.birth_year)&&(!p.death_year||!death.length||death.every((x:number)=>x===p.death_year))&&/actor|actress|film|cinema|screenwriter|director|dancer|producer|performer|comedian|choreograph|writer/i.test(desc);
-  const images=identity?[...new Set(values(e,"P18").filter((v:any)=>typeof v==="string"&&v.length<=250))].slice(0,2) as string[]:[];
-  return {id:p.id,name:p.name,year:p.birth_year,existing:!!p.photo_url,qid,label,desc,birth,death,identity,images};
+  const options=qids(p).map(qid=>{
+   const e=entities[qid];const label=e?.labels?.en?.value??"";const desc=e?.descriptions?.en?.value??"";
+   const nameOK=[label,...(e?.aliases?.en??[]).map((a:any)=>a.value)].some(x=>norm(x)===norm(p.name));
+   const birth=years(e,kind==="movie"?"P577":"P569"),death=kind==="movie"?[]:years(e,"P570");
+   const typeOK=kind==="movie"?values(e,"P31").some((x:any)=>x?.id==="Q11424")||(/\bfilm\b/i.test(desc)&&values(e,"P57").length>0):values(e,"P31").some((x:any)=>x?.id==="Q5")&&/actor|actress|film|cinema|screenwriter|director|dancer|producer|performer|comedian|choreograph|writer/i.test(desc);
+   const yearOK=p.birth_year!==null&&birth.length>0&&(kind==="movie"?Math.min(...birth)===p.birth_year:birth.every((x:number)=>x===p.birth_year));
+   const identity=!!e&&nameOK&&typeOK&&yearOK&&(!p.death_year||!death.length||death.every((x:number)=>x===p.death_year));
+   return {qid,e,label,desc,birth,death,identity};
+  });
+  const confirmed=options.filter(x=>x.identity);
+  const selected=confirmed.length===1?confirmed[0]:undefined;
+  const images=selected?[...new Set(values(selected.e,kind==="movie"?"P3383":"P18").filter((v:any)=>typeof v==="string"&&v.length<=250))].slice(0,2) as string[]:[];
+  return {id:p.id,name:p.name,year:p.birth_year,existing:!!p.photo_url,qid:selected?.qid,label:selected?.label??"",desc:selected?.desc??"",birth:selected?.birth??[],death:selected?.death??[],identity:!!selected,images};
  });
  const filenames=[...new Set(matches.flatMap(p=>p.images))];const fileMap=new Map<string,any>();
  for(const batch of chunks(filenames,20)){
@@ -53,6 +67,6 @@ export async function GET(request:Request){
   for(const a of [...(q.normalized??[]),...(q.redirects??[])])aliases.set(a.from,a.to);
   for(const name of batch){let t="File:"+name;for(let i=0;i<5&&aliases.has(t);i++)t=aliases.get(t)!;const p=(q.pages??[]).find((x:any)=>x.title===t);const i=p?.imageinfo?.[0];if(!i||!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(i.url??""))continue;const m=i.extmetadata??{};const read=(k:string)=>clean(m[k]?.value);fileMap.set(name,{filename:p.title.replace(/^File:/,""),url:i.url,preview:i.thumburl,source:i.descriptionurl,license:read("LicenseShortName"),licenseUrl:read("LicenseUrl"),author:read("Artist"),credit:read("Credit"),restrictions:read("Restrictions"),permission:read("Permission"),date:read("DateTimeOriginal"),description:read("ImageDescription"),attribution:read("Attribution"),mime:i.mime,categories:(p.categories??[]).map((c:any)=>c.title).filter((c:string)=>/PD |Public domain|copyright|license|licence|restriction|permission|CC-BY|CC BY/i.test(c)).slice(0,20)});}
  }
- return Response.json({offset:n,scanned:people.length,matched:matches.filter(x=>x.identity).length,candidates:matches.filter(x=>x.identity&&x.images.some(f=>fileMap.has(f))).map(({images,...m})=>({...m,files:images.map(x=>fileMap.get(x)).filter(Boolean)})),exceptions:matches.filter(x=>!x.identity||!x.images.length||!x.images.some(f=>fileMap.has(f))).map(({id,name,year,existing,label,birth,death,identity,images})=>({id,name,year,existing,label,birth,death,reason:!identity?"Identity mismatch or unresolved":images.length?"Commons file metadata unavailable":"No P18 image"}))},{headers});
- }catch(e){console.error("Portrait discovery failed",e instanceof Error?e.message:"Unknown error");return Response.json({error:"Portrait discovery source unavailable; retry later"},{status:502,headers});}
+ return Response.json({offset:n,batchSize:size,kind,scanned:people.length,matched:matches.filter(x=>x.identity).length,candidates:matches.filter(x=>x.identity&&x.images.some(f=>fileMap.has(f))).map(({images,...m})=>({...m,files:images.map(x=>fileMap.get(x)).filter(Boolean)})),exceptions:matches.filter(x=>!x.identity||!x.images.length||!x.images.some(f=>fileMap.has(f))).map(({id,name,year,existing,label,birth,death,identity,images})=>({id,name,year,existing,label,birth,death,reason:!identity?"Identity mismatch or unresolved":images.length?"Commons file metadata unavailable":kind==="movie"?"No dedicated poster property (P3383)":"No P18 image"}))},{headers});
+ }catch(e){console.error("Image discovery failed",e instanceof Error?e.message:"Unknown error");return Response.json({error:"Image discovery source unavailable; retry later"},{status:502,headers});}
 }
