@@ -69,3 +69,14 @@ test("mobile account and event shortcuts retain existing actions and trivia TV m
  assert.ok(game.includes('omh-trivia-tv')&&game.includes('className="omh-trivia-answers"'));
  assert.ok(read("app/mobile-pages.css").includes('.omh-trivia-game:not(.omh-trivia-tv)'));
 });
+
+test("admin mobile scope and dashboard shortcuts preserve existing edit and activity routes",()=>{
+ const layout=read("app/admin/layout.tsx"),page=read("app/admin/page.tsx"),activity=read("app/admin/activity/page.tsx"),images=read("app/admin/wikidata/images/page.tsx"),css=read("app/admin/mobile-admin.css");
+ assert.ok(layout.includes('className="omh-admin-area"')&&layout.includes('{children}')&&layout.includes('import "./mobile-admin.css"'));
+ for(const id of ["admin-movies","admin-catalog","admin-import","admin-quality","admin-members","admin-operations"])assert.ok(page.includes('href="#'+id+'"')&&page.includes('id="'+id+'"'));
+ assert.ok(page.includes('/admin/movies/new')&&page.includes('/admin/movies/'));
+ assert.ok(activity.includes('role="region" aria-label="Administration activity records" tabIndex={0}'));
+ assert.ok(images.includes('className="omh-admin-image-options"'));
+ const [forced,automatic]=css.split("@media screen and (max-width:750px) {");
+ assert.equal(forced.split("@media screen {")[1].trim().replaceAll("html[data-omh-view=mobile]","VIEW"),automatic.trim().replaceAll("html:not([data-omh-view=desktop])","VIEW"));
+});

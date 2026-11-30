@@ -1,0 +1,59 @@
+/* Scoped, screen-only administration styles. */
+@media screen {
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area { min-width:0;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .container { width:min(94%,42rem); }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .back-link { min-height:44px;display:inline-flex;align-items:center;margin-bottom:12px; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .account-card { padding:14px;margin-block:12px;min-width:0; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-dashboard-section { scroll-margin-top:16px;padding-block:20px; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-section-heading { align-items:stretch;gap:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-section-heading .button-primary { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-link-grid a { justify-content:flex-start;text-align:left;padding:12px 14px; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-list-row { align-items:stretch;flex-direction:column;gap:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-list-row > * { min-width:0;max-width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-admin-actions { gap:8px;flex-wrap:wrap; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-admin-actions > :is(a,button,form) { flex:1 1 100px;min-width:0; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-admin-actions a { display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-admin-actions form button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .account-form :is(button,textarea,select) { width:100%;max-width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .account-form label { overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .account-form label:has(input[type=checkbox]) { display:flex;align-items:center;gap:8px;min-height:44px; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .account-form input[type=checkbox] { flex:none; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area :is(fieldset,pre) { min-width:0;max-width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area pre { white-space:pre-wrap;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area summary { min-height:44px;padding-block:10px;cursor:pointer; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-admin-scroll-table { max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-admin-scroll-table table { min-width:680px; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-admin-image-options { grid-template-columns:minmax(0,1fr) !important;gap:12px !important; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-admin-image-options img { max-width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-admin-image-options :is(form,button) { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-area .omh-compare-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media screen and (max-width:750px) {
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area { min-width:0;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .container { width:min(94%,42rem); }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .back-link { min-height:44px;display:inline-flex;align-items:center;margin-bottom:12px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .account-card { padding:14px;margin-block:12px;min-width:0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-dashboard-section { scroll-margin-top:16px;padding-block:20px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-section-heading { align-items:stretch;gap:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-section-heading .button-primary { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-link-grid a { justify-content:flex-start;text-align:left;padding:12px 14px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-list-row { align-items:stretch;flex-direction:column;gap:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-list-row > * { min-width:0;max-width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-admin-actions { gap:8px;flex-wrap:wrap; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-admin-actions > :is(a,button,form) { flex:1 1 100px;min-width:0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-admin-actions a { display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-admin-actions form button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .account-form :is(button,textarea,select) { width:100%;max-width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .account-form label { overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .account-form label:has(input[type=checkbox]) { display:flex;align-items:center;gap:8px;min-height:44px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .account-form input[type=checkbox] { flex:none; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area :is(fieldset,pre) { min-width:0;max-width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area pre { white-space:pre-wrap;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area summary { min-height:44px;padding-block:10px;cursor:pointer; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-admin-scroll-table { max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-admin-scroll-table table { min-width:680px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-admin-image-options { grid-template-columns:minmax(0,1fr) !important;gap:12px !important; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-admin-image-options img { max-width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-admin-image-options :is(form,button) { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-area .omh-compare-grid { grid-template-columns:minmax(0,1fr); }
+}
