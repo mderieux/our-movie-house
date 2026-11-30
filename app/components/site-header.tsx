@@ -1,5 +1,6 @@
 import Link from "next/link";
 import NavDropdown from "./nav-dropdown";
+import BrandLogo from "./brand-logo";
 import { createClient } from "../lib/supabase/server";
 import { signOut } from "../profile/actions";
 
@@ -15,7 +16,7 @@ export default async function SiteHeader() {
     <header className="site-header omh-header">
       {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
       <div className="omh-header-top">
-        <Link href="/" className="logo omh-wordmark">OUR <span>MOVIE</span> HOUSE<small>THE ART OF CINEMA</small></Link>
+        <Link href="/" className="omh-brand-link" aria-label="Our Movie House home"><BrandLogo variant="wordmark"/></Link>
         <div className="omh-account-nav">
           {user ? <>
             <Link href="/my-movie-house" className="omh-member-link">My Movie House</Link>

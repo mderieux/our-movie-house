@@ -1,0 +1,6 @@
+import Link from "next/link";
+import BrandLogo from "../components/brand-logo";
+export const metadata={title:"Add to Home Screen",description:"Save Our Movie House on your phone."};
+export default function InstallPage(){
+ return <main className="section"><div className="account-shell account-shell-narrow"><Link href="/" className="back-link">← Home</Link><div className="omh-login-brand"><BrandLogo variant="icon"/></div><h1>Add Our Movie House to your home screen</h1><p className="account-intro">Keep your movie collection and classic cinema close at hand. No app-store download is needed.</p><section className="account-card"><h2>iPhone or iPad</h2><ol><li>Open the website in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Confirm the name and tap Add.</li></ol><h2>Android</h2><ol><li>Open the website in Chrome.</li><li>Open the browser menu.</li><li>Choose Add to Home Screen or Install, when offered.</li></ol><p>Menu wording varies by device and browser. Sign in using your usual Our Movie House account. Internet access is required for this release; offline collections will be a separate opt-in feature.</p></section><p><Link className="button-primary" href="/my-movie-house">My Movie House →</Link></p></div></main>;
+}
