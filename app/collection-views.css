@@ -9,7 +9,7 @@
 .omh-cover-settings{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px}
 .omh-cover-settings label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .omh-cover-instruction{text-align:center;font-size:.86rem}
-.omh-cover-track{--slide:min(58%,220px);--edge:calc((100% - var(--slide))/2);display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:var(--edge);overscroll-behavior-inline:contain;align-items:center;box-sizing:border-box;padding:14px var(--edge);scrollbar-width:thin;perspective:800px;max-width:100%;min-width:0}
+.omh-cover-track{--slide:min(58vw,220px);--edge:calc((100% - var(--slide))/2);display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:var(--edge);overscroll-behavior-inline:contain;align-items:center;box-sizing:border-box;padding:14px var(--edge);scrollbar-width:thin;perspective:800px;max-width:100%;min-width:0}
 .omh-cover-slide{flex:0 0 var(--slide);min-width:0;scroll-snap-align:center;position:relative}
 .omh-cover-slide a{display:block;transition:transform .18s ease,opacity .18s ease;transform-origin:center;opacity:.7}
 .omh-cover-slide[data-position=left] a{transform:scale(.85) rotateY(14deg)}
@@ -24,6 +24,6 @@
 .omh-cover-info .button-secondary{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .omh-cover-rating{font-weight:600}
 .omh-cover-track:focus-visible,.omh-collection-views button:focus-visible{outline:2px solid var(--burgundy);outline-offset:2px}
-@media screen and (max-width:750px){.omh-collection-poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.omh-cover-track{--slide:min(64%,210px)}}
+@media screen and (max-width:750px){.omh-collection-poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.omh-cover-track{--slide:min(58vw,210px)}}
 @media screen{html[data-omh-view=mobile] .omh-collection-poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.omh-cover-slide a{transition:none;transform:none!important}}

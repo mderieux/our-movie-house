@@ -22,7 +22,7 @@ export default function CollectionViews({mode,detail,items,children}:Props){
   const pref=stored(viewKey);if(pref==="carousel"||pref==="grid"||pref==="list")setView(pref);
   setSound(stored("omh-cover-sound")==="1");setVibration(stored("omh-cover-vibration")==="1");
   setCanSound(typeof window.AudioContext==="function");setCanVibrate(typeof navigator.vibrate==="function");
-  return ()=>{if(settle.current!==null)clearTimeout(settle.current);if(frame.current!==null)cancelAnimationFrame(frame.current);if(audio.current)void audio.current.close().catch(()=>{});};
+  return ()=>{if(settle.current!==null)clearTimeout(settle.current);if(frame.current!==null)cancelAnimationFrame(frame.current);if(audio.current){void audio.current.close().catch(()=>{});audio.current=null;}};
  },[viewKey]);
  function unlock(enabled=sound){
   if(!enabled||typeof window.AudioContext!=="function")return;
@@ -51,7 +51,7 @@ export default function CollectionViews({mode,detail,items,children}:Props){
  function go(index:number){
   const el=track.current,slide=el?.children[index] as HTMLElement|undefined;if(!el||!slide)return;
   arm();const a=el.getBoundingClientRect(),b=slide.getBoundingClientRect();
-  el.scrollTo({left:el.scrollLeft+b.left+b.width/2-a.left-el.clientWidth/2,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  el.scrollTo({left:el.scrollLeft+b.left+b.width/2-a.left-el.clientWidth/2,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
  }
  function onKey(e:KeyboardEvent<HTMLDivElement>){
   if(e.target!==e.currentTarget)return;
@@ -72,7 +72,7 @@ export default function CollectionViews({mode,detail,items,children}:Props){
    <p className="detail-muted omh-cover-instruction">Swipe posters, or use the arrow buttons. Tap the centered poster to open it.</p>
    <div className="omh-cover-track" ref={track} tabIndex={0} role="region" aria-label="Swipeable movie posters" onPointerDown={arm} onWheel={arm} onScroll={onScroll} onKeyDown={onKey}>
     {items.map((item,i)=><div className="omh-cover-slide" key={item.id} data-position={i===active?"center":i<active?"left":"right"}>
-     <Link href={item.detailHref} aria-label={i===active?"Open "+item.title:"Center "+item.title} aria-current={i===active?"true":undefined} onClick={e=>{if(i!==activeRef.current&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();go(i);}}}><CatalogImage src={item.poster} alt={item.title+" poster"} width={220} height={330} loading={i<3?"eager":"lazy"}/></Link>
+     <Link href={item.detailHref} aria-label={i===active?"Open "+item.title:"Center "+item.title} aria-current={i===active?"true":undefined} tabIndex={i===active?0:-1} onClick={e=>{if(i!==activeRef.current&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();go(i);}}}><CatalogImage src={item.poster} alt={item.title+" poster"} width={220} height={330} loading={i<3?"eager":"lazy"}/></Link>
     </div>)}
    </div>
    <div className="omh-cover-controls">
