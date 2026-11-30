@@ -13,11 +13,24 @@ export async function markNotificationsRead(form: FormData) {
   const { error } = await update;
   if (error) redirect("/notifications?error=Unable%20to%20mark%20notifications%20read");
   revalidatePath("/", "layout");
-  redirect("/notifications");
+  redirect(form.get("filter")==="unread"?"/notifications?filter=unread":"/notifications");
 }
 
 export async function saveMonthlyEmailPreference(formData:FormData){
  const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
  const {error}=await supabase.from("member_email_preferences").upsert({user_id:user.id,monthly_ballot_email:formData.get("monthly_ballot_email")==="on",updated_at:new Date().toISOString()},{onConflict:"user_id"});
  revalidatePath("/notifications");redirect("/notifications?"+(error?"error=Unable%20to%20save%20email%20preferences":"message=Email%20preferences%20saved"));
+}
+
+export async function openNotification(form:FormData){
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login?next=%2Fnotifications");
+ const id=String(form.get("id")??"");const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ if(!uuid.test(id))redirect("/notifications?error=Invalid%20notification");
+ const {data:row,error}=await s.from("member_notifications").select("id,kind,source_key,read_at").eq("user_id",user.id).eq("id",id).maybeSingle();
+ if(error||!row)redirect("/notifications?error=Notification%20unavailable");
+ const destinations:Record<string,string>={monthly_nominations:"/movie-of-the-month",monthly_voting:"/movie-of-the-month",monthly_closed:"/movie-of-the-month",friend_request:"/friends",friend_accepted:"/friends",recommendation:"/recommendations",movie_night:"/events",event_cancelled:"/events",event_rsvp:"/events",family_invitation:"/families"};
+ let target=destinations[row.kind]??"/profile";
+ if(target==="/movie-of-the-month"&&typeof row.source_key==="string"&&uuid.test(row.source_key))target+="?ballot="+row.source_key;
+ if(!row.read_at){const update=await s.from("member_notifications").update({read_at:new Date().toISOString()}).eq("user_id",user.id).eq("id",id).is("read_at",null);if(update.error)redirect("/notifications?error=Unable%20to%20open%20notification");}
+ revalidatePath("/","layout");redirect(target);
 }
