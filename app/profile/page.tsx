@@ -16,6 +16,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
   if (!user) redirect("/login");
 
   const hidden=await getHiddenFeatures(user);
+  const {data:testAccount}=await supabase.rpc("omh_is_test_account");
   const { data: profile } = await supabase
     .rpc("get_shared_profile", { p_target: user.id })
     .maybeSingle()
@@ -91,6 +92,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
 
+        {testAccount===true&&<section className="account-card"><h2>Test account</h2><p>Personal testing only. Ratings are excluded from community averages. Shared actions are disabled.</p><Link href="/profile/test-account" className="button-secondary">Reset test data →</Link></section>}
         <p className="profile-watchlist-link"><Link href="/watchlist" className="button-primary">Open My Watchlist</Link></p>
         <p><Link href="/profile/features" className="button-secondary">Customize my features</Link> <Link href="/guide" className="button-secondary">Feature guide</Link></p>
         {!hidden.includes("community")&&<><p className="profile-watchlist-link"><Link href="/families" className="button-secondary">Manage Family Groups</Link></p>

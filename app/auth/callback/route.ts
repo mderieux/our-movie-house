@@ -35,9 +35,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.redirect(new URL("/reset-password",origin));
       }
       if (user && !userError) {
-        const displayName =
-          String(user.user_metadata?.display_name ?? "").trim() ||
-          String(user.email ?? "").split("@")[0];
+        const displayName = Array.from(String(user.user_metadata?.display_name ?? "").trim() || String(user.email ?? "").split("@")[0] || "Movie Member").slice(0,60).join("");
 
         const { error: profileError } = await supabase
           .from("profiles")
