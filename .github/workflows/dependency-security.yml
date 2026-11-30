@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  audit:
+  history-scan:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -17,6 +17,15 @@ jobs:
           fetch-depth: 0
       - name: Scan reachable Git history for credentials (redacted)
         run: python3 tests/scan-credentials.py
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
       - name: Resolve dependencies without lifecycle scripts
         run: |
           node --version
