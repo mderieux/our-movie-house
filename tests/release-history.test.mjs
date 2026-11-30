@@ -12,3 +12,5 @@ test("release archive has unique deployment IDs, valid dates and matching notes"
 test("release routes enforce administrator access",()=>{
  for(const path of ["../app/admin/releases/page.tsx","../app/admin/releases/download/route.ts"])assert.match(readFileSync(new URL(path,import.meta.url),"utf8"),/await requireCatalogAdmin\(\)/);
 });
+
+test("published content updates are separated from deployment attempts",()=>{assert.ok(data.dataUpdates.some(x=>x.title==="Seasonal & Themed Collections"));assert.ok(data.dataUpdates.every(x=>x.date&&x.status&&x.description));});

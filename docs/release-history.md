@@ -5,3 +5,5 @@
 - Review actual migrations and backup status separately. Confirm build and live smoke tests; distinguish test results from plans.
 - No secrets, private member information, sensitive vulnerability exploit details or credentials in release notes: GitHub is public even though website routes require admin authentication. No live API tokens or database tables required.
 - Run regression tests and build before deployment; no previews. After production, reconcile the archive on the next staged update. The archive is a maintained snapshot, not an automatic feed. Live Vercel dashboard remains authoritative.
+
+Record published database-only content updates separately from staged code releases and actual deployment attempts. Keep the data update date, affected records, verified outcome and whether a deployment or schema change occurred. Both pages of available historical deployment records were retrieved; the snapshot includes 151 attempts.
