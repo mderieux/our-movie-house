@@ -533,3 +533,9 @@ html[data-omh-view=mobile] .omh-mobile-shell :focus-visible,html[data-omh-view=m
 .omh-ownership-page .omh-collection-row>.button-secondary{min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:750px){.omh-ownership-page .omh-collection-row{padding:12px}.omh-ownership-summary{gap:10px;grid-template-columns:54px minmax(0,1fr)}.omh-ownership-poster{width:54px;height:81px}.omh-ownership-page .omh-collection-title{display:grid;gap:4px}.omh-ownership-page .omh-format-tags{margin:6px 0}.omh-ownership-page .omh-ownership-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.omh-ownership-page .omh-collection-search input{font-size:16px}}
 html[data-omh-view=mobile] .omh-ownership-page .omh-collection-title{display:grid;gap:4px}
+
+.omh-rating-precise{width:85px;flex:0 0 85px;min-height:44px;text-align:center;font:inherit;font-variant-numeric:tabular-nums;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--foreground)}
+.omh-ballot-card{display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;align-items:start}.omh-ballot-poster{width:80px;height:120px;object-fit:cover;border-radius:5px}.omh-ballot-info{min-width:0;overflow-wrap:anywhere}.omh-ballot-info h3{margin-top:0}.omh-ballot-card.is-selected{border:2px solid var(--burgundy)}.omh-ballot-card button{min-height:44px;width:100%}
+.omh-ownership-stats-details{margin:16px 0}.omh-ownership-stats-details summary{cursor:pointer;padding:10px 0;font-weight:600}
+@media(max-width:750px){.omh-ballot-grid{grid-template-columns:1fr}.omh-ballot-card{padding:12px}.omh-rating-precise{font-size:16px}.rating-form .button-primary{width:100%;min-height:48px}.watch-again-field label{min-height:44px;display:inline-flex;align-items:center;gap:8px}.rating-slider-row input[type=range]{min-height:44px}}
+html[data-omh-view=mobile] .omh-ballot-grid{grid-template-columns:1fr}
