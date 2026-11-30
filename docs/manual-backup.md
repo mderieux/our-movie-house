@@ -14,3 +14,5 @@ Status: not run or restore-verified. The owner must run this locally. The assist
 - Record backup timestamp, file sizes, checksum pass/fail, and restore verification result. Share only this non-sensitive status, not the backup itself.
 - Until recovery is verified, do not apply the pending migrations or enable the dedicated production test account.
 - Official references: https://supabase.com/docs/guides/platform/backups and https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore .
+
+The three separate dumps are not one atomic snapshot. Avoid concurrent schema changes and schedule the export during a quiet period; for strict point-in-time consistency use a supported consistent recovery method. A mocked script regression check verifies the local output/error paths without accessing Supabase or producing a real backup. The administrator Recovery page links to the owner-run script and checklist after release.
