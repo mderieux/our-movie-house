@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLogo from "../components/brand-logo";
 import { resendConfirmation, signIn, signUp } from "./actions";
 
 type LoginPageProps = {
@@ -13,6 +14,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <main className="account-page">
       <div className="account-shell">
         <Link href="/" className="back-link">← Back to Our Movie House</Link>
+        <div className="omh-login-brand"><BrandLogo variant="icon"/></div>
         <div className="eyebrow">Welcome to the community</div>
         <h1>Join Our Movie House</h1>
         <p className="account-intro">
