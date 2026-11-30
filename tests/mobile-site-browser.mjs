@@ -44,7 +44,7 @@ const app=spawn(process.execPath,[join(process.cwd(),"node_modules/next/dist/bin
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function ready(){for(let i=0;i<100;i++){try{if((await fetch(base)).ok)return}catch{}await sleep(200);}throw Error("Compiled app did not start");}
 const routes=["/","/login","/forgot-password","/about","/guide","/install","/education","/people","/people/"+person.id,"/timeline","/awards","/rankings","/rankings/people","/collections","/collections/"+collection.id,"/compare?a="+films[0].id+"&b="+films[1].id,"/random","/community","/lists","/lists/"+list.id,"/movie-of-the-month","/polls","/trivia","/trivia/awards","/image-credits","/movies/"+films[0].id];
-const protectedRoutes=["/my-movie-house","/my-movie-house/collection","/watchlist","/friends","/families","/events","/notifications","/classrooms","/profile"];
+const protectedRoutes=["/my-movie-house","/my-movie-house/collection","/watchlist","/friends","/families","/events","/notifications","/classrooms","/profile","/admin/releases"];
 const failures=[];
 try{
  await ready();

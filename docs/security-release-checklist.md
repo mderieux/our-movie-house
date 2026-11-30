@@ -63,3 +63,6 @@ Workflow 46500054315 passed: 660 reachable Git blobs scanned, zero credential-pa
 
 ## Code-only production release decision
 Owner deferred backup verification to the next deployment. Release only application code; do not execute the four database migrations or provision a test account. The reset route and profile RPC are gated by server-only OMH_TEST_ACCOUNT_ENABLED (unset/false until isolation migrations and registration are complete). Database-side profile constraints and least privilege grants remain unapplied. Website form validation remains active, and current profile schema accepts avatar values. No backup is represented as verified. Next release must verify recovery and apply tested migrations before enabling the test account.
+
+## Phase 5 consolidation
+Mobile and release-history code integrated without database migration changes. Full-site acceptance and consolidated build required; prior backup remains unverified. Keep test-account disabled. Existing credential scan retained, including the narrowly reviewed historical synthetic test blob exception. No deployment or database changes.

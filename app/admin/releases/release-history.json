@@ -1,0 +1,1675 @@
+{
+  "snapshotDate": "2026-11-30",
+  "coverage": "151 production-target deployment attempts returned by both available pages of Vercel history on November 30, 2026. READY means build ready, not proof that every feature was verified or served traffic. Dates are deployment creation times. Earlier or deleted records may not be available from Vercel.",
+  "deployments": [
+    {
+      "id": "dpl_Br18AJZvdW6DuSt4DxYakD1KtRkt",
+      "status": "READY",
+      "sha": "4ffa78a5de68120d0709f767e4b374314be1297a",
+      "date": "2026-11-30T19:57:34.739Z",
+      "message": "Gate test account until backup and database migration; prepare code-only release",
+      "url": "https://our-movie-house-7xcs70saz-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2yiCc1LKdLYAdJPwtx845gd9iQSV",
+      "status": "READY",
+      "sha": "65677c57568069107cb765c0e7522998f6973cd1",
+      "date": "2026-11-30T17:54:10.902Z",
+      "message": "Synchronize feature preferences across signed-in devices",
+      "url": "https://our-movie-house-q9w6y0bm8-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_C6baw9Mp5v4riDmxWNRhSY4iX8Hf",
+      "status": "READY",
+      "sha": "e6ca48de7076282f0be9fa047c98daf9f5b880c4",
+      "date": "2026-11-30T17:52:14.513Z",
+      "message": "Complete homepage preference filtering and add feature regression checks",
+      "url": "https://our-movie-house-2eu8e16m4-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_9gWTAM9LcLst93r7dRW2xDYwt47Z",
+      "status": "READY",
+      "sha": "5924608c13a8fb8b2bbd282918e34475bbbf90f6",
+      "date": "2026-11-30T16:57:20.012Z",
+      "message": "Release administration dashboard and pending community updates; production-only deployments",
+      "url": "https://our-movie-house-rkyfk8wfe-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_GhAZPgRBpxJH9mJPjmXmeicRbToJ",
+      "status": "READY",
+      "sha": "9897dbb7f44e966d33c511350c3bfc68c7eda3fb",
+      "date": "2026-11-30T02:48:56.909Z",
+      "message": "Use shared trusted origin for password recovery",
+      "url": "https://our-movie-house-22vzgv0kp-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2hVTxoZDv1AbchCJpG3L37PDVjBZ",
+      "status": "READY",
+      "sha": "9794861e1223a74a9757af3afa459ae7a8b417c1",
+      "date": "2026-11-30T02:43:31.713Z",
+      "message": "Make ownership posters eager and explicitly visible on every card",
+      "url": "https://our-movie-house-kvqsywh52-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_9hpqCVZwBWE3XnBj2vQBprLq5vaY",
+      "status": "READY",
+      "sha": "ccd32fc2fc5d7aaacf7d9f0acb8e01e08215be62",
+      "date": "2026-11-30T02:33:12.285Z",
+      "message": "Style precise rating controls and compact mobile ballot cards",
+      "url": "https://our-movie-house-21852uvfj-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FXrvrteZPdTt29rYJBtP1qrAiNng",
+      "status": "READY",
+      "sha": "e217bbdf3b86f086f01ffebc6692cd8b0aee6692",
+      "date": "2026-11-30T02:20:09.108Z",
+      "message": "Honor explicit mobile or desktop preference regardless of screen width",
+      "url": "https://our-movie-house-f904i1ce9-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Ggn8WW3MpkAEQoVS2NtoSB84EkXk",
+      "status": "READY",
+      "sha": "803f4b3b43f0e4c133d199306a1df72a5ef4acf0",
+      "date": "2026-11-30T02:14:34.452Z",
+      "message": "Release collection downloads and private CSV imports\n\n* Add private export view and validated duplicate-safe collection imports\n\n* Add private CSV downloads, printable PDF checklist and previewed bulk import\n\n* Add native two-sheet Excel collection workbook with text-safe cells",
+      "url": "https://our-movie-house-pq9p1ubtb-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FY7Ryw89c21emQc2oQQ4Hupznp2F",
+      "status": "READY",
+      "sha": "606cddae849060a964601b2b94b1d326b44ed14c",
+      "date": "2026-11-30T02:02:32.237Z",
+      "message": "Release personal movie library and ownership lookup\n\n* Add multi-edition ownership and owner-scoped combined collection views\n\n* Build searchable personal movie library, edition management and mobile shortcuts",
+      "url": "https://our-movie-house-9fol3wme3-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2ruUWYvvxp7opGXr5eHh7CU7whLL",
+      "status": "READY",
+      "sha": "a0dcc2eb5a079afc842fd92c48bfb4c97b3a002a",
+      "date": "2026-11-30T01:53:16.791Z",
+      "message": "Release private movie titles and controlled publication\n\n* Add isolated member movie identities and explicit public catalog approval controls\n\n* Add private-title management and administrator publication review",
+      "url": "https://our-movie-house-ir7o75rq1-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7od2NSzJYrNGK16b4jdch53oxvTW",
+      "status": "READY",
+      "sha": "0c5152bb933f8edd39fe14fe5aa7a65a71338497",
+      "date": "2026-11-30T01:45:14.260Z",
+      "message": "Release approved brand logos and home-screen installation\n\n* Stage approved branding integration and installable web app metadata\n\n* Add files via upload",
+      "url": "https://our-movie-house-kc3oydcxf-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DxKwxwYXCBNboKbkWLqLQHXwzA9o",
+      "status": "READY",
+      "sha": "248a3340989b9186e6908db720ac8d5d0a632f07",
+      "date": "2026-11-30T00:55:30.672Z",
+      "message": "Release image management, reliability and launch preparation\n\n* Return catalog record IDs and flag unresolved file metadata\n\n* Add visual bulk portrait discovery and individual review links\n\n* Integrate portrait discovery into Commons photo review\n\n* Add conservative bulk movie poster discovery w...",
+      "url": "https://our-movie-house-feb5rpqod-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_AuY8Ssq9TkXD53KnAWw9NTmvzXFM",
+      "status": "READY",
+      "sha": "ce02c9707064a1b9db0d913d23d343bdff8f82af",
+      "date": "2026-11-30T00:12:27.028Z",
+      "message": "Release administrator-only experimental portrait discovery\n\n* Add isolated preview-only batched Wikimedia portrait discovery\n\n* Secure experimental portrait discovery for administrators in production",
+      "url": "https://our-movie-house-mrfv2hlm5-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6d39zNRHLQhT52BAiB893dz9hUgJ",
+      "status": "READY",
+      "sha": "7c4f6831ff759add914509f22b58dacbf06580e8",
+      "date": "2026-11-30T00:07:53.847Z",
+      "message": "Release catalog audit, notification settings and performance improvements\n\n* Add unresolved licensing filter to admin image review\n\n* Show monthly email configuration status in admin\n\n* Link to notification preferences from member profile\n\n* Load people and credits concurrently and limit director...",
+      "url": "https://our-movie-house-lov7nd9ef-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_CXBc5Sw3R6zARFKqHfwAqQE2Db6D",
+      "status": "READY",
+      "sha": "78ee434397dbf0362f63636a41f54551ae3e5b2e",
+      "date": "2026-11-29T22:10:51.530Z",
+      "message": "Remove pointer gap above desktop menus",
+      "url": "https://our-movie-house-jb8kkliwc-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_3GF9y71yU2GPisXFREh6MGZT1BNF",
+      "status": "READY",
+      "sha": "56baedc7a7b5a05c07ff23f1c31f3daf5302b67e",
+      "date": "2026-11-29T20:53:27.899Z",
+      "message": "Release family group invitations and owner controls\n\nRelease family group invitations, ratings comparison and owner controls",
+      "url": "https://our-movie-house-5hnn9x1dd-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_J96aWvzikfWcNWPPLYhJWcDfAE9X",
+      "status": "READY",
+      "sha": "94d9c8a8706c5b6d9f2dc651fda3d06f8969abeb",
+      "date": "2026-11-29T20:41:24.246Z",
+      "message": "Fix family invitation email validation and distinguish invalid group IDs",
+      "url": "https://our-movie-house-56b9hjt6s-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FVidA6CkpddZtNTiz1KXDtP8HutA",
+      "status": "READY",
+      "sha": "0e669a413fba354cfbede20ed796c2d4dfd7ade2",
+      "date": "2026-11-29T20:37:14.444Z",
+      "message": "Release external data and intelligent catalog management\n\nRelease external data and intelligent catalog management",
+      "url": "https://our-movie-house-px9cgwu0j-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_G5ouUJy36zouDEvCBH5Xjmdmcjhs",
+      "status": "READY",
+      "sha": "83188f232b2c488a0525dd9dfa85cf5464843340",
+      "date": "2026-11-29T20:04:39.036Z",
+      "message": "Release public launch performance and SEO improvements\n\nRelease public launch performance and SEO improvements",
+      "url": "https://our-movie-house-gik9iadqx-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Hw8bQMND2i6bgWEjJBrWN4BUJJri",
+      "status": "READY",
+      "sha": "ba0f58e40f2d2423a4d538f007d8ada2227b546a",
+      "date": "2026-11-29T19:48:49.161Z",
+      "message": "Fix malformed timeline return link blocking production build",
+      "url": "https://our-movie-house-8hx16wwhe-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6UzDsaNn2SAuDLPxTRiwQzXVuREb",
+      "status": "ERROR",
+      "sha": "6144441b02014830dc62b45a228ab0965c06018f",
+      "date": "2026-11-29T19:47:10.650Z",
+      "message": "Release Cinema Discovery update\n\nRelease Cinema Discovery update",
+      "url": "https://our-movie-house-6w0ke7y4p-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_BjfNk67cGBB8g1L3daL2URiKfCRd",
+      "status": "READY",
+      "sha": "98771bfb62288eb8828bb122cb320655ba813c51",
+      "date": "2026-11-29T19:24:59.722Z",
+      "message": "Release Administration and Community update\n\nRelease Administration and Community update",
+      "url": "https://our-movie-house-2182pdtko-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FKfUJjXtbWq5pVN3SLYnpdNruLsZ",
+      "status": "READY",
+      "sha": "5c774f53e5ca5043b6b0f8a04950cf575ca28fee",
+      "date": "2026-11-29T18:56:25.926Z",
+      "message": "Release Our Movie House website redesign\n\nRelease Our Movie House website redesign",
+      "url": "https://our-movie-house-4k0cmo4bs-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DE17xTQvQbpVfQCYJMpcEnuLrnNg",
+      "status": "READY",
+      "sha": "046f66713e3da582c7f28614b36771bac5c6ccf2",
+      "date": "2026-11-29T18:36:24.241Z",
+      "message": "Release November 28 updates and build fixes\n\nRelease batched Our Movie House updates",
+      "url": "https://our-movie-house-hkcoljjws-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6a7hYThMkYMKgvA85iahZy7acxGN",
+      "status": "ERROR",
+      "sha": "23114adbd1d2320b31baf30b13ccd9180e0c468f",
+      "date": "2026-11-29T11:38:35.805Z",
+      "message": "Retry production deployment without functional changes",
+      "url": "https://our-movie-house-51stp0gaw-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FL5ezBkMBhdL9bBn1Te8d9mLsND6",
+      "status": "ERROR",
+      "sha": "d30b6e1f559799c23c9dad672f8a1b204fbf180b",
+      "date": "2026-11-29T11:33:13.767Z",
+      "message": "Add profile privacy settings with private default",
+      "url": "https://our-movie-house-jkwyc17cv-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5wSKErmwxoZ2yQBsW4QuaD5ZVCnQ",
+      "status": "ERROR",
+      "sha": "a1173f04f3d464d7c4704e247c3db07de9de4bf9",
+      "date": "2026-11-28T19:33:34.641Z",
+      "message": "Add individual cinema profiles with linked filmographies and personal ratings",
+      "url": "https://our-movie-house-5w1nlvft4-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_GDjNWNXfSX9Gn1f2U5TVCfGTE7eV",
+      "status": "ERROR",
+      "sha": "a6c9db4c0acbc20bcdd8183a1f37732f32381b93",
+      "date": "2026-11-28T19:33:18.606Z",
+      "message": "Add searchable People directory with credit role filters",
+      "url": "https://our-movie-house-r97wek9iq-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_E8CWBzcrTuHX53XFZuhjH4MM3KM5",
+      "status": "ERROR",
+      "sha": "0953652fd229c27d72a5371974bb90fab0b150f5",
+      "date": "2026-11-28T19:31:58.578Z",
+      "message": "Create member profiles with consent-controlled movie ratings and comparisons",
+      "url": "https://our-movie-house-pzjep96ml-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_23QB8Xs7vQvXwMAXNthUzXQsDVG5",
+      "status": "ERROR",
+      "sha": "d7af79dbba0da36aed32a966c6f1bfb8fc077459",
+      "date": "2026-11-28T19:31:34.446Z",
+      "message": "Make friend names and avatars clickable using privacy-aware directory",
+      "url": "https://our-movie-house-4quybmg4w-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5WUX8mVrUDQKpGEy6D1fNaGcU6ou",
+      "status": "ERROR",
+      "sha": "d30b6e1f559799c23c9dad672f8a1b204fbf180b",
+      "date": "2026-11-28T19:31:32.141Z",
+      "message": "Add profile privacy settings with private default",
+      "url": "https://our-movie-house-rexhafz3u-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_CtXRPPk3quc1mswTG8SH1ZG9FFCs",
+      "status": "READY",
+      "sha": "9fcfcd0454b83a33da3d5b21196585389ba3836b",
+      "date": "2026-11-28T19:31:21.895Z",
+      "message": "Save member profile sharing preference",
+      "url": "https://our-movie-house-az4op4gs0-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DMy6vQjtP9LzNkC8hdPj3McGWpCg",
+      "status": "READY",
+      "sha": "93dd04106a533d02259370f884cb6c173cedbc61",
+      "date": "2026-11-28T19:31:20.038Z",
+      "message": "Read anonymous community aggregates without exposing individual ratings",
+      "url": "https://our-movie-house-1l62il7fn-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7LN5HEqxVHxuM3pBQmdSCGqjCWDt",
+      "status": "READY",
+      "sha": "4defebf267352f1acc2a50a797124bf12754eb28",
+      "date": "2026-11-28T19:25:23.909Z",
+      "message": "Add notification bell and unread count to navigation",
+      "url": "https://our-movie-house-qjc2fsmoh-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5QkjJduzcxHrQavSap42ry6EHoLt",
+      "status": "CANCELED",
+      "sha": "df81665d783a780e9fa4af40f20a6c95c224bc1a",
+      "date": "2026-11-28T19:25:17.096Z",
+      "message": "Build member notification center",
+      "url": "https://our-movie-house-i2t55s20j-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_CiV9gAnEEdxCTx3kVd1igcsZovyG",
+      "status": "READY",
+      "sha": "d37c0c73404fbd98d2e188793dd369551df294c9",
+      "date": "2026-11-28T19:25:15.542Z",
+      "message": "Add private notification read actions",
+      "url": "https://our-movie-house-m7txvl5l5-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Etfyr91H3fcRZggmnGBv372Q45Bm",
+      "status": "READY",
+      "sha": "5191991f3df4b080b1c99b69ed25ffe1fa1c4f43",
+      "date": "2026-11-28T19:24:04.277Z",
+      "message": "Ensure event times display in viewer timezone after hydration",
+      "url": "https://our-movie-house-37rp5uxrw-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_HKjkfx5U7uPLGZsPoNp7XmHSvN4M",
+      "status": "CANCELED",
+      "sha": "51f4d238e621624fb5fcf4af11391ccb5aa23982",
+      "date": "2026-11-28T19:24:02.358Z",
+      "message": "Add Events to member navigation",
+      "url": "https://our-movie-house-8yuybnw1d-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_27J3Xpf4zF5esBypJwY1jVEw8qCq",
+      "status": "READY",
+      "sha": "fd5c5bc76281975c2995bdf97232aa9d36d01173",
+      "date": "2026-11-28T19:23:49.958Z",
+      "message": "Connect movie nights from app/friends/page.tsx",
+      "url": "https://our-movie-house-5bc064blz-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5n77QSHHz3a3CYkhBsFL9KVD3xPx",
+      "status": "CANCELED",
+      "sha": "f10fc91c4f69cf0669a0bdc3ca725c7bd336b8d1",
+      "date": "2026-11-28T19:23:47.704Z",
+      "message": "Connect movie nights from app/profile/page.tsx",
+      "url": "https://our-movie-house-ffr96s5e3-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_4uENvwnHWaX64RmaASyKE2a17LtQ",
+      "status": "CANCELED",
+      "sha": "4a40711cd37930c5c67eb63a3b6440e0a09928f7",
+      "date": "2026-11-28T19:23:45.949Z",
+      "message": "Connect movie nights from app/movies/[id]/page.tsx",
+      "url": "https://our-movie-house-o90ruu9xf-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Cf7FSQ5H4K3ZyqzFR9uDoUj1YNNm",
+      "status": "CANCELED",
+      "sha": "518942d3ef7c70a8049968f70780024f9dc07882",
+      "date": "2026-11-28T19:23:40.005Z",
+      "message": "Build movie night event dashboard and invitation forms",
+      "url": "https://our-movie-house-fnmnev370-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FaHujFfpRQEUfzqCRKcW7Fsu2aNR",
+      "status": "CANCELED",
+      "sha": "47797aae381cbe14e06a683a6af15f376918a0d1",
+      "date": "2026-11-28T19:23:38.027Z",
+      "message": "Handle movie night times in browser local timezone",
+      "url": "https://our-movie-house-5a5p9qtij-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FNDdNwTf4GGqvRqQU1gesWsgHXiz",
+      "status": "READY",
+      "sha": "43525210132dbcce0ea801a6185285da4d2e61a3",
+      "date": "2026-11-28T19:23:18.699Z",
+      "message": "Add private movie night creation invitations and RSVP actions",
+      "url": "https://our-movie-house-506qjiafg-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_H2jRgVGNwPnGSViKyahFrzBAhxTj",
+      "status": "READY",
+      "sha": "cb9d519205bdb5b35deb11f8e338b1cfd2966588",
+      "date": "2026-11-28T19:22:50.498Z",
+      "message": "Add change password account form",
+      "url": "https://our-movie-house-a1jxabasz-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_58M2Jjgy9FvQVUApe9u548FoZmnm",
+      "status": "READY",
+      "sha": "d5cabbbeb4ee8993cd7b667286d0d85d8980b346",
+      "date": "2026-11-28T19:22:48.183Z",
+      "message": "Allow signed-in members to change passwords securely",
+      "url": "https://our-movie-house-3ugsdguqe-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_C2FGGfwyPzB6CcTCseVHXuYBRgeb",
+      "status": "READY",
+      "sha": "477abec9709730a11cf8e6fa2c836f45c8c037f8",
+      "date": "2026-11-28T19:21:29.084Z",
+      "message": "Link movie recommendations from app/friends/page.tsx",
+      "url": "https://our-movie-house-n5vzy81s2-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_HiM1L7SirNgx4skNJPfTwHyZHNRG",
+      "status": "CANCELED",
+      "sha": "2e2ec79e7346a5e5820a39515db7cab16e5e09be",
+      "date": "2026-11-28T19:21:27.062Z",
+      "message": "Link movie recommendations from app/profile/page.tsx",
+      "url": "https://our-movie-house-6r3kkg929-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_4qf4XXRU6cZbEpk8ZXg3KVonGNwE",
+      "status": "READY",
+      "sha": "5b4f435b0c45afdff55bdafea9ca05e74e27c6de",
+      "date": "2026-11-28T19:21:24.863Z",
+      "message": "Link movie recommendations from app/movies/[id]/page.tsx",
+      "url": "https://our-movie-house-mhnx0pmk6-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5Q3m3gdqrdyJYYfhzwYTZBEuU7t8",
+      "status": "CANCELED",
+      "sha": "9b9dcff3fb0d0cbd66b6e912d1b33ea715a4b296",
+      "date": "2026-11-28T19:21:19.650Z",
+      "message": "Create private movie recommendations inbox and composer",
+      "url": "https://our-movie-house-aw0khas82-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_GQzMGhzuiMUpyvfs4ousfq4uB4kF",
+      "status": "READY",
+      "sha": "8fd4081b87c9c27084672aa5c79ed32bb759148d",
+      "date": "2026-11-28T19:21:06.992Z",
+      "message": "Add secure movie recommendation actions",
+      "url": "https://our-movie-house-9ssrf3shc-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6FDpvaqmJhFqH9p9WLkPR1q2Tfsx",
+      "status": "READY",
+      "sha": "5b9043f0aaf32b2d587c107d019cff156ff97056",
+      "date": "2026-11-28T19:19:41.629Z",
+      "message": "Add family ranked movie ratings dashboard",
+      "url": "https://our-movie-house-bmz0slig2-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5J4Y2bpQH8hLgmmQ6ijoDWyacZhx",
+      "status": "READY",
+      "sha": "67aa4d5599e31df82c9e4da64922f68de37311fe",
+      "date": "2026-11-28T19:19:26.319Z",
+      "message": "Display family movie averages and member score comparisons",
+      "url": "https://our-movie-house-oywf105ap-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_HjoCgiVyxWygayHSybcSTkjaXA6U",
+      "status": "READY",
+      "sha": "89a4d7676e674d5598bea8eebaf184c92fa73900",
+      "date": "2026-11-28T19:17:15.501Z",
+      "message": "Add personalized movie profile dashboard and rating history",
+      "url": "https://our-movie-house-8v67utym1-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_8M9Nhb66C8fQnsp3NsxT1oaRzW7N",
+      "status": "READY",
+      "sha": "b98e7df7c4e46f668defea2e17577608b51fceee",
+      "date": "2026-11-28T19:13:55.969Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-44r8r3zfq-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_9N1EHfhS9oQmyPHpg34XkqR7hbhC",
+      "status": "READY",
+      "sha": "cfc4eb1e91a75a2835a437fd59bcc5e3581f2354",
+      "date": "2026-11-28T19:12:48.690Z",
+      "message": "Update MovieCollection.tsx",
+      "url": "https://our-movie-house-o3afmx47z-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DFmrdat7PMspuSK1VhVKxdEL738e",
+      "status": "READY",
+      "sha": "12bc2830c90eb2cdb931265342f3036e3f67aaab",
+      "date": "2026-11-28T19:11:20.211Z",
+      "message": "MovieCollection.tsx",
+      "url": "https://our-movie-house-coq0bo7rb-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2gAz2gG9MeFHwtxgR6XgegaaVLWj",
+      "status": "READY",
+      "sha": "e1cb64368da8b968a05481d94e3b45a6c2600cc1",
+      "date": "2026-11-28T19:10:36.391Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-md29hph9d-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_CeKwxeVcU7bwhG2VuNak2dMmWHdJ",
+      "status": "ERROR",
+      "sha": "7fcb2e29dd929db6f76986d62d1cefcca9aa9f25",
+      "date": "2026-11-28T19:07:55.939Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-2aps7bm5v-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Hoq8TxB3dviovJtokumiarjfUGh4",
+      "status": "READY",
+      "sha": "57b36c36bb78a462fe9e5814356c7b48e814a285",
+      "date": "2026-11-28T19:07:35.013Z",
+      "message": "Create MovieCollection.tsx",
+      "url": "https://our-movie-house-p7jl3r8ib-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FcZukq8EpDdiXW5A9fPvF8xTkDzw",
+      "status": "READY",
+      "sha": "be320908a77a8a938d9071650b05e2e6802f2df4",
+      "date": "2026-11-28T19:04:16.759Z",
+      "message": "Update globals.css",
+      "url": "https://our-movie-house-hbr66z1n2-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7zd9RcLtQYaPAobwCFB2tH8X5iyX",
+      "status": "READY",
+      "sha": "422ef67dcd0f99f86b0953f96806bcd2c6547bd8",
+      "date": "2026-11-28T19:01:19.026Z",
+      "message": "Update globals.css",
+      "url": "https://our-movie-house-fwnpjivsg-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Edn35DttGAiAMiYwMxcWPUkhvfbq",
+      "status": "READY",
+      "sha": "cec2e8e75af31d910ff046fabe438e6e25b6938b",
+      "date": "2026-11-28T19:00:30.581Z",
+      "message": "Update globals.css",
+      "url": "https://our-movie-house-rqaaii700-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FcKv683dnpESvUUvLfVCQHwMcFAi",
+      "status": "READY",
+      "sha": "af08f0faf75b4cee7a49c57c9fc912d65e25ae45",
+      "date": "2026-11-28T18:57:32.195Z",
+      "message": "Update globals.css",
+      "url": "https://our-movie-house-n9skhzm5o-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7GVputXeCYrr4bN9CGYk8YgogoJN",
+      "status": "READY",
+      "sha": "560dda1b393e2e8d77fc575277b288c3ae26d4f5",
+      "date": "2026-11-28T18:55:40.941Z",
+      "message": "Update globals.css",
+      "url": "https://our-movie-house-nqpqczrdx-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2SVZtde5XN5XVSeLK3ZsKE4QKNdr",
+      "status": "READY",
+      "sha": "b187d56426dee58c9e971e2685d1cfd1122ca910",
+      "date": "2026-11-28T18:53:52.351Z",
+      "message": "Update globals.css",
+      "url": "https://our-movie-house-3fhytmf70-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_xayCGSu8kAxQjRHmY7BFECbMQJFx",
+      "status": "READY",
+      "sha": "62bc6b8b847ba8b17b461d6ecf115796bbc2a7c2",
+      "date": "2026-11-28T18:52:19.650Z",
+      "message": "Update RatingForm.tsx",
+      "url": "https://our-movie-house-ibgrb4ojh-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7ZC4yNki5Xma7x1z6wgi5jrFajn3",
+      "status": "READY",
+      "sha": "8168818565255b41ce92f11c3a6790913068673e",
+      "date": "2026-11-28T18:47:39.720Z",
+      "message": "Update globals.css",
+      "url": "https://our-movie-house-ds9tizggc-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Huxb2wT6TjhmNUeJgmYXMRkgX7sr",
+      "status": "READY",
+      "sha": "9d1c3ad8985315d38d8688b3285a529350ec90b0",
+      "date": "2026-11-28T18:44:43.912Z",
+      "message": "Rename RatingsForm.tsx to RatingForm.tsx",
+      "url": "https://our-movie-house-hpu34dg05-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5HRSw35xGN3XeMh42NkZjPZot8pF",
+      "status": "ERROR",
+      "sha": "37042dd49a921915b490fe8c67380492589402fd",
+      "date": "2026-11-28T18:34:14.797Z",
+      "message": "Update globals.css",
+      "url": "https://our-movie-house-qd8zzc1yp-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5MnB51YCzp2p3Pak6y3JgmhW3nEW",
+      "status": "ERROR",
+      "sha": "877cd94c09860fa8cda795de76114d4dd7c06552",
+      "date": "2026-11-28T18:32:21.156Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-p6vhn9pnj-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_3oDqxzNCRqcVGEMikviPn336eMBs",
+      "status": "ERROR",
+      "sha": "832c4b1e3c3df9498eb66b132eac389dec02192f",
+      "date": "2026-11-28T18:29:27.744Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-hnnhqpp1i-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7exxETFKUtmHZqZfPH73ziyoyAEy",
+      "status": "READY",
+      "sha": "2b46905a060d4dd3ab1f5d443f4b18447b9a9e51",
+      "date": "2026-11-28T18:28:21.745Z",
+      "message": "Create actions.ts",
+      "url": "https://our-movie-house-dxqs9ukrp-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Cd85iBKqTMefcDCLT5Wmgkpf9KVY",
+      "status": "READY",
+      "sha": "d8430d8cba96e478703d969c93c16f39262d2f95",
+      "date": "2026-11-28T18:27:31.626Z",
+      "message": "Create RatingsForm.tsx",
+      "url": "https://our-movie-house-8vs1qp88l-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6pWUvdJjHejELLFbhYFRMpVQACkC",
+      "status": "READY",
+      "sha": "c8f6e8a511a029135601bfe866295078e78c13b8",
+      "date": "2026-11-28T17:41:30.258Z",
+      "message": "Update route.ts",
+      "url": "https://our-movie-house-nu4dyqghs-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_9dcFYqcHFSEfHesSekQ5b7psUqS2",
+      "status": "READY",
+      "sha": "9be22f63c49dd1253f54ce460b5efedc929913d8",
+      "date": "2026-11-28T17:41:05.451Z",
+      "message": "Update route.ts",
+      "url": "https://our-movie-house-iqrwqdcur-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_ExbA3rSoo71qYC3qm1PMcyekSFkM",
+      "status": "READY",
+      "sha": "465473742f54c21671ac6b16f6a726a11a5ca742",
+      "date": "2026-11-28T16:26:42.778Z",
+      "message": "Restore login page and add resend confirmation form",
+      "url": "https://our-movie-house-68fkfrggx-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_A4iNVPHJFWnNZJiLKSnhPaTUc8dw",
+      "status": "ERROR",
+      "sha": "add5266b6cee981e96bdb4e7cf1a1b0a7ae2ca40",
+      "date": "2026-11-28T16:22:23.296Z",
+      "message": "Add resend confirmation email form",
+      "url": "https://our-movie-house-7tv0934il-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Akv6h84VCRFVwanhV3QqeF3k47pZ",
+      "status": "READY",
+      "sha": "315372c32999223a7d876a1c37d36cd27249a13e",
+      "date": "2026-11-28T16:22:21.813Z",
+      "message": "Add resend signup confirmation action",
+      "url": "https://our-movie-house-72m8pqaow-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_GTmrQgmxNRx4jSJkWz8tukxVXrBP",
+      "status": "READY",
+      "sha": "92dcbd2b6e7d618ebd45f786e92929a7dec1ce01",
+      "date": "2026-11-28T16:01:25.505Z",
+      "message": "Style friends and requests pages",
+      "url": "https://our-movie-house-ops9y7xjy-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_3CZR8M1rV9YxZPycYLwmP2NdFDfi",
+      "status": "CANCELED",
+      "sha": "ed4b906c5712645697127d74d5c76fa70a6cd0a7",
+      "date": "2026-11-28T16:01:24.072Z",
+      "message": "Add friends to account navigation",
+      "url": "https://our-movie-house-qy9oj72xz-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_849HAj1eHpdDFpoFUPsQwSz7GWjG",
+      "status": "CANCELED",
+      "sha": "779c02065af68290a13cc5fc68655915c23e75ff",
+      "date": "2026-11-28T16:01:22.567Z",
+      "message": "Add friends shortcut to profile",
+      "url": "https://our-movie-house-emi5f5i4p-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7Nf3gJPfx7Nt1869aRWqz3RqDHY5",
+      "status": "CANCELED",
+      "sha": "3292dd3668f54f003f96f5da10d3e3e3052a9ee2",
+      "date": "2026-11-28T16:01:20.487Z",
+      "message": "Add friends page with search and requests",
+      "url": "https://our-movie-house-4wpcfe5wu-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Cd913n7akYLyEuJ9696h2KN9cGy7",
+      "status": "READY",
+      "sha": "9277946a6751746c08315d9a4c54a928b74a6cbb",
+      "date": "2026-11-28T16:01:18.781Z",
+      "message": "Add mutual friend request actions",
+      "url": "https://our-movie-house-qnziush5d-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Cy9ivYkAnNnch9Ys4W67A4LQGHpE",
+      "status": "READY",
+      "sha": "04d19e3cdaf4c7a4eab80e00c6f3e7042073c9ec",
+      "date": "2026-11-28T15:56:35.046Z",
+      "message": "Validate full-length family invitation tokens",
+      "url": "https://our-movie-house-j0w9dh73l-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_3j3ChVfD2EEtn8S9nS5473LSaAL3",
+      "status": "READY",
+      "sha": "38933fef4b49bbcaabb10335ef2cce2816515666",
+      "date": "2026-11-28T15:56:33.047Z",
+      "message": "Use existing secure database invitation generator",
+      "url": "https://our-movie-house-r3bpcpkga-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6hao8avJ7vcxcwxER5inqv1egvne",
+      "status": "READY",
+      "sha": "4c82106ea261302da0c3c413eae716dc690b60a8",
+      "date": "2026-11-28T15:56:02.754Z",
+      "message": "Style family invitations and public group discovery",
+      "url": "https://our-movie-house-cbmwe0msw-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2xohJghi4zrmfj7fc35hAe3SEDfQ",
+      "status": "CANCELED",
+      "sha": "47ccdc94b43962c19a8cf5e3db72b45f61bd6822",
+      "date": "2026-11-28T15:55:58.323Z",
+      "message": "Preserve invitation destination through account forms",
+      "url": "https://our-movie-house-n2argtc4p-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_HgFBtNFAWK3iifBn2jbQqo7fhUq9",
+      "status": "CANCELED",
+      "sha": "3ecb98d4dcd845789126b48ff6c7a4efb1dd1015",
+      "date": "2026-11-28T15:55:56.311Z",
+      "message": "Preserve invitation destination through sign-in and signup",
+      "url": "https://our-movie-house-7okif2ejs-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_CBMiEQb3mGBX9eKJvuMefQNVWGu7",
+      "status": "CANCELED",
+      "sha": "4d008ef24e3d829541a4cfaec834f95caeda11ac",
+      "date": "2026-11-28T15:55:54.502Z",
+      "message": "Add invitation acceptance page",
+      "url": "https://our-movie-house-4tm6m5vnk-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Gh9cMMMuDM3xxr6N2yxvizgGqmwv",
+      "status": "CANCELED",
+      "sha": "ea9c0447c93f0648abebb5d30507ba834695468f",
+      "date": "2026-11-28T15:55:52.985Z",
+      "message": "Add family group invitation management",
+      "url": "https://our-movie-house-kcvahh08j-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DX5us4yb7Tj85R4UQnbwL2CestmH",
+      "status": "CANCELED",
+      "sha": "bd1132f85079aaba404d30f6d26f1c46e74dbeba",
+      "date": "2026-11-28T15:55:50.683Z",
+      "message": "Add public family group discovery and joining",
+      "url": "https://our-movie-house-n69aoszgj-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2rkPrA8ac8KCmjFfDcmxVgqMQVwQ",
+      "status": "READY",
+      "sha": "0f4ad1a95e1ca10456fb63b366dba4acb3fff5bb",
+      "date": "2026-11-28T15:55:48.675Z",
+      "message": "Add public group joining and secure family invitations",
+      "url": "https://our-movie-house-kdcg8camj-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_HnUHUiXWyG5BuFeCz6acqMNRynz8",
+      "status": "READY",
+      "sha": "099ffbd39ce665d33e1b10c08c577ae94a33a094",
+      "date": "2026-11-28T15:52:59.593Z",
+      "message": "Style family groups and shared watchlists",
+      "url": "https://our-movie-house-lf66ut34l-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6w7M18UUExKgGuGVnKneVuainwn2",
+      "status": "CANCELED",
+      "sha": "57fdcd6eadf3a9e5404de306460a67c14a528353",
+      "date": "2026-11-28T15:52:57.745Z",
+      "message": "Add family group shortcut to profile",
+      "url": "https://our-movie-house-5gqrtoppj-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_45Fqq3EN89KSMC5eAV6P97ppgsLZ",
+      "status": "CANCELED",
+      "sha": "f14fa57733bbd55c78a9aa0184b213019eefc897",
+      "date": "2026-11-28T15:52:55.467Z",
+      "message": "Add family groups to account navigation",
+      "url": "https://our-movie-house-cqmqnwmyu-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_GQrfYH2XzqNaQbD9i5s61bJyhtHk",
+      "status": "CANCELED",
+      "sha": "e2332fe524bc5bc3031fe247109597bd500636d3",
+      "date": "2026-11-28T15:52:54.280Z",
+      "message": "Add family shared watchlist controls to movie pages",
+      "url": "https://our-movie-house-jmd81nrpf-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5szbkLVhchogYcCFTHeeq33QzyP9",
+      "status": "CANCELED",
+      "sha": "fe065c87b7d04ddf19d07cef1cc6fbbda6c623f6",
+      "date": "2026-11-28T15:52:43.433Z",
+      "message": "Add family groups and shared watchlists",
+      "url": "https://our-movie-house-q7jabo5nf-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_HtfckzRaCTXSEtKa2KDXjqKA7Svy",
+      "status": "CANCELED",
+      "sha": "f76a9c1a01ae52a9bc921eb4db1b3d54d82db60b",
+      "date": "2026-11-28T15:52:41.374Z",
+      "message": "Add family groups and shared watchlists",
+      "url": "https://our-movie-house-jhjsdx4u9-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_4UqNdQXPSsA3y9BVNZnBJytzDQQv",
+      "status": "READY",
+      "sha": "8c74b8299d6f626b01af0717966e155424f15b5b",
+      "date": "2026-11-28T15:52:39.793Z",
+      "message": "Add family groups and shared watchlists",
+      "url": "https://our-movie-house-27k04df8v-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_8zqRF8PNVq7TiCBsDmMc316kwNPQ",
+      "status": "READY",
+      "sha": "ff308f56a998a6c66b27c109fb9d3fdcb934f952",
+      "date": "2026-11-28T15:50:27.981Z",
+      "message": "Refresh shared account navigation after sign-in",
+      "url": "https://our-movie-house-gn6ohpgj3-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Hk6or2EMqWd7biWH2tF7L4x9kPJH",
+      "status": "CANCELED",
+      "sha": "86f237bdb7b03809d8f9b95785a8697f65ea3b86",
+      "date": "2026-11-28T15:50:23.089Z",
+      "message": "Style persistent signed-in navigation",
+      "url": "https://our-movie-house-go1wv54oy-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_HWcmiYEjTth1mcYAhZ4gS71K25mx",
+      "status": "CANCELED",
+      "sha": "b9a0abd8814c3a0d75f271d8d73ed4384270c6e1",
+      "date": "2026-11-28T15:50:21.244Z",
+      "message": "Refresh shared navigation after signing out",
+      "url": "https://our-movie-house-absgzqlfe-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_24E8d6tSoubhu8eFKd1DAjhBYNb8",
+      "status": "CANCELED",
+      "sha": "06d4c1f10846c7c62cdc64c584ad7ac263a0f0ca",
+      "date": "2026-11-28T15:50:18.994Z",
+      "message": "Use shared navigation on homepage",
+      "url": "https://our-movie-house-qphgarc0f-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_4U1r7EL1PvEaKaciUiHQ9PMUgGkv",
+      "status": "CANCELED",
+      "sha": "74017440de196f6460c901b160a652fb74220359",
+      "date": "2026-11-28T15:50:16.986Z",
+      "message": "Show account-aware navigation on every page",
+      "url": "https://our-movie-house-m66i0el7g-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_ESNaE5tcguu29qnZ1hpLXzcgzqdc",
+      "status": "READY",
+      "sha": "bb2ac5ce31411ff42c44d3e558081eec2c66c422",
+      "date": "2026-11-28T15:50:15.280Z",
+      "message": "Add persistent account-aware site navigation",
+      "url": "https://our-movie-house-8q0hlan9d-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_yCskiBvYvSHeSV1SBdMvKegRDkha",
+      "status": "READY",
+      "sha": "84b26c088365191f48c5f85a3d79cc58c211b10c",
+      "date": "2026-11-28T15:46:38.752Z",
+      "message": "Fix movie page watchlist markup",
+      "url": "https://our-movie-house-qx2m68375-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5NvqaJLBaxkdcX1eytfiBKgPiwMK",
+      "status": "READY",
+      "sha": "58b0bea1a60aa2c5a278f45d283ede1dacdb67aa",
+      "date": "2026-11-28T15:46:27.731Z",
+      "message": "Add My Watchlist shortcut to member profile",
+      "url": "https://our-movie-house-3zas90ptn-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2WDbXsR5UJec63Ge7UEjjS3r1gzg",
+      "status": "CANCELED",
+      "sha": "61572aa031d4745470f19554af7f19e844cf8025",
+      "date": "2026-11-28T15:46:25.744Z",
+      "message": "Add My Watchlist to main navigation",
+      "url": "https://our-movie-house-cidv930zw-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_8YD8Zy9RMgp6obrxWJH7bpt8v5pu",
+      "status": "CANCELED",
+      "sha": "4de831821989caf346038136bc99ef15fcea5e66",
+      "date": "2026-11-28T15:46:24.074Z",
+      "message": "Connect movie detail pages to member watchlists",
+      "url": "https://our-movie-house-50ycusv2h-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FN7rVZ2tRZw9uaqkf6rJxNPm77do",
+      "status": "ERROR",
+      "sha": "00206c9eb31c9ff3209f6667bc1dc721eaa985e8",
+      "date": "2026-11-28T15:46:09.593Z",
+      "message": "Style personal watchlist pages and controls",
+      "url": "https://our-movie-house-jczq2630c-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_h6LizVTrnU5ercSrLBi8x5an6Gi8",
+      "status": "CANCELED",
+      "sha": "6391051923fdebe9385acafc7c06938fa15a0023",
+      "date": "2026-11-28T15:46:07.233Z",
+      "message": "Add watchlist shortcut to member profile",
+      "url": "https://our-movie-house-kewz2stio-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2uvaroe7xWe25YGsd5XagppGR5Xm",
+      "status": "CANCELED",
+      "sha": "d2ef52479c1b6352e3fe8f49da9fa04993e25d66",
+      "date": "2026-11-28T15:46:05.226Z",
+      "message": "Add watchlist link to site navigation",
+      "url": "https://our-movie-house-3roy71sr9-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7XQp88xpuV96Cf4S7GFtrAjxUcQy",
+      "status": "CANCELED",
+      "sha": "ed0b14b8561f3844a6fc661da0e84fa9da53e7c9",
+      "date": "2026-11-28T15:46:03.260Z",
+      "message": "Add add-to-watchlist control to movie pages",
+      "url": "https://our-movie-house-3slew8pa4-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2ytCHyQaLq8aozrnfGThTXrdv8Mw",
+      "status": "CANCELED",
+      "sha": "39360c10ca26db4e221da6044a464a62020bb8f7",
+      "date": "2026-11-28T15:46:01.099Z",
+      "message": "Add personal watchlist page",
+      "url": "https://our-movie-house-c9tbbr6mu-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5AVCMBYxipcE3DfdNMX1c8TuQcN6",
+      "status": "READY",
+      "sha": "5b8de13e1f5539dea21bbf0c74cfd4a414df647e",
+      "date": "2026-11-28T15:45:59.188Z",
+      "message": "Add secure watchlist actions",
+      "url": "https://our-movie-house-2kx2a1atk-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5syqc7frvoH6dxuq8EitcyZg7Vnr",
+      "status": "READY",
+      "sha": "9be5ab3e80e1a94a7532a6b487a0385e7510a5d9",
+      "date": "2026-11-28T15:40:35.447Z",
+      "message": "Style member registration and profile pages",
+      "url": "https://our-movie-house-8ixcegtb5-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_C3b2FEtKUgffpXubr9byV6CtwQ5W",
+      "status": "CANCELED",
+      "sha": "fa90d4d51a2e317d9c6771f05c4201b16553d06a",
+      "date": "2026-11-28T15:40:33.488Z",
+      "message": "Add member sign-in link to site navigation",
+      "url": "https://our-movie-house-cpaitys9f-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DWwQJaEtkgrG52JBsjVjcnn2BLUq",
+      "status": "CANCELED",
+      "sha": "5012352906bdd89ea1a4af786ac2bc332c8a6528",
+      "date": "2026-11-28T15:40:31.694Z",
+      "message": "Add Supabase SSR dependency for member accounts",
+      "url": "https://our-movie-house-4vtthy296-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_57wB4fSnUb8mFMw7Bymk5uTHkHu4",
+      "status": "ERROR",
+      "sha": "a70305bedd6474cd1400848c6c45f006a06da09f",
+      "date": "2026-11-28T15:40:09.455Z",
+      "message": "Create member profile page",
+      "url": "https://our-movie-house-fmczg76zn-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_GTssqjRLKabEnq5z2EKdbPLQVUjP",
+      "status": "ERROR",
+      "sha": "2d6cb54c9e527fdcf8af2fb52442ebc812200a18",
+      "date": "2026-11-28T15:40:08.326Z",
+      "message": "Add profile update and sign-out actions",
+      "url": "https://our-movie-house-io33bji2g-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_9dXYdmy5VtJsiEEkqFpfCep5w7bj",
+      "status": "CANCELED",
+      "sha": "156dc36630b730817e7a7c05536aec97a245dfc9",
+      "date": "2026-11-28T15:40:05.959Z",
+      "message": "Handle Supabase email confirmation callback and profile creation",
+      "url": "https://our-movie-house-r0j5mtupa-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_CiPPydE4gkbMjS5qeTqtgyEuK4XL",
+      "status": "CANCELED",
+      "sha": "52b5399f8f23818022fa9da336f8c125847cb4d6",
+      "date": "2026-11-28T15:40:03.806Z",
+      "message": "Create Our Movie House registration and sign-in page",
+      "url": "https://our-movie-house-3qugw4qit-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_4cdpENJyR5HYQ2t17Bbdpe3LnnQs",
+      "status": "CANCELED",
+      "sha": "42b7a3f1413d3f1ab268eeb45077779053160c00",
+      "date": "2026-11-28T15:40:01.517Z",
+      "message": "Add email signup and sign-in server actions",
+      "url": "https://our-movie-house-ipp5pxbgv-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_27ijxieSKwUEfMAUqs2sRpfkQsyE",
+      "status": "CANCELED",
+      "sha": "dc7ab4f13f8805ae4c9dfbe4be9880d41cae1215",
+      "date": "2026-11-28T15:39:59.416Z",
+      "message": "Enable Supabase session refresh in Next.js proxy",
+      "url": "https://our-movie-house-oyz6c4y10-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FTrsfDXAEWuz2yE9eRQ74dX65S8B",
+      "status": "CANCELED",
+      "sha": "ddc564c5356d6e337261a5bd8d4b05c3aeeb198f",
+      "date": "2026-11-28T15:39:57.853Z",
+      "message": "Add Supabase session refresh helper",
+      "url": "https://our-movie-house-e0air3i01-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DvBG44P1gp8V4U2M9FQTc5xodiFq",
+      "status": "ERROR",
+      "sha": "3b8236fcc437a9fff43b811773c91cd7e9acb169",
+      "date": "2026-11-28T15:39:56.164Z",
+      "message": "Add Supabase server client for authenticated sessions",
+      "url": "https://our-movie-house-7nedx72ry-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_AfJiyLHEggbn5u7NoLAA2wuwPufv",
+      "status": "READY",
+      "sha": "658e7d595de929b31111ce3c263bf30e7353d333",
+      "date": "2026-11-28T15:03:41.420Z",
+      "message": "Fix cast relationship array handling",
+      "url": "https://our-movie-house-86005kbcm-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DDuN4r5PVnibcoGcDzdNPk3Mg82d",
+      "status": "READY",
+      "sha": "f720ca16e0a3ad0bceb32971a08bbb75e0185be7",
+      "date": "2026-11-28T14:55:18.202Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-pvetb5yf1-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_GqjaUDN3LQAbkc4X6FhwG9JMHkn3",
+      "status": "ERROR",
+      "sha": "d4eeddc96938a7ac10de23b4cf74ab10bcfde9ec",
+      "date": "2026-11-28T14:53:40.926Z",
+      "message": "Add styling for individual movie detail pages",
+      "url": "https://our-movie-house-4q8c889tj-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_23DHsdbrRTGR2BPCrJWpc52XJsh4",
+      "status": "ERROR",
+      "sha": "7dfa6b2929c94bb034bfc9e877a043fcfaa75c16",
+      "date": "2026-11-28T14:53:39.269Z",
+      "message": "Polish movie detail page implementation",
+      "url": "https://our-movie-house-r7o3dh9cz-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_JuLa4XMPwECgZwpQmnP67LzRVWXm",
+      "status": "ERROR",
+      "sha": "6be5ad9bf5e6fa6a10cc26a98c44adaa55358d85",
+      "date": "2026-11-28T14:53:20.735Z",
+      "message": "Make movie collection cards open detail pages",
+      "url": "https://our-movie-house-x25bxf9uv-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_F8FCVYg16AXWr51nqSRHdKE8jAh5",
+      "status": "ERROR",
+      "sha": "b01991dedaba3c5465d0ce5c45ec412ab80c48fe",
+      "date": "2026-11-28T14:53:08.258Z",
+      "message": "Create individual movie detail pages",
+      "url": "https://our-movie-house-luafgjesx-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6peCd8hAe1kuAL6qTbK84MwHA1fy",
+      "status": "READY",
+      "sha": "a4d93bb09ee3c28dbefe3d936c6acadc1991c2c2",
+      "date": "2026-11-28T14:52:47.192Z",
+      "message": "Add movie detail and cast data queries",
+      "url": "https://our-movie-house-lbzbzxmyv-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_EdPBu3cmfMKMdBXuPme3swJ7URxi",
+      "status": "READY",
+      "sha": "e2ef6e0d14b74f4bb09e4506788271426741760c",
+      "date": "2026-11-28T14:48:39.316Z",
+      "message": "Style live movie collection cards",
+      "url": "https://our-movie-house-92tcag5tu-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_66mQYNjUq8JLJ3ceZCJLxoQyfia8",
+      "status": "READY",
+      "sha": "d54ad5ab36b444c5af4b6edc7029106e3eaff4d6",
+      "date": "2026-11-28T14:48:17.699Z",
+      "message": "Connect homepage movie collection to Supabase",
+      "url": "https://our-movie-house-lvq3qe7tm-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7FjjnFBJbZSvYCAxuN3zuqW8YMHb",
+      "status": "READY",
+      "sha": "f720ca16e0a3ad0bceb32971a08bbb75e0185be7",
+      "date": "2026-11-28T14:44:42.627Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-54lvdeyrq-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FA8ek6DXed49PNhYCox39LSqi4aD",
+      "status": "READY",
+      "sha": "f720ca16e0a3ad0bceb32971a08bbb75e0185be7",
+      "date": "2026-11-28T02:49:36.024Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-nj8hj5i6q-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Bp3euFnKAB8UiZM18TVGvbmwmW9M",
+      "status": "READY",
+      "sha": "f720ca16e0a3ad0bceb32971a08bbb75e0185be7",
+      "date": "2026-11-28T02:43:08.220Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-5oy06nyux-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_GHNV1REsuURcXLs75tswLxcuLZZP",
+      "status": "READY",
+      "sha": "f720ca16e0a3ad0bceb32971a08bbb75e0185be7",
+      "date": "2026-11-28T02:35:21.389Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-jbuzuidjj-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_8PYTbt7N47dhMUp4yuKaU3pRfmBA",
+      "status": "READY",
+      "sha": "64260f0e60f08556fe1ee63a2f38384682dac00c",
+      "date": "2026-11-28T02:32:29.148Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-ph2nlh7e9-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7zDcxPdnXvUddBWa4jSnUP4G2ih2",
+      "status": "READY",
+      "sha": "68a6bf331c73ff5aba7cdffbc5d1f388fff74f64",
+      "date": "2026-11-28T02:29:13.104Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-ecfiee5ug-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_CS6wMwwN9eW2EBPuV2fLmUk9yRgi",
+      "status": "READY",
+      "sha": "c8f276c475db2c71a5dc82498383cd1fd4939ac4",
+      "date": "2026-11-28T02:27:20.199Z",
+      "message": "Create page.tsx",
+      "url": "https://our-movie-house-9fxdu5s96-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_AavBjs6Yx9akrQ3Lm8ZTsfks3J5x",
+      "status": "ERROR",
+      "sha": "68a6bf331c73ff5aba7cdffbc5d1f388fff74f64",
+      "date": "2026-11-28T02:11:24.743Z",
+      "message": "Update page.tsx",
+      "url": "https://our-movie-house-ixh9uy8on-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6tYtcyYwm87WBujg3EnGE9i94bmJ",
+      "status": "READY",
+      "sha": "c8f276c475db2c71a5dc82498383cd1fd4939ac4",
+      "date": "2026-11-28T01:56:23.009Z",
+      "message": "Create page.tsx",
+      "url": "https://our-movie-house-77n2rstn2-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Hwyp1yu4nPhDtkcstPN8Y3p52xgs",
+      "status": "ERROR",
+      "sha": "1da60d87b9c84e93cab39e6b3db13f9b14ac1727",
+      "date": "2026-11-28T01:47:05.237Z",
+      "message": "Create page.tsx",
+      "url": "https://our-movie-house-eg4ve4dyj-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DYEaj4rU6Z1wG5FZ7Q1R2UN1TJG8",
+      "status": "READY",
+      "sha": "e5d25959a6a931c98c99e35f014efdcb973c5169",
+      "date": "2026-11-28T01:34:28.952Z",
+      "message": "Create movies.ts",
+      "url": "https://our-movie-house-jkjcirzz6-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_HtQySCwLNBcCmZKHcPjiovzfT9uz",
+      "status": "READY",
+      "sha": "8ebeceeb0406ace6cdf2b2137f7aa686028e871d",
+      "date": "2026-11-28T01:33:19.115Z",
+      "message": "Create supabase.ts",
+      "url": "https://our-movie-house-fbuk1oea6-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_G51R97e1C2jKBu5hEP7U7wUNikA3",
+      "status": "READY",
+      "sha": "c8f276c475db2c71a5dc82498383cd1fd4939ac4",
+      "date": "2026-11-28T01:28:01.938Z",
+      "message": "Create page.tsx",
+      "url": "https://our-movie-house-3dmkbf4ig-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_BpGHPZjSDm8q8dzYfeAxnHJ4a17j",
+      "status": "READY",
+      "sha": "c8f276c475db2c71a5dc82498383cd1fd4939ac4",
+      "date": "2026-11-28T00:50:01.283Z",
+      "message": "Create page.tsx",
+      "url": "https://our-movie-house-9sjr5sbub-our-movie-house.vercel.app"
+    }
+  ],
+  "details": [
+    {
+      "id": "dpl_Br18AJZvdW6DuSt4DxYakD1KtRkt",
+      "title": "Mobile, member experience & security",
+      "sections": {
+        "features": [
+          "Five cinema profile icons and compressed 96×96 photo selection",
+          "Expanded 50-feature member handbook"
+        ],
+        "improvements": [
+          "Collection shortcut and larger touch targets; offline checker instructions; install page"
+        ],
+        "fixes": [
+          "Signup and authentication error handling; invalid profile image fallback"
+        ],
+        "security": [
+          "Pinned dependencies and lockfile; browser security headers; bounded profile inputs"
+        ],
+        "database": [
+          "No database migrations applied"
+        ],
+        "tests": [
+          "Integrated build passed; 8 regression tests; 66 static pages; 0 known npm vulnerabilities; 660 Git blobs scanned, one large blob skipped; rollback-only combined migration tests passed"
+        ],
+        "deferred": [
+          "Recoverable backup verification; four database migrations; test-account activation; authenticated device testing and account security settings"
+        ]
+      }
+    },
+    {
+      "id": "dpl_2yiCc1LKdLYAdJPwtx845gd9iQSV",
+      "title": "Cross-device preferences",
+      "sections": {
+        "features": [
+          "Account-synchronized feature visibility"
+        ],
+        "improvements": [
+          "Account choices override stale browser settings; layout remains device-specific"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_C6baw9Mp5v4riDmxWNRhSY4iX8Hf",
+      "title": "Homepage customization",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Apply member preference filtering to homepage"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Feature preference regression checks added"
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_9gWTAM9LcLst93r7dRW2xDYwt47Z",
+      "title": "Administration Center & community operations",
+      "sections": {
+        "features": [
+          "Central administration dashboard; activity logging and recovery tools"
+        ],
+        "improvements": [
+          "Community updates; production-only deployment policy"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_GhAZPgRBpxJH9mJPjmXmeicRbToJ",
+      "title": "Password recovery",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Use shared trusted origin for recovery redirects"
+        ],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_2hVTxoZDv1AbchCJpG3L37PDVjBZ",
+      "title": "Collection poster visibility",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Display owned movie posters consistently on collection cards"
+        ],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_9hpqCVZwBWE3XnBj2vQBprLq5vaY",
+      "title": "Rating and ballot usability",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Precise rating controls; compact mobile ballot cards"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_FXrvrteZPdTt29rYJBtP1qrAiNng",
+      "title": "Device layout selector",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Honor explicit mobile or desktop layout regardless of display width"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_Ggn8WW3MpkAEQoVS2NtoSB84EkXk",
+      "title": "Collection portability",
+      "sections": {
+        "features": [
+          "Private collection CSV and Excel exports; printable checklist; previewed bulk import"
+        ],
+        "improvements": [
+          "Duplicate-safe imports and text-safe spreadsheet cells"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_FY7Ryw89c21emQc2oQQ4Hupznp2F",
+      "title": "Personal movie library",
+      "sections": {
+        "features": [
+          "Searchable ownership lookup; multiple owned editions"
+        ],
+        "improvements": [
+          "Owner-scoped collection views and mobile shortcuts"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_2ruUWYvvxp7opGXr5eHh7CU7whLL",
+      "title": "Private titles and publication review",
+      "sections": {
+        "features": [
+          "Personal film identities; administrator approval before catalog publication"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [
+          "Private titles isolated from public catalog"
+        ],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_7od2NSzJYrNGK16b4jdch53oxvTW",
+      "title": "Branding & home-screen installation",
+      "sections": {
+        "features": [
+          "Approved brand assets and home-screen metadata"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_DxKwxwYXCBNboKbkWLqLQHXwzA9o",
+      "title": "Image review and launch preparation",
+      "sections": {
+        "features": [
+          "Bulk portrait discovery and Commons photo review"
+        ],
+        "improvements": [
+          "Catalog record IDs; unresolved metadata flags; conservative movie poster discovery"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_AuY8Ssq9TkXD53KnAWw9NTmvzXFM",
+      "title": "Experimental portrait discovery",
+      "sections": {
+        "features": [
+          "Administrator-only batched Wikimedia portrait discovery"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [
+          "Restricted experimental preview"
+        ],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_6d39zNRHLQhT52BAiB893dz9hUgJ",
+      "title": "Catalog audit and notifications",
+      "sections": {
+        "features": [
+          "Image licensing filter; monthly email configuration status"
+        ],
+        "improvements": [
+          "Notification preference link; concurrent people and credit loading"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_CXBc5Sw3R6zARFKqHfwAqQE2Db6D",
+      "title": "Desktop navigation",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Remove pointer gap above desktop menus"
+        ],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_3GF9y71yU2GPisXFREh6MGZT1BNF",
+      "title": "Family group management",
+      "sections": {
+        "features": [
+          "Family invitations and owner controls; rating comparisons"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_J96aWvzikfWcNWPPLYhJWcDfAE9X",
+      "title": "Family invitation validation",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Validate invitation email and distinguish invalid group IDs"
+        ],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_FVidA6CkpddZtNTiz1KXDtP8HutA",
+      "title": "External data management",
+      "sections": {
+        "features": [
+          "External data and intelligent catalog management"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_G5ouUJy36zouDEvCBH5Xjmdmcjhs",
+      "title": "Public launch preparation",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Performance and SEO improvements"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_Hw8bQMND2i6bgWEjJBrWN4BUJJri",
+      "title": "Cinema discovery build repair",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Fix malformed timeline return link that blocked production build"
+        ],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_6UzDsaNn2SAuDLPxTRiwQzXVuREb",
+      "title": "Cinema Discovery — failed attempt",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel reported ERROR; subsequent build repair recorded separately"
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_BjfNk67cGBB8g1L3daL2URiKfCRd",
+      "title": "Administration and community update",
+      "sections": {
+        "features": [
+          "Administration and community update"
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": [
+          "Detailed historical changes not independently reconstructed"
+        ]
+      }
+    },
+    {
+      "id": "dpl_FKfUJjXtbWq5pVN3SLYnpdNruLsZ",
+      "title": "Website redesign",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Our Movie House visual redesign"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_DE17xTQvQbpVfQCYJMpcEnuLrnNg",
+      "title": "Batched November 28 updates",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Batched website updates and build fixes"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [],
+        "deferred": []
+      }
+    }
+  ],
+  "draft": {
+    "title": "Phase 5 — Full-site mobile experience and administration release history",
+    "sections": {
+      "features": [
+        "Administrator-only release history with search, category/status filters and Markdown downloads",
+        "Historical deployment snapshot and detailed recent release summaries",
+        "Swipeable My Movie Library carousel, poster grid and quick list; optional synthesized click and supported vibration.",
+        "Mobile movie actions and rating controls; searchable Movie of the Month nominations."
+      ],
+      "improvements": [
+        "Separate staged release preview from actual deployment outcomes",
+        "Automated release-note check for future production pull requests; archived deployment and content records remain separate.",
+        "Owner-run private logical database backup script and recovery checklist; no paid upgrade or database writes.",
+        "Administrator Backup & Recovery page links to the free manual backup script and private recovery checklist.",
+        "Responsive ownership, community, profile, account, discovery, education, classroom and administration pages; device-local site view selector.",
+        "Updated member feature guide with collection browsing and mobile navigation instructions."
+      ],
+      "fixes": [
+        "Refresh the Auth session after a test-account reset; distinguish a completed reset from a session refresh failure.",
+        "Preserve ownership format filters and rating confirmation navigation; refine carousel centering and keyboard focus."
+      ],
+      "security": [
+        "Keep credential scan and dependency audit enabled; narrowly reviewed historical mock-only exception; no deployment from diagnostic CI."
+      ],
+      "database": [
+        "No database migration changes in this candidate. Previously staged migrations and test-account activation remain deferred until backup and isolation gates pass."
+      ],
+      "tests": [
+        "Release-note regression tests and clean build required",
+        "Workflow 46502063798 passed: 10/10 tests, successful TypeScript and application build, zero known npm vulnerabilities. The expanded archive requires a fresh build.",
+        "Expanded 151-record archive and published-content separation passed workflow 46502431927; see workflow logs for details.",
+        "Release history workflow 46502813253 passed 12/12 regression tests, production compile, and zero known npm vulnerabilities. Latest changes require revalidation.",
+        "Workflow 46505684172 passed all 12 regression tests, TypeScript and application compilation. Added mock-only backup-script checks; no actual database backup generated.",
+        "Workflow 46506501864 stopped on a fake database URL in the mock backup test. Reviewed the immutable test blob and restricted the historical scanner exception to that blob and URL pattern; changed fixtures to non-resolving hosts. Fresh verification required.",
+        "Mobile batches through 2476357f passed compilation, regression, credential and dependency checks, and Chromium/WebKit carousel component acceptance. Full-site guest browser acceptance and integrated candidate validation still pending."
+      ],
+      "deferred": [
+        "Backup verification, staged database migrations, test account activation, live browser verification",
+        "Archive remains a maintained snapshot, not a live Vercel feed. Branch-protection enforcement of the release-note check has not been configured.",
+        "Real-device sound/vibration and authenticated end-to-end mobile testing remain outstanding. Full-site browser results pending. Backup not verified."
+      ]
+    }
+  },
+  "dataUpdates": [
+    {
+      "date": "2026-11-30",
+      "title": "Seasonal & Themed Collections",
+      "status": "Published — database content only",
+      "description": "Created 18 editorial collections and 184 film memberships covering all 87 current public catalog films, all released before 1970. Verified public visibility through the anonymous database role. No schema changes or Vercel deployment."
+    }
+  ]
+}

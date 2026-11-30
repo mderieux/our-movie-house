@@ -37,7 +37,7 @@ for (const [path, expected] of publicPages) {
   });
 }
 
-for (const path of ["/profile","/profile/features","/families","/friends","/watchlist","/admin","/admin/monthly","/admin/wikidata/images","/admin/health"]) {
+for (const path of ["/profile","/profile/features","/families","/friends","/watchlist","/admin","/admin/monthly","/admin/wikidata/images","/admin/health","/admin/releases","/admin/releases/download"]) {
   test("signed-out protection: " + path, async () => {
     const r = await get(path);
     if ([301,302,303,307,308].includes(r.status)) {

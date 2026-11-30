@@ -14,3 +14,11 @@ out/
 coverage/
 *.tsbuildinfo
 npm-debug.log*
+
+# Private database backup material — never commit
+/OurMovieHouse-Private-Backups/
+/backups/
+/roles.sql
+/schema.sql
+/data.sql
+/SHA256SUMS
