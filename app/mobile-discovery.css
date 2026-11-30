@@ -1,0 +1,51 @@
+/* Mobile discovery and classroom workflows; screen-only. */
+@media screen {
+html[data-omh-view=mobile] #omh-page-content .omh-people-page .omh-directory-links { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-people-page .omh-people-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important; }
+html[data-omh-view=mobile] #omh-page-content .omh-people-page .movie-card-content { padding:10px; }
+html[data-omh-view=mobile] #omh-page-content .omh-people-page .movie-card h3 { font-size:16px;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-people-page .account-form :is(button,a) { flex:1 1 120px; }
+html[data-omh-view=mobile] #omh-page-content .omh-person-page .omh-detail-nav a { flex:1 1 100px; }
+html[data-omh-view=mobile] #omh-page-content .omh-timeline-page .omh-timeline-jumps a { min-height:44px;display:inline-flex;align-items:center;padding:8px 12px; }
+html[data-omh-view=mobile] #omh-page-content .omh-timeline-page .omh-timeline-track { gap:12px;scroll-padding-inline:4px; }
+html[data-omh-view=mobile] #omh-page-content .omh-timeline-page .omh-timeline-film { flex-basis:130px; }
+html[data-omh-view=mobile] #omh-page-content .omh-timeline-page .omh-timeline-hover { opacity:1; }
+html[data-omh-view=mobile] #omh-page-content .omh-collections-page .account-form { margin:16px 0; }
+html[data-omh-view=mobile] #omh-page-content .omh-collections-page .omh-community-grid .account-card { padding:14px; }
+html[data-omh-view=mobile] #omh-page-content .omh-collections-page .omh-community-grid .button-secondary { width:100%; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-collections-page,.omh-classroom-page,.omh-awards-page) .account-card { padding:14px;margin-block:12px;min-width:0;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-classroom-page,.omh-awards-page) [id] { scroll-margin-top:16px; }
+html[data-omh-view=mobile] #omh-page-content .omh-awards-page summary { min-height:44px;cursor:pointer;padding:8px 0; }
+html[data-omh-view=mobile] #omh-page-content .omh-classroom-page .account-form button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-classroom-page .account-card form:not(.account-form) button { margin:4px 4px 4px 0;max-width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-classroom-page .account-card label:has(input[type=checkbox]) { min-height:44px;display:flex;align-items:center;gap:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-classroom-page .account-card input[type=checkbox] { flex:none; }
+html[data-omh-view=mobile] #omh-page-content .omh-classroom-page code { overflow-wrap:anywhere;white-space:normal; }
+html[data-omh-view=mobile] #omh-page-content .omh-classroom-page .account-card a { overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-collections-page .omh-admin-actions a { display:inline-flex;align-items:center;min-height:44px;padding:8px; }
+}
+@media screen and (max-width:750px) {
+html:not([data-omh-view=desktop]) #omh-page-content .omh-people-page .omh-directory-links { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-people-page .omh-people-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important;gap:10px !important; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-people-page .movie-card-content { padding:10px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-people-page .movie-card h3 { font-size:16px;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-people-page .account-form :is(button,a) { flex:1 1 120px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-person-page .omh-detail-nav a { flex:1 1 100px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-timeline-page .omh-timeline-jumps a { min-height:44px;display:inline-flex;align-items:center;padding:8px 12px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-timeline-page .omh-timeline-track { gap:12px;scroll-padding-inline:4px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-timeline-page .omh-timeline-film { flex-basis:130px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-timeline-page .omh-timeline-hover { opacity:1; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-collections-page .account-form { margin:16px 0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-collections-page .omh-community-grid .account-card { padding:14px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-collections-page .omh-community-grid .button-secondary { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-collections-page,.omh-classroom-page,.omh-awards-page) .account-card { padding:14px;margin-block:12px;min-width:0;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-classroom-page,.omh-awards-page) [id] { scroll-margin-top:16px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-awards-page summary { min-height:44px;cursor:pointer;padding:8px 0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-classroom-page .account-form button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-classroom-page .account-card form:not(.account-form) button { margin:4px 4px 4px 0;max-width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-classroom-page .account-card label:has(input[type=checkbox]) { min-height:44px;display:flex;align-items:center;gap:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-classroom-page .account-card input[type=checkbox] { flex:none; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-classroom-page code { overflow-wrap:anywhere;white-space:normal; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-classroom-page .account-card a { overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-collections-page .omh-admin-actions a { display:inline-flex;align-items:center;min-height:44px;padding:8px; }
+}

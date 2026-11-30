@@ -80,3 +80,13 @@ test("admin mobile scope and dashboard shortcuts preserve existing edit and acti
  const [forced,automatic]=css.split("@media screen and (max-width:750px) {");
  assert.equal(forced.split("@media screen {")[1].trim().replaceAll("html[data-omh-view=mobile]","VIEW"),automatic.trim().replaceAll("html:not([data-omh-view=desktop])","VIEW"));
 });
+
+test("discovery and classroom mobile controls retain navigation and permission gates",()=>{
+ const people=read("app/people/page.tsx"),timeline=read("app/timeline/timeline.tsx"),classroom=read("app/classrooms/[id]/page.tsx"),activity=read("app/admin/activity/page.tsx");
+ assert.ok(people.includes('className="omh-people-grid"')&&people.includes('filtered.map'));
+ assert.ok(timeline.includes('role="region" aria-label={g.label+" film timeline"} tabIndex={0}')&&timeline.includes('?from=timeline'));
+ for(const id of ["class-assignments","class-discussion","class-management","class-assign"])assert.ok(classroom.includes('href="#'+id+'"')&&classroom.includes('id="'+id+'"'));
+ assert.ok(classroom.includes('teacher&&!c.archived')&&classroom.includes('action={submitAnalysis}')&&classroom.includes('action={gradeAnalysis}'));
+ assert.ok(activity.includes('filters.</p>:<><p className="omh-mobile-table-note"')&&activity.includes('</tbody></table></div></>}'));
+ assert.ok(read("app/layout.tsx").includes('import "./mobile-discovery.css"'));
+});

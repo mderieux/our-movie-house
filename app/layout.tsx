@@ -7,6 +7,7 @@ import BrandLogo from "./components/brand-logo";
 import "./globals.css";
 import "./mobile-pages.css";
 import "./collection-views.css";
+import "./mobile-discovery.css";
 
 export const metadata: Metadata = {
   metadataBase:new URL(SITE_ORIGIN),

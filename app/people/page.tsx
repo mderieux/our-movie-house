@@ -37,21 +37,21 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
   const failed=!creditsOk||!peopleOk;
   const options=[...new Set([...roles.values()].flatMap(r=>[...r]))].sort();
   const filtered=people.filter(p=>(!q||p.name.toLowerCase().includes(q.toLowerCase()))&&(role==="all"||roles.get(p.person_id)?.has(role)));
-  return <main className="account-page omh-directory"><div className="account-shell">
+  return <main className="account-page omh-directory omh-people-page"><div className="account-shell">
     <Link href="/" className="back-link">← Back to Our Movie House</Link>
     <div className="eyebrow">Behind the magic</div><h1 className="omh-page-title">People of Cinema</h1>
     <p className="account-intro">Discover the actors, actresses, directors and filmmakers behind the movies in our collection.</p>
     <p><Link className="button-secondary" href="/rankings/people">Actor &amp; Director Rankings →</Link></p><div className="omh-link-grid omh-directory-links">{[["Everyone","all"],["Actors","Actor"],["Actresses","Actress"],["Directors","Director"]].map(([label,value])=><Link key={value} href={"/people?"+new URLSearchParams({q,role:value}).toString()} aria-current={role===value?"page":undefined}>{label} →</Link>)}</div>
     <section className="account-card" style={{marginBottom:24}}>
       <form action="/people" method="get" className="account-form">
-        <label htmlFor="personSearch">Search by name</label><input id="personSearch" name="q" type="search" defaultValue={q} placeholder="Find a performer or filmmaker..." maxLength={80}/>
+        <label htmlFor="personSearch">Search by name</label><input id="personSearch" name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Find a performer or filmmaker..." maxLength={80}/>
         <label htmlFor="personRole">Credit type</label><select id="personRole" name="role" defaultValue={role}><option value="all">All People</option>{options.map(r=><option key={r} value={r}>{r}</option>)}</select>
         <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button className="button-primary" type="submit">Search People</button><Link href="/people" className="button-secondary">Clear Filters</Link></div>
       </form>
     </section>
     {failed?<p role="alert">Unable to load the People directory. Please refresh.</p>:<>
       <p className="collection-count" style={{marginBottom:16}}>{filtered.length} people found</p>
-      {!filtered.length?<p>No matching people found.</p>:<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(145px,1fr))",gap:18}}>
+      {!filtered.length?<p>No matching people found.</p>:<div className="omh-people-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(145px,1fr))",gap:18}}>
         {filtered.map(p=><Link key={p.id} href={"/people/"+p.id} prefetch={false} className="movie-card" style={{contentVisibility:"auto",containIntrinsicSize:"auto 270px"}}>
           <div style={{aspectRatio:"3 / 4",overflow:"hidden",background:"var(--background)",display:"flex",alignItems:"center",justifyContent:"center"}}>
             {p.photo_url?<CatalogImage className="omh-person-photo" data-person-id={p.id} src={p.photo_url} alt={p.name} loading="lazy" decoding="async" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<span style={{fontSize:48,color:"var(--burgundy)"}}>{p.name.slice(0,1)}</span>}

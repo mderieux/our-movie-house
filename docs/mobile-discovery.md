@@ -1,0 +1,3 @@
+# Mobile discovery and classrooms
+
+Fixed the admin activity conditional JSX (previous run 46529535304 passed 16 tests and history scan but compilation failed). Added compact people grid while retaining continuous directory, touch-friendly decade links and focusable timeline strips, collection filter/card controls, award section shortcuts, and classroom navigation with existing teacher/student conditions. No historical data edits, permissions changes, schema migration or deployment. New build and source checks pending. Remaining: other individual routes, full application visual acceptance, physical devices, authenticated end-to-end testing and branch integration.
