@@ -43,6 +43,7 @@ export async function signIn(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? "/profile"));
 
+  if(email.length>254||!email||!password||password.length>128)loginNotice(next,"error","Unable to sign in. Check your email and password or try again later.");
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 

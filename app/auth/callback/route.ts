@@ -10,15 +10,6 @@ export async function GET(request: NextRequest) {
   const next = searchParams.get("next") ?? "/profile";
   const safeNext = safeNextPath(next);
 
-  const verifierCookiePresent = request.cookies
-    .getAll()
-    .some((cookie) => cookie.name.includes("auth-token-code-verifier"));
-
-  console.log("AUTH CALLBACK DIAGNOSTIC:", {
-    hasCode: Boolean(code),
-    verifierCookiePresent,
-  });
-
   if (code) {
     const supabase = await createClient();
     const { error: exchangeError } =
@@ -27,12 +18,10 @@ export async function GET(request: NextRequest) {
     if (exchangeError) {
       console.error("AUTH CODE EXCHANGE FAILED:", {
         name: exchangeError.name,
-        message: exchangeError.message,
         status: exchangeError.status,
         code: exchangeError.code,
       });
     } else {
-      console.log("AUTH CODE EXCHANGE SUCCEEDED");
 
       const {
         data: { user },
@@ -58,7 +47,7 @@ export async function GET(request: NextRequest) {
           );
 
         if (profileError) {
-          console.error("Unable to create member profile:", profileError.message);
+          console.error("Unable to create member profile:", profileError.code);
           return NextResponse.redirect(
             new URL(
               "/login?error=Your%20email%20was%20confirmed%2C%20but%20your%20profile%20could%20not%20be%20created.%20Please%20sign%20in%20and%20try%20again.",
