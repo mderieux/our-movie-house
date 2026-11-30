@@ -7,7 +7,7 @@ import {loadLibrary,loadOwnRatings} from "../lib/library";
 import RankedFilms from "../components/ranked-films";
 export default async function MyMovieHouse(){
   const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login");
-  const hidden=await getHiddenFeatures(user.id);
+  const hidden=await getHiddenFeatures(user);
   let movies:Awaited<ReturnType<typeof loadLibrary>>=[];let ratings:Record<string,number>={};let failed=false;let again:Record<string,boolean>={};
   try{const [library,own]=await Promise.all([loadLibrary(),loadOwnRatings()]);movies=library;ratings=own.ratings;again=own.again;}catch{failed=true;}
   const {count:watchlistCount,error:watchlistError}=await s.from("watchlist_items").select("id",{count:"exact",head:true}).eq("user_id",user.id);

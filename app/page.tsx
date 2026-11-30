@@ -29,7 +29,7 @@ export default async function Home() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const hidden=await getHiddenFeatures(user?.id);
+  const hidden=await getHiddenFeatures(user);
 
   // Retrieve the movie collection.
 

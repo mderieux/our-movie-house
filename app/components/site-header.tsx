@@ -15,7 +15,7 @@ export default async function SiteHeader() {
     user ? supabase.from("omh_catalog_admins").select("user_id").eq("user_id", user.id).maybeSingle() : Promise.resolve({data:null}),
     supabase.from("omh_site_settings").select("announcement,announcement_enabled").eq("singleton",true).maybeSingle()
   ]);
-  const hidden=await getHiddenFeatures(user?.id);
+  const hidden=await getHiddenFeatures(user);
   const show=(id:typeof hidden[number])=>!hidden.includes(id);
   return (
     <header className="site-header omh-header">

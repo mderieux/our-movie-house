@@ -3,12 +3,14 @@ import {cookies} from "next/headers";
 import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import {createClient} from "../../lib/supabase/server";
-import {normalizeHidden} from "../../lib/feature-preferences";
+import {featureMetadataKey,normalizeHidden} from "../../lib/feature-preferences";
 import {preferenceCookieName} from "../../lib/feature-preferences-server";
 export async function saveFeatures(form:FormData){
- const s=await createClient();const {data:{user}}=await s.auth.getUser();
- if(!user)redirect("/login?next=%2Fprofile%2Ffeatures");
+ const s=await createClient();const {data:{user},error:authError}=await s.auth.getUser();
+ if(authError||!user)redirect("/login?next=%2Fprofile%2Ffeatures");
  const hidden=form.get("reset")==="yes"?[]:normalizeHidden(form.getAll("hidden"));
- const jar=await cookies();jar.set(preferenceCookieName(user.id),hidden.join(","),{path:"/",httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production",maxAge:60*60*24*365});
+ const {error}=await s.auth.updateUser({data:{[featureMetadataKey]:hidden}});
+ if(error)redirect("/profile/features?error=save");
+ const jar=await cookies();jar.delete(preferenceCookieName(user.id));
  revalidatePath("/","layout");redirect("/profile/features?saved=1");
 }

@@ -1,9 +1,13 @@
 import "server-only";
 import {cookies} from "next/headers";
-import {normalizeHidden,type HiddenFeatures} from "./feature-preferences";
+import {featureMetadataKey,resolveHiddenFeatures,type HiddenFeatures} from "./feature-preferences";
+type PreferenceUser={id:string;user_metadata?:Record<string,unknown>};
 export function preferenceCookieName(userId:string){return "omh-features-"+userId;}
-export async function getHiddenFeatures(userId?:string):Promise<HiddenFeatures>{
- if(!userId)return [];
+export async function getHiddenFeatures(user?:PreferenceUser|null):Promise<HiddenFeatures>{
+ if(!user)return [];
+ const accountValue=user.user_metadata?.[featureMetadataKey];
+ if(Array.isArray(accountValue))return resolveHiddenFeatures(accountValue,[]);
+ // Retain the old browser choices until this member first saves account preferences.
  const jar=await cookies();
- return normalizeHidden((jar.get(preferenceCookieName(userId))?.value??"").split(","));
+ return resolveHiddenFeatures(accountValue,(jar.get(preferenceCookieName(user.id))?.value??"").split(","));
 }

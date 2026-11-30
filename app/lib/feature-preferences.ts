@@ -25,3 +25,9 @@ export function featureVisible(href:string,hidden:readonly FeatureId[]):boolean{
  const group=routes[path];
  return !group||!hidden.includes(group);
 }
+
+// Account metadata is user-editable and used only for presentation preferences.
+export const featureMetadataKey="omh_hidden_features_v1";
+export function resolveHiddenFeatures(accountValue:unknown,legacyValue:unknown[]):HiddenFeatures{
+ return normalizeHidden(Array.isArray(accountValue)?accountValue:legacyValue);
+}

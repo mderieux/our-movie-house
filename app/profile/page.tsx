@@ -15,7 +15,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
   if (!user) redirect("/login");
 
-  const hidden=await getHiddenFeatures(user.id);
+  const hidden=await getHiddenFeatures(user);
   const { data: profile } = await supabase
     .rpc("get_shared_profile", { p_target: user.id })
     .maybeSingle()
