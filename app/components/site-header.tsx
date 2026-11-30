@@ -21,9 +21,9 @@ export default async function SiteHeader() {
     <header className="site-header omh-header">
       <div className="omh-view-toolbar"><ViewSwitch/></div>
       {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
-      <div className="omh-mobile-header"><Link href="/" className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link>{user?<><Link href="/notifications" aria-label={`Notifications${unreadCount?`, ${unreadCount} unread`:""}`}>🔔{Boolean(unreadCount)&&<span className="omh-notice">{unreadCount}</span>}</Link><form action={signOut}><button type="submit">Sign out</button></form></>:<Link href="/login">Sign in</Link>}</div>
+      <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link>{user?<><Link href="/notifications" aria-label={`Notifications${unreadCount?`, ${unreadCount} unread`:""}`}>🔔{Boolean(unreadCount)&&<span className="omh-notice">{unreadCount}</span>}</Link><form action={signOut}><button type="submit">Sign out</button></form></>:<Link href="/login">Sign in</Link>}</div>
       <div className="omh-header-top">
-        <Link href="/" className="omh-brand-link" aria-label="Our Movie House home"><BrandLogo variant="wordmark"/></Link>
+        <Link href="/" prefetch={false} className="omh-brand-link" aria-label="Our Movie House home"><BrandLogo variant="wordmark"/></Link>
         <div className="omh-account-nav">
           {user ? <>
             <Link href="/my-movie-house" className="omh-member-link">My Movie House</Link>
@@ -35,7 +35,7 @@ export default async function SiteHeader() {
         </div>
       </div>
       <nav className="omh-main-nav" aria-label="Main navigation">
-        <Link href="/">Home</Link>
+        <Link href="/" prefetch={false}>Home</Link>
         <Link href="/#movies">Movies</Link>
         {show("discover")&&<><Link href="/rankings">Rankings</Link><NavDropdown label="Discover"><Link href="/collections">Seasonal Collections</Link><Link href="/compare">Compare Movies</Link><Link href="/random">Pick My Movie</Link><Link href="/rankings/people">Actor &amp; Director Rankings</Link>{user&&show("extras")&&<Link href="/my-movie-house/following">People I Follow</Link>}</NavDropdown></>}
         {show("history")&&<><Link href="/people">People</Link>

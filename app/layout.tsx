@@ -36,7 +36,7 @@ export default function RootLayout({
         <a className="omh-skip-link" href="#omh-page-content">Skip to content</a>
         <SiteHeader />
         <div id="omh-page-content" tabIndex={-1}>{children}</div>
-        <footer className="omh-credit-footer"><Link href="/" className="omh-footer-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link><Link href="/install">Add to Home Screen</Link> · <Link href="/about">About &amp; data sources</Link> · <Link href="/guide">Feature guide</Link> · <Link href="/image-credits">Image credits and licenses</Link>{(policyConfig().published||policyConfig().preview)&&<nav aria-label="Website policies" style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:"8px 18px",marginTop:12}}>{policyLinks.map(([slug,label])=><Link key={slug} href={"/policies/"+slug}>{label}{!policyConfig().published?" (draft)":""}</Link>)}</nav>}</footer>
+        <footer className="omh-credit-footer"><Link href="/" prefetch={false} className="omh-footer-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link><Link href="/install">Add to Home Screen</Link> · <Link href="/about">About &amp; data sources</Link> · <Link href="/guide">Feature guide</Link> · <Link href="/image-credits">Image credits and licenses</Link>{(policyConfig().published||policyConfig().preview)&&<nav aria-label="Website policies" style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:"8px 18px",marginTop:12}}>{policyLinks.map(([slug,label])=><Link key={slug} href={"/policies/"+slug}>{label}{!policyConfig().published?" (draft)":""}</Link>)}</nav>}</footer>
       </body>
     </html>
   );

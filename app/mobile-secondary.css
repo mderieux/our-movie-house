@@ -98,3 +98,15 @@ html:not([data-omh-view=desktop]) #omh-page-content .omh-home-page .poster-place
 @media screen and (max-width:360px) {
 html:not([data-omh-view=desktop]) #omh-page-content .omh-catalog-filter-grid { grid-template-columns:minmax(0,1fr) !important; }
 }
+
+/* Contain the native select's internal text overflow, not the form or page. */
+@media screen {
+html[data-omh-view=mobile] #omh-page-content .omh-compare-page .omh-compare-select { display:block;min-width:0;max-width:100%;overflow:hidden;border-radius:4px; }
+html[data-omh-view=mobile] #omh-page-content .omh-compare-page .omh-compare-select:focus-within { outline:3px solid var(--burgundy);outline-offset:2px; }
+html[data-omh-view=mobile] #omh-page-content .omh-compare-page .omh-compare-select select { width:100%;min-width:0;max-width:100%;outline-offset:-3px; }
+}
+@media screen and (max-width:750px) {
+html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-compare-select { display:block;min-width:0;max-width:100%;overflow:hidden;border-radius:4px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-compare-select:focus-within { outline:3px solid var(--burgundy);outline-offset:2px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-compare-select select { width:100%;min-width:0;max-width:100%;outline-offset:-3px; }
+}

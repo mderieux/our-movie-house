@@ -374,7 +374,7 @@ export default function Guide(){return <main className="section omh-secondary-pa
 <Link href="/" className="back-link">← Home</Link><div className="eyebrow">Your member handbook</div>
 <h1 className="omh-page-title">Your Guide to Our Movie House</h1>
 <p className="account-intro">Learn what each feature does, why you might use it, and exactly where to get started. Some tools require signing in or belonging to a group. You can always use this guide even when a feature is hidden from your navigation.</p>
-<nav className="omh-link-grid" aria-label="Guide sections">{sections.map(s=><a key={s.id} href={"#guide-"+s.id}>{s.title} ↓</a>)}</nav>
+<nav id="guide-start" className="omh-link-grid" aria-label="Guide sections">{sections.map(s=><a key={s.id} href={"#guide-"+s.id}>{s.title} ↓</a>)}</nav>
 {sections.map(s=><section key={s.id} id={"guide-"+s.id} className="omh-dashboard-section"><h2>{s.title}</h2>
 {s.id==="ratings"&&<div className="account-card"><h3>How your rating is calculated</h3><p>Each lens is scored from 1 to 10. The weighted total is rounded to three decimal places.</p><dl>{rubric.map(([label,weight])=><div key={label} style={{display:"flex",justifyContent:"space-between",gap:12}}><dt>{label}</dt><dd>{weight}</dd></div>)}</dl></div>}
 <div className="omh-community-grid">{s.items.map(([title,href,purpose,steps])=><article className="account-card" key={title}><h3>{title}</h3><p>{purpose}</p><h4>How to use it</h4><p>{steps}</p><Link className="button-secondary" href={href}>Open {title} →</Link></article>)}</div><p><a href="#guide-start">Back to guide sections ↑</a></p></section>)}

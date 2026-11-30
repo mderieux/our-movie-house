@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <main className="account-page omh-auth-page">
       <div className="account-shell">
-        <Link href="/" className="back-link">← Back to Our Movie House</Link>
+        <Link href="/" prefetch={false} className="back-link">← Back to Our Movie House</Link>
         <div className="omh-login-brand"><BrandLogo variant="icon"/></div>
         <div className="eyebrow">Welcome to the community</div>
         <h1>Welcome to Our Movie House</h1>

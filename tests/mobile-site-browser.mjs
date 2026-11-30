@@ -56,7 +56,7 @@ try{
    await context.route(url=>url.origin!==base&&url.origin!==api&&url.protocol!=="data:",route=>route.abort());
    const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on("pageerror",err=>errors.push(String(err)));page.on("requestfailed",req=>{const url=new URL(req.url());if(url.origin===base)console.log(name+" loopback request failed: "+url.pathname+" "+(req.failure()?.errorText??""));});
    const tabs=page.getByRole("navigation",{name:"Mobile main navigation",exact:true}),view=page.getByLabel("Switch website view"),more=tabs.getByRole("button",{name:"More",exact:true}),menu=page.getByRole("navigation",{name:"More navigation",exact:true});
-   async function open(path){const r=await page.goto(base+path,{waitUntil:"domcontentloaded"});assert.ok(r?.ok(),"HTTP "+r?.status()+" "+path);await page.waitForFunction(()=>document.documentElement.dataset.omhView!==undefined);}
+   async function open(path){const r=await page.goto(base+path,{waitUntil:"domcontentloaded"});assert.ok(r?.ok(),"HTTP "+r?.status()+" "+path);await page.waitForFunction(()=>document.documentElement.dataset.omhView!==undefined);await page.waitForLoadState("networkidle");}
    async function layout(label,width){
     await page.setViewportSize({width,height:844});
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -81,19 +81,19 @@ try{
     assert.ok(v.headings>0,label+" missing visible main heading");assert.ok(Math.max(v.document,v.body)<=v.viewport+2,label+" overflow "+JSON.stringify(v));
    }
    for(const path of routes){
-    try{await page.setViewportSize({width:320,height:844});await open(path);assert.ok(await tabs.isVisible(),"mobile tabs not visible");await layout(path,320);await layout(path,430);console.log(name+" public mobile route passed: "+path);}
+    try{await page.setViewportSize({width:320,height:844});await open(path);assert.ok(await tabs.isVisible(),"mobile tabs not visible");await layout(path,320);await layout(path,430);if(path.startsWith("/compare?")){await page.getByLabel("First film",{exact:true}).selectOption(films[2].id);assert.equal(await page.getByLabel("First film",{exact:true}).inputValue(),films[2].id);await page.getByRole("button",{name:"Compare films",exact:true}).click();await page.waitForURL(url=>url.searchParams.get("a")===films[2].id);await page.waitForLoadState("networkidle");await layout("changed comparison selection",320);}console.log(name+" public mobile route passed: "+path);}
     catch(e){failures.push(name+" "+path+": "+e.message);}
    }
    try{
     await page.setViewportSize({width:390,height:844});await open("/");
     await more.click();await menu.waitFor();assert.equal(await more.getAttribute("aria-expanded"),"true");
     await page.keyboard.press("Escape");await menu.waitFor({state:"hidden"});assert.ok(await more.evaluate(el=>document.activeElement===el),"More focus was not restored");
-    await more.click();await menu.getByRole("link",{name:"Feature guide",exact:true}).click();await page.waitForURL("**/guide");await menu.waitFor({state:"hidden"});
+    await more.click();await menu.getByRole("link",{name:"Feature guide",exact:true}).click();await page.waitForURL("**/guide");await menu.waitFor({state:"hidden"});await page.waitForLoadState("networkidle");
     await view.selectOption("desktop");await tabs.waitFor({state:"hidden"});await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.omhView==="desktop");assert.ok(!await tabs.isVisible());
     await page.setViewportSize({width:1280,height:844});await view.selectOption("mobile");await tabs.waitFor();await layout("explicit mobile on desktop",1280);
     await view.selectOption("auto");await tabs.waitFor({state:"hidden"});await layout("automatic desktop",1280);await page.setViewportSize({width:390,height:844});await tabs.waitFor();
     await tabs.getByRole("link",{name:"Collection",exact:true}).click();await page.waitForURL("**/login?next=*");assert.equal(new URL(page.url()).searchParams.get("next"),"/my-movie-house/collection");
-    await page.getByRole("link",{name:"Forgot your password?",exact:true}).click();await page.waitForURL("**/forgot-password");await tabs.getByRole("link",{name:"Watchlist",exact:true}).click();await page.waitForURL("**/login?next=*");assert.equal(new URL(page.url()).searchParams.get("next"),"/watchlist");
+    await page.getByRole("link",{name:"Forgot your password?",exact:true}).click();await page.waitForURL("**/forgot-password");await page.waitForLoadState("networkidle");await tabs.getByRole("link",{name:"Watchlist",exact:true}).click();await page.waitForURL("**/login?next=*");assert.equal(new URL(page.url()).searchParams.get("next"),"/watchlist");await page.waitForLoadState("networkidle");
     console.log(name+" mobile menu, keyboard, view persistence, desktop, recovery and guest ownership/watchlist redirects passed");
    }catch(e){failures.push(name+" navigation: "+e.message);}
    for(const path of protectedRoutes){try{await open(path);assert.equal(new URL(page.url()).pathname,"/login","guest access did not redirect");}catch(e){failures.push(name+" guest "+path+": "+e.message);}}
