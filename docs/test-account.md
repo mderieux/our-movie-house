@@ -18,4 +18,7 @@ Personal ratings, collection, personal lists, diary, watchlist, profile and pass
 
 ## Status
 
-Staged code only. No account created, no SQL applied, no credentials issued. No end-to-end isolation or build validation completed. Do not activate until all applicable release gates pass.
+Staged code only. No account created, no SQL applied, no credentials issued. Integrated rollback-only database checks and clean build completed. Live sign-in, browser, concurrency and end-to-end isolation checks remain pending. Do not activate until all applicable release gates pass.
+
+## Integrated validation — 2026-11-30
+All four staged migrations (least privilege, profile constraints, admin activity coverage and test-account isolation) were combined in one rollback-only transaction with the saved test-account regression script. Identity checks, ordinary-member reset denial, test rating/history/watchlist, unchanged community summary, shared write denial, other-member visibility denial, multiple owned editions, private titles, lists, diary and account preference reset passed. Post-rollback inspection confirmed 3 profiles, 98 ratings, no synthetic Auth users, no active test registry and 17 original authenticated TRUNCATE grants (migration not applied). Build workflow 46500054315 passed, including eight tests. A recoverable database backup is still required before applying migrations or creating the dedicated test login. Account provisioning must use a fresh owner-controlled email; never use a real member or administrator account.
