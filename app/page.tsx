@@ -94,7 +94,8 @@ export default async function Home() {
   for(const a of awards)(awardsByMovie[a.movie_id]??=[]).push({organization:a.organization,event_year:a.event_year,category:a.category,result:a.result});
   return (
     <>
-      <main>
+      <main className="omh-home-page">
+        <section className="omh-mobile-dashboard container"><div className="eyebrow">Your cinema companion</div><h1>{user?"Welcome back":"Discover classic cinema"}</h1><Link className="omh-mobile-search" href="/#movie-search">⌕ Search movies by title, year or genre</Link><div className="omh-mobile-actions">{[["Do I Own It?","Check before buying","/my-movie-house/collection?mode=check","✓"],["My Collection","Movies and formats","/my-movie-house/collection","▤"],["Watchlist","Plan your next film","/watchlist","♡"],["Rate a Movie","Find a film to rate","/#movies","★"],["Movie of the Month","Nominate and vote","/movie-of-the-month","☆"],["Trivia Battle","Test your knowledge","/trivia","?"],["Friends & Groups","Your cinema community","/community","◎"],["My Movie House","Your personal dashboard","/my-movie-house","⌂"]].map(([label,desc,href,icon])=><Link key={label} href={!user&&href.startsWith("/my-movie-house")?"/login?next="+encodeURIComponent(href):href}><span aria-hidden="true">{icon}</span><strong>{label}</strong><small>{desc}</small></Link>)}</div></section>
         <section className="omh-hero" id="home">
           <div className="container omh-hero-inner"><div><div className="eyebrow">A home for cinema lovers</div>
             <h1>Great movies.<br/>Timeless stories.</h1>
