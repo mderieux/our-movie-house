@@ -94,6 +94,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         <p className="profile-watchlist-link"><Link href="/recommendations" className="button-secondary">Movie Recommendations</Link></p>
         <p className="profile-watchlist-link"><Link href="/events" className="button-secondary">My Movie Nights &amp; Events</Link></p>
         <p className="profile-watchlist-link"><Link href="/friends" className="button-secondary">Manage Friends</Link></p>
+        <p className="profile-watchlist-link"><Link href="/notifications" className="button-secondary">Notifications &amp; Email Preferences</Link></p>
 
         <section className="account-card" style={{ marginBottom: 24 }}>
           <div className="eyebrow">Your movie journey</div>
