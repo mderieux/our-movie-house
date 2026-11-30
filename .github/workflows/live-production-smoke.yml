@@ -1,0 +1,19 @@
+name: Live production smoke checks (no deploy)
+on:
+  push:
+    branches: [release/phase5-verification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read-only live production smoke tests
+        env:
+          SMOKE_BASE_URL: https://our-movie-house.vercel.app
+        run: node --test tests/smoke.test.mjs
