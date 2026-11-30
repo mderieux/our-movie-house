@@ -5,6 +5,7 @@ import {policyConfig,policyLinks} from "./lib/policies";
 import SiteHeader from "./components/site-header";
 import BrandLogo from "./components/brand-logo";
 import "./globals.css";
+import "./mobile-pages.css";
 
 export const metadata: Metadata = {
   metadataBase:new URL(SITE_ORIGIN),

@@ -1,0 +1,25 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+test("shared mobile presentation is loaded after base styles",()=>{
+ const layout=read("app/layout.tsx");
+ assert.ok(layout.includes('import "./globals.css";'));
+ assert.ok(layout.indexOf('import "./mobile-pages.css";')>layout.indexOf('import "./globals.css";'));
+});
+test("automatic and explicit mobile views have matching shared rules, with desktop excluded",()=>{
+ const css=read("app/mobile-pages.css");
+ const forced=css.split("@media screen {")[1].split("@media screen and (max-width:750px)")[0].trim().slice(0,-1).trim().replaceAll("html[data-omh-view=mobile]","VIEW");
+ const automatic=css.split("@media screen and (max-width:750px) {")[1].trim().slice(0,-1).trim().replaceAll("html:not([data-omh-view=desktop])","VIEW");
+ assert.equal(forced,automatic);
+ for(const selector of [".omh-film-body",".account-grid",".omh-community-grid",".omh-admin-form-grid",".omh-copy-form-grid",".rating-slider-row"])assert.ok(forced.includes(selector));
+});
+test("ownership workflow retains format context, existing actions and offline access",()=>{
+ const page=read("app/my-movie-house/collection/page.tsx");
+ const actions=read("app/my-movie-house/collection/actions.ts");
+ assert.equal((page.match(/<Context film=\{t\} mode=\{mode\} q=\{q\} format=\{format\}\/\>/g)||[]).length,4);
+ assert.ok(actions.includes("ownershipFormats.some(v=>v===filter)"));
+ assert.ok(page.includes('href={path+"/offline"} download'));
+ assert.ok(page.includes('name="confirm" value="yes" required'));
+ assert.ok(page.includes('id="ownership-results"'));
+});

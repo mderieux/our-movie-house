@@ -1,0 +1,5 @@
+# Phase 5: full-site mobile completion
+
+Shared screen-only mobile rules now cover existing content grids, movie details, account and community cards, ownership forms, ratings, filters and administrative form grids in both Automatic phone mode and explicit Mobile mode. Desktop keeps existing base styling, though the earlier ownership changes also reorder library links and clarify status wording on desktop. The member guide explains the view selector. The security/build workflow is enabled for this feature branch and includes source regression checks; this does not constitute phone browser testing.
+
+Remaining: inspect each route's bespoke inline layout, especially admin tables, timeline, community flows and auth; test public and authenticated navigation at 320/360/390/430/768 and desktop widths; verify keyboard, bottom bar, Android Chrome and iOS Safari; fix any findings before declaring phase complete. Keep schema and live data unchanged. No production rollout until separately cleared. Dedicated test account activation and backup remain separate blockers for authenticated production acceptance.

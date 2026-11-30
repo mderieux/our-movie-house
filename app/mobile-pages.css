@@ -1,0 +1,67 @@
+/* Shared mobile page layout. Screen-only, so print exports retain their layout. */
+@media screen {
+
+html[data-omh-view=mobile] #omh-page-content { min-width: 0; scroll-padding-bottom: 88px; }
+html[data-omh-view=mobile] #omh-page-content :is(.container,.account-shell) { width: min(92%, 42rem); }
+html[data-omh-view=mobile] #omh-page-content :is(.section,.account-page,.movie-detail-page) { padding-block: 28px 36px; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-page-title,.account-shell > h1) { font-size: clamp(28px, 7vw, 38px); overflow-wrap: anywhere; }
+html[data-omh-view=mobile] #omh-page-content :is(.movie-detail,.omh-detail-hero,.omh-film-body,.account-grid,.family-group-grid,.omh-community-grid,.omh-admin-form-grid,.omh-ballot-grid,.omh-random-result) { grid-template-columns: minmax(0,1fr); gap: 14px; }
+html[data-omh-view=mobile] #omh-page-content :is(.movie-grid,.watchlist-grid,.credits-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+html[data-omh-view=mobile] #omh-page-content :is(.movie-card,.credit-card,.account-card,.omh-editorial,.omh-film-tools) { min-width: 0; overflow-wrap: anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-detail-hero .movie-detail-poster { width: min(74%,220px); margin-inline: auto; }
+html[data-omh-view=mobile] #omh-page-content .movie-detail-info h1 { font-size: clamp(28px,7vw,38px); }
+html[data-omh-view=mobile] #omh-page-content .movie-detail-rating { gap: 12px 22px; }
+html[data-omh-view=mobile] #omh-page-content .omh-random-result .movie-poster { width: min(55%,160px); margin-inline: auto; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-link-grid,.omh-timeline-filters) { grid-template-columns: minmax(0,1fr); gap: 10px; }
+html[data-omh-view=mobile] #omh-page-content .omh-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+html[data-omh-view=mobile] #omh-page-content .omh-stat { min-width: 0; overflow-wrap: anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-compare-grid { gap: 8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-compare-grid .account-card { padding: 12px; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-compare-table,.omh-import-table-wrap,.omh-timeline-track) { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+html[data-omh-view=mobile] #omh-page-content :is(.account-form,.rating-form,.omh-admin-form-grid,.omh-timeline-filters) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) { font-size: 16px; min-width: 0; max-width: 100%; min-height: 44px; }
+html[data-omh-view=mobile] #omh-page-content :is(.button-primary,.button-secondary,.omh-detail-nav a,.omh-link-grid a,.omh-timeline-jumps a) { min-height: 44px; max-width: 100%; display: inline-flex; align-items: center; justify-content: center; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+html[data-omh-view=mobile] #omh-page-content .rating-form .button-primary { width: 100%; min-height: 48px; }
+html[data-omh-view=mobile] #omh-page-content .rating-slider-row { gap: 10px; }
+html[data-omh-view=mobile] #omh-page-content .rating-slider-row input[type=range] { min-height: 44px; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-admin-actions,.omh-detail-nav,.omh-list-row) { flex-wrap: wrap; }
+html[data-omh-view=mobile] #omh-page-content .omh-admin-actions > * { min-width: 0; overflow-wrap: anywhere; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-editorial,.omh-film-tools) { padding: 16px; }
+html[data-omh-view=mobile] #omh-page-content .omh-people-ranking li { grid-template-columns: 32px minmax(0,1fr) auto; gap: 6px; }
+html[data-omh-view=mobile] #omh-page-content .omh-people-ranking li > * { min-width: 0; overflow-wrap: anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-ownership-page > .container { width: min(94%,38rem); }
+html[data-omh-view=mobile] #omh-page-content .omh-ownership-page .omh-copy-form-grid { grid-template-columns: minmax(0,1fr); }
+
+}
+@media screen and (max-width:750px) {
+
+html:not([data-omh-view=desktop]) #omh-page-content { min-width: 0; scroll-padding-bottom: 88px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.container,.account-shell) { width: min(92%, 42rem); }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.section,.account-page,.movie-detail-page) { padding-block: 28px 36px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-page-title,.account-shell > h1) { font-size: clamp(28px, 7vw, 38px); overflow-wrap: anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.movie-detail,.omh-detail-hero,.omh-film-body,.account-grid,.family-group-grid,.omh-community-grid,.omh-admin-form-grid,.omh-ballot-grid,.omh-random-result) { grid-template-columns: minmax(0,1fr); gap: 14px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.movie-grid,.watchlist-grid,.credits-grid) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.movie-card,.credit-card,.account-card,.omh-editorial,.omh-film-tools) { min-width: 0; overflow-wrap: anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-detail-hero .movie-detail-poster { width: min(74%,220px); margin-inline: auto; }
+html:not([data-omh-view=desktop]) #omh-page-content .movie-detail-info h1 { font-size: clamp(28px,7vw,38px); }
+html:not([data-omh-view=desktop]) #omh-page-content .movie-detail-rating { gap: 12px 22px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-random-result .movie-poster { width: min(55%,160px); margin-inline: auto; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-link-grid,.omh-timeline-filters) { grid-template-columns: minmax(0,1fr); gap: 10px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-stat { min-width: 0; overflow-wrap: anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-grid { gap: 8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-grid .account-card { padding: 12px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-compare-table,.omh-import-table-wrap,.omh-timeline-track) { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.account-form,.rating-form,.omh-admin-form-grid,.omh-timeline-filters) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) { font-size: 16px; min-width: 0; max-width: 100%; min-height: 44px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.button-primary,.button-secondary,.omh-detail-nav a,.omh-link-grid a,.omh-timeline-jumps a) { min-height: 44px; max-width: 100%; display: inline-flex; align-items: center; justify-content: center; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .rating-form .button-primary { width: 100%; min-height: 48px; }
+html:not([data-omh-view=desktop]) #omh-page-content .rating-slider-row { gap: 10px; }
+html:not([data-omh-view=desktop]) #omh-page-content .rating-slider-row input[type=range] { min-height: 44px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-admin-actions,.omh-detail-nav,.omh-list-row) { flex-wrap: wrap; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-admin-actions > * { min-width: 0; overflow-wrap: anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-editorial,.omh-film-tools) { padding: 16px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-people-ranking li { grid-template-columns: 32px minmax(0,1fr) auto; gap: 6px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-people-ranking li > * { min-width: 0; overflow-wrap: anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-ownership-page > .container { width: min(94%,38rem); }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-ownership-page .omh-copy-form-grid { grid-template-columns: minmax(0,1fr); }
+
+}

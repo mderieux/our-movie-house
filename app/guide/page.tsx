@@ -340,7 +340,7 @@ const sections=[
         "Mobile navigation",
         "/",
         "Use the same account and data on your phone, tablet or computer.",
-        "On phones, use Home, Movies, Collection, Watchlist and More. The Site view selector can switch between automatic, mobile and desktop layouts on that browser. Your feature preferences follow your account; the screen layout selector is device-specific."
+        "On phones, use Home, Movies, Collection, Watchlist and More. Use the Site view selector to choose Automatic (follows your screen width), Mobile (keeps the compact page layout as you browse), or Desktop (restores the desktop navigation and regular page layout). Your choice stays selected as you move between pages. Your feature preferences follow your account; the screen layout selector is device-specific."
       ],
       [
         "Add to your home screen",

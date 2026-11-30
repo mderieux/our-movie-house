@@ -1,7 +1,7 @@
 name: Dependency security audit (no deploy)
 on:
   push:
-    branches: [feature/security-release-hardening]
+    branches: [feature/security-release-hardening, feature/mobile-ownership-flow]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,7 +33,7 @@ jobs:
       - name: Audit known vulnerabilities
         run: npm audit --audit-level=high
       - name: Run local regression tests
-        run: node --test tests/feature-preferences.test.mjs tests/security-input.test.mjs
+        run: node --test tests/feature-preferences.test.mjs tests/security-input.test.mjs tests/mobile-layout.test.mjs
       - name: Compile production application without deployment
         env:
           NEXT_TELEMETRY_DISABLED: "1"
