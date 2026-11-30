@@ -1,6 +1,7 @@
 import Link from "next/link";
 import NavDropdown from "./nav-dropdown";
 import BrandLogo from "./brand-logo";
+import MobileNavigation from "./mobile-navigation";
 import { createClient } from "../lib/supabase/server";
 import { signOut } from "../profile/actions";
 
@@ -15,6 +16,7 @@ export default async function SiteHeader() {
   return (
     <header className="site-header omh-header">
       {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
+      <div className="omh-mobile-header"><Link href="/" className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link>{user?<><Link href="/notifications" aria-label={`Notifications${unreadCount?`, ${unreadCount} unread`:""}`}>🔔{Boolean(unreadCount)&&<span className="omh-notice">{unreadCount}</span>}</Link><form action={signOut}><button type="submit">Sign out</button></form></>:<Link href="/login">Sign in</Link>}</div>
       <div className="omh-header-top">
         <Link href="/" className="omh-brand-link" aria-label="Our Movie House home"><BrandLogo variant="wordmark"/></Link>
         <div className="omh-account-nav">
@@ -37,6 +39,7 @@ export default async function SiteHeader() {
         <NavDropdown label="Activities"><Link href="/trivia">Trivia Battle</Link><Link href="/education">Film Education</Link>{user && <><Link href="/classrooms">My Classrooms</Link><Link href="/my-movie-house/challenges">Viewing Challenges</Link></>}</NavDropdown>
         {user && <><NavDropdown label="My Library"><Link href="/my-movie-house/collection">My Movie Library</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It?</Link></NavDropdown><Link href="/watchlist">Watchlist</Link></>}
       </nav>
+      <MobileNavigation signedIn={Boolean(user)} admin={Boolean(adminMembership)}/>
     </header>
   );
 }
