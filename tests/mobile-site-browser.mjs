@@ -54,12 +54,34 @@ try{
    const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:"reduce"});
    // Leave loopback fetches native: only intercept external requests.
    await context.route(url=>url.origin!==base&&url.origin!==api&&url.protocol!=="data:",route=>route.abort());
-   const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on("pageerror",err=>errors.push(String(err)));
+   const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on("pageerror",err=>errors.push(String(err)));page.on("requestfailed",req=>{const url=new URL(req.url());if(url.origin===base)console.log(name+" loopback request failed: "+url.pathname+" "+(req.failure()?.errorText??""));});
    const tabs=page.getByRole("navigation",{name:"Mobile main navigation",exact:true}),view=page.getByLabel("Switch website view"),more=tabs.getByRole("button",{name:"More",exact:true}),menu=page.getByRole("navigation",{name:"More navigation",exact:true});
    async function open(path){const r=await page.goto(base+path,{waitUntil:"domcontentloaded"});assert.ok(r?.ok(),"HTTP "+r?.status()+" "+path);await page.waitForFunction(()=>document.documentElement.dataset.omhView!==undefined);}
-   async function layout(label,width){await page.setViewportSize({width,height:844});await page.waitForTimeout(80);const v=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,headings:[...document.querySelectorAll("main h1")].filter(el=>el.getClientRects().length).length,offenders:[...document.querySelectorAll("main *")].filter(el=>{const r=el.getBoundingClientRect();return r.right>innerWidth+2&&!el.closest(".omh-timeline-track,.omh-compare-table,.omh-cover-track")}).slice(0,8).map(el=>({tag:el.tagName,className:String(el.className).slice(0,90),right:Math.round(el.getBoundingClientRect().right)}))}));assert.ok(v.headings>0,label+" missing visible main heading");assert.ok(Math.max(v.document,v.body)<=v.viewport+2,label+" overflow "+JSON.stringify(v));}
+   async function layout(label,width){
+    await page.setViewportSize({width,height:844});
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await page.waitForTimeout(120);
+    const v=await page.evaluate(()=>{
+     const doc=document.documentElement,body=document.body;
+     const headings=[...document.querySelectorAll("main h1")].filter(el=>el.getClientRects().length).length;
+     const result={viewport:innerWidth,document:doc.scrollWidth,body:body.scrollWidth,headings};
+     if(Math.max(result.document,result.body)<=innerWidth+2)return result;
+     const clipped=el=>{for(let p=el;p&&p!==body;p=p.parentElement){if(["hidden","clip","auto","scroll"].includes(getComputedStyle(p).overflowX))return true}return false;};
+     const items=[...body.querySelectorAll("*")].filter(el=>el.getClientRects().length&&!clipped(el));
+     result.offenders=items.filter(el=>{const r=el.getBoundingClientRect();return r.right>innerWidth+2||el.scrollWidth>el.clientWidth+3}).slice(0,16).map(el=>({tag:el.tagName,className:String(el.className).slice(0,100),right:Math.round(el.getBoundingClientRect().right),client:el.clientWidth,scroll:el.scrollWidth}));
+     const walker=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);const text=[];
+     while(walker.nextNode()&&text.length<10){const n=walker.currentNode,p=n.parentElement;if(!p||clipped(p)||!n.textContent.trim())continue;const r=document.createRange();r.selectNodeContents(n);if([...r.getClientRects()].some(x=>x.right>innerWidth+2))text.push({parent:p.tagName,cls:String(p.className).slice(0,80),text:n.textContent.trim().slice(0,60)});}
+     result.text=text;
+     // Diagnose by temporarily hiding one candidate region at a time. Restore before returning.
+     const candidates=[...body.querySelectorAll("header,footer,main,main > section,main > .container > *,main > .container > .omh-catalog-filter-panel > *")];
+     result.isolation=[];
+     for(const el of candidates){const old=el.style.getPropertyValue("display"),priority=el.style.getPropertyPriority("display");el.style.setProperty("display","none","important");const w=Math.max(doc.scrollWidth,body.scrollWidth);if(w<Math.max(result.document,result.body))result.isolation.push({tag:el.tagName,cls:String(el.className).slice(0,100),width:w});if(old)el.style.setProperty("display",old,priority);else el.style.removeProperty("display");}
+     return result;
+    });
+    assert.ok(v.headings>0,label+" missing visible main heading");assert.ok(Math.max(v.document,v.body)<=v.viewport+2,label+" overflow "+JSON.stringify(v));
+   }
    for(const path of routes){
-    try{await page.setViewportSize({width:390,height:844});await open(path);assert.ok(await tabs.isVisible(),"mobile tabs not visible");await layout(path,320);await layout(path,430);console.log(name+" public mobile route passed: "+path);}
+    try{await page.setViewportSize({width:320,height:844});await open(path);assert.ok(await tabs.isVisible(),"mobile tabs not visible");await layout(path,320);await layout(path,430);console.log(name+" public mobile route passed: "+path);}
     catch(e){failures.push(name+" "+path+": "+e.message);}
    }
    try{
@@ -71,7 +93,8 @@ try{
     await page.setViewportSize({width:1280,height:844});await view.selectOption("mobile");await tabs.waitFor();await layout("explicit mobile on desktop",1280);
     await view.selectOption("auto");await tabs.waitFor({state:"hidden"});await layout("automatic desktop",1280);await page.setViewportSize({width:390,height:844});await tabs.waitFor();
     await tabs.getByRole("link",{name:"Collection",exact:true}).click();await page.waitForURL("**/login?next=*");assert.equal(new URL(page.url()).searchParams.get("next"),"/my-movie-house/collection");
-    console.log(name+" mobile menu, keyboard, view persistence, desktop and guest ownership redirect passed");
+    await page.getByRole("link",{name:"Forgot your password?",exact:true}).click();await page.waitForURL("**/forgot-password");await tabs.getByRole("link",{name:"Watchlist",exact:true}).click();await page.waitForURL("**/login?next=*");assert.equal(new URL(page.url()).searchParams.get("next"),"/watchlist");
+    console.log(name+" mobile menu, keyboard, view persistence, desktop, recovery and guest ownership/watchlist redirects passed");
    }catch(e){failures.push(name+" navigation: "+e.message);}
    for(const path of protectedRoutes){try{await open(path);assert.equal(new URL(page.url()).pathname,"/login","guest access did not redirect");}catch(e){failures.push(name+" guest "+path+": "+e.message);}}
    if(errors.length)failures.push(name+" browser exceptions: "+errors.join(" | "));

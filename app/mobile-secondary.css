@@ -77,3 +77,24 @@ html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-timel
 html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-compare-grid { width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr)); }
 html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-compare-grid .account-card { min-width:0;max-width:100%;overflow-wrap:anywhere; }
 }
+
+/* Native selects retain their semantics; avoid intrinsic menu-width overflow on WebKit. */
+@media screen {
+html[data-omh-view=mobile] #omh-page-content .omh-home-page .omh-catalog-filter-grid > div { overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-home-page .omh-catalog-filter-panel select,html[data-omh-view=mobile] #omh-page-content .omh-compare-page .omh-timeline-filters select { appearance:none;-webkit-appearance:none;text-overflow:ellipsis;padding-inline-end:30px !important;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%) !important;background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50% !important;background-size:5px 5px !important;background-repeat:no-repeat !important; }
+html[data-omh-view=mobile] #omh-page-content .omh-compare-page .omh-timeline-filters label { grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-home-page .hero .omh-outline-button { display:inline-flex;max-width:100%;white-space:normal;overflow-wrap:anywhere;justify-content:center;text-align:center; }
+html[data-omh-view=mobile] #omh-page-content .omh-home-page .poster-placeholder { min-width:0;padding:10px;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-home-page .poster-placeholder span { letter-spacing:1px;overflow-wrap:anywhere; }
+}
+@media screen and (max-width:750px) {
+html:not([data-omh-view=desktop]) #omh-page-content .omh-home-page .omh-catalog-filter-grid > div { overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-home-page .omh-catalog-filter-panel select,html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-timeline-filters select { appearance:none;-webkit-appearance:none;text-overflow:ellipsis;padding-inline-end:30px !important;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%) !important;background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50% !important;background-size:5px 5px !important;background-repeat:no-repeat !important; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-timeline-filters label { grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-home-page .hero .omh-outline-button { display:inline-flex;max-width:100%;white-space:normal;overflow-wrap:anywhere;justify-content:center;text-align:center; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-home-page .poster-placeholder { min-width:0;padding:10px;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-home-page .poster-placeholder span { letter-spacing:1px;overflow-wrap:anywhere; }
+}
+@media screen and (max-width:360px) {
+html:not([data-omh-view=desktop]) #omh-page-content .omh-catalog-filter-grid { grid-template-columns:minmax(0,1fr) !important; }
+}
