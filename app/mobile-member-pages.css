@@ -1,0 +1,65 @@
+/* Remaining member workflows: screen-only mobile refinements. */
+@media screen {
+html[data-omh-view=mobile] #omh-page-content :is(.omh-auth-page,.omh-personal-library-page,.omh-recommendations-page,.omh-portability-page) .account-card { padding:14px;margin-block:12px;min-width:0; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-auth-page,.omh-member-dashboard,.omh-personal-library-page,.omh-recommendations-page,.omh-portability-page) [id] { scroll-margin-top:16px; }
+html[data-omh-view=mobile] #omh-page-content .omh-auth-page .account-shell { width:min(92%,32rem); }
+html[data-omh-view=mobile] #omh-page-content .omh-auth-page .omh-login-brand { margin:8px 0; }
+html[data-omh-view=mobile] #omh-page-content .omh-auth-page .account-intro { margin-bottom:12px; }
+html[data-omh-view=mobile] #omh-page-content .omh-auth-page .account-form > a { display:inline-flex;align-items:center;min-height:44px; }
+html[data-omh-view=mobile] #omh-page-content .omh-auth-page .resend-confirmation-card { max-width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-member-dashboard .omh-member-dashboard-links { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-member-dashboard .omh-member-dashboard-links a { font-size:14px;padding:12px 8px;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-member-dashboard .omh-film-shelf { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+html[data-omh-view=mobile] #omh-page-content .omh-member-dashboard summary { min-height:44px;padding:8px 0;cursor:pointer; }
+html[data-omh-view=mobile] #omh-page-content .omh-member-dashboard .omh-stat { padding:12px; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-library-page .omh-personal-library-jumps { grid-template-columns:repeat(2,minmax(0,1fr)); }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-library-page .account-form button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-library-page .account-card label:has(input[type=checkbox]) { min-height:44px;display:flex;align-items:center;gap:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-library-page .account-card input[type=checkbox] { flex:none; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-library-page .omh-list-row { align-items:stretch;gap:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-library-page .omh-list-row button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-watchlist-page .watchlist-grid { grid-template-columns:minmax(0,1fr);gap:12px; }
+html[data-omh-view=mobile] #omh-page-content .omh-watchlist-page .watchlist-card { display:grid;grid-template-columns:minmax(72px,28%) minmax(0,1fr);align-items:start; }
+html[data-omh-view=mobile] #omh-page-content .omh-watchlist-page .watchlist-poster-link { min-width:0; }
+html[data-omh-view=mobile] #omh-page-content .omh-watchlist-page .watchlist-card-content { padding:10px;min-width:0; }
+html[data-omh-view=mobile] #omh-page-content .omh-watchlist-page .watchlist-card-content h2 { font-size:17px;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-watchlist-page .watchlist-card-content .button-secondary { width:100%;padding:8px;min-height:44px; }
+html[data-omh-view=mobile] #omh-page-content .omh-watchlist-page .watchlist-card-content > p { max-width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-watchlist-page .poster-placeholder { padding:6px; }
+html[data-omh-view=mobile] #omh-page-content .omh-recommendations-page .account-form button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-recommendations-page .account-card article button { max-width:100%;white-space:normal; }
+html[data-omh-view=mobile] #omh-page-content .omh-portability-page .omh-link-grid a { justify-content:flex-start;text-align:left; }
+html[data-omh-view=mobile] #omh-page-content .omh-portability-page .omh-import-table-wrap { max-width:100%;overscroll-behavior-inline:contain; }
+}
+@media screen and (max-width:750px) {
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-auth-page,.omh-personal-library-page,.omh-recommendations-page,.omh-portability-page) .account-card { padding:14px;margin-block:12px;min-width:0; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-auth-page,.omh-member-dashboard,.omh-personal-library-page,.omh-recommendations-page,.omh-portability-page) [id] { scroll-margin-top:16px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-auth-page .account-shell { width:min(92%,32rem); }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-auth-page .omh-login-brand { margin:8px 0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-auth-page .account-intro { margin-bottom:12px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-auth-page .account-form > a { display:inline-flex;align-items:center;min-height:44px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-auth-page .resend-confirmation-card { max-width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-member-dashboard .omh-member-dashboard-links { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-member-dashboard .omh-member-dashboard-links a { font-size:14px;padding:12px 8px;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-member-dashboard .omh-film-shelf { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-member-dashboard summary { min-height:44px;padding:8px 0;cursor:pointer; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-member-dashboard .omh-stat { padding:12px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-library-page .omh-personal-library-jumps { grid-template-columns:repeat(2,minmax(0,1fr)); }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-library-page .account-form button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-library-page .account-card label:has(input[type=checkbox]) { min-height:44px;display:flex;align-items:center;gap:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-library-page .account-card input[type=checkbox] { flex:none; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-library-page .omh-list-row { align-items:stretch;gap:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-library-page .omh-list-row button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-watchlist-page .watchlist-grid { grid-template-columns:minmax(0,1fr);gap:12px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-watchlist-page .watchlist-card { display:grid;grid-template-columns:minmax(72px,28%) minmax(0,1fr);align-items:start; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-watchlist-page .watchlist-poster-link { min-width:0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-watchlist-page .watchlist-card-content { padding:10px;min-width:0; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-watchlist-page .watchlist-card-content h2 { font-size:17px;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-watchlist-page .watchlist-card-content .button-secondary { width:100%;padding:8px;min-height:44px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-watchlist-page .watchlist-card-content > p { max-width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-watchlist-page .poster-placeholder { padding:6px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-recommendations-page .account-form button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-recommendations-page .account-card article button { max-width:100%;white-space:normal; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-portability-page .omh-link-grid a { justify-content:flex-start;text-align:left; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-portability-page .omh-import-table-wrap { max-width:100%;overscroll-behavior-inline:contain; }
+}

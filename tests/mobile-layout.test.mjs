@@ -90,3 +90,14 @@ test("discovery and classroom mobile controls retain navigation and permission g
  assert.ok(activity.includes('filters.</p>:<><p className="omh-mobile-table-note"')&&activity.includes('</tbody></table></div></>}'));
  assert.ok(read("app/layout.tsx").includes('import "./mobile-discovery.css"'));
 });
+
+test("mobile member pages preserve auth, list privacy and ownership export actions",()=>{
+ const login=read("app/login/page.tsx"),dashboard=read("app/my-movie-house/page.tsx"),library=read("app/my-movie-house/library/page.tsx"),watchlist=read("app/watchlist/page.tsx"),portability=read("app/my-movie-house/collection/portability/page.tsx");
+ for(const id of ["auth-signin","auth-register","auth-confirmation"])assert.ok(login.includes('href="#'+id+'"')&&login.includes('id="'+id+'"'));
+ for(const action of ["signIn","signUp","resendConfirmation"])assert.ok(login.includes('action={'+action+'}'));
+ assert.ok(dashboard.includes('featureVisible(href,hidden)')&&dashboard.includes('!hidden.includes("recommendations")'));
+ assert.ok(library.includes('name="confirm" value="yes" required')&&library.includes('action={setListVisibility}'));
+ assert.ok(watchlist.includes('action={removeFromWatchlist}'));
+ assert.ok(portability.includes('/collection/offline" download')&&portability.includes('<ImportForm/>'));
+ assert.ok(read("app/layout.tsx").includes('import "./mobile-member-pages.css"'));
+});

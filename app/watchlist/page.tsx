@@ -36,7 +36,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
   const items = (data ?? []) as unknown as WatchlistItem[];
 
   return (
-    <main className="account-page">
+    <main className="account-page omh-watchlist-page">
       <div className="account-shell">
         <Link href="/" className="back-link">← Back to Our Movie House</Link>
         <div className="eyebrow">Your personal collection</div>
@@ -73,7 +73,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
                     <div className="watchlist-poster">
                       {movie.poster_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={movie.poster_url} alt={`${movie.title} poster`} />
+                        <img src={movie.poster_url} alt={`${movie.title} poster`} loading="lazy" decoding="async" />
                       ) : (
                         <div className="poster-placeholder">
                           <span>OUR MOVIE HOUSE</span>

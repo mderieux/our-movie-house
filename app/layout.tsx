@@ -8,6 +8,7 @@ import "./globals.css";
 import "./mobile-pages.css";
 import "./collection-views.css";
 import "./mobile-discovery.css";
+import "./mobile-member-pages.css";
 
 export const metadata: Metadata = {
   metadataBase:new URL(SITE_ORIGIN),

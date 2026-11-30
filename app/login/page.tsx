@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const next = safeNextPath(typeof params.next==="string"?params.next:"/profile");
 
   return (
-    <main className="account-page">
+    <main className="account-page omh-auth-page">
       <div className="account-shell">
         <Link href="/" className="back-link">← Back to Our Movie House</Link>
         <div className="omh-login-brand"><BrandLogo variant="icon"/></div>
@@ -25,14 +25,14 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
 
-        <div className="account-grid">
-          <section className="account-card">
+        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#auth-signin">Sign in</a><a href="#auth-register">Join free</a><a href="#auth-confirmation">Resend email</a></nav><div className="account-grid">
+          <section id="auth-signin" className="account-card">
             <h2>Already a member?</h2>
             <p>Sign in to continue to your requested page.</p>
             <form action={signIn} className="account-form">
               <input type="hidden" name="next" value={next} />
               <label htmlFor="signinEmail">Email address</label>
-              <input id="signinEmail" name="email" type="email" autoComplete="email" required />
+              <input id="signinEmail" name="email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} autoComplete="email" required />
               <label htmlFor="signinPassword">Password</label>
               <input id="signinPassword" name="password" type="password" autoComplete="current-password" required />
               <button className="button-primary account-submit" type="submit">Sign in</button>
@@ -40,7 +40,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             </form>
           </section>
 
-          <section className="account-card">
+          <section id="auth-register" className="account-card">
             <h2>Create an account</h2>
             <p>New here? Start with your name, email address, and a password.</p>
             <form action={signUp} className="account-form">
@@ -48,7 +48,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <label htmlFor="displayName">Display name</label>
               <input id="displayName" name="displayName" type="text" autoComplete="name" required maxLength={60} />
               <label htmlFor="signupEmail">Email address</label>
-              <input id="signupEmail" name="email" type="email" autoComplete="email" required />
+              <input id="signupEmail" name="email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} autoComplete="email" required />
               <label htmlFor="signupPassword">Password</label>
               <input id="signupPassword" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
               <small>Use at least 8 characters.</small>
@@ -58,13 +58,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         </div>
 
-        <section className="account-card resend-confirmation-card">
+        <section id="auth-confirmation" className="account-card resend-confirmation-card">
           <h2>Didn't receive your confirmation email?</h2>
           <p>Enter the email address you used to register, and we'll send another confirmation link if there's a pending signup.</p>
           <form action={resendConfirmation} className="account-form">
             <input type="hidden" name="next" value={next} />
             <label htmlFor="resendEmail">Registration email address</label>
-            <input id="resendEmail" name="email" type="email" autoComplete="email" required />
+            <input id="resendEmail" name="email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} autoComplete="email" required />
             <button className="button-primary account-submit" type="submit">Resend confirmation email</button>
           </form>
         </section>

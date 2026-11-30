@@ -30,14 +30,14 @@ export default async function RecommendationsPage({ searchParams }: { searchPara
   const received = rows.filter(r => r.recipient_id === user.id);
   const sent = rows.filter(r => r.sender_id === user.id);
   return (
-    <main className="account-page"><div className="account-shell">
+    <main className="account-page omh-recommendations-page"><div className="account-shell">
       <Link href="/profile" className="back-link">← Back to My Profile</Link>
       <div className="eyebrow">Share your love of cinema</div>
       <h1>Movie Recommendations</h1>
       <p className="account-intro">Discover films recommended by your friends and share your own favorites.</p>
       {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
       {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
-      <section className="account-card" style={{ marginBottom: 28 }}>
+      <nav className="omh-mobile-community-jumps" aria-label="Recommendation sections"><a href="#recommend-send">Recommend</a>{!recommendations.error&&<><a href="#recommend-received">Received</a><a href="#recommend-sent">Sent</a></>}</nav><section id="recommend-send" className="account-card" style={{ marginBottom: 28 }}>
         <h2>Recommend a movie</h2>
         {selected.error || friendships.error || friends.error ? <p>Unable to load recommendation options. Please refresh.</p> : selected.data ? (
           <><p>Share {selected.data.title} ({selected.data.release_year ?? "Year unknown"}) with a friend.</p>
@@ -52,8 +52,8 @@ export default async function RecommendationsPage({ searchParams }: { searchPara
         ) : catalog.error?<p role="alert">Movie selection unavailable.</p>:<form method="get" className="account-form"><input type="hidden" name="friend" value={selectedFriend}/><label htmlFor="recommend-film">Choose a movie</label><select id="recommend-film" name="movie" required defaultValue=""><option value="" disabled>Select a film</option>{(catalog.data??[]).map(m=><option key={m.id} value={m.id}>{m.title} ({m.release_year??"?"})</option>)}</select><button className="button-primary" type="submit">Continue to recommendation</button></form>}
       </section>
       {recommendations.error ? <p role="alert">Unable to load recommendations.</p> : <div className="account-grid">
-        {[{ title: "Received", items: received }, { title: "Sent", items: sent }].map(section => (
-          <section key={section.title} className="account-card">
+        {[{ id:"recommend-received", title: "Received", items: received }, { id:"recommend-sent", title: "Sent", items: sent }].map(section => (
+          <section id={section.id} key={section.title} className="account-card">
             <h2>{section.title}</h2>
             {section.items.length === 0 && <p>No recommendations yet.</p>}
             {section.items.map(row => {

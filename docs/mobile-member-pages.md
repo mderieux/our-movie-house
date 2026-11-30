@@ -1,0 +1,3 @@
+# Remaining high-use mobile member pages
+
+Added sign-in/register/resend shortcuts, email keyboard hints, compact dashboard shortcuts preserving hidden-feature choices, diary/list controls, one-column watchlist cards with smaller posters, recommendation shortcuts, and download/import section links. No authentication, privacy, export, or server-action changes. The preceding admin/discovery build was still running when this batch began; new build and visual verification pending. Further review is needed for remaining smaller routes and actual browser/device acceptance. No production or preview deployment.
