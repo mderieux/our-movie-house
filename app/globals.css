@@ -522,3 +522,14 @@ html[data-omh-view=mobile] .omh-mobile-shell :focus-visible,html[data-omh-view=m
 @media screen and (max-width:750px){.omh-view-switch select{min-height:44px;font-size:16px}}
 @media screen and (min-width:751px){html[data-omh-view=mobile] .omh-mobile-dashboard{max-width:680px}html[data-omh-view=mobile] .omh-mobile-menu{max-width:680px;margin:auto}html[data-omh-view=mobile] .omh-mobile-tabs{padding-inline:max(4px,calc((100vw - 680px)/2))}}
 @media print{.omh-view-toolbar{display:none!important}}
+
+/* Ownership cards: compact, readable poster and format information. */
+.omh-ownership-summary{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:start;gap:14px;margin-bottom:12px}
+.omh-ownership-poster{display:block;width:64px;height:96px;object-fit:cover;border-radius:5px;background:#242321;border:1px solid var(--border)}
+.omh-ownership-summary-body{min-width:0;overflow-wrap:anywhere}
+.omh-ownership-summary-body h3{font-size:clamp(16px,2vw,21px);line-height:1.25}
+.omh-owned-status.is-owned{color:#236440;font-weight:700}
+.omh-owned-status.not-owned{color:var(--muted)}
+.omh-ownership-page .omh-collection-row>.button-secondary{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:750px){.omh-ownership-page .omh-collection-row{padding:12px}.omh-ownership-summary{gap:10px;grid-template-columns:54px minmax(0,1fr)}.omh-ownership-poster{width:54px;height:81px}.omh-ownership-page .omh-collection-title{display:grid;gap:4px}.omh-ownership-page .omh-format-tags{margin:6px 0}.omh-ownership-page .omh-ownership-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.omh-ownership-page .omh-collection-search input{font-size:16px}}
+html[data-omh-view=mobile] .omh-ownership-page .omh-collection-title{display:grid;gap:4px}
