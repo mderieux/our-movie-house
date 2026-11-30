@@ -35,7 +35,7 @@ for (const [path, expected] of publicPages) {
   });
 }
 
-for (const path of ["/profile","/families","/friends","/watchlist","/admin","/admin/monthly","/admin/wikidata/images"]) {
+for (const path of ["/profile","/families","/friends","/watchlist","/admin","/admin/monthly","/admin/wikidata/images","/admin/health"]) {
   test("signed-out protection: " + path, async () => {
     const r = await get(path);
     if ([301,302,303,307,308].includes(r.status)) {
@@ -75,3 +75,13 @@ test("robots declares sitemap", async () => {
   assert.equal(r.status, 200);
   assert.match(r.body, /Sitemap:\s*https:\/\/\S+\/sitemap\.xml/i);
 });
+
+for (const next of ["//example.invalid","/\\example.invalid","/a/..//example.invalid","/%2fexample.invalid"]) {
+  test("invalid callback return path: " + next, async () => {
+    const r = await get("/auth/callback?next="+encodeURIComponent(next));
+    assert.ok([301,302,303,307,308].includes(r.status));
+    const location = new URL(r.headers.get("location") || "/", base);
+    assert.equal(location.origin,base.origin);
+    assert.equal(location.pathname,"/login");
+  });
+}
