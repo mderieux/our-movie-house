@@ -1644,7 +1644,8 @@
         "Workflow 46502063798 passed: 10/10 tests, successful TypeScript and application build, zero known npm vulnerabilities. The expanded archive requires a fresh build.",
         "Expanded 151-record archive and published-content separation passed workflow 46502431927; see workflow logs for details.",
         "Release history workflow 46502813253 passed 12/12 regression tests, production compile, and zero known npm vulnerabilities. Latest changes require revalidation.",
-        "Workflow 46505684172 passed all 12 regression tests, TypeScript and application compilation. Added mock-only backup-script checks; no actual database backup generated."
+        "Workflow 46505684172 passed all 12 regression tests, TypeScript and application compilation. Added mock-only backup-script checks; no actual database backup generated.",
+        "Workflow 46506501864 stopped on a fake database URL in the mock backup test. Reviewed the immutable test blob and restricted the historical scanner exception to that blob and URL pattern; changed fixtures to non-resolving hosts. Fresh verification required."
       ],
       "deferred": [
         "Backup verification, staged database migrations, test account activation, live browser verification",

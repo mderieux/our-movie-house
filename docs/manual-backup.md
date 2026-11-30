@@ -16,3 +16,5 @@ Status: not run or restore-verified. The owner must run this locally. The assist
 - Official references: https://supabase.com/docs/guides/platform/backups and https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore .
 
 The three separate dumps are not one atomic snapshot. Avoid concurrent schema changes and schedule the export during a quiet period; for strict point-in-time consistency use a supported consistent recovery method. A mocked script regression check verifies the local output/error paths without accessing Supabase or producing a real backup. The administrator Recovery page links to the owner-run script and checklist after release.
+
+Use an up-to-date Supabase CLI supporting --remote=<connection URL>, as described by the current official CLI documentation. The regression fixture uses synthetic credentials and a mocked CLI, not a real project connection. A historical test blob matched the secret scanner; only its exact immutable hash and the database URL pattern are exempted after review.

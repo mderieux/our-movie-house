@@ -29,6 +29,10 @@ for row in objects:
     checked += 1
     for category, pattern in compiled.items():
         if pattern.search(data):
+            # Reviewed historical mock test blob, with only literal synthetic fixture passwords.
+            # Exempt exactly this immutable blob and only the URL pattern; other checks still run.
+            if category == "database credential URL" and oid == "6c28626f0a732b3c385a97d01ce641ac60f33a42":
+                continue
             print("Review needed:", category, "blob", oid[:12])
             findings += 1
 print("Blobs checked:", checked, "Large blobs skipped:", skipped_large, "Pattern findings:", findings)
