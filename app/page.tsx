@@ -4,6 +4,8 @@ export const metadata=publicMetadata("Discover Great Movies","Explore classic an
 
 import {loadAwards,type Award} from "./lib/awards";
 import Link from "next/link";
+import {getHiddenFeatures} from "./lib/feature-preferences-server";
+import {featureVisible} from "./lib/feature-preferences";
 import {loadLibrary,topCommunity} from "./lib/library";
 import RankedFilms from "./components/ranked-films";
 import { getMovies } from "./lib/movies";
@@ -26,6 +28,8 @@ export default async function Home() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  const hidden=await getHiddenFeatures(user?.id);
 
   // Retrieve the movie collection.
 
@@ -95,17 +99,17 @@ export default async function Home() {
   return (
     <>
       <main className="omh-home-page">
-        <section className="omh-mobile-dashboard container"><div className="eyebrow">Your cinema companion</div><h1>{user?"Welcome back":"Discover classic cinema"}</h1><Link className="omh-mobile-search" href="/#movie-search">⌕ Search movies by title, year or genre</Link><div className="omh-mobile-actions">{[["Do I Own It?","Check before buying","/my-movie-house/collection?mode=check","✓"],["My Collection","Movies and formats","/my-movie-house/collection","▤"],["Watchlist","Plan your next film","/watchlist","♡"],["Rate a Movie","Find a film to rate","/#movies","★"],["Movie of the Month","Nominate and vote","/movie-of-the-month","☆"],["Trivia Battle","Test your knowledge","/trivia","?"],["Friends & Groups","Your cinema community","/community","◎"],["My Movie House","Your personal dashboard","/my-movie-house","⌂"]].map(([label,desc,href,icon])=><Link key={label} href={!user&&href.startsWith("/my-movie-house")?"/login?next="+encodeURIComponent(href):href}><span aria-hidden="true">{icon}</span><strong>{label}</strong><small>{desc}</small></Link>)}</div></section>
+        <section className="omh-mobile-dashboard container"><div className="eyebrow">Your cinema companion</div><h1>{user?"Welcome back":"Discover classic cinema"}</h1><Link className="omh-mobile-search" href="/#movie-search">⌕ Search movies by title, year or genre</Link><div className="omh-mobile-actions">{[["Do I Own It?","Check before buying","/my-movie-house/collection?mode=check","✓"],["My Collection","Movies and formats","/my-movie-house/collection","▤"],["Watchlist","Plan your next film","/watchlist","♡"],["Rate a Movie","Find a film to rate","/#movies","★"],["Movie of the Month","Nominate and vote","/movie-of-the-month","☆"],["Trivia Battle","Test your knowledge","/trivia","?"],["Friends & Groups","Your cinema community","/community","◎"],["My Movie House","Your personal dashboard","/my-movie-house","⌂"]].filter(([, ,href])=>featureVisible(href,hidden)).map(([label,desc,href,icon])=><Link key={label} href={!user&&href.startsWith("/my-movie-house")?"/login?next="+encodeURIComponent(href):href}><span aria-hidden="true">{icon}</span><strong>{label}</strong><small>{desc}</small></Link>)}</div></section>
         <section className="omh-hero" id="home">
           <div className="container omh-hero-inner"><div><div className="eyebrow">A home for cinema lovers</div>
             <h1>Great movies.<br/>Timeless stories.</h1>
             <p>Discover remarkable films, explore cinema history, and share your love of storytelling.</p>
-            <div className="omh-hero-actions"><a href="#movies" className="button-primary">Explore the collection</a><Link href={user?"/my-movie-house":"/login"} className="omh-outline-button">{user?"My Movie House":"Join the community"}</Link></div>
+            <div className="omh-hero-actions"><a href="#movies" className="button-primary">Explore the collection</a><Link href={user?"/my-movie-house":"/login"} className="omh-outline-button">{user?"My Movie House":"Join the community"}</Link><Link href="/about" className="omh-outline-button">Why we exist</Link></div>
           </div>{featured&&<Link className="omh-featured" href={"/movies/"+featured.id}><div className="movie-poster">{featured.poster_url?<CatalogImage src={featured.poster_url} alt={featured.title+" poster"}/>:<div className="poster-placeholder"><strong>{featured.title}</strong></div>}</div><div><div className="eyebrow">Featured film · {pinned?"editor’s selection":"weekly selection"}</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}</div>
         </section>
         <section className="section omh-rankings"><div className="container"><div className="omh-section-heading"><div><div className="eyebrow">Rated by our community</div><h2>Community Top 10</h2></div><Link href="/rankings" className="button-secondary">Global Top 100 →</Link></div><p className="omh-section-note">Rankings include films with at least three member ratings. More films will qualify as the community grows.</p>{rankingFailed?<p role="alert">Community rankings are temporarily unavailable.</p>:<RankedFilms films={ranked} ranked/>}</div></section>
         <section className="section"><div className="container"><div className="eyebrow">New to the collection</div><h2>Recently Added Movies</h2>{rankingFailed?<p role="alert">Recent additions temporarily unavailable.</p>:recent.length?<RankedFilms films={recent}/>:<p className="omh-section-note">Newly cataloged films will appear here as they are added.</p>}</div></section>
-        <section className="omh-discovery"><div className="container"><h2>Explore cinema</h2><div className="omh-link-grid">{[["Movies & genres","/#movies"],["Seasonal collections","/collections"],["Compare movies","/compare"],["Pick my movie","/random"],["Cinema people","/people"],["Film history","/timeline"],["Awards & recognition","/awards"],["Trivia Battle","/trivia"],["Film education","/education"]].map(([label,href])=><Link key={label} href={href}>{label} →</Link>)}</div></div></section>
+        <section className="omh-discovery"><div className="container"><h2>Explore cinema</h2><div className="omh-link-grid">{[["Movies & genres","/#movies"],["Seasonal collections","/collections"],["Compare movies","/compare"],["Pick my movie","/random"],["Cinema people","/people"],["Film history","/timeline"],["Awards & recognition","/awards"],["Trivia Battle","/trivia"],["Film education","/education"]].filter(([,href])=>featureVisible(href,hidden)).map(([label,href])=><Link key={label} href={href}>{label} →</Link>)}</div></div></section>
         <section className="section" id="movies">
           <div className="container">
             <div className="section-heading">

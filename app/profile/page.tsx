@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { signOut, updateProfile, changePassword, updateProfilePrivacy, updateDiscoverySettings } from "./actions";
@@ -14,6 +15,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
   if (!user) redirect("/login");
 
+  const hidden=await getHiddenFeatures(user.id);
   const { data: profile } = await supabase
     .rpc("get_shared_profile", { p_target: user.id })
     .maybeSingle()
@@ -90,10 +92,11 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
 
         <p className="profile-watchlist-link"><Link href="/watchlist" className="button-primary">Open My Watchlist</Link></p>
-        <p className="profile-watchlist-link"><Link href="/families" className="button-secondary">Manage Family Groups</Link></p>
+        <p><Link href="/profile/features" className="button-secondary">Customize my features</Link> <Link href="/guide" className="button-secondary">Feature guide</Link></p>
+        {!hidden.includes("community")&&<><p className="profile-watchlist-link"><Link href="/families" className="button-secondary">Manage Family Groups</Link></p>
         <p className="profile-watchlist-link"><Link href="/recommendations" className="button-secondary">Movie Recommendations</Link></p>
         <p className="profile-watchlist-link"><Link href="/events" className="button-secondary">My Movie Nights &amp; Events</Link></p>
-        <p className="profile-watchlist-link"><Link href="/friends" className="button-secondary">Manage Friends</Link></p>
+        <p className="profile-watchlist-link"><Link href="/friends" className="button-secondary">Manage Friends</Link></p></>}
         <p className="profile-watchlist-link"><Link href="/notifications" className="button-secondary">Notifications &amp; Email Preferences</Link></p>
 
         <section className="account-card" style={{ marginBottom: 24 }}>
