@@ -1,0 +1,5 @@
+# Mobile ownership workflow
+
+Staged changes for #16. Existing account, private collection, supported formats, offline export and server-side ownership permissions remain in use. Mobile/Automatic phone layouts prioritize library and lookup tabs, touch-size search controls, readable ownership status and format tags, full-width edition actions and stacked fields. Explicit Mobile mode also applies on wide viewports. Return links preserve the selected format filter after saving, and edition links anchor to results. Offline export remains accessible below results. Desktop shares the navigation ordering and status wording changes but not the new mobile styles.
+
+Acceptance pending: browser checks at 320/360/390/430px, explicit Mobile and Desktop modes, search by title/year, multi-format add/edit/remove, filter persistence, private title entry, offline export on phone, bottom navigation clearance and authenticated ownership privacy. No database migrations or production deployment in this branch.
