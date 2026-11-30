@@ -24,6 +24,8 @@ export default function RatingForm({
   saveRating,
 }: RatingFormProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [drafts,setDrafts]=useState<Partial<Record<CategoryKey,string>>>({});
+  const validDrafts=Object.values(drafts).every(v=>v!==""&&Number.isFinite(Number(v))&&Number(v)>=1&&Number(v)<=10);
 
   const [scores, setScores] = useState<Record<CategoryKey, number>>({
     story_score: existingRating?.story_score ?? 5,
@@ -138,25 +140,16 @@ export default function RatingForm({
                 <div className="rating-slider-row">
                   <input
                     id={category.key}
-                    name={category.key}
+                    aria-label={category.label+" slider"}
                     type="range"
                     min="1"
                     max="10"
-                    step="0.1"
+                    step="0.01"
                     value={scores[category.key]}
-                    onChange={(event) =>
-                      setScores((previous) => ({
-                        ...previous,
-                        [category.key]: Number(
-                          event.target.value
-                        ),
-                      }))
-                    }
+                    onChange={(event) => {const value=Number(event.target.value);setScores(previous=>({...previous,[category.key]:value}));setDrafts(previous=>({...previous,[category.key]:String(value)}));}}
                   />
 
-                  <strong>
-                    {scores[category.key].toFixed(1)}
-                  </strong>
+                  <input className="omh-rating-precise" aria-label={category.label+" exact score"} name={category.key} type="number" min="1" max="10" step="0.01" inputMode="decimal" required value={drafts[category.key]??scores[category.key]} onChange={e=>{const value=e.target.value;setDrafts(previous=>({...previous,[category.key]:value}));const n=Number(value);if(value!==""&&Number.isFinite(n)&&n>=1&&n<=10)setScores(previous=>({...previous,[category.key]:n}));}}/>
                 </div>
               </div>
             ))}
@@ -200,6 +193,7 @@ export default function RatingForm({
 
             <button
               type="submit"
+              disabled={!validDrafts}
               className="button-primary"
             >
               {existingRating
