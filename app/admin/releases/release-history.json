@@ -1257,7 +1257,8 @@
           "Workflow 46506501864 stopped on a fake database URL in the mock backup test. Reviewed the immutable test blob and restricted the historical scanner exception to that blob and URL pattern; changed fixtures to non-resolving hosts. Fresh verification required.",
           "Mobile batches through 2476357f passed compilation, regression, credential and dependency checks, and Chromium/WebKit carousel component acceptance. Full-site guest browser acceptance and integrated candidate validation still pending.",
           "Workflow 46534104281 passed: 23/23 regression tests, 26/26 public route layout checks per engine (Chromium/WebKit), comparison selection/submit, navigation, guest redirects, carousel and simulated backup checks, zero known npm vulnerabilities, production compile and history scan.",
-          "Vercel production deployment READY; public alias confirmed pointing to this commit. Live HTTP checks pending."
+          "Vercel production deployment READY; public alias confirmed pointing to this commit. Live HTTP checks pending.",
+          "Initial live read-only smoke run 46536510990: 28/30 passed, including all access-control checks. The two failures were obsolete expected heading strings on the redesigned Home and Login pages, both HTTP 200. Updated expectations and added public route, manifest and security checks; rerun pending."
         ],
         "deferred": [
           "Actual recoverable database backup verification; four previously staged SQL migrations; dedicated test account activation; authenticated end-to-end and physical-device testing. Archive update is staged for the next approved release."

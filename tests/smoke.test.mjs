@@ -13,17 +13,20 @@ async function get(path) {
 }
 
 const publicPages = [
-  ["/", /Great movies|Discover Great Movies/i],
+  ["/", /Great movies|Discover classic cinema/i],
   ["/people", /People of Cinema/i],
   ["/timeline", /Cinema Timeline/i],
   ["/rankings", /Global Top 100|Rankings/i],
   ["/awards", /Awards/i],
   ["/movie-of-the-month", /Movie of the Month/i],
-  ["/login", /Sign in|Join Our Movie House/i],
+  ["/login", /Welcome to Our Movie House/i],
   ["/education", /How to Watch|Education|Rubric/i],
   ["/collections", /Collections/i],
   ["/about", /About Our Movie House/i],
   ["/guide", /Your Guide to Our Movie House/i],
+  ["/install", /Add Our Movie House to your home screen/i],
+  ["/compare", /Compare Movies/i],
+  ["/forgot-password", /Reset|Forgot|Password recovery/i],
 ];
 
 for (const [path, expected] of publicPages) {
@@ -37,7 +40,7 @@ for (const [path, expected] of publicPages) {
   });
 }
 
-for (const path of ["/profile","/profile/features","/families","/friends","/watchlist","/admin","/admin/monthly","/admin/wikidata/images","/admin/health","/admin/releases","/admin/releases/download"]) {
+for (const path of ["/profile","/profile/features","/families","/friends","/watchlist","/admin","/admin/monthly","/admin/wikidata/images","/admin/health","/admin/releases","/admin/releases/download","/admin/recovery","/my-movie-house/collection","/notifications","/classrooms"]) {
   test("signed-out protection: " + path, async () => {
     const r = await get(path);
     if ([301,302,303,307,308].includes(r.status)) {
@@ -47,7 +50,7 @@ for (const path of ["/profile","/profile/features","/families","/friends","/watc
     } else {
       // Streaming redirects can return HTML with a sign-in screen.
       assert.equal(r.status, 200);
-      assert.match(r.body, /Join Our Movie House|Sign in to|NEXT_REDIRECT[^<]*\/login/i);
+      assert.match(r.body, /Welcome to Our Movie House|Join Our Movie House|Sign in to|NEXT_REDIRECT[^<]*\/login/i);
       assert.doesNotMatch(r.body, /<h1[^>]*>[^<]*(?:Catalog Management|Movie of the Month Administration|Commons Poster)/i);
     }
   });
@@ -87,3 +90,11 @@ for (const next of ["//example.invalid","/\\example.invalid","/a/..//example.inv
     assert.equal(location.pathname,"/login");
   });
 }
+
+
+test("production manifest uses bundled icons and standalone mode", async () => {
+ const r=await get("/manifest.webmanifest");assert.equal(r.status,200);const m=JSON.parse(r.body);assert.equal(m.display,"standalone");assert.equal(m.start_url,"/");assert.ok(m.icons.some(i=>i.src==="/brand/omh-icon-192.png"));assert.ok(m.icons.some(i=>i.src==="/brand/omh-maskable-512.png"&&i.purpose==="maskable"));
+});
+test("production security headers and disabled test-account route", async()=>{
+ const r=await get("/");assert.equal(r.headers.get("x-content-type-options"),"nosniff");assert.equal(r.headers.get("x-frame-options"),"DENY");assert.equal(r.headers.get("referrer-policy"),"strict-origin-when-cross-origin");const t=await get("/profile/test-account");assert.ok(t.status===404||([301,302,303,307,308].includes(t.status)&&new URL(t.headers.get("location")||"/",base).pathname==="/login")||(t.status===200&&/NEXT_REDIRECT[^<]*\/login|NEXT_HTTP_ERROR_FALLBACK;404|Welcome to Our Movie House/i.test(t.body)));assert.doesNotMatch(t.body,/<h1[^>]*>Reset test account<\/h1>/i);
+});
