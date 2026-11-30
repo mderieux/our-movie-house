@@ -37,3 +37,16 @@ test("movie quick actions use real section anchors and saved rating returns to c
  assert.ok(form.includes('useFormStatus()'));
  assert.ok(form.includes('step="0.01"'));
 });
+
+test("collection carousel retains private rating scope, alternate views and opt-in feedback",()=>{
+ const page=read("app/my-movie-house/collection/page.tsx");
+ const view=read("app/my-movie-house/collection/collection-views.tsx");
+ assert.ok(page.includes('.from("ratings").select("movie_id,score").eq("user_id",user.id)'));
+ assert.ok(page.includes("<CollectionViews"));
+ assert.ok(view.includes('mode==="check"?"list":"carousel"'));
+ assert.ok(view.includes('if(detail||!items.length)return <>{children}</>'));
+ assert.ok(view.includes('useState(false),[vibration,setVibration]=useState(false)'));
+ assert.ok(view.includes('if(armed.current)tick()'));
+ assert.ok(view.includes('navigator.vibrate(8)'));
+ assert.ok(read("app/collection-views.css").includes("scroll-snap-type:x mandatory"));
+});

@@ -1,0 +1,3 @@
+# Movie library browsing modes
+
+Adds Carousel, Poster grid, and Quick list; defaults to Carousel for library browsing and Quick list for ownership lookup, with per-mode preferences stored on the browser. Existing server-paginated rows, ownership links, posters and member-only rating lookups are reused. Optional original synthesized click and supported browser vibration default off. No proprietary audio, schema changes or publishing changes. Carousel shows the current page of up to 30 titles; next/previous pages remain available. Private titles without posters use the standard fallback. Device testing (touch, sound, haptics, accessibility, pagination, desktop and authenticated privacy) and build remain pending; the historical Git credential-scan blocker is unchanged.
