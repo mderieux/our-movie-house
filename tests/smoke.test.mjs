@@ -22,6 +22,8 @@ const publicPages = [
   ["/login", /Sign in|Join Our Movie House/i],
   ["/education", /How to Watch|Education|Rubric/i],
   ["/collections", /Collections/i],
+  ["/about", /About Our Movie House/i],
+  ["/guide", /Your Guide to Our Movie House/i],
 ];
 
 for (const [path, expected] of publicPages) {
@@ -35,7 +37,7 @@ for (const [path, expected] of publicPages) {
   });
 }
 
-for (const path of ["/profile","/families","/friends","/watchlist","/admin","/admin/monthly","/admin/wikidata/images","/admin/health"]) {
+for (const path of ["/profile","/profile/features","/families","/friends","/watchlist","/admin","/admin/monthly","/admin/wikidata/images","/admin/health"]) {
   test("signed-out protection: " + path, async () => {
     const r = await get(path);
     if ([301,302,303,307,308].includes(r.status)) {

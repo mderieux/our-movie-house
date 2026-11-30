@@ -107,7 +107,7 @@ export default async function Home() {
             <div className="omh-hero-actions"><a href="#movies" className="button-primary">Explore the collection</a><Link href={user?"/my-movie-house":"/login"} className="omh-outline-button">{user?"My Movie House":"Join the community"}</Link><Link href="/about" className="omh-outline-button">Why we exist</Link></div>
           </div>{featured&&<Link className="omh-featured" href={"/movies/"+featured.id}><div className="movie-poster">{featured.poster_url?<CatalogImage src={featured.poster_url} alt={featured.title+" poster"}/>:<div className="poster-placeholder"><strong>{featured.title}</strong></div>}</div><div><div className="eyebrow">Featured film · {pinned?"editor’s selection":"weekly selection"}</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}</div>
         </section>
-        <section className="section omh-rankings"><div className="container"><div className="omh-section-heading"><div><div className="eyebrow">Rated by our community</div><h2>Community Top 10</h2></div><Link href="/rankings" className="button-secondary">Global Top 100 →</Link></div><p className="omh-section-note">Rankings include films with at least three member ratings. More films will qualify as the community grows.</p>{rankingFailed?<p role="alert">Community rankings are temporarily unavailable.</p>:<RankedFilms films={ranked} ranked/>}</div></section>
+        {!hidden.includes("discover")&&<section className="section omh-rankings"><div className="container"><div className="omh-section-heading"><div><div className="eyebrow">Rated by our community</div><h2>Community Top 10</h2></div><Link href="/rankings" className="button-secondary">Global Top 100 →</Link></div><p className="omh-section-note">Rankings include films with at least three member ratings. More films will qualify as the community grows.</p>{rankingFailed?<p role="alert">Community rankings are temporarily unavailable.</p>:<RankedFilms films={ranked} ranked/>}</div></section>}
         <section className="section"><div className="container"><div className="eyebrow">New to the collection</div><h2>Recently Added Movies</h2>{rankingFailed?<p role="alert">Recent additions temporarily unavailable.</p>:recent.length?<RankedFilms films={recent}/>:<p className="omh-section-note">Newly cataloged films will appear here as they are added.</p>}</div></section>
         <section className="omh-discovery"><div className="container"><h2>Explore cinema</h2><div className="omh-link-grid">{[["Movies & genres","/#movies"],["Seasonal collections","/collections"],["Compare movies","/compare"],["Pick my movie","/random"],["Cinema people","/people"],["Film history","/timeline"],["Awards & recognition","/awards"],["Trivia Battle","/trivia"],["Film education","/education"]].filter(([,href])=>featureVisible(href,hidden)).map(([label,href])=><Link key={label} href={href}>{label} →</Link>)}</div></div></section>
         <section className="section" id="movies">
@@ -186,7 +186,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="section" id="people">
+        {!hidden.includes("history")&&<><section className="section" id="people">
           <div className="container">
             <div className="section-heading">
               <div className="eyebrow">
@@ -228,9 +228,9 @@ export default async function Home() {
           >
             Explore the Cinema Timeline
           </a>
-        </section>
+        </section></>}
 
-        <section className="section" id="community">
+        {!hidden.includes("community")&&<section className="section" id="community">
           <div className="container">
             <div className="section-heading">
               <div className="eyebrow">
@@ -245,10 +245,10 @@ export default async function Home() {
                 and connect with a community that
                 loves the history of cinema.
               </p>
-              <a href="/trivia" className="button-primary" style={{marginTop:16}}>Play Trivia Battle</a>
+              {!hidden.includes("activities")&&<a href="/trivia" className="button-primary" style={{marginTop:16}}>Play Trivia Battle</a>}
             </div>
           </div>
-        </section>
+        </section>}
       </main>
 
       <footer className="site-footer">

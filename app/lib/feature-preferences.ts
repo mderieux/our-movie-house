@@ -14,7 +14,7 @@ export function normalizeHidden(values:unknown[]):HiddenFeatures{
  return featureGroups.map(g=>g.id).filter(id=>values.includes(id));
 }
 const routes:Record<string,FeatureId>={
- "/rankings":"discover","/collections":"discover","/compare":"discover","/random":"discover",
+ "/rankings":"discover","/rankings/people":"discover","/collections":"discover","/compare":"discover","/random":"discover",
  "/people":"history","/timeline":"history","/awards":"history",
  "/community":"community","/lists":"community","/movie-of-the-month":"community","/polls":"community","/clubs":"community","/friends":"community","/families":"community","/events":"community","/recommendations":"community",
  "/trivia":"activities","/education":"activities","/classrooms":"activities","/my-movie-house/challenges":"activities",
