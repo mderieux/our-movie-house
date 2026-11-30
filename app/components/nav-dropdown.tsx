@@ -9,5 +9,5 @@ export default function NavDropdown({label,children}:{label:string;children:Reac
   document.addEventListener("pointerdown",outside);
   return ()=>document.removeEventListener("pointerdown",outside);
  },[]);
- return <details ref={ref} name="omh-navigation" onPointerLeave={e=>{if(e.pointerType==="mouse"&&!e.currentTarget.contains(document.activeElement))close();}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))close();}} onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();close();ref.current?.querySelector("summary")?.focus();}}} onClick={e=>{if(e.target instanceof Element&&e.target.closest("a"))close();}}><summary>{label}</summary><div>{children}</div></details>;
+ return <details ref={ref} name="omh-navigation" onPointerLeave={e=>{if(e.pointerType==="mouse"&&!e.currentTarget.querySelector(":focus-visible"))close();}} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))close();}} onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();close();ref.current?.querySelector("summary")?.focus();}}} onClick={e=>{if(e.target instanceof Element&&e.target.closest("a"))close();}}><summary>{label}</summary><div>{children}</div></details>;
 }
