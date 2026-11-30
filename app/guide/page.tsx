@@ -370,7 +370,7 @@ const sections=[
   }
 ];
 const rubric=[["Story & Structure","25%"],["Performances","25%"],["Direction & Visuals","20%"],["Dialogue & Writing","15%"],["Themes & Timelessness","10%"],["Overall Impression","5%"]];
-export default function Guide(){return <main className="section"><div className="container">
+export default function Guide(){return <main className="section omh-secondary-page"><div className="container">
 <Link href="/" className="back-link">← Home</Link><div className="eyebrow">Your member handbook</div>
 <h1 className="omh-page-title">Your Guide to Our Movie House</h1>
 <p className="account-intro">Learn what each feature does, why you might use it, and exactly where to get started. Some tools require signing in or belonging to a group. You can always use this guide even when a feature is hidden from your navigation.</p>

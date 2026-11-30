@@ -1,0 +1,3 @@
+# Secondary mobile routes
+
+Added private title shortcuts, follow-list navigation, numeric year keyboard hints, touch-friendly goals/recap/achievement and poll controls, compact member profiles with existing visibility conditions, and focusable scrollable rating comparisons. Rankings, lists, education and handbook share compact mobile styles. Reviewed remaining simple informational routes (about, install, image credits, policies), report and random routes; existing responsive layout used. No database or permission changes, no deployment. Admin/discovery run 46529851118 passed. This batch requires build and visual verification. Full-site browser verification and pending branch integration remain outstanding.

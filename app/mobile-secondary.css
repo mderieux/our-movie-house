@@ -1,0 +1,51 @@
+/* Secondary member and discovery routes: screen-only. */
+@media screen {
+html[data-omh-view=mobile] #omh-page-content :is(.omh-personal-extra-page,.omh-shared-profile-page,.omh-secondary-page) .account-card { padding:14px;min-width:0;margin-block:12px;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-personal-extra-page,.omh-shared-profile-page,.omh-secondary-page) [id] { scroll-margin-top:16px; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-personal-extra-page,.omh-shared-profile-page,.omh-secondary-page) summary { min-height:44px;padding-block:8px;cursor:pointer; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-extra-page .account-form button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-extra-page label:has(input[type=checkbox]) { display:flex;align-items:center;gap:8px;min-height:44px; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-extra-page input[type=checkbox] { flex:none; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-extra-page .omh-film-shelf { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-extra-page .omh-recap-months { gap:8px; }
+html[data-omh-view=mobile] #omh-page-content .omh-personal-extra-page .omh-community-grid .account-card :is(form,button) { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-shared-profile-heading > div:last-child { min-width:0;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-shared-profile-heading h1 { font-size:clamp(24px,6vw,32px); }
+html[data-omh-view=mobile] #omh-page-content .omh-shared-profile-page .account-form button { flex:1 1 130px; }
+html[data-omh-view=mobile] #omh-page-content .omh-shared-profile-page .omh-member-comparison { max-width:100%;overscroll-behavior-inline:contain; }
+html[data-omh-view=mobile] #omh-page-content .omh-shared-profile-page .omh-member-comparison table { min-width:340px; }
+html[data-omh-view=mobile] #omh-page-content .omh-shared-profile-page .omh-member-comparison td:not(:first-child) { font-variant-numeric:tabular-nums;white-space:nowrap; }
+html[data-omh-view=mobile] #omh-page-content .omh-compare-page .omh-compare-grid h2 { font-size:18px;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-compare-page .omh-compare-table { overscroll-behavior-inline:contain; }
+html[data-omh-view=mobile] #omh-page-content .omh-secondary-page .omh-poll-option { min-height:48px;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content .omh-secondary-page .omh-poll-option input { flex:none; }
+html[data-omh-view=mobile] #omh-page-content .omh-secondary-page .omh-poll button { width:100%; }
+html[data-omh-view=mobile] #omh-page-content .omh-secondary-page .omh-people-ranking li { gap:6px; }
+html[data-omh-view=mobile] #omh-page-content .omh-secondary-page .omh-ranking-person { min-width:0;overflow-wrap:anywhere; }
+html[data-omh-view=mobile] #omh-page-content :is(.omh-personal-extra-page,.omh-secondary-page) .omh-admin-actions a { display:inline-flex;align-items:center;min-height:44px;padding:8px; }
+}
+@media screen and (max-width:750px) {
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-personal-extra-page,.omh-shared-profile-page,.omh-secondary-page) .account-card { padding:14px;min-width:0;margin-block:12px;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-personal-extra-page,.omh-shared-profile-page,.omh-secondary-page) [id] { scroll-margin-top:16px; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-personal-extra-page,.omh-shared-profile-page,.omh-secondary-page) summary { min-height:44px;padding-block:8px;cursor:pointer; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-extra-page .account-form button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-extra-page label:has(input[type=checkbox]) { display:flex;align-items:center;gap:8px;min-height:44px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-extra-page input[type=checkbox] { flex:none; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-extra-page .omh-film-shelf { grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-extra-page .omh-recap-months { gap:8px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-personal-extra-page .omh-community-grid .account-card :is(form,button) { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-shared-profile-heading > div:last-child { min-width:0;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-shared-profile-heading h1 { font-size:clamp(24px,6vw,32px); }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-shared-profile-page .account-form button { flex:1 1 130px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-shared-profile-page .omh-member-comparison { max-width:100%;overscroll-behavior-inline:contain; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-shared-profile-page .omh-member-comparison table { min-width:340px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-shared-profile-page .omh-member-comparison td:not(:first-child) { font-variant-numeric:tabular-nums;white-space:nowrap; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-compare-grid h2 { font-size:18px;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-compare-table { overscroll-behavior-inline:contain; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-secondary-page .omh-poll-option { min-height:48px;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-secondary-page .omh-poll-option input { flex:none; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-secondary-page .omh-poll button { width:100%; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-secondary-page .omh-people-ranking li { gap:6px; }
+html:not([data-omh-view=desktop]) #omh-page-content .omh-secondary-page .omh-ranking-person { min-width:0;overflow-wrap:anywhere; }
+html:not([data-omh-view=desktop]) #omh-page-content :is(.omh-personal-extra-page,.omh-secondary-page) .omh-admin-actions a { display:inline-flex;align-items:center;min-height:44px;padding:8px; }
+}

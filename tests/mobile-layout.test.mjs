@@ -101,3 +101,13 @@ test("mobile member pages preserve auth, list privacy and ownership export actio
  assert.ok(portability.includes('/collection/offline" download')&&portability.includes('<ImportForm/>'));
  assert.ok(read("app/layout.tsx").includes('import "./mobile-member-pages.css"'));
 });
+
+test("secondary mobile shortcuts respect private titles and member visibility",()=>{
+ const titles=read("app/my-movie-house/personal-titles/page.tsx"),member=read("app/members/[id]/page.tsx"),compare=read("app/compare/page.tsx");
+ for(const id of ["private-add","private-titles","private-requests"])assert.ok(titles.includes('href="#'+id+'"')&&titles.includes('id="'+id+'"'));
+ assert.ok(titles.includes('action={requestPublication}')&&titles.includes('name="confirm" type="checkbox" value="yes" required'));
+ assert.ok(member.includes('{friend&&<a href="#member-together"')&&member.includes('{profile&&<><a href="#member-stats"'));
+ assert.ok(member.includes('role="region" aria-label="Shared movie rating comparison" tabIndex={0}'));
+ assert.ok(compare.includes('role="region" aria-label="Six-category movie rating comparison" tabIndex={0}'));
+ assert.ok(read("app/layout.tsx").includes('import "./mobile-secondary.css"'));
+});

@@ -58,17 +58,17 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
   const genres=new Map<string,number>();
   for(const r of ranked) for(const genre of new Set([r.movie?.genre_1,r.movie?.genre_2])) if(genre) genres.set(genre,(genres.get(genre)??0)+1);
   const topGenre=[...genres].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]?.[0]??"—";
-  return <main className="account-page"><div className="account-shell">
+  return <main className="account-page omh-shared-profile-page"><div className="account-shell">
     <Link href="/friends" className="back-link">← Back to My Friends</Link>
     <section className="account-card" style={{marginBottom:24}}>
-      <div style={{display:"flex",alignItems:"center",gap:16}}>
+      <div className="omh-shared-profile-heading" style={{display:"flex",alignItems:"center",gap:16}}>
         <div className="friend-avatar" style={{width:72,height:72,flexShrink:0}}><MemberAvatar src={profile?.avatar_url} name={name}/></div>
         <div><div className="eyebrow">{friend?"Your friend":"Our Movie House member"}</div><h1>{name}</h1></div>
       </div>
       {profile?.bio && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginTop:16}}>{profile.bio}</p>}
       {!profile && <p style={{marginTop:16}}>{details.error?"Profile details are temporarily unavailable.":"This member has chosen not to share their profile details with you."}</p>}
     </section>
-    {friend && <section className="account-card" style={{marginBottom:24}}>
+    <nav className="omh-mobile-community-jumps" aria-label="Member profile sections">{friend&&<a href="#member-together">Watch together</a>}{profile&&<><a href="#member-stats">Statistics</a><a href="#member-compare">Compare ratings</a><a href="#member-mutual">Mutual friends</a></>}</nav>{friend && <section id="member-together" className="account-card" style={{marginBottom:24}}>
       <h2>Watch movies together</h2>
       {movies.error ? <p>Unable to load movies.</p>:movies.data?.length ? <form method="get" action="/recommendations" className="account-form">
         <input type="hidden" name="friend" value={id}/>
@@ -78,7 +78,7 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
       </form>:<Link href="/#movies" className="button-primary">Explore movies</Link>}
     </section>}
     {profile && <>
-      <section className="account-card" style={{marginBottom:24}}>
+      <section id="member-stats" className="account-card" style={{marginBottom:24}}>
         <h2>Movie Statistics</h2>
         {their.error?<p role="alert">Ratings could not be loaded.</p>:<>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:12,margin:"20px 0"}}>
@@ -90,13 +90,13 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
           {ranked.length>0&&<details style={{marginTop:16}}><summary style={{cursor:"pointer",fontWeight:700}}>View all {ranked.length} movie ratings</summary>{ranked.map(r=><Link key={r.movie_id} href={"/movies/"+r.movie_id} style={{display:"flex",justifyContent:"space-between",gap:12,padding:"10px 0",borderBottom:"1px solid var(--border)"}}><span>{r.movie?.title??"Movie"} {r.movie?.release_year??""}</span><strong>{r.score.toFixed(3)}</strong></Link>)}</details>}
         </>}
       </section>
-      <section className="account-card" style={{marginBottom:24}}>
+      <section id="member-compare" className="account-card" style={{marginBottom:24}}>
         <h2>Compare Your Movie Ratings</h2>
         {!their.error&&!mine.error&&<div className="omh-taste-panel"><div className="detail-label">Movie taste compatibility</div>{compatibility===null?<p>At least five mutually visible ratings are needed for a compatibility score. You currently share {comparisons.length}.</p>:<><strong className="omh-taste-score">{compatibility}%</strong><meter min={0} max={100} value={compatibility} aria-label="Rating agreement"/><p>Based on {comparisons.length} films you both rated. Average score difference: {meanGap!.toFixed(3)} points.</p><p className="detail-muted">Agreement is calculated as 100 × (1 − average absolute rating difference ÷ 9). This is rating agreement, not a prediction of your relationship.</p></>}
         {sharedFavorites.length>0&&<><h3>Shared favorites</h3>{sharedFavorites.map(r=><div key={r.movie_id} className="omh-list-row"><Link href={"/movies/"+r.movie_id}>{r.movie?.title??"Movie"}</Link><span>{mineById.get(r.movie_id)!.toFixed(3)} / {r.score.toFixed(3)}</span></div>)}</>}</div>}
-        {their.error||mine.error?<p>Comparison unavailable.</p>:!common.length?<p>You haven't both rated the same movie yet.</p>:<div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr><th style={{padding:10}}>Movie</th><th style={{padding:10}}>Your rating</th><th style={{padding:10}}>{name}'s rating</th></tr></thead><tbody>{common.map(r=><tr key={r.movie_id} style={{borderTop:"1px solid var(--border)"}}><td style={{padding:10}}><Link href={"/movies/"+r.movie_id}>{r.movie?.title??"Movie"}</Link></td><td style={{padding:10}}>{mineById.get(r.movie_id)?.toFixed(3)}</td><td style={{padding:10}}>{r.score.toFixed(3)}</td></tr>)}</tbody></table></div>}
+        {their.error||mine.error?<p>Comparison unavailable.</p>:!common.length?<p>You haven't both rated the same movie yet.</p>:<div className="omh-member-comparison" role="region" aria-label="Shared movie rating comparison" tabIndex={0} style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr><th style={{padding:10}}>Movie</th><th style={{padding:10}}>Your rating</th><th style={{padding:10}}>{name}'s rating</th></tr></thead><tbody>{common.map(r=><tr key={r.movie_id} style={{borderTop:"1px solid var(--border)"}}><td style={{padding:10}}><Link href={"/movies/"+r.movie_id}>{r.movie?.title??"Movie"}</Link></td><td style={{padding:10}}>{mineById.get(r.movie_id)?.toFixed(3)}</td><td style={{padding:10}}>{r.score.toFixed(3)}</td></tr>)}</tbody></table></div>}
       </section>
-      <section className="account-card"><h2>Mutual Friends</h2>{mutual.error?<p>Unable to load mutual friends.</p>:!mutualFriends.length?<p>No shared mutual friends to display.</p>:mutualFriends.map((p:{id:string;display_name:string})=><p key={p.id}><Link href={"/members/"+p.id} style={{textDecoration:"underline"}}>{p.display_name}</Link></p>)}</section>
+      <section id="member-mutual" className="account-card"><h2>Mutual Friends</h2>{mutual.error?<p>Unable to load mutual friends.</p>:!mutualFriends.length?<p>No shared mutual friends to display.</p>:mutualFriends.map((p:{id:string;display_name:string})=><p key={p.id}><Link href={"/members/"+p.id} style={{textDecoration:"underline"}}>{p.display_name}</Link></p>)}</section>
     </>}
   </div></main>;
 }

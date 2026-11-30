@@ -8,7 +8,7 @@ export default async function EducationPage() {
   const sections = [...lenses, ...studySections];
   const { data: movies, error } = await supabase.from("movies").select("id,movie_id,title,release_year").in("movie_id", sections.map(s => s.movieId));
   const byId = new Map((movies ?? []).map(m => [m.movie_id, m]));
-  return <main className="account-page"><div className="account-shell">
+  return <main className="account-page omh-secondary-page"><div className="account-shell">
     <Link href="/" className="back-link">← Back to the movie library</Link>
     <div className="eyebrow">Film Education</div>
     <h1>How to Watch &amp; Rate Movies</h1>
