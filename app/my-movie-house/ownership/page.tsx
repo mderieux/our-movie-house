@@ -1,0 +1,41 @@
+import Link from "next/link";
+import {redirect} from "next/navigation";
+import {createClient} from "../../lib/supabase/server";
+import {addCopy,removeCopy,removeLegacyCopy} from "./actions";
+export const dynamic="force-dynamic";
+export const metadata={title:"My Movie Library",robots:{index:false,follow:false}};
+const formats=["4K UHD","Blu-ray","DVD","Digital","VHS","LaserDisc","HD DVD","Betamax","Other"];
+type Film={id:string;title:string;release_year:number|null};
+type Copy={id:string;movie_id:string|null;personal_title:string|null;personal_year:number|null;format:string;edition:string|null;quantity:number;acquired_on:string|null;legacy?:boolean};
+type Group={key:string;title:string;year:number|null;movie:string|null;copies:Copy[]};
+function CopyFields(){return <><label>Format<select name="format" required>{formats.map(f=><option key={f}>{f}</option>)}</select></label><label>Edition (optional)<input name="edition" maxLength={200}/></label><label>Number of copies<input name="quantity" type="number" min={1} max={999} defaultValue={1} required/></label><label>Date acquired (optional)<input name="date" type="date"/></label><button className="button-primary" type="submit">Add owned copies</button></>}
+export default async function Ownership({searchParams}:{searchParams:Promise<{q?:string;format?:string;mode?:string;movie?:string;saved?:string;error?:string}>}){
+ const p=await searchParams;const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login?next=%2Fmy-movie-house%2Fownership");
+ const films:Film[]=[];const copies:Copy[]=[];let failed=false;
+ for(let offset=0;;offset+=500){const {data,error}=await s.from("movies").select("id,title,release_year").order("id").range(offset,offset+499);if(error){failed=true;break;}films.push(...(data??[]) as Film[]);if((data??[]).length<500)break;}
+ for(let offset=0;;offset+=500){const {data,error}=await s.from("omh_owned_movie_copies").select("id,movie_id,personal_title,personal_year,format,edition,quantity,acquired_on").eq("user_id",user.id).order("id").range(offset,offset+499);if(error){failed=true;break;}copies.push(...(data??[]) as Copy[]);if((data??[]).length<500)break;}
+ for(let offset=0;;offset+=500){const {data,error}=await s.from("omh_owned_movies").select("movie_id,format,edition,acquired_on").eq("user_id",user.id).order("movie_id").order("format").range(offset,offset+499);if(error){failed=true;break;}for(const r of data??[])copies.push({...r,id:r.movie_id+":"+r.format,personal_title:null,personal_year:null,quantity:1,legacy:true});if((data??[]).length<500)break;}
+ const groups=new Map<string,Group>();
+ for(const f of films)groups.set(f.id,{key:f.id,title:f.title,year:f.release_year,movie:f.id,copies:[]});
+ for(const c of copies){const key=c.movie_id??("private:"+JSON.stringify([c.personal_title?.trim().toLowerCase(),c.personal_year]));if(!groups.has(key))groups.set(key,{key,title:c.personal_title??"Unavailable catalog title",year:c.personal_year,movie:c.movie_id,copies:[]});groups.get(key)!.copies.push(c);}
+ const all=Array.from(groups.values()).sort((a,b)=>a.title.localeCompare(b.title)||((a.year??0)-(b.year??0)));
+ const owned=all.filter(g=>g.copies.length);const q=(p.q??"").trim().slice(0,200).toLowerCase(),format=formats.includes(p.format??"")?p.format!:"",check=p.mode==="check";
+ const visible=all.filter(g=>(check||g.copies.length>0)&&(!q||(g.title+" "+(g.year??"")).toLowerCase().includes(q))&&(!format||g.copies.some(c=>c.format===format)));
+ const selected=films.some(f=>f.id===p.movie)?p.movie:"";
+ return <main className="section"><div className="account-shell">
+ <Link href="/my-movie-house" className="back-link">← My Movie House</Link><div className="eyebrow">Your private collection · every era</div><h1 className="omh-page-title">{check?"Do I Own It?":"My Movie Library"}</h1><p className="account-intro">Search your collection before buying a movie. Personal additions never appear in the public cinema catalog automatically.</p>
+ <nav className="omh-admin-actions"><Link className="button-secondary" href="/my-movie-house/ownership">My library</Link><Link className="button-secondary" href="/my-movie-house/ownership?mode=check">Do I Own It?</Link><a className="button-secondary" href="#add-copy">Add a movie</a></nav>
+ {p.saved&&<p role="status" className="account-alert account-success">Ownership saved.</p>}{p.error&&<p role="alert" className="account-alert account-error">Unable to save ownership. Check your details and try again.</p>}
+ {failed?<p role="alert">Your library could not be loaded completely. No ownership conclusion is available.</p>:<>
+ <div className="omh-stat-grid">{[["Unique films",owned.length],["Format records",copies.length],["Copies",copies.reduce((a,c)=>a+c.quantity,0)]].map(([label,n])=><div className="omh-stat" key={label}><small>{label}</small><strong>{n}</strong></div>)}</div>
+ <form className="account-card account-form" method="get"><input type="hidden" name="mode" value={check?"check":"owned"}/><label>Search by title or year<input type="search" name="q" defaultValue={p.q??""} maxLength={200} placeholder="e.g. Casablanca 1942"/></label><label>Owned format<select name="format" defaultValue={format}><option value="">All formats</option>{formats.map(f=><option key={f}>{f}</option>)}</select></label><button className="button-primary">Search</button></form>
+ <p className="omh-section-note">{visible.length} matching {visible.length===1?"title":"titles"}. {check?"A title absent from these results may not be cataloged; it is not proof that you do not own it.":""}</p>
+ {visible.map(g=><article className="account-card" key={g.key} style={{marginBottom:12}}><h2 style={{fontSize:22}}>{g.movie?<Link href={"/movies/"+g.movie}>{g.title}</Link>:g.title} {g.year&&<small>({g.year})</small>}</h2>
+ <p>{g.copies.length?"Owned":"Not recorded as owned"} · {g.movie?"Official catalog":"Personal-only title"}</p>
+ <div className="omh-admin-actions">{formats.filter(f=>g.copies.some(c=>c.format===f)).map(f=><span key={f} style={{border:"1px solid var(--border)",borderRadius:4,padding:"4px 8px",fontWeight:600}}>{f} × {g.copies.filter(c=>c.format===f).reduce((a,c)=>a+c.quantity,0)}</span>)}</div>
+ {g.copies.length>0&&<details style={{marginTop:12}}><summary>Manage editions and copies</summary>{g.copies.map(c=><div key={c.id} className="omh-list-row"><div><strong>{c.format} × {c.quantity}</strong><p>{[c.edition,c.acquired_on].filter(Boolean).join(" · ")||"No edition details"}</p></div><form action={c.legacy?removeLegacyCopy:removeCopy} className="account-form">{c.legacy?<><input type="hidden" name="movie" value={c.movie_id??""}/><input type="hidden" name="format" value={c.format}/></>:<input type="hidden" name="id" value={c.id}/>}<label><input type="checkbox" name="confirm" value="yes" required/> Confirm removal</label><button className="button-secondary">Remove record</button></form></div>)}</details>}
+ <details style={{marginTop:12}}><summary>Add another format or edition</summary><form action={addCopy} className="account-form">{g.movie?<input type="hidden" name="movie" value={g.movie}/>:<><input type="hidden" name="title" value={g.title}/><input type="hidden" name="year" value={g.year??""}/></>}<CopyFields/></form></details></article>)}
+ <section id="add-copy" className="omh-dashboard-section"><h2>Add to my collection</h2><div className="account-grid"><div className="account-card"><h3>Choose a catalog movie</h3><form action={addCopy} className="account-form"><label>Movie<select name="movie" defaultValue={selected} required><option value="" disabled>Choose a title</option>{films.sort((a,b)=>a.title.localeCompare(b.title)).map(f=><option key={f.id} value={f.id}>{f.title} ({f.release_year??"Unknown year"})</option>)}</select></label><CopyFields/></form></div><div className="account-card"><h3>Movie not in the catalog</h3><p>Add a private title from any era, including 1970 and later. This does not request publication.</p><form action={addCopy} className="account-form"><label>Title<input name="title" required maxLength={200}/></label><label>Original release year (optional)<input name="year" type="number" min={1800} max={2100}/></label><CopyFields/></form></div></div></section>
+ </>}
+ <p><Link href="/my-movie-house/library#diary">Movie diary and custom lists →</Link></p></div></main>;
+}
