@@ -209,7 +209,7 @@ export default async function Home() {
             A Journey Through Time
           </div>
 
-          <h1>Explore Cinema History</h1>
+          <h2>Explore Cinema History</h2>
 
           <p>
             Travel through the decades and discover
