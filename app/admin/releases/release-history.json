@@ -1630,15 +1630,19 @@
       ],
       "improvements": [
         "Separate staged release preview from actual deployment outcomes",
-        "Automated release-note check for future production pull requests; archived deployment and content records remain separate."
+        "Automated release-note check for future production pull requests; archived deployment and content records remain separate.",
+        "Owner-run private logical database backup script and recovery checklist; no paid upgrade or database writes."
       ],
-      "fixes": [],
+      "fixes": [
+        "Refresh the Auth session after a test-account reset; distinguish a completed reset from a session refresh failure."
+      ],
       "security": [],
       "database": [],
       "tests": [
         "Release-note regression tests and clean build required",
         "Workflow 46502063798 passed: 10/10 tests, successful TypeScript and application build, zero known npm vulnerabilities. The expanded archive requires a fresh build.",
-        "Expanded 151-record archive and published-content separation passed workflow 46502431927; see workflow logs for details."
+        "Expanded 151-record archive and published-content separation passed workflow 46502431927; see workflow logs for details.",
+        "Release history workflow 46502813253 passed 12/12 regression tests, production compile, and zero known npm vulnerabilities. Latest changes require revalidation."
       ],
       "deferred": [
         "Backup verification, staged database migrations, test account activation, live browser verification",

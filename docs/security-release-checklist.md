@@ -63,3 +63,6 @@ Workflow 46500054315 passed: 660 reachable Git blobs scanned, zero credential-pa
 
 ## Code-only production release decision
 Owner deferred backup verification to the next deployment. Release only application code; do not execute the four database migrations or provision a test account. The reset route and profile RPC are gated by server-only OMH_TEST_ACCOUNT_ENABLED (unset/false until isolation migrations and registration are complete). Database-side profile constraints and least privilege grants remain unapplied. Website form validation remains active, and current profile schema accepts avatar values. No backup is represented as verified. Next release must verify recovery and apply tested migrations before enabling the test account.
+
+## Backup recovery gate
+Added a read-only owner-run logical dump script and private backup runbook in scripts/backup-database.sh and docs/manual-backup.md. A successful dump and checksum alone do not demonstrate recovery. No backup has been generated or verified by the connected tools. The four pending migrations and test account remain disabled.
