@@ -382,3 +382,32 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; line-height: 1
 /* Catalog portraits only: Jimmy Stewart retains original color. */
 .omh-person-photo { filter: grayscale(100%); }
 .omh-person-photo[data-person-id="5aa26970-1148-456e-a171-b22e392f402c"] { filter: none; }
+
+/* Shared control and navigation refinements: preserve catalog typography and palette. */
+.omh-main-nav details{min-width:0}
+.omh-main-nav details:not([open])>div{display:none}
+.omh-main-nav summary{display:flex;align-items:center;gap:8px;list-style:none}
+.omh-main-nav summary::-webkit-details-marker{display:none}
+.omh-main-nav summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);flex:none;margin:0 3px 3px auto}
+.omh-main-nav details[open]>summary::after{transform:rotate(225deg);margin-bottom:-3px}
+.omh-main-nav details>div{max-width:min(360px,90vw);min-width:190px}
+.omh-main-nav details>div a{white-space:normal;overflow-wrap:anywhere}
+.omh-main-nav details:nth-last-child(-n+3)>div{left:auto;right:0}
+.account-form input[type=checkbox],.account-form input[type=radio],.account-card input[type=checkbox],.account-card input[type=radio],.omh-dashboard-section .account-form label input[type=checkbox],.omh-dashboard-section .account-form label input[type=radio]{display:inline-block;width:1.15em;height:1.15em;min-width:1.15em;margin:0 8px 0 0;padding:0;vertical-align:middle;accent-color:var(--burgundy)}
+.account-form select{display:block;width:100%;min-width:0;max-width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:3px;background:var(--surface);color:var(--foreground);font:inherit}
+:where(main,footer) :is(a,button,summary,input,select,textarea):focus-visible{outline:3px solid var(--burgundy);outline-offset:3px}
+.omh-hero :is(a,button):focus-visible{outline-color:var(--gold)}
+button:disabled{cursor:not-allowed;opacity:.65}
+.omh-list-row>div,.omh-list-row>a,.omh-admin-actions>*{min-width:0;overflow-wrap:anywhere}
+.omh-list-row .button-primary,.omh-list-row .button-secondary,.account-card .button-primary,.account-card .button-secondary{max-width:100%;white-space:normal;text-align:center}
+.account-card img{max-width:100%}
+@media(max-width:750px){
+ .omh-main-nav details>div{min-width:0;max-width:100%}
+ .omh-main-nav summary::after{margin-left:auto}
+ .omh-main-nav details>div a{padding:9px 6px}
+ .omh-list-row .button-primary,.omh-list-row .button-secondary,.omh-admin-actions .button-primary,.omh-admin-actions .button-secondary,.account-card .button-primary,.account-card .button-secondary{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:10px 14px}
+ .omh-link-grid a{min-height:44px}
+ .account-form select{font-size:16px}
+ .account-card .account-card{padding:14px}
+}
+@media(max-width:420px){.account-card{padding:16px}.omh-page-title{font-size:clamp(28px,8vw,38px)}.omh-list-row{align-items:flex-start}.omh-list-row>div:first-child{flex:1 1 100%}.omh-ranking-person{gap:7px}.omh-people-ranking li{grid-template-columns:32px minmax(0,1fr) auto;gap:6px}}
