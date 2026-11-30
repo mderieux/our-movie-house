@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {spawn} from "node:child_process";
+import {createRequire} from "node:module";
+import {resolve,join} from "node:path";
+const require=createRequire(join(resolve(process.argv[2]),"package.json"));
+const {chromium,webkit}=require("playwright");
+const api="http://127.0.0.1:43128",base="http://127.0.0.1:43129";
+assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL,api,"Only loopback synthetic data is allowed");
+assert.equal(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,"build-only-placeholder");
+const id=n=>"10000000-0000-4000-8000-"+String(n).padStart(12,"0");
+const films=Array.from({length:8},(_,i)=>({id:id(i+1),movie_id:"FIXTURE-"+i,title:i===0?"A Sample Film With a Longer Title":("Fixture Film "+(i+1)),release_year:1932+i*4,genre_1:"Drama",genre_2:"Adventure",imdb_rating:8.2,runtime_minutes:100,poster_url:null,production_studio:"Fixture studio",synopsis:"Synthetic movie record for mobile browser tests only.",created_at:"2025-01-01T00:00:00Z"}));
+const person={id:id(31),person_id:"FIXTURE-PERSON",name:"Sample Film Contributor",birth_year:1900,death_year:1975,biography:"Synthetic film contributor.",photo_url:null};
+const collection={id:id(41),name:"Sample Seasonal Collection",description:"Synthetic curated film collection.",season:"Winter",published:true};
+const list={id:id(42),name:"Sample Community List",description:"Synthetic public list.",visibility:"public"};
+const ballot={id:id(43),month:"2025-01-01",phase:"nominations"};
+const poll={id:id(44),question:"Which sample genre do you prefer?",closed:false,created_at:"2025-01-01"};
+const rows={
+ movies:films,people:[person],omh_community_rating_summary:films.map(m=>({movie_id:m.id,average:8.125,rating_count:3})),
+ movie_cast:films.slice(0,3).map((m,i)=>({id:id(60+i),movie_id:m.movie_id,person_id:person.person_id,credit_type:"Actor",role_importance:"Lead",character_name:"Sample character",people:person,person,movie:m})),
+ omh_editorial_collections:[collection],omh_editorial_collection_items:films.map(m=>({collection_id:collection.id,movie_id:m.id,movie:m})),
+ omh_movie_lists:[list],omh_movie_list_items:films.map(m=>({list_id:list.id,movie_id:m.id,movie:m})),
+ omh_monthly_ballots:[ballot],omh_monthly_candidates:[{ballot_id:ballot.id,movie_id:films[0].id,movie:films[0]}],
+ omh_polls:[poll],omh_poll_options:[{id:id(45),poll_id:poll.id,label:"Drama"},{id:id(46),poll_id:poll.id,label:"Comedy"}],
+ movie_awards:[{id:id(47),movie_id:films[0].id,category:"Best Picture",result:"Won",recipient:"Sample recipient",event:{organization:"AMPAS",event_name:"Sample ceremony",event_year:1933}}]
+};
+let requestCount=0;
+const mock=createServer((req,res)=>{
+ const url=new URL(req.url,api);
+ const reply=(status,data)=>{res.writeHead(status,{"Content-Type":"application/json"});res.end(JSON.stringify(data))};
+ if(url.pathname.startsWith("/auth/v1/"))return reply(401,{code:"session_not_found",message:"Guest fixture only"});
+ if(!url.pathname.startsWith("/rest/v1/")||!["GET","HEAD"].includes(req.method))return reply(405,{message:"Fixture is read-only"});
+ requestCount++;
+ const table=url.pathname.split("/").at(-1);let result=[...(rows[table]??[])];
+ for(const [key,value] of url.searchParams)if(value.startsWith("eq."))result=result.filter(r=>String(r[key])===value.slice(3));
+ const count=result.length;res.setHeader("Content-Range",count?"0-"+(count-1)+"/"+count:"*/0");
+ if(req.method==="HEAD"){res.writeHead(200);return res.end();}
+ // GET maybeSingle normally receives an array; explicit single uses the object media type.
+ if((req.headers.accept??"").includes("application/vnd.pgrst.object+json"))return reply(result.length===1?200:406,result.length===1?result[0]:{code:"PGRST116",message:"Fixture has no single row"});
+ return reply(200,result);
+});
+await new Promise((ok,fail)=>{mock.once("error",fail);mock.listen(43128,"127.0.0.1",ok)});
+const app=spawn(process.execPath,[join(process.cwd(),"node_modules/next/dist/bin/next"),"start","--hostname","127.0.0.1","--port","43129"],{env:process.env,stdio:"inherit"});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function ready(){for(let i=0;i<100;i++){try{if((await fetch(base)).ok)return}catch{}await sleep(200);}throw Error("Compiled app did not start");}
+const routes=["/","/login","/forgot-password","/about","/guide","/install","/education","/people","/people/"+person.id,"/timeline","/awards","/rankings","/rankings/people","/collections","/collections/"+collection.id,"/compare?a="+films[0].id+"&b="+films[1].id,"/random","/community","/lists","/lists/"+list.id,"/movie-of-the-month","/polls","/trivia","/trivia/awards","/image-credits","/movies/"+films[0].id];
+const protectedRoutes=["/my-movie-house","/my-movie-house/collection","/watchlist","/friends","/families","/events","/notifications","/classrooms","/profile"];
+const failures=[];
+try{
+ await ready();
+ for(const [name,engine] of [["chromium",chromium],["webkit",webkit]]){
+  const browser=await engine.launch({headless:true});
+  try{
+   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:"reduce"});
+   await context.route("**/*",route=>{const url=new URL(route.request().url());return url.origin===base||url.origin===api||url.protocol==="data:"?route.continue():route.abort()});
+   const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on("pageerror",err=>errors.push(String(err)));
+   const tabs=page.getByRole("navigation",{name:"Mobile main navigation",exact:true}),view=page.getByLabel("Switch website view"),more=tabs.getByRole("button",{name:"More",exact:true}),menu=page.getByRole("navigation",{name:"More navigation",exact:true});
+   async function open(path){const r=await page.goto(base+path,{waitUntil:"domcontentloaded"});assert.ok(r?.ok(),"HTTP "+r?.status()+" "+path);await page.waitForFunction(()=>document.documentElement.dataset.omhView!==undefined);}
+   async function layout(label,width){await page.setViewportSize({width,height:844});await page.waitForTimeout(80);const v=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,headings:[...document.querySelectorAll("main h1")].filter(el=>el.getClientRects().length).length}));assert.ok(v.headings>0,label+" missing visible main heading");assert.ok(Math.max(v.document,v.body)<=v.viewport+2,label+" overflow "+JSON.stringify(v));}
+   for(const path of routes){
+    try{await page.setViewportSize({width:390,height:844});await open(path);assert.ok(await tabs.isVisible(),"mobile tabs not visible");await layout(path,320);await layout(path,430);console.log(name+" public mobile route passed: "+path);}
+    catch(e){failures.push(name+" "+path+": "+e.message);}
+   }
+   try{
+    await page.setViewportSize({width:390,height:844});await open("/");
+    await more.click();await menu.waitFor();assert.equal(await more.getAttribute("aria-expanded"),"true");
+    await page.keyboard.press("Escape");await menu.waitFor({state:"hidden"});assert.ok(await more.evaluate(el=>document.activeElement===el),"More focus was not restored");
+    await more.click();await menu.getByRole("link",{name:"Feature guide",exact:true}).click();await page.waitForURL("**/guide");await menu.waitFor({state:"hidden"});
+    await view.selectOption("desktop");await tabs.waitFor({state:"hidden"});await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.omhView==="desktop");assert.ok(!await tabs.isVisible());
+    await page.setViewportSize({width:1280,height:844});await view.selectOption("mobile");await tabs.waitFor();await layout("explicit mobile on desktop",1280);
+    await view.selectOption("auto");await tabs.waitFor({state:"hidden"});await layout("automatic desktop",1280);await page.setViewportSize({width:390,height:844});await tabs.waitFor();
+    await tabs.getByRole("link",{name:"Collection",exact:true}).click();await page.waitForURL("**/login?next=*");assert.equal(new URL(page.url()).searchParams.get("next"),"/my-movie-house/collection");
+    console.log(name+" mobile menu, keyboard, view persistence, desktop and guest ownership redirect passed");
+   }catch(e){failures.push(name+" navigation: "+e.message);}
+   for(const path of protectedRoutes){try{await open(path);assert.equal(new URL(page.url()).pathname,"/login","guest access did not redirect");}catch(e){failures.push(name+" guest "+path+": "+e.message);}}
+   if(errors.length)failures.push(name+" browser exceptions: "+errors.join(" | "));
+  }finally{await browser.close();}
+ }
+ assert.ok(requestCount>0,"Compiled website did not use the local mock API");
+ console.log("Synthetic read-only API requests: "+requestCount);
+ assert.deepEqual(failures,[],"Mobile website acceptance findings");
+}finally{app.kill();await new Promise(r=>mock.close(r));}
