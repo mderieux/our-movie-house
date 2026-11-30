@@ -2,12 +2,13 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "../../lib/supabase/server";
+import {safeNextPath} from "../../lib/auth-redirect";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const next = searchParams.get("next") ?? "/profile";
-  const safeNext = next.startsWith("/") && !next.startsWith("//") && !/[\\\x00-\x20]/.test(next) ? next : "/profile";
+  const safeNext = safeNextPath(next);
 
   const verifierCookiePresent = request.cookies
     .getAll()

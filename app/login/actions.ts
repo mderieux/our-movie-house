@@ -4,16 +4,11 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
+import {safeNextPath,trustedAuthOrigin} from "../lib/auth-redirect";
 
 async function getSiteOrigin() {
-  const requestHeaders = await headers();
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "https";
-  return host ? `${protocol}://${host}` : "https://our-movie-house.vercel.app";
-}
-
-function safeNextPath(value: string) {
-  return value.startsWith("/") && !value.startsWith("//") ? value : "/profile";
+  const h=await headers();
+  return trustedAuthOrigin(h.get("x-forwarded-host")??h.get("host"));
 }
 
 export async function signUp(formData: FormData) {

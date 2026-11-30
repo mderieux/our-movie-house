@@ -1,3 +1,4 @@
+import CatalogImage from "../../components/catalog-image";
 import Link from "next/link";
 import CommonsCredit from "../../components/commons-credit";
 import type {Metadata} from "next";
@@ -55,7 +56,7 @@ export default async function PersonPage({params,searchParams}:{params:Promise<{
   return <main className="movie-detail-page omh-person-page"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({"@context":"https://schema.org","@type":"Person",name:person.name,url:SITE_ORIGIN+"/people/"+id,...(imageUrl(person.photo_url)?{image:imageUrl(person.photo_url)}:{})})}}/><div className="container">
     <Link href="/people" className="back-link">← Back to People of Cinema</Link>
     <section className="movie-detail omh-detail-hero">
-      <div className="movie-detail-poster">{person.photo_url?<img className="omh-person-photo" data-person-id={person.id} src={person.photo_url} alt={person.name}/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{person.name}</strong></div>}</div>
+      <div className="movie-detail-poster">{person.photo_url?<CatalogImage className="omh-person-photo" data-person-id={person.id} src={person.photo_url} alt={person.name}/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{person.name}</strong></div>}</div>
       <div className="movie-detail-info"><CommonsCredit credit={person.commons_image_credit} url={person.photo_url} displayGrayscale={person.id!=="5aa26970-1148-456e-a171-b22e392f402c"}/>
         <div className="eyebrow">Behind the Magic</div><h1>{person.name}</h1>
         <p className="movie-detail-year">{person.birth_year??""}{person.death_year?"–"+person.death_year:""}</p>
@@ -73,7 +74,7 @@ export default async function PersonPage({params,searchParams}:{params:Promise<{
         {ratingsError&&<p role="alert">Your ratings could not be fully loaded.</p>}
         <div className="movie-grid" style={{marginTop:20}}>
           {collection.map(({movie,credits})=><Link href={"/movies/"+movie.id} className="movie-card" key={movie.id}>
-            <div className="movie-poster">{movie.poster_url?<img src={movie.poster_url} alt={movie.title+" poster"} loading="lazy"/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{movie.title}</strong></div>}</div>
+            <div className="movie-poster">{movie.poster_url?<CatalogImage src={movie.poster_url} alt={movie.title+" poster"} loading="lazy"/>:<div className="poster-placeholder"><span>OUR MOVIE HOUSE</span><strong>{movie.title}</strong></div>}</div>
             <div className="movie-card-content"><h3>{movie.title}</h3><p>{movie.release_year??"Year unknown"}</p>
               {credits.map((c,i)=><p key={i}>{[c.credit_type?.trim(),c.role_importance?.trim()!==c.credit_type?.trim()?c.role_importance:null,c.character_name?"as "+c.character_name:null].filter(Boolean).join(" · ")}</p>)}
               {user&&!ratingsError&&<div style={{padding:8,marginTop:8,background:ratings[movie.id]!=null?"var(--burgundy)":"var(--background)",color:ratings[movie.id]!=null?"#fffdf8":"var(--muted)",textAlign:"center",borderRadius:4}}><span style={{display:"block",fontSize:10,fontWeight:700}}>MY RATING</span><strong>{ratings[movie.id]!=null?ratings[movie.id].toFixed(3):"Not yet rated"}</strong></div>}

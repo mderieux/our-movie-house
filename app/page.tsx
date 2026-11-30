@@ -1,3 +1,4 @@
+import CatalogImage from "./components/catalog-image";
 import {publicMetadata} from "./lib/seo";
 export const metadata=publicMetadata("Discover Great Movies","Explore classic and modern films, cinema history, community ratings, and curated movie collections.","/");
 
@@ -99,7 +100,7 @@ export default async function Home() {
             <h1>Great movies.<br/>Timeless stories.</h1>
             <p>Discover remarkable films, explore cinema history, and share your love of storytelling.</p>
             <div className="omh-hero-actions"><a href="#movies" className="button-primary">Explore the collection</a><Link href={user?"/my-movie-house":"/login"} className="omh-outline-button">{user?"My Movie House":"Join the community"}</Link></div>
-          </div>{featured&&<Link className="omh-featured" href={"/movies/"+featured.id}><div className="movie-poster">{featured.poster_url?<img src={featured.poster_url} alt={featured.title+" poster"}/>:<div className="poster-placeholder"><strong>{featured.title}</strong></div>}</div><div><div className="eyebrow">Featured film · {pinned?"editor’s selection":"weekly selection"}</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}</div>
+          </div>{featured&&<Link className="omh-featured" href={"/movies/"+featured.id}><div className="movie-poster">{featured.poster_url?<CatalogImage src={featured.poster_url} alt={featured.title+" poster"}/>:<div className="poster-placeholder"><strong>{featured.title}</strong></div>}</div><div><div className="eyebrow">Featured film · {pinned?"editor’s selection":"weekly selection"}</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}</div>
         </section>
         <section className="section omh-rankings"><div className="container"><div className="omh-section-heading"><div><div className="eyebrow">Rated by our community</div><h2>Community Top 10</h2></div><Link href="/rankings" className="button-secondary">Global Top 100 →</Link></div><p className="omh-section-note">Rankings include films with at least three member ratings. More films will qualify as the community grows.</p>{rankingFailed?<p role="alert">Community rankings are temporarily unavailable.</p>:<RankedFilms films={ranked} ranked/>}</div></section>
         <section className="section"><div className="container"><div className="eyebrow">New to the collection</div><h2>Recently Added Movies</h2>{rankingFailed?<p role="alert">Recent additions temporarily unavailable.</p>:recent.length?<RankedFilms films={recent}/>:<p className="omh-section-note">Newly cataloged films will appear here as they are added.</p>}</div></section>
@@ -208,7 +209,7 @@ export default async function Home() {
             A Journey Through Time
           </div>
 
-          <h1>Explore Cinema History</h1>
+          <h2>Explore Cinema History</h2>
 
           <p>
             Travel through the decades and discover

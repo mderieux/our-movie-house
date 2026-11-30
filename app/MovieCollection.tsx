@@ -1,6 +1,7 @@
 
 "use client";
 
+import CatalogImage from "./components/catalog-image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -515,7 +516,7 @@ export default function MovieCollection({
                 <div className="movie-poster">
                   {movie.poster_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <CatalogImage
                       src={movie.poster_url}
                       alt={`${movie.title} poster`}
                       loading="lazy"
