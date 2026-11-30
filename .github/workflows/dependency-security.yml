@@ -6,7 +6,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   audit:
     runs-on: ubuntu-latest
@@ -20,10 +19,8 @@ jobs:
         run: |
           node --version
           npm --version
-          if [ ! -f package-lock.json ]; then
-            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-            echo "WARNING: audit covers newly resolved dependencies, not the exact deployed build."
-          fi
+          test -f package-lock.json
+          npm ci --ignore-scripts --no-audit --no-fund
           node -e 'const p=require("./package-lock.json"); for(const [n,v] of Object.entries(p.packages||{})) if(/^node_modules\/(@[^/]+\/[^/]+|[^/]+)$/.test(n)) {const root=require("./package.json");const k=n.slice(13);if(k in (root.dependencies||{})||k in (root.devDependencies||{})) console.log(k+" "+v.version)}'
       - name: Preserve generated dependency lockfile
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -33,15 +30,3 @@ jobs:
           retention-days: 7
       - name: Audit known vulnerabilities
         run: npm audit --audit-level=high
-      - name: Export verified lockfile for repository commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          gh api repos/mderieux/our-movie-house/actions/artifacts/15412480790/zip > /tmp/audited-package-lock.zip
-          echo "115a9abc7e0780c0cdefa80754d81a1f4608736e0af880bae24ebeffeceafa7d  /tmp/audited-package-lock.zip" | sha256sum --check
-          unzip -p /tmp/audited-package-lock.zip package-lock.json > /tmp/audited-package-lock.json
-          echo "91eab5207115b7593be9bd0cee34d0b06c8c9e819c1e237dc776ca04060e2bb4  /tmp/audited-package-lock.json" | sha256sum --check
-          echo "LOCKFILE_B64_BEGIN"
-          base64 -w 512 /tmp/audited-package-lock.json | sed 's/^/LOCKFILE_B64:/'
-          echo "LOCKFILE_B64_END"
