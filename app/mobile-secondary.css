@@ -110,3 +110,6 @@ html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-compa
 html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-compare-select:focus-within { outline:3px solid var(--burgundy);outline-offset:2px; }
 html:not([data-omh-view=desktop]) #omh-page-content .omh-compare-page .omh-compare-select select { width:100%;min-width:0;max-width:100%;outline-offset:-3px; }
 }
+
+/* Explicit labels remain outside native select option text. */
+.omh-compare-field { display:grid; gap:6px; min-width:0; grid-template-columns:minmax(0,1fr); }
