@@ -1225,9 +1225,12 @@
       ],
       "fixes": [],
       "security": [],
-      "database": [],
+      "database": [
+        "Published 18 seasonal and themed editorial collections, with 184 memberships covering all 87 existing pre-1970 public catalog films. Data-only update on November 30, 2026; no schema change or deployment."
+      ],
       "tests": [
-        "Release-note regression tests and clean build required"
+        "Release-note regression tests and clean build required",
+        "Verified all 18 published collections and their film counts using the anonymous database role."
       ],
       "deferred": [
         "Backup verification, staged database migrations, test account activation, live browser verification"
