@@ -40,3 +40,6 @@ A rollback-only transaction applied the proposed privilege revocation and create
 
 ## Verified lockfile — 2026-11-30
 GitHub Actions run 46491251796 confirmed SHA-256 of original artifact and exact package-lock.json, and reported zero known vulnerabilities for the newly resolved tree. The actual lockfile is now included in this staged commit, not reconstructed. Future security audit uses npm ci without lifecycle scripts and audits that exact lockfile. A clean full build and smoke/regression tests with the committed lockfile are required before production. Transfer-only artifact export step removed; CI remains read-only and does not deploy.
+
+## Locked dependency validation and no-deploy build gate
+Run 46491582463 succeeded using the committed lockfile. The CI gate is expanded to run local regression tests and next build with placeholder Supabase configuration (no production credentials, no live data mutations, no Vercel deployment). Build success and test results must be checked separately. Any network-dependent prerendering may fail with the deliberately nonfunctional database URL; investigate rather than bypass access controls. Browser checks still required on production.

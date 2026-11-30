@@ -2,14 +2,13 @@ name: Dependency security audit (no deploy)
 on:
   push:
     branches: [feature/security-release-hardening]
-    paths: [package.json, package-lock.json, .github/workflows/dependency-security.yml]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout reviewed source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -30,3 +29,11 @@ jobs:
           retention-days: 7
       - name: Audit known vulnerabilities
         run: npm audit --audit-level=high
+      - name: Run local regression tests
+        run: node --test tests/feature-preferences.test.mjs tests/security-input.test.mjs
+      - name: Compile production application without deployment
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_PUBLIC_SUPABASE_URL: https://build-only.invalid
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: build-only-placeholder
+        run: npm run build
