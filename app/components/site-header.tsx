@@ -35,7 +35,7 @@ export default async function SiteHeader() {
         <NavDropdown label="Film History"><Link href="/timeline">Timeline</Link><Link href="/awards">Awards & Recognition</Link></NavDropdown>
         <NavDropdown label="Community"><Link href="/community">Community Home</Link><Link href="/lists">Community Lists</Link><Link href="/movie-of-the-month">Movie of the Month</Link><Link href="/polls">Community Polls</Link>{user && <><Link href="/clubs">Movie Clubs</Link><Link href="/friends">My Friends</Link><Link href="/families">My Families</Link><Link href="/events">Movie Nights</Link><Link href="/recommendations">Recommendations from Friends</Link></>}</NavDropdown>
         <NavDropdown label="Activities"><Link href="/trivia">Trivia Battle</Link><Link href="/education">Film Education</Link>{user && <><Link href="/classrooms">My Classrooms</Link><Link href="/my-movie-house/challenges">Viewing Challenges</Link></>}</NavDropdown>
-        {user && <Link href="/watchlist">Watchlist</Link>}
+        {user && <><NavDropdown label="My Library"><Link href="/my-movie-house/collection">My Movie Library</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It?</Link></NavDropdown><Link href="/watchlist">Watchlist</Link></>}
       </nav>
     </header>
   );

@@ -4,5 +4,5 @@ export default function manifest():MetadataRoute.Manifest{
  {src:"/brand/omh-icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},
  {src:"/brand/omh-icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},
  {src:"/brand/omh-maskable-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}
- ],shortcuts:[{name:"My Movie House",url:"/my-movie-house"},{name:"Movie Ownership",url:"/my-movie-house/library#ownership"}]};
+ ],shortcuts:[{name:"My Movie House",url:"/my-movie-house"},{name:"My Movie Library",url:"/my-movie-house/collection"},{name:"Do I Own It?",url:"/my-movie-house/collection?mode=check"}]};
 }

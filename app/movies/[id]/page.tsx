@@ -426,7 +426,7 @@ export default async function MoviePage({
 
             {user && <div className="movie-watchlist-control"><Link href={"/events?movie=" + movie.id} className="button-secondary">Plan a Movie Night</Link></div>}
 
-            {user && <div className="omh-link-grid"><Link href={"/my-movie-house/library?movie="+movie.id+"#diary"}>Log a viewing →</Link><Link href={"/my-movie-house/library?movie="+movie.id+"#ownership"}>Record ownership →</Link><Link href={"/my-movie-house/library?movie="+movie.id+"#lists"}>Add to a custom list →</Link></div>}
+            {user && <div className="omh-link-grid"><Link href={"/my-movie-house/library?movie="+movie.id+"#diary"}>Log a viewing →</Link><Link href={"/my-movie-house/collection?mode=check&film="+movie.id}>Manage ownership →</Link><Link href={"/my-movie-house/library?movie="+movie.id+"#lists"}>Add to a custom list →</Link></div>}
 
             <section className="detail-section"><h2>Where to Watch</h2><p>Check current US streaming, rental and purchase options. Confirm the title and release year on the provider's site.</p><a className="button-secondary" href={"https://www.justwatch.com/us/search?q="+encodeURIComponent(movie.title)} target="_blank" rel="noopener noreferrer">Find on JustWatch ↗</a><p className="detail-muted">External streaming guide; availability changes by region and date.</p></section>
 
