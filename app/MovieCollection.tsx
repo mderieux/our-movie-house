@@ -263,6 +263,7 @@ export default function MovieCollection({
   return (
     <>
       <section
+        className="omh-catalog-filter-panel"
         aria-label="Movie search and filters"
         style={{
           padding: "24px",
@@ -295,6 +296,7 @@ export default function MovieCollection({
         />
 
         <div
+          className="omh-catalog-filter-grid"
           style={{
             display: "grid",
             gridTemplateColumns:

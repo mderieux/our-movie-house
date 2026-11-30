@@ -52,11 +52,12 @@ try{
   const browser=await engine.launch({headless:true});
   try{
    const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:"reduce"});
-   await context.route("**/*",route=>{const url=new URL(route.request().url());return url.origin===base||url.origin===api||url.protocol==="data:"?route.continue():route.abort()});
+   // Leave loopback fetches native: only intercept external requests.
+   await context.route(url=>url.origin!==base&&url.origin!==api&&url.protocol!=="data:",route=>route.abort());
    const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on("pageerror",err=>errors.push(String(err)));
    const tabs=page.getByRole("navigation",{name:"Mobile main navigation",exact:true}),view=page.getByLabel("Switch website view"),more=tabs.getByRole("button",{name:"More",exact:true}),menu=page.getByRole("navigation",{name:"More navigation",exact:true});
    async function open(path){const r=await page.goto(base+path,{waitUntil:"domcontentloaded"});assert.ok(r?.ok(),"HTTP "+r?.status()+" "+path);await page.waitForFunction(()=>document.documentElement.dataset.omhView!==undefined);}
-   async function layout(label,width){await page.setViewportSize({width,height:844});await page.waitForTimeout(80);const v=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,headings:[...document.querySelectorAll("main h1")].filter(el=>el.getClientRects().length).length}));assert.ok(v.headings>0,label+" missing visible main heading");assert.ok(Math.max(v.document,v.body)<=v.viewport+2,label+" overflow "+JSON.stringify(v));}
+   async function layout(label,width){await page.setViewportSize({width,height:844});await page.waitForTimeout(80);const v=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,body:document.body.scrollWidth,headings:[...document.querySelectorAll("main h1")].filter(el=>el.getClientRects().length).length,offenders:[...document.querySelectorAll("main *")].filter(el=>{const r=el.getBoundingClientRect();return r.right>innerWidth+2&&!el.closest(".omh-timeline-track,.omh-compare-table,.omh-cover-track")}).slice(0,8).map(el=>({tag:el.tagName,className:String(el.className).slice(0,90),right:Math.round(el.getBoundingClientRect().right)}))}));assert.ok(v.headings>0,label+" missing visible main heading");assert.ok(Math.max(v.document,v.body)<=v.viewport+2,label+" overflow "+JSON.stringify(v));}
    for(const path of routes){
     try{await page.setViewportSize({width:390,height:844});await open(path);assert.ok(await tabs.isVisible(),"mobile tabs not visible");await layout(path,320);await layout(path,430);console.log(name+" public mobile route passed: "+path);}
     catch(e){failures.push(name+" "+path+": "+e.message);}
