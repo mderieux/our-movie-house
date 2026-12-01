@@ -26,3 +26,29 @@ export async function importCredit(form:FormData){
  const {error}=await supabase.rpc("omh_admin_add_wikidata_credit",{p_movie:movie,p_person:person,p_movie_qid:m.data.wikidata_id,p_person_qid:p.data.wikidata_id,p_role:role});
  revalidatePath("/movies/"+movie);revalidatePath("/people/"+person);redirect(back+(error?"&error=1":"&saved=1"));
 }
+
+export async function importCredits(form:FormData){
+ const {supabase}=await requireCatalogAdmin();
+ const movie=String(form.get("movie")??"");
+ if(!uuidPattern.test(movie))redirect("/admin/wikidata/credits?error=1");
+ const back="/admin/wikidata/credits?movie="+movie;
+ const selected=[...new Set(form.getAll("credit").map(String))];
+ if(form.get("confirm")!=="yes"||!selected.length||selected.length>28)redirect(back+"&error=1");
+ const entries=selected.map(v=>v.split("|"));
+ if(entries.some(e=>e.length!==2||!uuidPattern.test(e[0])||!["Director","Performer"].includes(e[1])))redirect(back+"&error=1");
+ const [m,p]=await Promise.all([supabase.from("movies").select("wikidata_id").eq("id",movie).maybeSingle(),supabase.from("people").select("id,wikidata_id").in("id",[...new Set(entries.map(e=>e[0]))])]);
+ if(m.error||p.error||!m.data?.wikidata_id)redirect(back+"&error=1");
+ const movieQid=m.data.wikidata_id;
+ let detail:Awaited<ReturnType<typeof filmDetails>>;
+ try{detail=await filmDetails(movieQid);}catch{redirect(back+"&error=1");}
+ const ids=new Map((p.data??[]).map(row=>[row.id,row.wikidata_id]));
+ if(entries.some(([id,role])=>!detail.credits.some(c=>c.qid===ids.get(id)&&c.role===role)))redirect(back+"&error=1");
+ let saved=0,skipped=0;
+ for(const [id,role] of entries){
+  const {error}=await supabase.rpc("omh_admin_add_wikidata_credit",{p_movie:movie,p_person:id,p_movie_qid:movieQid,p_person_qid:ids.get(id),p_role:role});
+  if(error){skipped++;continue;}
+  saved++;revalidatePath("/people/"+id);
+ }
+ revalidatePath("/movies/"+movie);revalidatePath("/admin/wikidata/credits");
+ redirect(back+"&bulkSaved="+saved+"&bulkSkipped="+skipped);
+}
