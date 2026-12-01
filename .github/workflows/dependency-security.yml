@@ -1,7 +1,7 @@
 name: Dependency security audit (no deploy)
 on:
   push:
-    branches: [feature/security-release-hardening, feature/mobile-ownership-flow]
+    branches: [main, feature/security-release-hardening, feature/mobile-ownership-flow, feature/release-security-followup]
   workflow_dispatch:
 permissions:
   contents: read
