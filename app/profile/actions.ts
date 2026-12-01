@@ -95,3 +95,22 @@ export async function updateDiscoverySettings(formData: FormData) {
   revalidatePath("/","layout");
   redirect("/profile?message=Discovery%20settings%20saved.#discovery");
 }
+
+
+export async function updateRatingSharing(formData: FormData) {
+  const visibility=String(formData.get("ratingVisibility")??"");
+  const fail=(message:string):never=>redirect("/profile?error="+encodeURIComponent(message)+"#rating-privacy");
+  const supabase=await createClient();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user)redirect("/login");
+  if(!["private","friends","family","public"].includes(visibility)||formData.get("confirmRatingSharing")!=="yes")fail("Select a rating audience and confirm that it applies to existing and future ratings.");
+  const updated_at=new Date().toISOString();
+  const updated=await supabase.from("omh_rating_sharing_preferences").update({visibility,updated_at}).eq("user_id",user.id).select("user_id").maybeSingle();
+  if(updated.error)fail("Unable to save rating sharing. Your existing preference was not intentionally changed.");
+  if(!updated.data){
+    const inserted=await supabase.from("omh_rating_sharing_preferences").insert({user_id:user.id,visibility}).select("user_id").single();
+    if(inserted.error||!inserted.data)fail("Unable to save rating sharing. Refresh and try again.");
+  }
+  revalidatePath("/","layout");
+  redirect("/profile?message="+encodeURIComponent("Rating sharing saved.")+"#rating-privacy");
+}
