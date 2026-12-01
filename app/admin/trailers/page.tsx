@@ -1,0 +1,20 @@
+import Link from "next/link";
+import {requireCatalogAdmin} from "../access";
+import {uuidPattern} from "../../lib/seo";
+import {tmdbReady,movieTmdb,trailerCandidates} from "../../lib/tmdb";
+import {saveTrailer} from "./actions";
+export default async function TrailerReview({searchParams}:{searchParams:Promise<{movie?:string;key?:string;discover?:string;saved?:string;error?:string}>}){
+ const {supabase}=await requireCatalogAdmin();const p=await searchParams;const id=typeof p.movie==="string"&&uuidPattern.test(p.movie)?p.movie:"";
+ const {data:movie,error}=id?await supabase.from("movies").select("id,title,release_year,tmdb_id,trailer_url").eq("id",id).maybeSingle():{data:null,error:null};
+ if(error||!movie)return <main className="section"><div className="container"><Link href="/admin">Return to catalog management</Link><p>Movie or trailer database setup unavailable.</p></div></main>;
+ const back="/admin/trailers?movie="+id;const key=typeof p.key==="string"&&/^[A-Za-z0-9_-]{11}$/.test(p.key)?p.key:"";
+ let candidates:ReturnType<typeof trailerCandidates>=[],failed=false;
+ if(p.discover==="yes"&&tmdbReady()&&movie.tmdb_id)try{candidates=trailerCandidates(await movieTmdb(movie.tmdb_id));}catch{failed=true;}
+ return <main className="section"><div className="container"><Link href={"/admin/movies/"+id} className="back-link">← Edit movie</Link><h1 className="omh-page-title">Trailer review: {movie.title} ({movie.release_year??"?"})</h1>{p.saved&&<p role="status">Trailer saved.</p>}{(p.error||failed)&&<p role="alert">Trailer lookup or save failed. Existing trailers are protected.</p>}
+ {movie.trailer_url?<p>Existing trailer is recorded. This workflow does not replace it.</p>:<section className="account-card"><p>Review the actual video and verify the correct film, official uploader or authorized distributor, and availability before approving. No video is copied or hosted here.</p>
+ {tmdbReady()&&movie.tmdb_id?<Link className="button-secondary" href={back+"&discover=yes"}>Find official trailer candidates</Link>:<p>Automatic discovery requires a linked TMDB record and authorized provider setup.</p>}
+ {p.discover==="yes"&&!failed&&!candidates.length&&<p>No eligible provider-marked trailers found.</p>}
+ {candidates.map(v=><article className="omh-list-row" key={v.key}><div><strong>{v.name}</strong><p>Provider-marked official trailer · {v.language||"Language unknown"}</p><a href={v.url} target="_blank" rel="noopener noreferrer">Watch and verify source on YouTube ↗</a></div><form action={saveTrailer}><input type="hidden" name="movie" value={id}/><input type="hidden" name="mode" value="tmdb"/><input type="hidden" name="key" value={v.key}/><label><input type="checkbox" name="confirm" value="yes" required/> Verified film and authorized uploader</label><button className="button-primary">Approve trailer</button></form></article>)}
+ <h2>Manual source review</h2><p><a href={"https://www.youtube.com/results?search_query="+encodeURIComponent(movie.title+" "+(movie.release_year??"")+" official trailer")} target="_blank" rel="noopener noreferrer">Search YouTube for official trailer ↗</a></p><form method="get" className="account-form"><input type="hidden" name="movie" value={id}/><label>YouTube video ID (11 characters after v= in the video URL)<input name="key" required pattern="[A-Za-z0-9_-]{11}" maxLength={11} defaultValue={key}/></label><button className="button-secondary">Review video</button></form>
+ {key&&<form action={saveTrailer} className="account-form"><p><a href={"https://www.youtube.com/watch?v="+key} target="_blank" rel="noopener noreferrer">Watch selected video and verify uploader ↗</a></p><input type="hidden" name="movie" value={id}/><input type="hidden" name="mode" value="manual"/><input type="hidden" name="key" value={key}/><label><input type="checkbox" name="confirm" value="yes" required/> I verified the film, trailer and authorized uploader.</label><button className="button-primary">Approve reviewed trailer</button></form>}</section>}</div></main>;
+}
