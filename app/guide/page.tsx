@@ -229,6 +229,12 @@ const sections=[
         "Choose Create a family group, name it and set visibility. Open your group. Owners and group administrators can expand Invite someone to this group, enter the email associated with a confirmed member account, and send an invitation. Expand the same card to review recent invitations or revoke a pending invitation. The card starts collapsed to keep the group page uncluttered. Join an available public group or accept a private invitation. Membership in one group does not merge its average with another group's average. Family rankings and comparisons show only ratings you are authorized to view, including your own; another member may see a different average. To share your ratings with family while keeping your profile private, open Movie Rating Privacy in Account."
       ],
       [
+        "Family Movie Library",
+        "/families#your-family-groups",
+        "Find movies owned by members who have explicitly shared their collections with a particular family group.",
+        "Open My Family Groups and select Family Movie Library for the group you want. Share your own library only if you agree to share its titles, formats, editions, quantities and display name with that group. Sharing starts off; public groups may admit new members. Search by title, year, owner or format. Expand View owners and editions to see individual copies. Download matching CSV or all shared editions to open in Excel or Google Sheets (up to 5,000 edition records; narrow filters for larger inventories). Keep the file private. Stop sharing to remove future access; previously downloaded files cannot be recalled. Notes, barcodes and storage locations are not shared."
+      ],
+      [
         "Movie nights and events",
         "/events",
         "Plan shared viewing sessions with friends.",
