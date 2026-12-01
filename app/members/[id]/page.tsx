@@ -36,8 +36,8 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
     return {rows,error:false};
   }
   const [their,mine,mutual,movies]=await Promise.all([
-    profile?loadRatings(id):Promise.resolve({rows:[] as Rated[],error:false}),
-    profile?loadRatings(user.id):Promise.resolve({rows:[] as Rated[],error:false}),
+    loadRatings(id),
+    loadRatings(user.id),
     profile?supabase.rpc("get_shared_mutual_friends",{p_target:id}):Promise.resolve({data:[],error:null}),
     friend?supabase.from("movies").select("id,title,release_year").order("title").limit(1000):Promise.resolve({data:[],error:null})
   ]);
@@ -49,7 +49,7 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
   const ranked=[...their.rows].sort((a,b)=>b.score-a.score||(a.movie?.title??"").localeCompare(b.movie?.title??""));
   const mineById=new Map(mine.rows.map(r=>[r.movie_id,r.score]));
   const common=ranked.filter(r=>mineById.has(r.movie_id));
-  // Compare only ratings already visible under the existing profile and ratings policies.
+  // The ratings RLS policy, not profile visibility, determines visible scores.
   const comparisons=common.filter(r=>r.score>=1&&r.score<=10&&mineById.get(r.movie_id)!>=1&&mineById.get(r.movie_id)!<=10).map(r=>({...r,gap:Math.abs(r.score-mineById.get(r.movie_id)!)}));
   const meanGap=comparisons.length?comparisons.reduce((sum,r)=>sum+r.gap,0)/comparisons.length:null;
   const compatibility=comparisons.length>=5&&meanGap!==null?Math.round(100*(1-meanGap/9)):null;
@@ -68,7 +68,7 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
       {profile?.bio && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",marginTop:16}}>{profile.bio}</p>}
       {!profile && <p style={{marginTop:16}}>{details.error?"Profile details are temporarily unavailable.":"This member has chosen not to share their profile details with you."}</p>}
     </section>
-    <nav className="omh-mobile-community-jumps" aria-label="Member profile sections">{friend&&<a href="#member-together">Watch together</a>}{profile&&<><a href="#member-stats">Statistics</a><a href="#member-compare">Compare ratings</a><a href="#member-mutual">Mutual friends</a></>}</nav>{friend && <section id="member-together" className="account-card" style={{marginBottom:24}}>
+    <nav className="omh-mobile-community-jumps" aria-label="Member profile sections">{friend&&<a href="#member-together">Watch together</a>}<a href="#member-stats">Statistics</a><a href="#member-compare">Compare ratings</a>{profile&&<a href="#member-mutual">Mutual friends</a>}</nav>{friend && <section id="member-together" className="account-card" style={{marginBottom:24}}>
       <h2>Watch movies together</h2>
       {movies.error ? <p>Unable to load movies.</p>:movies.data?.length ? <form method="get" action="/recommendations" className="account-form">
         <input type="hidden" name="friend" value={id}/>
@@ -77,26 +77,24 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
         <div style={{display:"flex",flexWrap:"wrap",gap:10}}><button className="button-primary" type="submit">Recommend a Movie</button><button className="button-secondary" type="submit" formAction="/events">Plan a Movie Night</button></div>
       </form>:<Link href="/#movies" className="button-primary">Explore movies</Link>}
     </section>}
-    {profile && <>
-      <section id="member-stats" className="account-card" style={{marginBottom:24}}>
+    <section id="member-stats" className="account-card" style={{marginBottom:24}}>
         <h2>Movie Statistics</h2>
         {their.error?<p role="alert">Ratings could not be loaded.</p>:<>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:12,margin:"20px 0"}}>
             {[[String(ranked.length),"Movies rated"],[average===null?"—":average.toFixed(3),"Average rating"],[topGenre,"Most rated genre"],[mine.error?"—":String(common.length),"Movies both rated"]].map(([value,label])=><div key={label} style={{padding:12,border:"1px solid var(--border)",borderRadius:4}}><span className="detail-label">{label}</span><strong style={{display:"block",fontSize:20,color:"var(--burgundy)"}}>{value}</strong></div>)}
           </div>
           <h3>Highest-Rated Movies</h3>
-          {!ranked.length&&<p>No ratings shared yet.</p>}
+          {!ranked.length&&<p>No ratings are shared with you, or this member has not rated any movies.</p>}
           {ranked.slice(0,5).map(r=><Link href={"/movies/"+r.movie_id} key={r.movie_id} style={{display:"flex",justifyContent:"space-between",gap:12,padding:"12px 0",borderBottom:"1px solid var(--border)"}}><span>{r.movie?.title??"Movie"} {r.movie?.release_year?"("+r.movie.release_year+")":""}</span><strong style={{color:"var(--burgundy)"}}>{r.score.toFixed(3)}</strong></Link>)}
           {ranked.length>0&&<details style={{marginTop:16}}><summary style={{cursor:"pointer",fontWeight:700}}>View all {ranked.length} movie ratings</summary>{ranked.map(r=><Link key={r.movie_id} href={"/movies/"+r.movie_id} style={{display:"flex",justifyContent:"space-between",gap:12,padding:"10px 0",borderBottom:"1px solid var(--border)"}}><span>{r.movie?.title??"Movie"} {r.movie?.release_year??""}</span><strong>{r.score.toFixed(3)}</strong></Link>)}</details>}
         </>}
       </section>
       <section id="member-compare" className="account-card" style={{marginBottom:24}}>
         <h2>Compare Your Movie Ratings</h2>
-        {!their.error&&!mine.error&&<div className="omh-taste-panel"><div className="detail-label">Movie taste compatibility</div>{compatibility===null?<p>At least five mutually visible ratings are needed for a compatibility score. You currently share {comparisons.length}.</p>:<><strong className="omh-taste-score">{compatibility}%</strong><meter min={0} max={100} value={compatibility} aria-label="Rating agreement"/><p>Based on {comparisons.length} films you both rated. Average score difference: {meanGap!.toFixed(3)} points.</p><p className="detail-muted">Agreement is calculated as 100 × (1 − average absolute rating difference ÷ 9). This is rating agreement, not a prediction of your relationship.</p></>}
+        {!their.error&&!mine.error&&<div className="omh-taste-panel"><div className="detail-label">Movie taste compatibility</div>{compatibility===null?<p>At least five comparable ratings are needed for a compatibility score. You currently have {comparisons.length}.</p>:<><strong className="omh-taste-score">{compatibility}%</strong><meter min={0} max={100} value={compatibility} aria-label="Rating agreement"/><p>Based on {comparisons.length} films you both rated. Average score difference: {meanGap!.toFixed(3)} points.</p><p className="detail-muted">Agreement is calculated as 100 × (1 − average absolute rating difference ÷ 9). This is rating agreement, not a prediction of your relationship.</p></>}
         {sharedFavorites.length>0&&<><h3>Shared favorites</h3>{sharedFavorites.map(r=><div key={r.movie_id} className="omh-list-row"><Link href={"/movies/"+r.movie_id}>{r.movie?.title??"Movie"}</Link><span>{mineById.get(r.movie_id)!.toFixed(3)} / {r.score.toFixed(3)}</span></div>)}</>}</div>}
-        {their.error||mine.error?<p>Comparison unavailable.</p>:!common.length?<p>You haven't both rated the same movie yet.</p>:<div className="omh-member-comparison" role="region" aria-label="Shared movie rating comparison" tabIndex={0} style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr><th style={{padding:10}}>Movie</th><th style={{padding:10}}>Your rating</th><th style={{padding:10}}>{name}'s rating</th></tr></thead><tbody>{common.map(r=><tr key={r.movie_id} style={{borderTop:"1px solid var(--border)"}}><td style={{padding:10}}><Link href={"/movies/"+r.movie_id}>{r.movie?.title??"Movie"}</Link></td><td style={{padding:10}}>{mineById.get(r.movie_id)?.toFixed(3)}</td><td style={{padding:10}}>{r.score.toFixed(3)}</td></tr>)}</tbody></table></div>}
+        {their.error||mine.error?<p>Comparison unavailable.</p>:!common.length?<p>No shared ratings are available for comparison.</p>:<div className="omh-member-comparison" role="region" aria-label="Shared movie rating comparison" tabIndex={0} style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr><th style={{padding:10}}>Movie</th><th style={{padding:10}}>Your rating</th><th style={{padding:10}}>{name}'s rating</th></tr></thead><tbody>{common.map(r=><tr key={r.movie_id} style={{borderTop:"1px solid var(--border)"}}><td style={{padding:10}}><Link href={"/movies/"+r.movie_id}>{r.movie?.title??"Movie"}</Link></td><td style={{padding:10}}>{mineById.get(r.movie_id)?.toFixed(3)}</td><td style={{padding:10}}>{r.score.toFixed(3)}</td></tr>)}</tbody></table></div>}
       </section>
-      <section id="member-mutual" className="account-card"><h2>Mutual Friends</h2>{mutual.error?<p>Unable to load mutual friends.</p>:!mutualFriends.length?<p>No shared mutual friends to display.</p>:mutualFriends.map((p:{id:string;display_name:string})=><p key={p.id}><Link href={"/members/"+p.id} style={{textDecoration:"underline"}}>{p.display_name}</Link></p>)}</section>
-    </>}
+      {profile&&<section id="member-mutual" className="account-card"><h2>Mutual Friends</h2>{mutual.error?<p>Unable to load mutual friends.</p>:!mutualFriends.length?<p>No shared mutual friends to display.</p>:mutualFriends.map((p:{id:string;display_name:string})=><p key={p.id}><Link href={"/members/"+p.id} style={{textDecoration:"underline"}}>{p.display_name}</Link></p>)}</section>}
   </div></main>;
 }
