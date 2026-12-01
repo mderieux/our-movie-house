@@ -10,5 +10,5 @@ export async function importMetadata(form:FormData){
  const year=Number(d.release_date?.slice(0,4));if(!Number.isInteger(year)||!d.title?.trim())redirect("/admin/metadata?id="+id+"&error=1");
  const {data,error}=await supabase.rpc("omh_admin_import_tmdb_with_studio",{p_id:id,p_title:d.title,p_year:year,p_runtime:form.get("runtime")==="yes"&&d.runtime&&d.runtime>0?d.runtime:null,p_genre1:form.get("genre1")==="yes"?d.genres?.[0]?.name??null:null,p_genre2:form.get("genre2")==="yes"?d.genres?.[1]?.name??null:null,p_studio:form.get("studio")==="yes"?productionStudio(d):null,p_poster:form.get("poster")==="yes"?posterUrl(d.poster_path):null});
  if(error||typeof data!=="string")redirect("/admin/metadata?id="+id+"&error=1");
- revalidatePath("/");revalidatePath("/admin");redirect("/admin/movies/"+data+"?saved=1");
+ revalidatePath("/");revalidatePath("/admin");if(form.get("next")==="trailer")redirect("/admin/trailers?movie="+data+"&discover=yes");redirect("/admin/movies/"+data+"?saved=1");
 }
