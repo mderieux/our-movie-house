@@ -1,0 +1,113 @@
+-- STAGED ONLY. Apply after test-account-personal-workflows.sql and release approval.
+-- No backfill: every member must explicitly consent for each family.
+begin;
+set local lock_timeout='5s';
+
+create table private.omh_family_library_consent (
+  membership_id uuid primary key references public.family_group_members(id) on delete cascade,
+  shared_at timestamptz not null default now()
+);
+alter table private.omh_family_library_consent enable row level security;
+revoke all on private.omh_family_library_consent from public,anon,authenticated;
+
+-- Revoke consent if a membership is reassigned rather than deleted.
+create function private.omh_clear_reassigned_library_consent()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+  if old.group_id is distinct from new.group_id or old.user_id is distinct from new.user_id then
+    delete from private.omh_family_library_consent where membership_id=old.id;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.omh_clear_reassigned_library_consent() from public,anon,authenticated;
+create trigger omh_clear_reassigned_library_consent
+after update of group_id,user_id on public.family_group_members
+for each row execute function private.omh_clear_reassigned_library_consent();
+
+create function private.omh_family_library_sharing(p_group uuid,p_enabled boolean default null)
+returns boolean language plpgsql security definer set search_path='' as $$
+declare v_member uuid; v_user uuid:=auth.uid();
+begin
+  if v_user is null or omh_private.is_test_account(v_user) then
+    raise exception 'Family library access denied' using errcode='42501';
+  end if;
+  select id into v_member from public.family_group_members
+    where group_id=p_group and user_id=v_user for update;
+  if not found then raise exception 'Family library access denied' using errcode='42501'; end if;
+  if p_enabled is true then
+    insert into private.omh_family_library_consent(membership_id) values(v_member)
+      on conflict(membership_id) do nothing;
+  elsif p_enabled is false then
+    delete from private.omh_family_library_consent where membership_id=v_member;
+  end if;
+  return exists(select 1 from private.omh_family_library_consent where membership_id=v_member);
+end;
+$$;
+
+create function private.omh_family_library_rows(
+  p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
+  p_offset integer default 0,p_limit integer default 30
+)
+returns table(owner_id uuid,owner_name text,kind text,film_id uuid,title text,
+ release_year integer,format text,edition text,quantity integer)
+language plpgsql stable security definer set search_path='' as $$
+declare v_user uuid:=auth.uid(); v_query text:=lower(btrim(coalesce(p_query,'')));
+begin
+  if v_user is null or omh_private.is_test_account(v_user) or not exists(
+    select 1 from public.family_group_members m where m.group_id=p_group and m.user_id=v_user
+  ) then raise exception 'Family library access denied' using errcode='42501'; end if;
+  if char_length(v_query)>200 or coalesce(p_offset,-1)<0 or coalesce(p_limit,0) not between 1 and 101
+     or coalesce(p_format,'') not in ('','4K UHD','Blu-ray','DVD','Digital','VHS','LaserDisc','HD DVD','Betamax','Other')
+  then raise exception 'Invalid library filter' using errcode='22023'; end if;
+
+  return query
+  with shared as (
+    select m.user_id,coalesce(nullif(btrim(p.display_name),''),'Family member') as member_name
+    from public.family_group_members m
+    join private.omh_family_library_consent c on c.membership_id=m.id
+    join public.profiles p on p.id=m.user_id
+    where m.group_id=p_group and not omh_private.is_test_account(m.user_id)
+      and (p_owner is null or m.user_id=p_owner)
+  ), inventory as (
+    select s.user_id,s.member_name,e.kind,e.film_id,
+      coalesce(m.title,f.title) as film_title,coalesce(m.release_year,f.release_year) as film_year,
+      e.format,e.edition,e.quantity,e.record_key
+    from shared s join public.omh_collection_editions e on e.user_id=s.user_id
+    left join public.movies m on e.kind='catalog' and m.id=e.film_id
+    left join public.omh_personal_films f on e.kind='personal' and f.id=e.film_id and f.user_id=s.user_id
+    where coalesce(m.title,f.title) is not null
+      and (coalesce(p_format,'')='' or e.format=p_format)
+  )
+  select i.user_id,i.member_name,i.kind,i.film_id,i.film_title,i.film_year,i.format,i.edition,i.quantity
+  from inventory i
+  where v_query='' or position(v_query in lower(concat_ws(' ',i.film_title,i.film_year)))>0
+    or position(v_query in lower(i.member_name))>0
+  order by lower(i.film_title),i.film_year nulls last,i.kind,i.film_id,i.user_id,i.record_key
+  offset p_offset limit p_limit;
+end;
+$$;
+
+-- Public API functions are invokers; privileged implementations remain in private.
+create function public.omh_family_library_sharing(p_group uuid,p_enabled boolean default null)
+returns boolean language sql security invoker set search_path='' as $$
+ select private.omh_family_library_sharing(p_group,p_enabled);
+$$;
+create function public.omh_family_library_rows(
+ p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
+ p_offset integer default 0,p_limit integer default 30
+)
+returns table(owner_id uuid,owner_name text,kind text,film_id uuid,title text,
+ release_year integer,format text,edition text,quantity integer)
+language sql stable security invoker set search_path='' as $$
+ select * from private.omh_family_library_rows(p_group,p_query,p_format,p_owner,p_offset,p_limit);
+$$;
+revoke all on function private.omh_family_library_sharing(uuid,boolean),
+ public.omh_family_library_sharing(uuid,boolean),
+ private.omh_family_library_rows(uuid,text,text,uuid,integer,integer),
+ public.omh_family_library_rows(uuid,text,text,uuid,integer,integer) from public,anon,authenticated;
+grant execute on function private.omh_family_library_sharing(uuid,boolean),
+ public.omh_family_library_sharing(uuid,boolean),
+ private.omh_family_library_rows(uuid,text,text,uuid,integer,integer),
+ public.omh_family_library_rows(uuid,text,text,uuid,integer,integer) to authenticated;
+commit;
