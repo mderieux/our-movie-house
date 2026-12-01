@@ -14,6 +14,7 @@ async function get(path) {
 
 const publicPages = [
   ["/", /Great movies|Discover Great Movies/i],
+  ["/movies", /^Movies$/i],
   ["/people", /People of Cinema/i],
   ["/timeline", /Cinema Timeline/i],
   ["/rankings", /Global Top 100|Rankings/i],
@@ -67,6 +68,7 @@ test("sitemap exposes public catalog URLs", async () => {
   const r = await get("/sitemap.xml");
   assert.equal(r.status, 200);
   assert.match(r.body, /<urlset\b/);
+  assert.match(r.body, /<loc>https:\/\/[^<]+\/movies<\/loc>/);
   assert.match(r.body, /<loc>https:\/\/[^<]+\/movies\/[^<]+<\/loc>/);
   assert.match(r.body, /<loc>https:\/\/[^<]+\/people\/[^<]+<\/loc>/);
   assert.doesNotMatch(r.body, /<loc>[^<]+\/(?:admin|profile|notifications)(?:[/?<])/);
