@@ -47,7 +47,8 @@ $$;
 
 create function private.omh_family_library_rows(
   p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
-  p_offset integer default 0,p_limit integer default 30
+  p_offset integer default 0,p_limit integer default 30,
+ p_genre text default '',p_decade integer default null
 )
 returns table(owner_id uuid,owner_name text,kind text,film_id uuid,title text,
  release_year integer,format text,edition text,quantity integer)
@@ -58,6 +59,8 @@ begin
     select 1 from public.family_group_members m where m.group_id=p_group and m.user_id=v_user
   ) then raise exception 'Family library access denied' using errcode='42501'; end if;
   if char_length(v_query)>200 or coalesce(p_offset,-1)<0 or coalesce(p_limit,0) not between 1 and 5001
+     or char_length(coalesce(p_genre,''))>100
+     or (p_decade is not null and (p_decade<1880 or p_decade>2100 or p_decade%10<>0))
      or coalesce(p_format,'') not in ('','4K UHD','Blu-ray','DVD','Digital','VHS','LaserDisc','HD DVD','Betamax','Other')
   then raise exception 'Invalid library filter' using errcode='22023'; end if;
 
@@ -78,6 +81,8 @@ begin
     left join public.omh_personal_films f on e.kind='personal' and f.id=e.film_id and f.user_id=s.user_id
     where coalesce(m.title,f.title) is not null
       and (coalesce(p_format,'')='' or e.format=p_format)
+      and (coalesce(p_genre,'')='' or (e.kind='catalog' and (lower(btrim(m.genre_1))=lower(btrim(p_genre)) or lower(btrim(m.genre_2))=lower(btrim(p_genre)))))
+      and (p_decade is null or coalesce(m.release_year,f.release_year) between p_decade and p_decade+9)
   )
   select i.user_id,i.member_name,i.kind,i.film_id,i.film_title,i.film_year,i.format,i.edition,i.quantity
   from inventory i
@@ -95,7 +100,8 @@ returns boolean language sql security invoker set search_path='' as $$
 $$;
 create function public.omh_family_library_rows(
  p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
- p_offset integer default 0,p_limit integer default 30
+ p_offset integer default 0,p_limit integer default 30,
+ p_genre text default '',p_decade integer default null
 )
 returns table(owner_id uuid,owner_name text,kind text,film_id uuid,title text,
  release_year integer,format text,edition text,quantity integer)
@@ -104,22 +110,23 @@ begin
  if coalesce(p_limit,0) not between 1 and 101 then
    raise exception 'Invalid library page size' using errcode='22023';
  end if;
- return query select * from private.omh_family_library_rows(p_group,p_query,p_format,p_owner,p_offset,p_limit);
+ return query select * from private.omh_family_library_rows(p_group,p_query,p_format,p_owner,p_offset,p_limit,p_genre,p_decade);
 end;
 $$;
 revoke all on function private.omh_family_library_sharing(uuid,boolean),
  public.omh_family_library_sharing(uuid,boolean),
- private.omh_family_library_rows(uuid,text,text,uuid,integer,integer),
- public.omh_family_library_rows(uuid,text,text,uuid,integer,integer) from public,anon,authenticated;
+ private.omh_family_library_rows(uuid,text,text,uuid,integer,integer,text,integer),
+ public.omh_family_library_rows(uuid,text,text,uuid,integer,integer,text,integer) from public,anon,authenticated;
 grant execute on function private.omh_family_library_sharing(uuid,boolean),
  public.omh_family_library_sharing(uuid,boolean),
- private.omh_family_library_rows(uuid,text,text,uuid,integer,integer),
- public.omh_family_library_rows(uuid,text,text,uuid,integer,integer) to authenticated;
+ private.omh_family_library_rows(uuid,text,text,uuid,integer,integer,text,integer),
+ public.omh_family_library_rows(uuid,text,text,uuid,integer,integer,text,integer) to authenticated;
 -- Aggregate after authorization and filtering, before pagination. Private title IDs remain distinct.
 create function private.omh_family_library_titles(
   p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
   p_offset integer default 0,p_limit integer default 30,
- p_exclude_self boolean default false,p_catalog_film uuid default null
+ p_exclude_self boolean default false,p_catalog_film uuid default null,
+ p_genre text default '',p_decade integer default null
 )
 returns table(kind text,film_id uuid,title text,release_year integer,owner_count bigint,copy_count bigint,edition_count bigint,formats text[],holdings jsonb,total_titles bigint)
 language plpgsql stable security definer set search_path='' as $$
@@ -129,6 +136,8 @@ begin
     select 1 from public.family_group_members m where m.group_id=p_group and m.user_id=v_user
   ) then raise exception 'Family library access denied' using errcode='42501'; end if;
   if char_length(v_query)>200 or coalesce(p_offset,-1)<0 or coalesce(p_limit,0) not between 1 and 101
+     or char_length(coalesce(p_genre,''))>100
+     or (p_decade is not null and (p_decade<1880 or p_decade>2100 or p_decade%10<>0))
      or coalesce(p_format,'') not in ('','4K UHD','Blu-ray','DVD','Digital','VHS','LaserDisc','HD DVD','Betamax','Other')
   then raise exception 'Invalid library filter' using errcode='22023'; end if;
 
@@ -150,6 +159,8 @@ begin
     left join public.omh_personal_films f on e.kind='personal' and f.id=e.film_id and f.user_id=s.user_id
     where coalesce(m.title,f.title) is not null
       and (coalesce(p_format,'')='' or e.format=p_format)
+      and (coalesce(p_genre,'')='' or (e.kind='catalog' and (lower(btrim(m.genre_1))=lower(btrim(p_genre)) or lower(btrim(m.genre_2))=lower(btrim(p_genre)))))
+      and (p_decade is null or coalesce(m.release_year,f.release_year) between p_decade and p_decade+9)
       and (p_catalog_film is null or (e.kind='catalog' and e.film_id=p_catalog_film))
   ),
   matching as (
@@ -177,20 +188,22 @@ $$;
 create function public.omh_family_library_titles(
  p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
  p_offset integer default 0,p_limit integer default 30,
- p_exclude_self boolean default false,p_catalog_film uuid default null
+ p_exclude_self boolean default false,p_catalog_film uuid default null,
+ p_genre text default '',p_decade integer default null
 )
 returns table(kind text,film_id uuid,title text,release_year integer,owner_count bigint,copy_count bigint,edition_count bigint,formats text[],holdings jsonb,total_titles bigint)
 language sql stable security invoker set search_path='' as $$
- select * from private.omh_family_library_titles(p_group,p_query,p_format,p_owner,p_offset,p_limit,p_exclude_self,p_catalog_film);
+ select * from private.omh_family_library_titles(p_group,p_query,p_format,p_owner,p_offset,p_limit,p_exclude_self,p_catalog_film,p_genre,p_decade);
 $$;
-revoke all on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid),
- public.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid) from public,anon,authenticated;
-grant execute on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid),
- public.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid) to authenticated;
+revoke all on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid,text,integer),
+ public.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid,text,integer) from public,anon,authenticated;
+grant execute on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid,text,integer),
+ public.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid,text,integer) to authenticated;
 -- Single statement snapshot: authorize and filter through the same edition projection.
 -- A scalar JSON result avoids REST row truncation; oversized requests fail without a partial file.
 create function public.omh_family_library_export(
- p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null
+ p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
+ p_genre text default '',p_decade integer default null
 )
 returns jsonb language sql stable security invoker set search_path='' as $$
  select jsonb_build_object('too_large',count(*)>5000,'rows',
@@ -199,8 +212,8 @@ returns jsonb language sql stable security invoker set search_path='' as $$
       'title',r.title,'release_year',r.release_year,'owner_name',r.owner_name,
       'format',r.format,'edition',r.edition,'quantity',r.quantity,'kind',r.kind
     ) order by r.ordinality),'[]'::jsonb) end)
- from private.omh_family_library_rows(p_group,p_query,p_format,p_owner,0,5001) with ordinality r;
+ from private.omh_family_library_rows(p_group,p_query,p_format,p_owner,0,5001,p_genre,p_decade) with ordinality r;
 $$;
-revoke all on function public.omh_family_library_export(uuid,text,text,uuid) from public,anon,authenticated;
-grant execute on function public.omh_family_library_export(uuid,text,text,uuid) to authenticated;
+revoke all on function public.omh_family_library_export(uuid,text,text,uuid,text,integer) from public,anon,authenticated;
+grant execute on function public.omh_family_library_export(uuid,text,text,uuid,text,integer) to authenticated;
 commit;
