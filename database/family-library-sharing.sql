@@ -118,7 +118,8 @@ grant execute on function private.omh_family_library_sharing(uuid,boolean),
 -- Aggregate after authorization and filtering, before pagination. Private title IDs remain distinct.
 create function private.omh_family_library_titles(
   p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
-  p_offset integer default 0,p_limit integer default 30
+  p_offset integer default 0,p_limit integer default 30,
+ p_exclude_self boolean default false,p_catalog_film uuid default null
 )
 returns table(kind text,film_id uuid,title text,release_year integer,owner_count bigint,copy_count bigint,edition_count bigint,formats text[],holdings jsonb,total_titles bigint)
 language plpgsql stable security definer set search_path='' as $$
@@ -139,6 +140,7 @@ begin
     join public.profiles p on p.id=m.user_id
     where m.group_id=p_group and not omh_private.is_test_account(m.user_id)
       and (p_owner is null or m.user_id=p_owner)
+      and (not coalesce(p_exclude_self,false) or m.user_id<>v_user)
   ), inventory as (
     select s.user_id,s.member_name,e.kind,e.film_id,
       coalesce(m.title,f.title) as film_title,coalesce(m.release_year,f.release_year) as film_year,
@@ -148,6 +150,7 @@ begin
     left join public.omh_personal_films f on e.kind='personal' and f.id=e.film_id and f.user_id=s.user_id
     where coalesce(m.title,f.title) is not null
       and (coalesce(p_format,'')='' or e.format=p_format)
+      and (p_catalog_film is null or (e.kind='catalog' and e.film_id=p_catalog_film))
   ),
   matching as (
     select i.* from inventory i
@@ -173,16 +176,17 @@ $$;
 
 create function public.omh_family_library_titles(
  p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
- p_offset integer default 0,p_limit integer default 30
+ p_offset integer default 0,p_limit integer default 30,
+ p_exclude_self boolean default false,p_catalog_film uuid default null
 )
 returns table(kind text,film_id uuid,title text,release_year integer,owner_count bigint,copy_count bigint,edition_count bigint,formats text[],holdings jsonb,total_titles bigint)
 language sql stable security invoker set search_path='' as $$
- select * from private.omh_family_library_titles(p_group,p_query,p_format,p_owner,p_offset,p_limit);
+ select * from private.omh_family_library_titles(p_group,p_query,p_format,p_owner,p_offset,p_limit,p_exclude_self,p_catalog_film);
 $$;
-revoke all on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer),
- public.omh_family_library_titles(uuid,text,text,uuid,integer,integer) from public,anon,authenticated;
-grant execute on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer),
- public.omh_family_library_titles(uuid,text,text,uuid,integer,integer) to authenticated;
+revoke all on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid),
+ public.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid) from public,anon,authenticated;
+grant execute on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid),
+ public.omh_family_library_titles(uuid,text,text,uuid,integer,integer,boolean,uuid) to authenticated;
 -- Single statement snapshot: authorize and filter through the same edition projection.
 -- A scalar JSON result avoids REST row truncation; oversized requests fail without a partial file.
 create function public.omh_family_library_export(
