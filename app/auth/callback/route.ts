@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
       } = await supabase.auth.getUser();
 
       if (safeNext === "/reset-password") {
-        if (!user || userError) return NextResponse.redirect(new URL("/forgot-password", origin));
+        if (!user || userError) return NextResponse.redirect(new URL("/forgot-password?invalid=link", origin));
         const jar = await cookies();
         jar.set("omh-recovery-user",user.id,{httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:600});
         return NextResponse.redirect(new URL("/reset-password",origin));
