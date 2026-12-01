@@ -136,7 +136,7 @@ const sections=[
         "Do I Own It?",
         "/my-movie-house/collection?mode=check",
         "Check ownership quickly when shopping at a thrift store, used movie shop or online.",
-        "Open this shortcut on your phone and search by title or format. Compare My personal ownership with Family ownership — other members. Choose one of your current family groups; the shared section excludes your own copies and only shows consenting members. A no-match result does not prove nobody owns the film. Private titles require identity confirmation. Your offline personal checker does not include family libraries; download a separate shared CSV if needed."
+        "Open this shortcut on your phone and search by title or format. Compare My personal ownership with Family ownership — other members. Choose one of your current family groups; the shared section excludes your own copies and only shows consenting members. A no-match result does not prove nobody owns the film; an unavailable shared library cannot confirm ownership. Private titles require identity confirmation. Your offline personal checker does not include family libraries; download a separate shared CSV if needed."
       ],
       [
         "Private movie titles",
@@ -232,7 +232,7 @@ const sections=[
         "Family Movie Library",
         "/families#your-family-groups",
         "Find movies owned by members who have explicitly shared their collections with a particular family group.",
-        "Open My Family Groups and select Family Movie Library for the group you want. Share your own library only if you agree to share its titles, formats, editions, quantities and display name with that group. Sharing starts off; public groups may admit new members. Search by title, year, owner, format, recorded catalog genre or release decade. Genre excludes private titles without catalog genres; decade also includes private titles. Expand View owners and editions to see individual copies. Download matching CSV or all shared editions to open in Excel or Google Sheets (up to 5,000 edition records; narrow filters for larger inventories). Keep the file private. Stop sharing to remove future access; previously downloaded files cannot be recalled. Notes, barcodes and storage locations are not shared."
+        "Open My Family Groups and select Family Movie Library for the group you want. Share your own library only if you agree to share its titles, formats, editions, quantities and display name with that group. Sharing starts off and applies to your entire inventory, not just the films in your current search. Public groups may admit new members. Search by title, year, owner, format, recorded catalog genre or release decade. Genre excludes private titles without catalog genres; decade also includes private titles. Expand View owners and editions to see individual copies. Download matching CSV or all shared editions to open in Excel or Google Sheets (up to 5,000 edition records; narrow filters for larger inventories). Keep the file private. Stop sharing to remove future access. Leaving or being removed from the group also revokes consent; if you rejoin, sharing starts off again. Previously downloaded files cannot be recalled. Notes, barcodes and storage locations are not shared."
       ],
       [
         "Movie nights and events",
@@ -346,7 +346,7 @@ const sections=[
         "Forgot password",
         "/forgot-password",
         "Recover access if you forget your password.",
-        "Enter your account email, follow the recovery link if delivered, and choose a new password. Check spam if you cannot find the email."
+        "From Sign In, choose Forgot password and enter your account email. Open the newest recovery link in the same browser where you requested it, then choose a new password. Check spam if no email arrives. Delivery may be delayed or rate-limited; check the address and wait before requesting another link. An acknowledgement does not confirm an account exists or that email was delivered. If a link expires or opens in a different browser, request a fresh link."
       ]
     ]
   },
@@ -385,7 +385,7 @@ const rubric=[["Story & Structure","25%"],["Performances","25%"],["Direction & V
 export default function Guide(){return <main className="section omh-secondary-page"><div className="container">
 <Link href="/" className="back-link">← Home</Link><div className="eyebrow">Your member handbook</div>
 <h1 className="omh-page-title">Your Guide to Our Movie House</h1>
-<p className="account-intro">Learn what each feature does, why you might use it, and exactly where to get started. Some tools require signing in or belonging to a group. You can always use this guide even when a feature is hidden from your navigation.</p>
+<p className="account-intro">Learn what each feature does, why you might use it, and exactly where to get started. Some tools require signing in or belonging to a group, and tools dependent on a database update may report that they are temporarily unavailable. You can always use this guide even when a feature is hidden from your navigation.</p>
 <nav id="guide-start" className="omh-link-grid" aria-label="Guide sections">{sections.map(s=><a key={s.id} href={"#guide-"+s.id}>{s.title} ↓</a>)}</nav>
 {sections.map(s=><section key={s.id} id={"guide-"+s.id} className="omh-dashboard-section"><h2>{s.title}</h2>
 {s.id==="ratings"&&<div className="account-card"><h3>How your rating is calculated</h3><p>Each lens is scored from 1 to 10. The weighted total is rounded to three decimal places.</p><dl>{rubric.map(([label,weight])=><div key={label} style={{display:"flex",justifyContent:"space-between",gap:12}}><dt>{label}</dt><dd>{weight}</dd></div>)}</dl></div>}
