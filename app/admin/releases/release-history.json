@@ -1724,7 +1724,8 @@
         "Reconcile administrative release history with the latest verified production deployments.",
         "Collapse Invite someone to this group by default; keep invitation and revoke controls available to authorized group managers.",
         "Refresh member guide instructions for invitations, trailers and rating limitations.",
-        "Family rankings and member comparisons use authorized ratings even when profile details are hidden; clarify viewer-dependent group averages and eligible public counts."
+        "Family rankings and member comparisons use authorized ratings even when profile details are hidden; clarify viewer-dependent group averages and eligible public counts.",
+        "Dedicated public Movies page replaces the full homepage grid; desktop and mobile navigation, movie detail return links, search shortcuts and member guide point to the catalog. Existing filters and personal scores are retained; Previous and Next browse up to 40 posters at a time."
       ],
       "fixes": [
         "Restore missing production release records.",
@@ -1743,7 +1744,8 @@
       "tests": [
         "Workflow 46566535801 passed source regression checks, locked dependency audit, credential scan, simulated backup script and production compilation.",
         "Workflow 46623533382 passed all staged importer migrations and synthetic administrator/member functional checks, as well as the production compile. Fixture is not the full production schema.",
-        "Workflow 46627755461 passed after correcting the obsolete mobile assertion. Separate disposable rating privacy regression tests added; result pending."
+        "Workflow 46627755461 passed after correcting the obsolete mobile assertion. Separate disposable rating privacy regression tests added; result pending.",
+        "Dedicated catalog route and sitemap entry added to production smoke tests; final integrated build and live checks not yet confirmed."
       ],
       "deferred": [
         "Recoverable database backup verification, migration compatibility and execution checks, integrated build after final edits, production functional verification, full handbook review and release approval.",
