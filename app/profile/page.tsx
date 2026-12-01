@@ -3,7 +3,7 @@ import AvatarPicker from "./avatar-picker";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
-import { signOut, updateProfile, changePassword, updateProfilePrivacy, updateDiscoverySettings } from "./actions";
+import { signOut, updateProfile, changePassword, updateProfilePrivacy, updateDiscoverySettings, updateRatingSharing } from "./actions";
 
 type ProfilePageProps = {
   searchParams: Promise<{ error?: string; message?: string }>;
@@ -24,6 +24,10 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     .overrideTypes<{ id: string; display_name: string; avatar_url: string | null; bio: string | null; profile_visibility: string }, { merge: false }>();
 
   const {data:discovery,error:discoveryError}=await supabase.rpc("get_my_discovery_settings").maybeSingle().overrideTypes<{ username: string | null; email_discoverable: boolean }, { merge: false }>();
+
+  const {data:ratingSharing,error:ratingSharingError}=await supabase.from("omh_rating_sharing_preferences").select("visibility").eq("user_id",user.id).maybeSingle();
+  const ratingVisibility=ratingSharing?.visibility??"private";
+  const legacySharing=ratingVisibility==="connections"||ratingVisibility==="members";
 
   const displayName =
     profile?.display_name ||
@@ -93,7 +97,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
 
-        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#profile-ratings">My ratings</a><a href="#profile-account">Edit profile</a><a href="#privacy">Privacy</a><a href="#password">Password</a><a href="#discovery">Discovery</a></nav>
+        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#profile-ratings">My ratings</a><a href="#profile-account">Edit profile</a><a href="#privacy">Privacy</a><a href="#rating-privacy">Rating sharing</a><a href="#password">Password</a><a href="#discovery">Discovery</a></nav>
         {testAccount===true&&<section className="account-card"><h2>Test account</h2><p>Personal testing only. Ratings are excluded from community averages. Shared actions are disabled.</p><Link href="/profile/test-account" className="button-secondary">Reset test data →</Link></section>}
         <p className="profile-watchlist-link"><Link href="/watchlist" className="button-primary">Open My Watchlist</Link></p>
         <p className="omh-profile-primary-links"><Link href="/profile/features" className="button-secondary">Customize my features</Link> <Link href="/guide" className="button-secondary">Feature guide</Link></p>
@@ -188,7 +192,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
         <section id="privacy" className="account-card" style={{marginTop:24}}>
           <h2>Profile Privacy</h2>
-          <p>Choose who can view your photo, biography, movie ratings, statistics and comparisons.</p>
+          <p>{ratingSharingError?"Choose who can view your profile details. Rating sharing settings are currently unavailable.":"Choose who can view your photo and biography. Your movie rating audience is controlled separately below."}</p>
           <form action={updateProfilePrivacy} className="account-form">
             <label htmlFor="profileVisibility">Who can see my profile details?</label>
             <select id="profileVisibility" name="visibility" defaultValue={profile?.profile_visibility ?? "private"}>
@@ -196,9 +200,28 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
               <option value="connections">Friends and family groups</option>
               <option value="members">All signed-in members</option>
             </select>
-            <p className="detail-muted">Your display name remains discoverable to signed-in members for friend requests. Private individual ratings are excluded from family rankings, but your ratings still contribute to public movie averages. Averages may reveal scores when few people have rated a movie. Your email, password and personal watchlist are never shared by this setting.</p>
+            <p className="detail-muted">Your display name remains discoverable to signed-in members for friend requests. {ratingSharingError?"If independent rating sharing has not been activated, the previous profile-based sharing rules still apply.":"Changing profile visibility does not change your rating-sharing preference."} Your email, password and personal watchlist are never shared by this setting.</p>
             <button className="button-primary account-submit" type="submit">Save Privacy Settings</button>
           </form>
+        </section>
+
+        <section id="rating-privacy" className="account-card" style={{marginTop:24}}>
+          <h2>Movie Rating Privacy</h2>
+          <p>Control who can see your existing and future movie ratings independently of your profile photo and biography.</p>
+          {ratingSharingError?<p role="status">Independent rating sharing is not available at the moment. No rating preference has been changed.</p>:testAccount===true?<p>Test-account ratings are always excluded from other members' views and community averages.</p>:<form action={updateRatingSharing} className="account-form">
+            {legacySharing&&<p>Your previous sharing audience has been preserved. Select a new preference to replace it. Your ratings will not contribute to public averages until you explicitly select Public.</p>}
+            <label htmlFor="ratingVisibility">Who can see my movie ratings?</label>
+            <select id="ratingVisibility" name="ratingVisibility" defaultValue={legacySharing?"":ratingVisibility} required>
+              {legacySharing&&<option value="" disabled>Choose a new audience</option>}
+              <option value="private">Private — only me</option>
+              <option value="friends">Friends only — accepted friends</option>
+              <option value="family">Family only — shared family groups</option>
+              <option value="public">Public — signed-in members and public aggregates</option>
+            </select>
+            <p className="detail-muted">Only Public ratings contribute to public movie averages, which require at least three eligible ratings. Family-only and friends-only ratings are visible to the relevant current connections. Changing this setting affects all of your ratings, including older ratings, but does not change scores or separately submitted classroom assignments.</p>
+            <label style={{display:"flex",gap:10,alignItems:"center"}}><input style={{width:"auto"}} type="checkbox" name="confirmRatingSharing" value="yes" required/> Apply this audience to my existing and future ratings.</label>
+            <button className="button-primary account-submit" type="submit">Save Rating Privacy</button>
+          </form>}
         </section>
 
         <section id="password" className="account-card" style={{ marginTop: 24 }}>
