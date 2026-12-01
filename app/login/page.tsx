@@ -25,10 +25,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
 
-        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#auth-signin">Sign in</a><a href="#auth-register">Join free</a><a href="#auth-confirmation">Resend email</a></nav><div className="account-grid">
+        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#auth-signin">Sign in</a><Link href="/forgot-password" prefetch={false}>Reset password</Link><a href="#auth-register">Join free</a><a href="#auth-confirmation">Resend email</a></nav><div className="account-grid">
           <section id="auth-signin" className="account-card">
             <h2>Already a member?</h2>
             <p>Sign in to continue to your requested page.</p>
+            <p><strong><Link href="/forgot-password" prefetch={false}>Forgot your password?</Link></strong> Reset it by email without signing in. If you already registered, you do not need to create another account.</p>
             <form action={signIn} className="account-form">
               <input type="hidden" name="next" value={next} />
               <label htmlFor="signinEmail">Email address</label>
@@ -36,13 +37,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <label htmlFor="signinPassword">Password</label>
               <input id="signinPassword" name="password" type="password" autoComplete="current-password" required />
               <button className="button-primary account-submit" type="submit">Sign in</button>
-              <Link href="/forgot-password" prefetch={false}>Forgot your password?</Link>
             </form>
           </section>
 
           <section id="auth-register" className="account-card">
             <h2>Create an account</h2>
-            <p>New here? Start with your name, email address, and a password.</p>
+            <p>New here? Start with your name, email address, and a password. If you rated movies before joining, register with the same email address you used for those ratings.</p>
             <form action={signUp} className="account-form">
               <input type="hidden" name="next" value={next} />
               <label htmlFor="displayName">Display name</label>
