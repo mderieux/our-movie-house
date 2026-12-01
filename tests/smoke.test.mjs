@@ -87,3 +87,32 @@ for (const next of ["//example.invalid","/\\example.invalid","/a/..//example.inv
     assert.equal(location.pathname,"/login");
   });
 }
+
+test("recovery errors distinguish invalid links from invalid email", async () => {
+  const r=await get("/forgot-password?invalid=link");
+  assert.equal(r.status,200);
+  assert.match(r.body,/This recovery link could not be verified/i);
+  assert.doesNotMatch(r.body,/Please enter a valid email address/);
+});
+test("recovery cooldown and service error are visible", async () => {
+  const retry=await get("/forgot-password?retry=1");
+  assert.equal(retry.status,200);
+  assert.match(retry.body,/Too many recovery requests/i);
+  const unavailable=await get("/forgot-password?unavailable=1");
+  assert.equal(unavailable.status,200);
+  assert.match(unavailable.body,/could not process the recovery request/i);
+});
+test("recovery callback with missing code has actionable error", async () => {
+  const r=await get("/auth/callback?next=%2Freset-password");
+  assert.ok([301,302,303,307,308].includes(r.status));
+  const u=new URL(r.headers.get("location")||"/",base);
+  assert.equal(u.origin,base.origin);
+  assert.equal(u.pathname,"/forgot-password");
+  assert.equal(u.searchParams.get("invalid"),"link");
+});
+test("email recovery landing requires explicit confirmation and does not consume token on GET", async () => {
+  const r=await get("/forgot-password?token_hash=not-a-real-recovery-token-for-testing");
+  assert.equal(r.status,200);
+  assert.match(r.body,/Continue to choose a new password/i);
+  assert.match(r.body,/name="token_hash"/);
+});
