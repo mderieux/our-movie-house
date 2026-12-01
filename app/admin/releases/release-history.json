@@ -1,7 +1,31 @@
 {
   "snapshotDate": "2026-11-30",
-  "coverage": "151 production-target deployment attempts returned by both available pages of Vercel history on November 30, 2026. READY means build ready, not proof that every feature was verified or served traffic. Dates are deployment creation times. Earlier or deleted records may not be available from Vercel.",
+  "coverage": "154 recorded production-target deployment attempts, including the latest verified Vercel records. READY means build ready, not proof that every feature was verified or served traffic. Dates are deployment creation times. Earlier or deleted records may not be available from Vercel.",
   "deployments": [
+    {
+      "id": "dpl_B2ztnyiqvR9PEBZpgR3Ej5wrF2bP",
+      "status": "READY",
+      "sha": "ec489fc4deff6d273442f74c37272b2f6e8cf08f",
+      "date": "2026-12-01T01:44:40.267Z",
+      "message": "Clarify recovery email rate-limit guidance without exposing account existence",
+      "url": "https://our-movie-house-kopwqwdxk-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Am9HeetPvjBRJGWBQTE1sHrxWY3a",
+      "status": "READY",
+      "sha": "2da2b9502adf49053fa2723e4ec65d9a9627bbc9",
+      "date": "2026-12-01T01:09:55.115Z",
+      "message": "Make signed-out password recovery prominent for returning members",
+      "url": "https://our-movie-house-68vh73bn7-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DrZE3h8hZTZyRJ6feuvSsrS8QnpD",
+      "status": "READY",
+      "sha": "b0abf2c72f84bfc20dbf03405c3c8e66752c6bb6",
+      "date": "2026-11-30T23:22:43.123Z",
+      "message": "Make compare film labels explicit for accessible selection and browser verification",
+      "url": "https://our-movie-house-6a00t2ol4-our-movie-house.vercel.app"
+    },
     {
       "id": "dpl_Br18AJZvdW6DuSt4DxYakD1KtRkt",
       "status": "READY",
@@ -1213,6 +1237,69 @@
   ],
   "details": [
     {
+      "id": "dpl_B2ztnyiqvR9PEBZpgR3Ej5wrF2bP",
+      "title": "Password recovery feedback",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Clear invalid or expired recovery link messages and email delivery guidance; generic account-specific responses preserved."
+        ],
+        "security": [],
+        "database": [
+          "No database migration in these code-only releases."
+        ],
+        "tests": [
+          "Vercel READY; actual recovery email and password change not verified."
+        ],
+        "deferred": [
+          "Backup verification and staged migrations remain deferred."
+        ]
+      }
+    },
+    {
+      "id": "dpl_Am9HeetPvjBRJGWBQTE1sHrxWY3a",
+      "title": "Password recovery visibility",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Make signed-out password recovery prominent."
+        ],
+        "security": [],
+        "database": [
+          "No database migration in these code-only releases."
+        ],
+        "tests": [
+          "Vercel READY; end-to-end recovery not verified."
+        ],
+        "deferred": [
+          "Backup verification and staged migrations remain deferred."
+        ]
+      }
+    },
+    {
+      "id": "dpl_DrZE3h8hZTZyRJ6feuvSsrS8QnpD",
+      "title": "Phase 5 mobile and accessibility",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Explicit compare film labels for accessible selection."
+        ],
+        "security": [],
+        "database": [
+          "No database migration in these code-only releases."
+        ],
+        "tests": [
+          "Vercel READY; dependency workflow 46534104281 passed."
+        ],
+        "deferred": [
+          "Backup verification and staged migrations remain deferred."
+        ]
+      }
+    },
+    {
       "id": "dpl_Br18AJZvdW6DuSt4DxYakD1KtRkt",
       "title": "Mobile, member experience & security",
       "sections": {
@@ -1622,45 +1709,26 @@
     }
   ],
   "draft": {
-    "title": "Phase 5 — Full-site mobile experience and administration release history",
+    "title": "Security and release-history follow-up",
     "sections": {
-      "features": [
-        "Administrator-only release history with search, category/status filters and Markdown downloads",
-        "Historical deployment snapshot and detailed recent release summaries",
-        "Swipeable My Movie Library carousel, poster grid and quick list; optional synthesized click and supported vibration.",
-        "Mobile movie actions and rating controls; searchable Movie of the Month nominations."
-      ],
+      "features": [],
       "improvements": [
-        "Separate staged release preview from actual deployment outcomes",
-        "Automated release-note check for future production pull requests; archived deployment and content records remain separate.",
-        "Owner-run private logical database backup script and recovery checklist; no paid upgrade or database writes.",
-        "Administrator Backup & Recovery page links to the free manual backup script and private recovery checklist.",
-        "Responsive ownership, community, profile, account, discovery, education, classroom and administration pages; device-local site view selector.",
-        "Updated member feature guide with collection browsing and mobile navigation instructions."
+        "Reconcile administrative release history with the latest verified production deployments."
       ],
       "fixes": [
-        "Refresh the Auth session after a test-account reset; distinguish a completed reset from a session refresh failure.",
-        "Preserve ownership format filters and rating confirmation navigation; refine carousel centering and keyboard focus."
+        "Restore missing production release records."
       ],
       "security": [
-        "Keep credential scan and dependency audit enabled; narrowly reviewed historical mock-only exception; no deployment from diagnostic CI."
+        "Extend dependency security checks to main and the follow-up branch without Vercel deployment."
       ],
       "database": [
-        "No database migration changes in this candidate. Previously staged migrations and test-account activation remain deferred until backup and isolation gates pass."
+        "No database changes."
       ],
       "tests": [
-        "Release-note regression tests and clean build required",
-        "Workflow 46502063798 passed: 10/10 tests, successful TypeScript and application build, zero known npm vulnerabilities. The expanded archive requires a fresh build.",
-        "Expanded 151-record archive and published-content separation passed workflow 46502431927; see workflow logs for details.",
-        "Release history workflow 46502813253 passed 12/12 regression tests, production compile, and zero known npm vulnerabilities. Latest changes require revalidation.",
-        "Workflow 46505684172 passed all 12 regression tests, TypeScript and application compilation. Added mock-only backup-script checks; no actual database backup generated.",
-        "Workflow 46506501864 stopped on a fake database URL in the mock backup test. Reviewed the immutable test blob and restricted the historical scanner exception to that blob and URL pattern; changed fixtures to non-resolving hosts. Fresh verification required.",
-        "Mobile batches through 2476357f passed compilation, regression, credential and dependency checks, and Chromium/WebKit carousel component acceptance. Full-site guest browser acceptance and integrated candidate validation still pending."
+        "Fresh dependency audit and build required; end-to-end password recovery remains unverified."
       ],
       "deferred": [
-        "Backup verification, staged database migrations, test account activation, live browser verification",
-        "Archive remains a maintained snapshot, not a live Vercel feed. Branch-protection enforcement of the release-note check has not been configured.",
-        "Real-device sound/vibration and authenticated end-to-end mobile testing remain outstanding. Full-site browser results pending. Backup not verified."
+        "Backup verification, database migrations, test account activation and member guide updates."
       ]
     }
   },
