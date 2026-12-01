@@ -110,4 +110,72 @@ grant execute on function private.omh_family_library_sharing(uuid,boolean),
  public.omh_family_library_sharing(uuid,boolean),
  private.omh_family_library_rows(uuid,text,text,uuid,integer,integer),
  public.omh_family_library_rows(uuid,text,text,uuid,integer,integer) to authenticated;
+-- Aggregate after authorization and filtering, before pagination. Private title IDs remain distinct.
+create function private.omh_family_library_titles(
+  p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
+  p_offset integer default 0,p_limit integer default 30
+)
+returns table(kind text,film_id uuid,title text,release_year integer,owner_count bigint,copy_count bigint,edition_count bigint,formats text[],holdings jsonb,total_titles bigint)
+language plpgsql stable security definer set search_path='' as $
+declare v_user uuid:=auth.uid(); v_query text:=lower(btrim(coalesce(p_query,'')));
+begin
+  if v_user is null or omh_private.is_test_account(v_user) or not exists(
+    select 1 from public.family_group_members m where m.group_id=p_group and m.user_id=v_user
+  ) then raise exception 'Family library access denied' using errcode='42501'; end if;
+  if char_length(v_query)>200 or coalesce(p_offset,-1)<0 or coalesce(p_limit,0) not between 1 and 101
+     or coalesce(p_format,'') not in ('','4K UHD','Blu-ray','DVD','Digital','VHS','LaserDisc','HD DVD','Betamax','Other')
+  then raise exception 'Invalid library filter' using errcode='22023'; end if;
+
+  return query
+  with shared as (
+    select m.user_id,coalesce(nullif(btrim(p.display_name),''),'Family member') as member_name
+    from public.family_group_members m
+    join private.omh_family_library_consent c on c.membership_id=m.id
+    join public.profiles p on p.id=m.user_id
+    where m.group_id=p_group and not omh_private.is_test_account(m.user_id)
+      and (p_owner is null or m.user_id=p_owner)
+  ), inventory as (
+    select s.user_id,s.member_name,e.kind,e.film_id,
+      coalesce(m.title,f.title) as film_title,coalesce(m.release_year,f.release_year) as film_year,
+      e.format,e.edition,e.quantity,e.record_key
+    from shared s join public.omh_collection_editions e on e.user_id=s.user_id
+    left join public.movies m on e.kind='catalog' and m.id=e.film_id
+    left join public.omh_personal_films f on e.kind='personal' and f.id=e.film_id and f.user_id=s.user_id
+    where coalesce(m.title,f.title) is not null
+      and (coalesce(p_format,'')='' or e.format=p_format)
+  ),
+  matching as (
+    select i.* from inventory i
+    where v_query='' or position(v_query in lower(concat_ws(' ',i.film_title,i.film_year)))>0
+      or position(v_query in lower(i.member_name))>0
+  ), titles as (
+    select i.kind,i.film_id,i.film_title,i.film_year,
+      count(distinct i.user_id) as owners,sum(i.quantity)::bigint as copies,count(*) as editions,
+      array_agg(distinct i.format order by i.format) as film_formats,
+      jsonb_agg(jsonb_build_object('owner_id',i.user_id,'owner_name',i.member_name,
+        'format',i.format,'edition',i.edition,'quantity',i.quantity)
+        order by lower(i.member_name),i.user_id,i.format,i.record_key) as film_holdings
+    from matching i
+    group by i.kind,i.film_id,i.film_title,i.film_year
+  )
+  select t.kind,t.film_id,t.film_title,t.film_year,t.owners,t.copies,t.editions,
+    t.film_formats,t.film_holdings,count(*) over()
+  from titles t
+  order by lower(t.film_title),t.film_year nulls last,t.kind,t.film_id
+  offset p_offset limit p_limit;
+end;
+$;
+
+create function public.omh_family_library_titles(
+ p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
+ p_offset integer default 0,p_limit integer default 30
+)
+returns table(kind text,film_id uuid,title text,release_year integer,owner_count bigint,copy_count bigint,edition_count bigint,formats text[],holdings jsonb,total_titles bigint)
+language sql stable security invoker set search_path='' as $
+ select * from private.omh_family_library_titles(p_group,p_query,p_format,p_owner,p_offset,p_limit);
+$;
+revoke all on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer),
+ public.omh_family_library_titles(uuid,text,text,uuid,integer,integer) from public,anon,authenticated;
+grant execute on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer),
+ public.omh_family_library_titles(uuid,text,text,uuid,integer,integer) to authenticated;
 commit;
