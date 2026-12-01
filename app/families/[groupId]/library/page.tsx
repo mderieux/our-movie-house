@@ -6,7 +6,8 @@ import {changeFamilyLibrarySharing} from "./actions";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Family Movie Library",robots:{index:false,follow:false}};
-type Row={owner_id:string;owner_name:string;kind:"catalog"|"personal";film_id:string;title:string;release_year:number|null;format:string;edition:string|null;quantity:number};
+type Holding={owner_id:string;owner_name:string;format:string;edition:string|null;quantity:number};
+type Row={kind:"catalog"|"personal";film_id:string;title:string;release_year:number|null;owner_count:number;copy_count:number;edition_count:number;formats:string[];holdings:Holding[];total_titles:number};
 type Props={params:Promise<{groupId:string}>;searchParams:Promise<{q?:string;format?:string;owner?:string;page?:string;result?:string}>};
 export default async function FamilyLibrary({params,searchParams}:Props){
  const {groupId}=await params;if(!uuidPattern.test(groupId))notFound();
@@ -20,7 +21,7 @@ export default async function FamilyLibrary({params,searchParams}:Props){
  const raw=Number(p.page),page=Number.isSafeInteger(raw)&&raw>0?Math.min(raw,100000):1,size=30;
  const [sharing,inventory,memberRows]=await Promise.all([
    s.rpc("omh_family_library_sharing",{p_group:groupId,p_enabled:null}),
-   s.rpc("omh_family_library_rows",{p_group:groupId,p_query:q,p_format:format,p_owner:owner||null,p_offset:(page-1)*size,p_limit:size+1}),
+   s.rpc("omh_family_library_titles",{p_group:groupId,p_query:q,p_format:format,p_owner:owner||null,p_offset:(page-1)*size,p_limit:size+1}),
    s.from("family_group_members").select("user_id").eq("group_id",groupId).order("user_id").limit(1000)
  ]);
  const members:{id:string;name:string}[]=[];
@@ -57,9 +58,21 @@ export default async function FamilyLibrary({params,searchParams}:Props){
   </form>
   <section id="family-library-results" aria-label="Shared ownership results">
    {!available||inventory.error?<p role="alert">Shared inventory is unavailable. Ownership cannot be confirmed.</p>:<>
-    <p className="collection-count">Page {page} · {rows.slice(0,size).length} shared edition records</p>
+    <p className="collection-count">Page {page}{rows.length?` · ${rows[0].total_titles} matching title records`:""}</p>
     {!rows.length&&<p>No matching shared copies found on this page. Unshared libraries are not included.</p>}
-    {rows.slice(0,size).map((r,i)=><article className="account-card" key={r.owner_id+":"+r.kind+":"+r.film_id+":"+i}><h2 style={{fontSize:"1.1rem"}}>{r.kind==="catalog"?<Link href={"/movies/"+r.film_id}>{r.title}</Link>:r.title} {r.release_year!=null&&<small>({r.release_year})</small>}</h2><p><strong>{r.owner_name}{r.owner_id===user.id?" (you)":""}</strong> · {r.format} · {r.quantity} {r.quantity===1?"copy":"copies"}</p>{r.edition&&<p>Edition: {r.edition}</p>}{r.kind==="personal"&&<small>Private library title — not a public catalog entry</small>}</article>)}
+    <p className="detail-muted">Counts and editions reflect your current filters and only libraries shared with this group. Private title records are kept separate rather than merged by name.</p>
+    {rows.slice(0,size).map(r=><article className="account-card" key={r.kind+":"+r.film_id}>
+      <h2 style={{fontSize:"1.2rem"}}>{r.kind==="catalog"?<Link href={"/movies/"+r.film_id}>{r.title}</Link>:r.title} {r.release_year!=null&&<small>({r.release_year})</small>}</h2>
+      <p><strong>{r.copy_count} {Number(r.copy_count)===1?"copy":"copies"}</strong> · {r.owner_count} {Number(r.owner_count)===1?"owner":"owners"} · {r.edition_count} edition records</p>
+      <p>{r.formats.join(" · ")}</p>
+      <p className="detail-muted">Owned by {[...new Map(r.holdings.map(h=>[h.owner_id,h.owner_name+(h.owner_id===user.id?" (you)":"")])).values()].join(", ")}</p>
+      <details><summary style={{cursor:"pointer",minHeight:44,paddingBlock:10}}>View owners and editions</summary>
+       {r.holdings.map((h,i)=><div key={h.owner_id+":"+i} style={{borderTop:"1px solid var(--border)",paddingBlock:10,overflowWrap:"anywhere"}}>
+        <strong>{h.owner_name}{h.owner_id===user.id?" (you)":""}</strong><p>{h.format} · {h.quantity} {h.quantity===1?"copy":"copies"}</p>{h.edition&&<p>Edition: {h.edition}</p>}
+       </div>)}
+      </details>
+      {r.kind==="personal"&&<small>Private library title — not a public catalog entry</small>}
+    </article>)}
     <nav aria-label="Family inventory pages" className="omh-load-more" style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:12}}>{page>1&&<Link className="button-secondary" href={href(page-1)}>← Previous</Link>}{more&&page<100000&&<Link className="button-secondary" href={href(page+1)}>Next →</Link>}</nav>
    </>}
   </section>
