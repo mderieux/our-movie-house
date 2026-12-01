@@ -7,7 +7,7 @@ grant usage on schema auth,private,omh_private,public to authenticated,anon;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 create table public.profiles(id uuid primary key,display_name text not null,bio text);
 create table public.family_group_members(id uuid primary key,group_id uuid not null,user_id uuid not null references public.profiles(id),role text not null,unique(group_id,user_id));
-create table public.movies(id uuid primary key,title text,release_year integer);
+create table public.movies(id uuid primary key,title text,release_year integer,genre_1 text,genre_2 text);
 create table public.omh_personal_films(id uuid primary key,user_id uuid not null,title text,release_year integer);
 create table public.omh_owned_movies(user_id uuid,movie_id uuid,format text,edition text,acquired_on date,created_at timestamptz default now(),primary key(user_id,movie_id,format));
 create table public.omh_owned_editions(id uuid primary key default gen_random_uuid(),user_id uuid,movie_id uuid,personal_film_id uuid,format text,edition text,quantity integer,acquired_on date,distributor text,barcode text,location text,notes text,created_at timestamptz default now(),check(num_nonnulls(movie_id,personal_film_id)=1));
@@ -29,7 +29,7 @@ grant select on public.omh_collection_editions to authenticated;
 insert into public.profiles values ('00000000-0000-4000-8000-000000000001','Member 1','SECRET BIO'),('00000000-0000-4000-8000-000000000002','Member 2','SECRET BIO'),('00000000-0000-4000-8000-000000000003','Member 3','SECRET BIO'),('00000000-0000-4000-8000-000000000004','Member 4','SECRET BIO'),('00000000-0000-4000-8000-000000000005','Member 5','SECRET BIO'),('00000000-0000-4000-8000-000000000006','Member 6','SECRET BIO');
 insert into public.family_group_members values ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','owner'),('20000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','member'),('20000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000003','member'),('20000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003','owner'),('20000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000004','member'),('20000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000005','member');
 insert into omh_private.test_accounts values ('00000000-0000-4000-8000-000000000005');
-insert into public.movies values ('30000000-0000-4000-8000-000000000001','Fixture Classic',1942),('30000000-0000-4000-8000-000000000002','Another Classic',1950);
+insert into public.movies values ('30000000-0000-4000-8000-000000000001','Fixture Classic',1942,'Drama','Romance'),('30000000-0000-4000-8000-000000000002','Another Classic',1950,'Western',null);
 insert into public.omh_personal_films values ('30000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000001','Later Fixture',2001),('30000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000002','Later Fixture',2001);
 insert into public.omh_owned_movies(user_id,movie_id,format,edition) values ('00000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','DVD','Legacy');
 insert into public.omh_owned_editions(user_id,movie_id,personal_film_id,format,edition,quantity,notes,barcode,location) values
@@ -41,7 +41,7 @@ insert into public.omh_owned_editions(user_id,movie_id,personal_film_id,format,e
  ('00000000-0000-4000-8000-000000000004','30000000-0000-4000-8000-000000000002',null,'DVD','Other group',4,null,null,null),
  ('00000000-0000-4000-8000-000000000005','30000000-0000-4000-8000-000000000002',null,'DVD','Test',5,null,null,null);
 \ir ../database/family-library-sharing.sql
-do $$ begin if (not has_function_privilege('anon','public.omh_family_library_export(uuid,text,text,uuid)','EXECUTE') and not has_table_privilege('authenticated','private.omh_family_library_consent','SELECT')) is not true then raise exception 'Unsafe grants'; end if; end $$;
+do $$ begin if (not has_function_privilege('anon','public.omh_family_library_export(uuid,text,text,uuid,text,integer)','EXECUTE') and not has_table_privilege('authenticated','private.omh_family_library_consent','SELECT')) is not true then raise exception 'Unsafe grants'; end if; end $$;
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
@@ -65,6 +65,12 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003'
 do $$ begin if ((select count(*) from public.omh_family_library_rows('10000000-0000-4000-8000-000000000001'))=5) is not true then raise exception 'Incorrect shared count'; end if; end $$;
 do $$ begin if (exists(select 1 from public.omh_family_library_titles('10000000-0000-4000-8000-000000000001') where film_id='30000000-0000-4000-8000-000000000001' and copy_count=4 and owner_count=2 and edition_count=3 and cardinality(formats)=3 and jsonb_array_length(holdings)=3 and total_titles=3)) is not true then raise exception 'Incorrect aggregate'; end if; end $$;
 do $$ begin if ((select count(*) from public.omh_family_library_titles('10000000-0000-4000-8000-000000000001', 'Later Fixture'))=2) is not true then raise exception 'Private identities merged'; end if; end $$;
+-- Filter before aggregation and export, including the secondary genre.
+do $$ begin if (exists(select 1 from public.omh_family_library_titles('10000000-0000-4000-8000-000000000001',p_genre=>'romance',p_decade=>1940) where copy_count=4 and total_titles=1)) is not true then raise exception 'Genre or decade aggregation failed';end if;end $$;
+do $$ begin if ((select count(*) from public.omh_family_library_titles('10000000-0000-4000-8000-000000000001',p_decade=>2000))=2) is not true then raise exception 'Private release decade failed';end if;end $$;
+do $$ begin if ((select count(*) from public.omh_family_library_titles('10000000-0000-4000-8000-000000000001',p_genre=>'Drama',p_decade=>2000))=0) is not true then raise exception 'Private title invented genre';end if;end $$;
+do $$ begin if (jsonb_array_length(public.omh_family_library_export('10000000-0000-4000-8000-000000000001',p_genre=>'Drama',p_decade=>1940)->'rows')=3) is not true then raise exception 'Filtered CSV count mismatch';end if;end $$;
+do $$ begin begin perform public.omh_family_library_export('10000000-0000-4000-8000-000000000001',p_decade=>1942);raise exception 'Invalid decade accepted';exception when invalid_parameter_value then null;end;end $$;
 do $$ begin if ((select count(*) from public.omh_family_library_titles('10000000-0000-4000-8000-000000000001', '', 'DVD'))=2) is not true then raise exception 'Format filter wrong'; end if; end $$;
 do $$ begin if ((select count(*) from public.omh_family_library_rows('10000000-0000-4000-8000-000000000001', '%_'))=0) is not true then raise exception 'Wildcard search not literal'; end if; end $$;
 do $$ begin if ((select count(*) from public.omh_family_library_rows('10000000-0000-4000-8000-000000000001', '', '', '00000000-0000-4000-8000-000000000001'))=3) is not true then raise exception 'Owner filter wrong'; end if; end $$;
