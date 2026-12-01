@@ -1717,12 +1717,14 @@
         "Discover and preview Commons poster candidates; review identity, rights and attribution before approval. Import can lead directly to poster review.",
         "Review provider-marked official YouTube trailers or manually reviewed links, save source and review date, and show approved-format links on movie pages.",
         "Discover award and nomination claims, review independent evidence, save pending records, and connect to existing Library of Congress preservation review.",
-        "Compare linked Wikidata and TMDB metadata against the catalog; flag differences without changing existing values."
+        "Compare linked Wikidata and TMDB metadata against the catalog; flag differences without changing existing values.",
+        "Independent Movie Rating Privacy settings: Private, Friends only, Family only and Public, separate from profile visibility; saved account-wide and applied to historical and future ratings."
       ],
       "improvements": [
         "Reconcile administrative release history with the latest verified production deployments.",
         "Collapse Invite someone to this group by default; keep invitation and revoke controls available to authorized group managers.",
-        "Refresh member guide instructions for invitations, trailers and rating limitations."
+        "Refresh member guide instructions for invitations, trailers and rating limitations.",
+        "Family rankings and member comparisons use authorized ratings even when profile details are hidden; clarify viewer-dependent group averages and eligible public counts."
       ],
       "fixes": [
         "Restore missing production release records.",
@@ -1735,16 +1737,19 @@
       ],
       "database": [
         "Four unapplied scripts: admin-wikidata-character-review.sql, admin-movie-studio-import.sql, admin-movie-trailers.sql, admin-award-discovery.sql. Five RPCs and three trailer columns; existing award and credit tables retained.",
-        "Prior deferred security, profile and test-account migrations must be reconciled before any approved activation."
+        "Prior deferred security, profile and test-account migrations must be reconciled before any approved activation.",
+        "independent-rating-sharing.sql adds owner-only preference rows and a rating RLS predicate; apply after test-account-personal-workflows.sql. Existing individual audiences preserved as legacy settings; explicit public consent is required for public aggregates."
       ],
       "tests": [
         "Workflow 46566535801 passed source regression checks, locked dependency audit, credential scan, simulated backup script and production compilation.",
-        "Workflow 46623533382 passed all staged importer migrations and synthetic administrator/member functional checks, as well as the production compile. Fixture is not the full production schema."
+        "Workflow 46623533382 passed all staged importer migrations and synthetic administrator/member functional checks, as well as the production compile. Fixture is not the full production schema.",
+        "Workflow 46627755461 passed after correcting the obsolete mobile assertion. Separate disposable rating privacy regression tests added; result pending."
       ],
       "deferred": [
         "Recoverable database backup verification, migration compatibility and execution checks, integrated build after final edits, production functional verification, full handbook review and release approval.",
         "TMDB requires authorized provider configuration; manual trailer review remains available without TMDB after activation.",
-        "Resettable test account remains disabled until its database and Auth prerequisites are verified; end-to-end password recovery remains unverified. No preview or test website deployment."
+        "Resettable test account remains disabled until its database and Auth prerequisites are verified; end-to-end password recovery remains unverified. No preview or test website deployment.",
+        "Independent rating privacy requires migration activation and production verification; public rankings may temporarily become sparse until members opt into Public. No existing production preferences changed."
       ]
     }
   },
