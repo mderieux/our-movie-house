@@ -8,7 +8,7 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Family Movie Library",robots:{index:false,follow:false}};
 type Holding={owner_id:string;owner_name:string;format:string;edition:string|null;quantity:number};
 type Row={kind:"catalog"|"personal";film_id:string;title:string;release_year:number|null;owner_count:number;copy_count:number;edition_count:number;formats:string[];holdings:Holding[];total_titles:number};
-type Props={params:Promise<{groupId:string}>;searchParams:Promise<{q?:string;format?:string;owner?:string;page?:string;result?:string}>};
+type Props={params:Promise<{groupId:string}>;searchParams:Promise<{q?:string;format?:string;owner?:string;genre?:string;decade?:string;page?:string;result?:string}>};
 export default async function FamilyLibrary({params,searchParams}:Props){
  const {groupId}=await params;if(!uuidPattern.test(groupId))notFound();
  const path="/families/"+groupId+"/library",p=await searchParams,s=await createClient();
@@ -18,10 +18,11 @@ export default async function FamilyLibrary({params,searchParams}:Props){
  const group=await s.from("family_groups").select("name,visibility").eq("id",groupId).maybeSingle();
  if(group.error||!group.data)notFound();
  const q=typeof p.q==="string"?p.q.trim().slice(0,200):"",format=ownershipFormats.some(f=>f===p.format)?p.format!:"",owner=typeof p.owner==="string"&&uuidPattern.test(p.owner)?p.owner:"";
+ const genre=typeof p.genre==="string"?p.genre.trim().slice(0,100):"",decade=typeof p.decade==="string"&&/^(18[89]0|19[0-9]0|20[0-9]0|2100)$/.test(p.decade)?p.decade:"";
  const raw=Number(p.page),page=Number.isSafeInteger(raw)&&raw>0?Math.min(raw,100000):1,size=30;
  const [sharing,inventory,memberRows]=await Promise.all([
    s.rpc("omh_family_library_sharing",{p_group:groupId,p_enabled:null}),
-   s.rpc("omh_family_library_titles",{p_group:groupId,p_query:q,p_format:format,p_owner:owner||null,p_offset:(page-1)*size,p_limit:size+1}),
+   s.rpc("omh_family_library_titles",{p_group:groupId,p_query:q,p_format:format,p_owner:owner||null,p_offset:(page-1)*size,p_limit:size+1,p_genre:genre,p_decade:decade?Number(decade):null}),
    s.from("family_group_members").select("user_id").eq("group_id",groupId).order("user_id").limit(1000)
  ]);
  const members:{id:string;name:string}[]=[];
@@ -32,7 +33,7 @@ export default async function FamilyLibrary({params,searchParams}:Props){
  members.sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
  const available=!sharing.error&&typeof sharing.data==="boolean";
  const rows=available&&!inventory.error?((inventory.data??[]) as Row[]):[],more=rows.length>size;
- const href=(n:number)=>path+"?"+new URLSearchParams({q,format,owner,page:String(n)})+"#family-library-results";
+ const href=(n:number)=>path+"?"+new URLSearchParams({q,format,owner,genre,decade,page:String(n)})+"#family-library-results";
  return <main className="account-page omh-community-page omh-family-library"><div className="account-shell">
   <Link href={"/families/"+groupId} className="back-link">← Back to family group</Link>
   <div className="eyebrow">{group.data.name}</div><h1 className="omh-page-title">Family Movie Library</h1>
@@ -54,13 +55,16 @@ export default async function FamilyLibrary({params,searchParams}:Props){
    <label htmlFor="family-library-q">Title, title and year, or member name</label><input id="family-library-q" name="q" type="search" enterKeyHint="search" maxLength={200} defaultValue={q} placeholder="Casablanca 1942"/>
    <label>Format<select name="format" defaultValue={format}><option value="">All formats</option>{ownershipFormats.map(f=><option key={f}>{f}</option>)}</select></label>
    <label>Owner<select name="owner" defaultValue={owner}><option value="">All sharing members</option>{members.map(m=><option key={m.id} value={m.id}>{m.name}{m.id===user.id?" (you)":""}</option>)}{owner&&!members.some(m=>m.id===owner)&&<option value={owner}>Selected member</option>}</select></label>
+   <label>Genre (catalog titles only)<input name="genre" type="text" maxLength={100} defaultValue={genre} placeholder="e.g. Western, Drama"/></label>
+   <label>Release decade<select name="decade" defaultValue={decade}><option value="">All decades</option>{Array.from({length:23},(_,i)=>1880+i*10).map(d=><option key={d} value={d}>{d}s</option>)}</select></label>
+   <p className="detail-muted">Genre uses the catalog's recorded primary or secondary genre. Private titles have no catalog genre and are excluded when this filter is set. Decades include private titles with a matching release year.</p>
    <button className="button-primary" type="submit">Search family library</button><Link href={path}>Clear filters</Link>
   </form>
   <section id="family-library-results" aria-label="Shared ownership results">
    {!available||inventory.error?<p role="alert">Shared inventory is unavailable. Ownership cannot be confirmed.</p>:<>
     <p className="collection-count">Page {page}{rows.length?` · ${rows[0].total_titles} matching title records`:""}</p>
     {!rows.length&&<p>No matching shared copies found on this page. Unshared libraries are not included.</p>}
-    <div className="account-card"><h2>Download family inventory</h2><a className="button-secondary" href={path+"/download?"+new URLSearchParams({q,format,owner})}>Download matching CSV</a> <a href={path+"/download"}>Download all shared editions</a><p className="detail-muted">Open the CSV in Excel or Google Sheets. Each row represents an edition record, including its owner and quantity. Downloads include all matching pages, up to 5,000 records; narrow the filters for larger inventories. Keep shared files private and download a fresh copy before shopping. Revoking sharing cannot recall a file already downloaded.</p></div>
+    <div className="account-card"><h2>Download family inventory</h2><a className="button-secondary" href={path+"/download?"+new URLSearchParams({q,format,owner,genre,decade})}>Download matching CSV</a> <a href={path+"/download"}>Download all shared editions</a><p className="detail-muted">Open the CSV in Excel or Google Sheets. Each row represents an edition record, including its owner and quantity. Downloads include all matching pages, up to 5,000 records; narrow the filters for larger inventories. Keep shared files private and download a fresh copy before shopping. Revoking sharing cannot recall a file already downloaded.</p></div>
     <p className="detail-muted">Counts and editions reflect your current filters and only libraries shared with this group. Private title records are kept separate rather than merged by name.</p>
     {rows.slice(0,size).map(r=><article className="account-card" key={r.kind+":"+r.film_id}>
       <h2 style={{fontSize:"1.2rem"}}>{r.kind==="catalog"?<Link href={"/movies/"+r.film_id}>{r.title}</Link>:r.title} {r.release_year!=null&&<small>({r.release_year})</small>}</h2>
