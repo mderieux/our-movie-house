@@ -1719,7 +1719,8 @@
         "Discover award and nomination claims, review independent evidence, save pending records, and connect to existing Library of Congress preservation review.",
         "Compare linked Wikidata and TMDB metadata against the catalog; flag differences without changing existing values.",
         "Independent Movie Rating Privacy settings: Private, Friends only, Family only and Public, separate from profile visibility; saved account-wide and applied to historical and future ratings.",
-        "Family Movie Library Sharing: per-membership opt-in, combined catalog film cards with owner and copy counts, expandable editions, owner/title/format filters, and private CSV downloads of authorized editions."
+        "Family Movie Library Sharing: per-membership opt-in, combined catalog film cards with owner and copy counts, expandable editions, owner/title/format filters, and private CSV downloads of authorized editions.",
+        "Do I Own It? checks personal ownership and other consenting family members separately, with exact catalog movie matching and a current family selector. Family libraries and matching CSV downloads also support recorded genre and release decade filters."
       ],
       "improvements": [
         "Reconcile administrative release history with the latest verified production deployments.",
@@ -1749,14 +1750,15 @@
         "Workflow 46623533382 passed all staged importer migrations and synthetic administrator/member functional checks, as well as the production compile. Fixture is not the full production schema.",
         "Workflow 46627853475 passed isolated independent rating privacy regression checks.",
         "Dedicated catalog route and sitemap entry added to smoke tests; integrated compile passed; live and browser checks pending.",
-        "Workflow 46630902725 passed family library privacy and export database fixture, independent rating privacy and importer fixtures, source checks, dependency audit, credential scan and integrated compile. Browser steps skipped."
+        "Workflow 46630902725 passed family library privacy and export database fixture, independent rating privacy and importer fixtures, source checks, dependency audit, credential scan and integrated compile. Browser steps skipped.",
+        "Workflow 46632137381 passed integrated ownership checker build and updated isolated regression checks. Genre and decade filter tests added; latest results pending."
       ],
       "deferred": [
         "Backup verification deferred by administrator; reconcile migration dependencies and verify compatibility before activation. Final handbook review, authenticated browser acceptance, production verification and release approval remain pending.",
         "TMDB requires authorized provider configuration; manual trailer review remains available without TMDB after activation.",
         "Resettable test account remains disabled until its database and Auth prerequisites are verified; end-to-end password recovery remains unverified. No preview or test website deployment.",
         "Independent rating privacy requires migration activation and production verification; public rankings may temporarily become sparse until members opt into Public. No existing production preferences changed.",
-        "Family library migration and live permission verification pending. Personal ownership checker links to family libraries; integrated own/shared/no-match results and genre/decade filters remain unimplemented. Backup verification deferred by administrator."
+        "Family library migration and live permission verification pending. Genre is available for catalog titles only; private titles can be filtered by release decade. Backup verification deferred by administrator."
       ]
     }
   },
