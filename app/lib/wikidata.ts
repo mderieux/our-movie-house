@@ -8,7 +8,7 @@ async function api<T>(host:"www.wikidata.org"|"commons.wikimedia.org",params:Rec
  if(!r.ok)throw Error("Wikimedia request failed");const body=await r.json();if(body.error)throw Error("Wikimedia API unavailable");return body as T;
 }
 type Value={id?:string;time?:string;precision?:number;amount?:string;unit?:string;calendarmodel?:string}|string;
-type Claim={rank:string;mainsnak:{snaktype:string;datavalue?:{value:Value}}};
+type Claim={rank:string;qualifiers?:Record<string,{snaktype:string;datavalue?:{value:Value}}[]>;mainsnak:{snaktype:string;datavalue?:{value:Value}}};
 type Item={id:string;missing?:boolean;labels?:Record<string,{value:string}>;claims?:Record<string,Claim[]>};
 export type SearchHit={id:string;label:string;description?:string};
 function values(item:Item,p:string):Value[]{const c=(item.claims?.[p]??[]).filter(x=>x.rank!=="deprecated"&&x.mainsnak.snaktype==="value"&&x.mainsnak.datavalue);const ranked=c.some(x=>x.rank==="preferred")?c.filter(x=>x.rank==="preferred"):c;return ranked.map(x=>x.mainsnak.datavalue!.value);}
@@ -21,9 +21,13 @@ async function filmType(item:Item){let current=ids(item,"P31");const seen=new Se
 export async function filmDetails(id:string){
  if(!validQid(id))throw Error("Invalid item");const item=(await entities([id]))[id];if(!item||item.missing||!item.labels?.en?.value||!await filmType(item))throw Error("Not a confirmed film item");
  const genreIds=ids(item,"P136").slice(0,12),directorIds=ids(item,"P57").slice(0,8),castIds=ids(item,"P161").slice(0,20);
+ const castClaims=(item.claims?.P161??[]).filter(c=>c.rank!=="deprecated"&&c.mainsnak.snaktype==="value");
+ const characterIds=(qid:string)=>[...new Set(castClaims.filter(c=>typeof c.mainsnak.datavalue?.value==="object"&&c.mainsnak.datavalue.value.id===qid).flatMap(c=>(c.qualifiers?.P453??[]).flatMap(q=>{const v=q.datavalue?.value;return q.snaktype==="value"&&typeof v==="object"&&v.id&&validQid(v.id)?[v.id]:[];})))];
+ const characterLabels=await entities(castIds.flatMap(characterIds),"labels");
+ const characterName=(qid:string)=>{const keys=characterIds(qid);const names=keys.map(k=>characterLabels[k]?.labels?.en?.value);return keys.length===1&&names[0]&&names[0].length<=250?names[0]:null;};
  const labels=await entities([...genreIds,...directorIds,...castIds],"labels");const names=(list:string[])=>list.flatMap(k=>labels[k]?.labels?.en?.value?[labels[k].labels!.en.value]:[]);
  const images=[...values(item,"P3383"),...values(item,"P18")].filter((x):x is string=>typeof x==="string"&&x.length<250);
- return {id,title:item.labels.en.value,year:year(item),runtime:runtime(item),genres:names(genreIds),directors:names(directorIds),cast:names(castIds),credits:[...directorIds.map(qid=>({qid,role:"Director" as const})),...castIds.map(qid=>({qid,role:"Performer" as const}))].flatMap(c=>labels[c.qid]?.labels?.en?.value?[{...c,name:labels[c.qid].labels!.en.value}]:[]),images:[...new Set(images)].slice(0,3)};
+ return {id,title:item.labels.en.value,year:year(item),runtime:runtime(item),genres:names(genreIds),directors:names(directorIds),cast:names(castIds),credits:[...directorIds.map(qid=>({qid,role:"Director" as const})),...castIds.map(qid=>({qid,role:"Performer" as const}))].flatMap(c=>labels[c.qid]?.labels?.en?.value?[{...c,name:labels[c.qid].labels!.en.value,character:c.role==="Performer"?characterName(c.qid):null}]:[]),images:[...new Set(images)].slice(0,3)};
 }
 type ImageInfo={url?:string;thumburl?:string;descriptionurl?:string;mime?:string;extmetadata?:Record<string,{value:string}>};
 const cleanText=(v:string|undefined)=>(v??"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/\s+/g," ").trim().slice(0,1000);
