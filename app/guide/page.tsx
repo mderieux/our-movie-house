@@ -8,7 +8,7 @@ const sections=[
     "items": [
       [
         "Explore without joining",
-        "/#movies",
+        "/movies",
         "Browse the curated public collection, discover classic films and learn about cinema history without creating an account.",
         "Open Movies and search or filter the collection. Select a movie poster to read its details."
       ],
@@ -32,9 +32,9 @@ const sections=[
     "items": [
       [
         "Movie catalog",
-        "/#movies",
+        "/movies",
         "Find classic films, primarily released before 1970, and explore their cast, credits, synopsis, historical significance and available awards.",
-        "Search by title, year or genre. Use the available rating and sorting controls. Select a poster to open the film's page. If a reviewed trailer is available, use Movie Trailer to watch it on YouTube. External streaming links may help locate viewing options but do not guarantee availability. Not Rated means a modern rating is not recorded for that release; it does not imply suitability for all ages."
+        "Open the dedicated Movies page from desktop navigation or the mobile Movies tab. Search by title, year or genre. Use the available rating and sorting controls, then Previous and Next to browse pages of up to 40 films. Select a poster to open the film's page. If a reviewed trailer is available, use Movie Trailer to watch it on YouTube. External streaming links may help locate viewing options but do not guarantee availability. Not Rated means a modern rating is not recorded for that release; it does not imply suitability for all ages."
       ],
       [
         "Community rankings",
@@ -92,7 +92,7 @@ const sections=[
     "items": [
       [
         "Rate a movie",
-        "/#movies",
+        "/movies",
         "Build a personal rating using six weighted categories rather than a single overall opinion.",
         "Sign in, open the movie and locate its rating form. Enter scores from 1 to 10; decimal scores are accepted. Select whether you would watch it again, then save. Reopen the rating form to edit your score."
       ],
@@ -278,7 +278,7 @@ const sections=[
       ],
       [
         "Report a catalog issue",
-        "/#movies",
+        "/movies",
         "Help improve the accuracy of the public catalog.",
         "Open the relevant film and use its available report link to send a correction for administrator review."
       ]
