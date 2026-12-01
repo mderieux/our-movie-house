@@ -43,6 +43,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Run local regression tests
         run: node --test tests/feature-preferences.test.mjs tests/security-input.test.mjs tests/mobile-layout.test.mjs tests/release-history.test.mjs tests/movie-import.test.mjs
+      - name: Execute importer migrations in disposable PostgreSQL fixture
+        run: bash tests/importer-db-test.sh
       - name: Validate backup script without a real database
         run: bash tests/backup-script.test.sh
       - name: Compile production application without deployment
