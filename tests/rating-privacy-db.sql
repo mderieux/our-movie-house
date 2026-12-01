@@ -93,22 +93,22 @@ update public.omh_rating_sharing_preferences set visibility='public' where user_
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000007',false);
-do $ begin
+do $fixture$ begin
  if exists(select 1 from public.omh_rating_sharing_preferences where user_id=auth.uid()) then raise exception 'Test account backfilled preference'; end if;
  begin
   insert into public.omh_rating_sharing_preferences(user_id,visibility) values(auth.uid(),'public');
   raise exception 'Test account created preference';
  exception when insufficient_privilege then null; end;
-end $;
+end $fixture$;
 reset role;
 -- Even a privileged legacy/accidental row must never publish a test score.
 insert into public.omh_rating_sharing_preferences(user_id,visibility) values('00000000-0000-4000-8000-000000000007','public');
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000007',false);
-do $ begin
+do $fixture$ begin
  update public.omh_rating_sharing_preferences set visibility='private' where user_id=auth.uid();
  if found then raise exception 'Test account changed seeded preference'; end if;
-end $;
+end $fixture$;
 reset role;
 set role anon;
 select set_config('request.jwt.claim.sub','',false);
