@@ -116,7 +116,7 @@ create function private.omh_family_library_titles(
   p_offset integer default 0,p_limit integer default 30
 )
 returns table(kind text,film_id uuid,title text,release_year integer,owner_count bigint,copy_count bigint,edition_count bigint,formats text[],holdings jsonb,total_titles bigint)
-language plpgsql stable security definer set search_path='' as $
+language plpgsql stable security definer set search_path='' as $$
 declare v_user uuid:=auth.uid(); v_query text:=lower(btrim(coalesce(p_query,'')));
 begin
   if v_user is null or omh_private.is_test_account(v_user) or not exists(
@@ -164,16 +164,16 @@ begin
   order by lower(t.film_title),t.film_year nulls last,t.kind,t.film_id
   offset p_offset limit p_limit;
 end;
-$;
+$$;
 
 create function public.omh_family_library_titles(
  p_group uuid,p_query text default '',p_format text default '',p_owner uuid default null,
  p_offset integer default 0,p_limit integer default 30
 )
 returns table(kind text,film_id uuid,title text,release_year integer,owner_count bigint,copy_count bigint,edition_count bigint,formats text[],holdings jsonb,total_titles bigint)
-language sql stable security invoker set search_path='' as $
+language sql stable security invoker set search_path='' as $$
  select * from private.omh_family_library_titles(p_group,p_query,p_format,p_owner,p_offset,p_limit);
-$;
+$$;
 revoke all on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer),
  public.omh_family_library_titles(uuid,text,text,uuid,integer,integer) from public,anon,authenticated;
 grant execute on function private.omh_family_library_titles(uuid,text,text,uuid,integer,integer),
