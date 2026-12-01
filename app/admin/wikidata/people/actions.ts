@@ -22,8 +22,8 @@ export async function importCredit(form:FormData){
  const [m,p]=await Promise.all([supabase.from("movies").select("wikidata_id").eq("id",movie).maybeSingle(),supabase.from("people").select("wikidata_id").eq("id",person).maybeSingle()]);
  if(m.error||p.error||!m.data?.wikidata_id||!p.data?.wikidata_id)redirect(back+"&error=1");
  let d:Awaited<ReturnType<typeof filmDetails>>;try{d=await filmDetails(m.data.wikidata_id);}catch{redirect(back+"&error=1");}
- if(!d.credits.some(c=>c.qid===p.data!.wikidata_id&&c.role===role))redirect(back+"&error=1");
- const {error}=await supabase.rpc("omh_admin_add_wikidata_credit",{p_movie:movie,p_person:person,p_movie_qid:m.data.wikidata_id,p_person_qid:p.data.wikidata_id,p_role:role});
+ const credit=d.credits.find(c=>c.qid===p.data!.wikidata_id&&c.role===role);if(!credit)redirect(back+"&error=1");
+ const {error}=await supabase.rpc("omh_admin_add_wikidata_credit_with_character",{p_movie:movie,p_person:person,p_movie_qid:m.data.wikidata_id,p_person_qid:p.data.wikidata_id,p_role:role,p_character:form.get("includeCharacter")==="yes"?credit.character:null});
  revalidatePath("/movies/"+movie);revalidatePath("/people/"+person);redirect(back+(error?"&error=1":"&saved=1"));
 }
 
@@ -45,7 +45,7 @@ export async function importCredits(form:FormData){
  if(entries.some(([id,role])=>!detail.credits.some(c=>c.qid===ids.get(id)&&c.role===role)))redirect(back+"&error=1");
  let saved=0,skipped=0;
  for(const [id,role] of entries){
-  const {error}=await supabase.rpc("omh_admin_add_wikidata_credit",{p_movie:movie,p_person:id,p_movie_qid:movieQid,p_person_qid:ids.get(id),p_role:role});
+  const {error}=await supabase.rpc("omh_admin_add_wikidata_credit_with_character",{p_movie:movie,p_person:id,p_movie_qid:movieQid,p_person_qid:ids.get(id),p_role:role,p_character:form.get("includeCharacter")==="yes"?detail.credits.find(c=>c.qid===ids.get(id)&&c.role===role)?.character??null:null});
   if(error){skipped++;continue;}
   saved++;revalidatePath("/people/"+id);
  }
