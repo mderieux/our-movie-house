@@ -34,7 +34,7 @@ const sections=[
         "Movie catalog",
         "/#movies",
         "Find classic films, primarily released before 1970, and explore their cast, credits, synopsis, historical significance and available awards.",
-        "Search by title, year or genre. Use the available rating and sorting controls. Select a poster to open the film's page. External streaming links may help locate viewing options but do not guarantee availability."
+        "Search by title, year or genre. Use the available rating and sorting controls. Select a poster to open the film's page. If a reviewed trailer is available, use Movie Trailer to watch it on YouTube. External streaming links may help locate viewing options but do not guarantee availability. Not Rated means a modern rating is not recorded for that release; it does not imply suitability for all ages."
       ],
       [
         "Community rankings",
@@ -226,7 +226,7 @@ const sections=[
         "Family groups",
         "/families",
         "Create separate groups for shared movie experiences, group ratings and watchlists.",
-        "Choose Create a family group, name it and set visibility. Open your group to manage invitations and shared activity. Join an available public group or accept a private invitation. Membership in one group does not merge your ratings with another group's average."
+        "Choose Create a family group, name it and set visibility. Open your group. Owners and group administrators can expand Invite someone to this group, enter the email associated with a confirmed member account, and send an invitation. Expand the same card to review recent invitations or revoke a pending invitation. The card starts collapsed to keep the group page uncluttered. Join an available public group or accept a private invitation. Membership in one group does not merge your ratings with another group's average."
       ],
       [
         "Movie nights and events",
