@@ -159,7 +159,7 @@ export default async function MoviePage({
     <main className="movie-detail-page omh-film-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd({"@context":"https://schema.org","@type":"Movie",name:movie.title,url:SITE_ORIGIN+"/movies/"+id,description:cleanDescription(movie.synopsis,"Discover "+movie.title+" at Our Movie House."),...(movie.release_year?{datePublished:String(movie.release_year)}:{}),...(movie.runtime_minutes>0?{duration:"PT"+movie.runtime_minutes+"M"}:{}),...(imageUrl(movie.poster_url)?{image:imageUrl(movie.poster_url)}:{}),genre:[movie.genre_1,movie.genre_2].filter(Boolean)})}}/>
       <div className="container">
-        <Link href={from==="timeline"?"/timeline":"/#movies"} className="back-link">
+        <Link href={from==="timeline"?"/timeline":"/movies"} className="back-link">
           {from==="timeline"?"← Back to Cinema Timeline":"← Back to the movie collection"}
         </Link>
 
