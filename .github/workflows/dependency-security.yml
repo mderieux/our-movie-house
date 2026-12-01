@@ -50,6 +50,11 @@ jobs:
           sudo -u postgres createdb omh_rating_privacy_fixture
           trap 'sudo -u postgres dropdb --if-exists omh_rating_privacy_fixture' EXIT
           (cd tests && sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d omh_rating_privacy_fixture < rating-privacy-db.sql)
+      - name: Execute family library privacy and export regression in disposable PostgreSQL
+        run: |
+          sudo -u postgres createdb omh_family_library_fixture
+          trap 'sudo -u postgres dropdb --if-exists omh_family_library_fixture' EXIT
+          (cd tests && sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d omh_family_library_fixture < family-library-db.sql)
       - name: Validate backup script without a real database
         run: bash tests/backup-script.test.sh
       - name: Compile production application without deployment
