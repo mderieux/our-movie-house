@@ -44,6 +44,6 @@ begin
  insert into public.movies(production_studio,movie_id,tmdb_id,title,release_year,runtime_minutes,genre_1,genre_2,poster_url) values(nullif(btrim(p_studio),''),'OMH-'||gen_random_uuid()::text,p_id,btrim(p_title),p_year,p_runtime,p_genre1,p_genre2,p_poster) returning id into new_id;
  return new_id;
 end $$;
-revoke all on function public.omh_admin_import_tmdb_with_studio(integer,text,integer,integer,text,text,text) from public,anon;
-grant execute on function public.omh_admin_import_tmdb_with_studio(integer,text,integer,integer,text,text,text) to authenticated;
+revoke all on function public.omh_admin_import_tmdb_with_studio(integer,text,integer,integer,text,text,text,text) from public,anon;
+grant execute on function public.omh_admin_import_tmdb_with_studio(integer,text,integer,integer,text,text,text,text) to authenticated;
 commit;
