@@ -11,7 +11,7 @@ export async function importWikidata(form:FormData){
  let d:Awaited<ReturnType<typeof filmDetails>>;
  try{d=await filmDetails(id);}catch{redirect("/admin/wikidata?id="+id+"&error=1");}
  if(!d.year||!d.title.trim())redirect("/admin/wikidata?id="+id+"&error=1");
- const {data,error}=await supabase.rpc("omh_admin_import_wikidata",{p_qid:id,p_title:d.title,p_year:d.year,p_runtime:d.runtime,p_genre1:d.genres[0]??null,p_genre2:d.genres[1]??null,p_target:target||null});
+ const {data,error}=await supabase.rpc("omh_admin_import_wikidata",{p_qid:id,p_title:d.title,p_year:d.year,p_runtime:form.get("runtime")==="yes"?d.runtime:null,p_genre1:form.get("genre1")==="yes"?d.genres[0]??null:null,p_genre2:form.get("genre2")==="yes"?d.genres[1]??null:null,p_target:target||null});
  if(error||typeof data!=="string")redirect("/admin/wikidata?id="+id+"&error=1");
  revalidatePath("/");revalidatePath("/admin");revalidatePath("/movies/"+data);
  redirect("/admin/movies/"+data+"?saved=1");
