@@ -1709,29 +1709,42 @@
     }
   ],
   "draft": {
-    "title": "Security and release-history follow-up",
+    "title": "Intelligent Movie Import and consolidated security follow-up",
     "sections": {
       "features": [
-        "Search Wikidata or TMDB directly from Add a Movie, then use existing duplicate checks and reviewed metadata import; manual entry remains available."
+        "Search Wikidata or TMDB directly from Add a Movie, then use existing duplicate checks and reviewed metadata import; manual entry remains available.",
+        "Review and selectively import runtime, genres and production studios; link existing Wikidata movie and person records; approve individual or bulk cast and director credits, including explicit source character names.",
+        "Discover and preview Commons poster candidates; review identity, rights and attribution before approval. Import can lead directly to poster review.",
+        "Review provider-marked official YouTube trailers or manually reviewed links, save source and review date, and show approved-format links on movie pages.",
+        "Discover award and nomination claims, review independent evidence, save pending records, and connect to existing Library of Congress preservation review.",
+        "Compare linked Wikidata and TMDB metadata against the catalog; flag differences without changing existing values."
       ],
       "improvements": [
-        "Reconcile administrative release history with the latest verified production deployments."
+        "Reconcile administrative release history with the latest verified production deployments.",
+        "Collapse Invite someone to this group by default; keep invitation and revoke controls available to authorized group managers.",
+        "Refresh member guide instructions for invitations, trailers and rating limitations."
       ],
       "fixes": [
-        "Restore missing production release records."
+        "Restore missing production release records.",
+        "Correct TMDB import RPC permission signature to match all eight arguments."
       ],
       "security": [
-        "Extend dependency security checks to main and the follow-up branch without Vercel deployment."
+        "Extend dependency security checks to main and the follow-up branch without Vercel deployment.",
+        "External imports fail closed for new films beyond the configured publication cutoff; the existing database publication trigger and separate private titles remain in place.",
+        "New review actions require catalog administrator authorization, validate source identifiers and protect existing records."
       ],
       "database": [
-        "No database changes."
+        "Four unapplied scripts: admin-wikidata-character-review.sql, admin-movie-studio-import.sql, admin-movie-trailers.sql, admin-award-discovery.sql. Five RPCs and three trailer columns; existing award and credit tables retained.",
+        "Prior deferred security, profile and test-account migrations must be reconciled before any approved activation."
       ],
       "tests": [
-        "Fresh dependency audit and build required; end-to-end password recovery remains unverified."
+        "Workflow 46566535801 passed source regression checks, locked dependency audit, credential scan, simulated backup script and production compilation.",
+        "Disposable PostgreSQL importer fixture and execution checks added; outcome pending verification. Fixture is not the full production schema."
       ],
       "deferred": [
-        "Backup verification, database migrations, test account activation and member guide updates.",
-        "Expanded selective metadata, cast/crew linking and licensed image import remain future work; TMDB requires provider configuration."
+        "Recoverable database backup verification, migration compatibility and execution checks, integrated build after final edits, production functional verification, full handbook review and release approval.",
+        "TMDB requires authorized provider configuration; manual trailer review remains available without TMDB after activation.",
+        "Resettable test account remains disabled until its database and Auth prerequisites are verified; end-to-end password recovery remains unverified. No preview or test website deployment."
       ]
     }
   },
@@ -1741,6 +1754,12 @@
       "title": "Seasonal & Themed Collections",
       "status": "Published — database content only",
       "description": "Created 18 editorial collections and 184 film memberships covering all 87 current public catalog films, all released before 1970. Verified public visibility through the anonymous database role. No schema changes or Vercel deployment."
+    },
+    {
+      "date": "2026-12-01",
+      "title": "Film content rating standardization",
+      "status": "Published — database content only",
+      "description": "Standardized rating labels across 88 catalog records: 6 G, 16 PG, 66 Not Rated at completion. Distributor listings and secondary records were used; official MPA certificate verification remains partial. No website deployment."
     }
   ]
 }
