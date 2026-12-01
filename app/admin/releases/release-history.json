@@ -1727,7 +1727,8 @@
         "Collapse Invite someone to this group by default; keep invitation and revoke controls available to authorized group managers.",
         "Refresh member guide instructions for invitations, trailers and rating limitations.",
         "Family rankings and member comparisons use authorized ratings even when profile details are hidden; clarify viewer-dependent group averages and eligible public counts.",
-        "Dedicated public Movies page replaces the full homepage grid; desktop and mobile navigation, movie detail return links, search shortcuts and member guide point to the catalog. Existing filters and personal scores are retained; Previous and Next browse up to 40 posters at a time."
+        "Dedicated public Movies page replaces the full homepage grid; desktop and mobile navigation, movie detail return links, search shortcuts and member guide point to the catalog. Existing filters and personal scores are retained; Previous and Next browse up to 40 posters at a time.",
+        "Member handbook covers 53 features in ten sections. Clarify same-browser password recovery, newest-link and rate-limit guidance, family library whole-inventory consent and membership revocation, and unavailable feature behavior."
       ],
       "fixes": [
         "Restore missing production release records.",
@@ -1737,7 +1738,8 @@
         "Extend dependency security checks to main and the follow-up branch without Vercel deployment.",
         "External imports fail closed for new films beyond the configured publication cutoff; the existing database publication trigger and separate private titles remain in place.",
         "New review actions require catalog administrator authorization, validate source identifiers and protect existing records.",
-        "Family library access requires current viewer and owner membership plus owner consent; private collector details excluded; membership deletion/reassignment clears consent. Exports use a single database snapshot, private no-store headers, formula-safe text and a 5,000-edition limit."
+        "Family library access requires current viewer and owner membership plus owner consent; private collector details excluded; membership deletion/reassignment clears consent. Exports use a single database snapshot, private no-store headers, formula-safe text and a 5,000-edition limit.",
+        "Test accounts cannot create or update independent rating sharing preferences; exclude test accounts from preference backfill and public aggregates. Added isolated regression assertions; fresh CI result required."
       ],
       "database": [
         "Four unapplied scripts: admin-wikidata-character-review.sql, admin-movie-studio-import.sql, admin-movie-trailers.sql, admin-award-discovery.sql. Five RPCs and three trailer columns; existing award and credit tables retained.",
@@ -1751,10 +1753,11 @@
         "Workflow 46627853475 passed isolated independent rating privacy regression checks.",
         "Dedicated catalog route and sitemap entry added to smoke tests; integrated compile passed; live and browser checks pending.",
         "Workflow 46630902725 passed family library privacy and export database fixture, independent rating privacy and importer fixtures, source checks, dependency audit, credential scan and integrated compile. Browser steps skipped.",
-        "Workflow 46632137381 passed integrated ownership checker build and updated isolated regression checks. Genre and decade filter tests added; latest results pending."
+        "Workflow 46632137381 passed integrated ownership checker build and updated isolated regression checks. Genre and decade filter tests added; latest results pending.",
+        "Read-only production inspection confirmed all public tables have RLS, all five deny-by-default advisory tables deny member/anonymous SELECT and TRUNCATE, and the required family, rating and edition schema exists. The test-account helper is absent and must be installed first."
       ],
       "deferred": [
-        "Backup verification deferred by administrator; reconcile migration dependencies and verify compatibility before activation. Final handbook review, authenticated browser acceptance, production verification and release approval remain pending.",
+        "Backup verification deferred by administrator; reconcile migration dependencies and verify compatibility before activation. Final integrated build after handbook updates, authenticated browser acceptance, production verification and release approval remain pending.",
         "TMDB requires authorized provider configuration; manual trailer review remains available without TMDB after activation.",
         "Resettable test account remains disabled until its database and Auth prerequisites are verified; end-to-end password recovery remains unverified. No preview or test website deployment.",
         "Independent rating privacy requires migration activation and production verification; public rankings may temporarily become sparse until members opt into Public. No existing production preferences changed.",
