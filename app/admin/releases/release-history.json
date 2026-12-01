@@ -1684,10 +1684,12 @@
       "security": [],
       "database": [],
       "tests": [
-        "Phase 5 live smoke workflow 46537061268 passed all 39 checks. Release archive update staged, not deployed."
+        "Phase 5 live smoke workflow 46537061268 passed all 39 checks. Release archive update staged, not deployed.",
+        "Email configuration audit: monthly email worker lacks three required production secrets; database queue and trigger exist. Auth email delivery unverified. See docs/email-functionality-audit.md."
       ],
       "deferred": [
-        "Actual backup recovery verification and migration review; test account activation remains gated."
+        "Actual backup recovery verification and migration review; test account activation remains gated.",
+        "Complete controlled email functionality audit, owner SMTP/Resend verification and safe notification worker configuration; group/movie-night emails are not implemented by current invitation paths."
       ]
     }
   },
