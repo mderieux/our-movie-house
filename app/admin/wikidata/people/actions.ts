@@ -23,7 +23,10 @@ export async function importCredit(form:FormData){
  if(m.error||p.error||!m.data?.wikidata_id||!p.data?.wikidata_id)redirect(back+"&error=1");
  let d:Awaited<ReturnType<typeof filmDetails>>;try{d=await filmDetails(m.data.wikidata_id);}catch{redirect(back+"&error=1");}
  const credit=d.credits.find(c=>c.qid===p.data!.wikidata_id&&c.role===role);if(!credit)redirect(back+"&error=1");
- const {error}=await supabase.rpc("omh_admin_add_wikidata_credit_with_character",{p_movie:movie,p_person:person,p_movie_qid:m.data.wikidata_id,p_person_qid:p.data.wikidata_id,p_role:role,p_character:form.get("includeCharacter")==="yes"?credit.character:null});
+ let result=await supabase.rpc("omh_admin_add_wikidata_credit_with_character",{p_movie:movie,p_person:person,p_movie_qid:m.data.wikidata_id,p_person_qid:p.data.wikidata_id,p_role:role,p_character:form.get("includeCharacter")==="yes"?credit.character:null});
+ // Missing RPC only: preserve existing imports until the reviewed migration is activated.
+ if(result.error?.code==="PGRST202"&&form.get("includeCharacter")!=="yes")result=await supabase.rpc("omh_admin_add_wikidata_credit",{p_movie:movie,p_person:person,p_movie_qid:m.data.wikidata_id,p_person_qid:p.data.wikidata_id,p_role:role});
+ const {error}=result;
  revalidatePath("/movies/"+movie);revalidatePath("/people/"+person);redirect(back+(error?"&error=1":"&saved=1"));
 }
 
@@ -45,7 +48,10 @@ export async function importCredits(form:FormData){
  if(entries.some(([id,role])=>!detail.credits.some(c=>c.qid===ids.get(id)&&c.role===role)))redirect(back+"&error=1");
  let saved=0,skipped=0;
  for(const [id,role] of entries){
-  const {error}=await supabase.rpc("omh_admin_add_wikidata_credit_with_character",{p_movie:movie,p_person:id,p_movie_qid:movieQid,p_person_qid:ids.get(id),p_role:role,p_character:form.get("includeCharacter")==="yes"?detail.credits.find(c=>c.qid===ids.get(id)&&c.role===role)?.character??null:null});
+  let result=await supabase.rpc("omh_admin_add_wikidata_credit_with_character",{p_movie:movie,p_person:id,p_movie_qid:movieQid,p_person_qid:ids.get(id),p_role:role,p_character:form.get("includeCharacter")==="yes"?detail.credits.find(c=>c.qid===ids.get(id)&&c.role===role)?.character??null:null});
+  // Missing RPC only: preserve existing imports until the reviewed migration is activated.
+  if(result.error?.code==="PGRST202"&&form.get("includeCharacter")!=="yes")result=await supabase.rpc("omh_admin_add_wikidata_credit",{p_movie:movie,p_person:id,p_movie_qid:movieQid,p_person_qid:ids.get(id),p_role:role});
+  const {error}=result;
   if(error){skipped++;continue;}
   saved++;revalidatePath("/people/"+id);
  }
