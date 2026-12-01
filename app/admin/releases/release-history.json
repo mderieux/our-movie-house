@@ -1718,7 +1718,8 @@
         "Review provider-marked official YouTube trailers or manually reviewed links, save source and review date, and show approved-format links on movie pages.",
         "Discover award and nomination claims, review independent evidence, save pending records, and connect to existing Library of Congress preservation review.",
         "Compare linked Wikidata and TMDB metadata against the catalog; flag differences without changing existing values.",
-        "Independent Movie Rating Privacy settings: Private, Friends only, Family only and Public, separate from profile visibility; saved account-wide and applied to historical and future ratings."
+        "Independent Movie Rating Privacy settings: Private, Friends only, Family only and Public, separate from profile visibility; saved account-wide and applied to historical and future ratings.",
+        "Family Movie Library Sharing: per-membership opt-in, combined catalog film cards with owner and copy counts, expandable editions, owner/title/format filters, and private CSV downloads of authorized editions."
       ],
       "improvements": [
         "Reconcile administrative release history with the latest verified production deployments.",
@@ -1734,24 +1735,28 @@
       "security": [
         "Extend dependency security checks to main and the follow-up branch without Vercel deployment.",
         "External imports fail closed for new films beyond the configured publication cutoff; the existing database publication trigger and separate private titles remain in place.",
-        "New review actions require catalog administrator authorization, validate source identifiers and protect existing records."
+        "New review actions require catalog administrator authorization, validate source identifiers and protect existing records.",
+        "Family library access requires current viewer and owner membership plus owner consent; private collector details excluded; membership deletion/reassignment clears consent. Exports use a single database snapshot, private no-store headers, formula-safe text and a 5,000-edition limit."
       ],
       "database": [
         "Four unapplied scripts: admin-wikidata-character-review.sql, admin-movie-studio-import.sql, admin-movie-trailers.sql, admin-award-discovery.sql. Five RPCs and three trailer columns; existing award and credit tables retained.",
         "Prior deferred security, profile and test-account migrations must be reconciled before any approved activation.",
-        "independent-rating-sharing.sql adds owner-only preference rows and a rating RLS predicate; apply after test-account-personal-workflows.sql. Existing individual audiences preserved as legacy settings; explicit public consent is required for public aggregates."
+        "independent-rating-sharing.sql adds owner-only preference rows and a rating RLS predicate; apply after test-account-personal-workflows.sql. Existing individual audiences preserved as legacy settings; explicit public consent is required for public aggregates.",
+        "family-library-sharing.sql adds membership-bound consent and restricted read/aggregate/export functions. Apply after test-account-personal-workflows.sql; no consent backfill or ownership-table policy broadening."
       ],
       "tests": [
         "Workflow 46566535801 passed source regression checks, locked dependency audit, credential scan, simulated backup script and production compilation.",
         "Workflow 46623533382 passed all staged importer migrations and synthetic administrator/member functional checks, as well as the production compile. Fixture is not the full production schema.",
         "Workflow 46627755461 passed after correcting the obsolete mobile assertion. Separate disposable rating privacy regression tests added; result pending.",
-        "Dedicated catalog route and sitemap entry added to production smoke tests; final integrated build and live checks not yet confirmed."
+        "Dedicated catalog route and sitemap entry added to production smoke tests; final integrated build and live checks not yet confirmed.",
+        "Workflow 46630496280 passed integrated compilation and existing checks with family export code. Dedicated isolated family database tests are staged; results pending."
       ],
       "deferred": [
         "Recoverable database backup verification, migration compatibility and execution checks, integrated build after final edits, production functional verification, full handbook review and release approval.",
         "TMDB requires authorized provider configuration; manual trailer review remains available without TMDB after activation.",
         "Resettable test account remains disabled until its database and Auth prerequisites are verified; end-to-end password recovery remains unverified. No preview or test website deployment.",
-        "Independent rating privacy requires migration activation and production verification; public rankings may temporarily become sparse until members opt into Public. No existing production preferences changed."
+        "Independent rating privacy requires migration activation and production verification; public rankings may temporarily become sparse until members opt into Public. No existing production preferences changed.",
+        "Family library database migration and live permission verification pending. Guide and release notes require a final integrated build. Backup verification deferred by administrator."
       ]
     }
   },
