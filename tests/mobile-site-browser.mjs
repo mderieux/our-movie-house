@@ -9,7 +9,7 @@ const api="http://127.0.0.1:43128",base="http://127.0.0.1:43129";
 assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL,api,"Only loopback synthetic data is allowed");
 assert.equal(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,"build-only-placeholder");
 const id=n=>"10000000-0000-4000-8000-"+String(n).padStart(12,"0");
-const films=Array.from({length:8},(_,i)=>({id:id(i+1),movie_id:"FIXTURE-"+i,title:i===0?"A Sample Film With a Longer Title":("Fixture Film "+(i+1)),release_year:1932+i*4,genre_1:"Drama",genre_2:"Adventure",imdb_rating:8.2,runtime_minutes:100,poster_url:null,production_studio:"Fixture studio",synopsis:"Synthetic movie record for mobile browser tests only.",created_at:"2025-01-01T00:00:00Z"}));
+const films=Array.from({length:45},(_,i)=>({id:id(i+1),movie_id:"FIXTURE-"+i,title:i===0?"A Sample Film With a Longer Title":("Fixture Film "+(i+1)),release_year:1932+(i%9)*4,genre_1:"Drama",genre_2:"Adventure",imdb_rating:8.2,runtime_minutes:100,poster_url:null,production_studio:"Fixture studio",synopsis:"Synthetic movie record for mobile browser tests only.",created_at:"2025-01-01T00:00:00Z"}));
 const person={id:id(31),person_id:"FIXTURE-PERSON",name:"Sample Film Contributor",birth_year:1900,death_year:1975,biography:"Synthetic film contributor.",photo_url:null};
 const collection={id:id(41),name:"Sample Seasonal Collection",description:"Synthetic curated film collection.",season:"Winter",published:true};
 const list={id:id(42),name:"Sample Community List",description:"Synthetic public list.",visibility:"public"};
@@ -43,8 +43,8 @@ await new Promise((ok,fail)=>{mock.once("error",fail);mock.listen(43128,"127.0.0
 const app=spawn(process.execPath,[join(process.cwd(),"node_modules/next/dist/bin/next"),"start","--hostname","127.0.0.1","--port","43129"],{env:process.env,stdio:"inherit"});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function ready(){for(let i=0;i<100;i++){try{if((await fetch(base)).ok)return}catch{}await sleep(200);}throw Error("Compiled app did not start");}
-const routes=["/","/login","/forgot-password","/about","/guide","/install","/education","/people","/people/"+person.id,"/timeline","/awards","/rankings","/rankings/people","/collections","/collections/"+collection.id,"/compare?a="+films[0].id+"&b="+films[1].id,"/random","/community","/lists","/lists/"+list.id,"/movie-of-the-month","/polls","/trivia","/trivia/awards","/image-credits","/movies/"+films[0].id];
-const protectedRoutes=["/my-movie-house","/my-movie-house/collection","/watchlist","/friends","/families","/events","/notifications","/classrooms","/profile","/admin/releases"];
+const routes=["/","/movies","/login","/forgot-password","/about","/guide","/install","/education","/people","/people/"+person.id,"/timeline","/awards","/rankings","/rankings/people","/collections","/collections/"+collection.id,"/compare?a="+films[0].id+"&b="+films[1].id,"/random","/community","/lists","/lists/"+list.id,"/movie-of-the-month","/polls","/trivia","/trivia/awards","/image-credits","/movies/"+films[0].id];
+const protectedRoutes=["/my-movie-house","/my-movie-house/collection","/watchlist","/friends","/families","/events","/notifications","/classrooms","/profile","/admin/releases","/families/"+id(99)+"/library"];
 const failures=[];
 try{
  await ready();
@@ -85,6 +85,14 @@ try{
     catch(e){failures.push(name+" "+path+": "+e.message);}
    }
    try{
+    await page.setViewportSize({width:390,height:844});await open("/");
+    await tabs.getByRole("link",{name:"Movies",exact:true}).click();await page.waitForURL("**/movies");await page.waitForLoadState("networkidle");
+    assert.equal(await tabs.getByRole("link",{name:"Movies",exact:true}).getAttribute("aria-current"),"page");
+    const cards=page.locator(".movie-grid .movie-card"),pager=page.getByRole("navigation",{name:"Movie catalog pages"});
+    assert.equal(await cards.count(),40);await pager.getByRole("button",{name:/Next/}).click();await page.getByText("Page 2 of 2",{exact:true}).waitFor();assert.equal(await cards.count(),5);
+    await pager.getByRole("button",{name:/Previous/}).click();await page.getByText("Page 1 of 2",{exact:true}).waitFor();assert.equal(await cards.count(),40);
+    await page.getByLabel("SEARCH THE COLLECTION",{exact:true}).fill("A Sample Film");await page.getByText(/Showing 1–1 of 1 matching films/).waitFor();assert.equal(await cards.count(),1);
+    await cards.first().click();await page.waitForURL("**/movies/"+films[0].id);await page.waitForLoadState("networkidle");await layout("catalog search result detail",320);
     await page.setViewportSize({width:390,height:844});await open("/");
     await more.click();await menu.waitFor();assert.equal(await more.getAttribute("aria-expanded"),"true");
     await page.keyboard.press("Escape");await menu.waitFor({state:"hidden"});assert.ok(await more.evaluate(el=>document.activeElement===el),"More focus was not restored");
