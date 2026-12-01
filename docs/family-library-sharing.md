@@ -1,6 +1,6 @@
 # Family Movie Library Sharing — implementation specification
 
-Status: design staged; database migration, member UI, exports and tests not implemented. This extends the existing personal library, not the public film catalog or the family watchlist. No production change.
+Status: database migration, member UI, combined inventory, CSV export, guide and isolated regression tests staged. Workflow 46630902725 passed the family database regression and integrated production compile. No production activation or authenticated browser acceptance has occurred. This extends the existing personal library, not the public film catalog or the family watchlist. No production change.
 
 ## Member workflow
 
@@ -31,3 +31,7 @@ Status: design staged; database migration, member UI, exports and tests not impl
 9. Confirm responsive desktop/mobile layout, update guide and administrator release notes, run isolated regression tests and the integrated build before any production activation.
 
 The scope decision is per-group opt-in, with private collector details excluded. No paid service or test website deployment is required for development. Backup verification remains deferred; this document does not authorize live migration execution.
+
+## Verification result — 2026-12-01
+
+Workflow 46630902725 passed the family fixture using the existing security-invoker combined edition view. It covers initial opt-out, consent, independent groups, owner/format filters, literal search, quantities, distinct private title identities, hidden collector fields, revoked consent, membership deletion/rejoin and reassignment, test-account denial, export limit, anonymous function grants and direct ownership isolation. The fixture is not a complete copy of the live database. Browser/mobile interaction, direct production RPC and RLS validation, spreadsheet rendering and activation remain pending. CSV downloads contain at most 5,000 editions and fail rather than silently truncate. Genre/decade filters and integration of shared results into the personal ownership checker are not implemented; the personal checker links to family libraries instead. No new cost or deployment.
