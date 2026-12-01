@@ -60,6 +60,7 @@ export default async function FamilyLibrary({params,searchParams}:Props){
    {!available||inventory.error?<p role="alert">Shared inventory is unavailable. Ownership cannot be confirmed.</p>:<>
     <p className="collection-count">Page {page}{rows.length?` · ${rows[0].total_titles} matching title records`:""}</p>
     {!rows.length&&<p>No matching shared copies found on this page. Unshared libraries are not included.</p>}
+    <div className="account-card"><h2>Download family inventory</h2><a className="button-secondary" href={path+"/download?"+new URLSearchParams({q,format,owner})}>Download matching CSV</a> <a href={path+"/download"}>Download all shared editions</a><p className="detail-muted">Open the CSV in Excel or Google Sheets. Each row represents an edition record, including its owner and quantity. Downloads include all matching pages, up to 5,000 records; narrow the filters for larger inventories. Keep shared files private and download a fresh copy before shopping. Revoking sharing cannot recall a file already downloaded.</p></div>
     <p className="detail-muted">Counts and editions reflect your current filters and only libraries shared with this group. Private title records are kept separate rather than merged by name.</p>
     {rows.slice(0,size).map(r=><article className="account-card" key={r.kind+":"+r.film_id}>
       <h2 style={{fontSize:"1.2rem"}}>{r.kind==="catalog"?<Link href={"/movies/"+r.film_id}>{r.title}</Link>:r.title} {r.release_year!=null&&<small>({r.release_year})</small>}</h2>
