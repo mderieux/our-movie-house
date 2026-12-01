@@ -36,7 +36,7 @@ export default async function SiteHeader() {
       </div>
       <nav className="omh-main-nav" aria-label="Main navigation">
         <Link href="/" prefetch={false}>Home</Link>
-        <Link href="/#movies">Movies</Link>
+        <Link href="/movies">Movies</Link>
         {show("discover")&&<><Link href="/rankings">Rankings</Link><NavDropdown label="Discover"><Link href="/collections">Seasonal Collections</Link><Link href="/compare">Compare Movies</Link><Link href="/random">Pick My Movie</Link><Link href="/rankings/people">Actor &amp; Director Rankings</Link>{user&&show("extras")&&<Link href="/my-movie-house/following">People I Follow</Link>}</NavDropdown></>}
         {show("history")&&<><Link href="/people">People</Link>
         <NavDropdown label="Film History"><Link href="/timeline">Timeline</Link><Link href="/awards">Awards & Recognition</Link></NavDropdown></>}
