@@ -39,7 +39,7 @@ const sections=[
       [
         "Community rankings",
         "/rankings",
-        "Find films rated highly by the community. Rankings require at least three member ratings.",
+        "Find films rated highly by the community. Rankings require at least three eligible ratings from members who have selected Public sharing.",
         "Open Rankings, browse the qualifying films and select a title to inspect it. Your own scores remain distinct from community averages."
       ],
       [
@@ -226,7 +226,7 @@ const sections=[
         "Family groups",
         "/families",
         "Create separate groups for shared movie experiences, group ratings and watchlists.",
-        "Choose Create a family group, name it and set visibility. Open your group. Owners and group administrators can expand Invite someone to this group, enter the email associated with a confirmed member account, and send an invitation. Expand the same card to review recent invitations or revoke a pending invitation. The card starts collapsed to keep the group page uncluttered. Join an available public group or accept a private invitation. Membership in one group does not merge your ratings with another group's average."
+        "Choose Create a family group, name it and set visibility. Open your group. Owners and group administrators can expand Invite someone to this group, enter the email associated with a confirmed member account, and send an invitation. Expand the same card to review recent invitations or revoke a pending invitation. The card starts collapsed to keep the group page uncluttered. Join an available public group or accept a private invitation. Membership in one group does not merge its average with another group's average. Family rankings and comparisons show only ratings you are authorized to view, including your own; another member may see a different average. To share your ratings with family while keeping your profile private, open Movie Rating Privacy in Account."
       ],
       [
         "Movie nights and events",
@@ -317,6 +317,12 @@ const sections=[
         "/profile",
         "Manage your public-facing identity and how other members can find you.",
         "In Account Settings, edit your display name and biography. Choose a cinema icon, select a JPEG/PNG/WebP photo under 5 MB (cropped and resized on your device to 96 × 96), enter an HTTPS image URL, or remove the picture. Click Save profile. Your picture follows your account across devices; profile privacy controls who can see it. External image hosts can receive visitor requests. In How Others Can Find Me, choose an optional username and email discovery preference. In Profile Privacy, select who may view your profile details."
+      ],
+      [
+        "Movie rating privacy",
+        "/profile#rating-privacy",
+        "Choose who may see your ratings separately from your profile photo and biography. Your choice applies to existing and future ratings.",
+        "In Account, open Movie Rating Privacy. Select Private (only you), Friends only (accepted friends), Family only (current members of shared family groups), or Public (all signed-in members, plus eligible public averages). Confirm the choice and save. Public averages need at least three eligible public ratings; other choices do not contribute. If you have a preserved earlier sharing preference, choose a new audience when ready. You can change it at any time; previously downloaded or separately submitted classroom scores are not recalled. Your scoring rubric and rating history are unchanged. If this card reports that sharing is unavailable, the independent controls have not been activated or could not be loaded."
       ],
       [
         "Customize features",
