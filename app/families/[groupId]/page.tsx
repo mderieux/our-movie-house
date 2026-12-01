@@ -123,8 +123,8 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
         )}
 
         {canManageInvites && (
-          <section className="account-card family-invite-card">
-            <h2>Invite someone to this group</h2>
+          <details className="account-card family-invite-card">
+            <summary style={{cursor:"pointer",fontWeight:700,fontSize:"1.25rem"}}>Invite someone to this group</summary>
             <p>Enter the email address they use for their confirmed Our Movie House account. They can accept or decline in Notifications or My Family Groups.</p>
             <form action={sendDirectFamilyInvitation} className="account-form">
               <input type="hidden" name="groupId" value={groupId} />
@@ -154,7 +154,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
                 ))}
               </div>
             )}
-          </section>
+          </details>
         )}
 
         <FamilyRatings films={rankedFilms} members={members.map(m=>({id:m.id,name:m.name}))} failed={familyRatingError||namesError}/>
