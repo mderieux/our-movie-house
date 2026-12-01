@@ -13,6 +13,10 @@ export async function requestPasswordReset(formData:FormData){
  jar.delete("omh-recovery-user");
  const s=await createClient();
  const {error}=await s.auth.resetPasswordForEmail(email,{redirectTo:origin+"/auth/callback?next=%2Freset-password"});
- if(error) console.error("Password recovery request failed",error.code??error.status);
+ if(error) {
+  console.error("Password recovery request failed",error.code??error.status);
+  // Keep account-specific outcomes indistinguishable to prevent enumeration.
+  if(error.status && error.status >= 500) redirect("/forgot-password?unavailable=1");
+ }
  redirect("/forgot-password?sent=1");
 }
