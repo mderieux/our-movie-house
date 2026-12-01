@@ -10,14 +10,14 @@ create table public.omh_rating_sharing_preferences(
 -- Legacy connections/members retain their prior signed-in individual audience.
 -- Public aggregate contribution requires explicit Public selection; no automatic opt-in.
 insert into public.omh_rating_sharing_preferences(user_id,visibility)
- select id,case when profile_visibility='connections' then 'connections' when profile_visibility='members' then 'members' else 'private' end from public.profiles;
+ select id,case when profile_visibility='connections' then 'connections' when profile_visibility='members' then 'members' else 'private' end from public.profiles where not omh_private.is_test_account(id);
 alter table public.omh_rating_sharing_preferences enable row level security;
 revoke all on public.omh_rating_sharing_preferences from public,anon,authenticated;
 grant select on public.omh_rating_sharing_preferences to authenticated;
 grant insert(user_id,visibility),update(visibility,updated_at) on public.omh_rating_sharing_preferences to authenticated;
 create policy rating_preference_read on public.omh_rating_sharing_preferences for select to authenticated using(user_id=(select auth.uid()));
-create policy rating_preference_insert on public.omh_rating_sharing_preferences for insert to authenticated with check(user_id=(select auth.uid()) and visibility in ('private','friends','family','public'));
-create policy rating_preference_update on public.omh_rating_sharing_preferences for update to authenticated using(user_id=(select auth.uid())) with check(user_id=(select auth.uid()) and visibility in ('private','friends','family','public'));
+create policy rating_preference_insert on public.omh_rating_sharing_preferences for insert to authenticated with check(user_id=(select auth.uid()) and not omh_private.is_test_account((select auth.uid())) and visibility in ('private','friends','family','public'));
+create policy rating_preference_update on public.omh_rating_sharing_preferences for update to authenticated using(user_id=(select auth.uid()) and not omh_private.is_test_account((select auth.uid()))) with check(user_id=(select auth.uid()) and not omh_private.is_test_account((select auth.uid())) and visibility in ('private','friends','family','public'));
 -- Narrow non-exposed helper: derive viewer from auth.uid, never a supplied viewer ID.
 create function private.omh_can_view_rating(p_target uuid) returns boolean language sql stable security definer set search_path='' as $$
  select auth.uid() is not null and (
