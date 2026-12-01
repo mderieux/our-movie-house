@@ -232,7 +232,7 @@ const sections=[
         "Family Movie Library",
         "/families#your-family-groups",
         "Find movies owned by members who have explicitly shared their collections with a particular family group.",
-        "Open My Family Groups and select Family Movie Library for the group you want. Share your own library only if you agree to share its titles, formats, editions, quantities and display name with that group. Sharing starts off; public groups may admit new members. Search by title, year, owner or format. Expand View owners and editions to see individual copies. Download matching CSV or all shared editions to open in Excel or Google Sheets (up to 5,000 edition records; narrow filters for larger inventories). Keep the file private. Stop sharing to remove future access; previously downloaded files cannot be recalled. Notes, barcodes and storage locations are not shared."
+        "Open My Family Groups and select Family Movie Library for the group you want. Share your own library only if you agree to share its titles, formats, editions, quantities and display name with that group. Sharing starts off; public groups may admit new members. Search by title, year, owner, format, recorded catalog genre or release decade. Genre excludes private titles without catalog genres; decade also includes private titles. Expand View owners and editions to see individual copies. Download matching CSV or all shared editions to open in Excel or Google Sheets (up to 5,000 edition records; narrow filters for larger inventories). Keep the file private. Stop sharing to remove future access; previously downloaded files cannot be recalled. Notes, barcodes and storage locations are not shared."
       ],
       [
         "Movie nights and events",
