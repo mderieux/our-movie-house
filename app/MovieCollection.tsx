@@ -33,7 +33,8 @@ export default function MovieCollection({
   const [awardYear,setAwardYear]=useState("all");
   const awardYears=[...new Set(Object.values(awardsByMovie??{}).flat().map(a=>a.event_year))].sort((a,b)=>a-b);
   const [search, setSearch] = useState("");
-  const [limit,setLimit]=useState(40);
+  const [page,setPage]=useState(1);
+  const pageSize=40;
   const [genre, setGenre] = useState("all");
   const [decade, setDecade] = useState("all");
   const [ratingFilter, setRatingFilter] = useState("all");
@@ -231,7 +232,16 @@ export default function MovieCollection({
     isSignedIn,
   ]);
 
+  const totalPages=Math.max(1,Math.ceil(filteredMovies.length/pageSize));
+  const currentPage=Math.min(page,totalPages);
+  const first=(currentPage-1)*pageSize;
+  function goToPage(next:number) {
+    setPage(Math.max(1,Math.min(next,totalPages)));
+    document.getElementById('movie-results')?.focus();
+  }
+
   function resetFilters() {
+    setPage(1);
     setAwardFilter("all");setAwardYear("all");
     setSearch("");
     setGenre("all");
@@ -285,9 +295,7 @@ export default function MovieCollection({
           type="search"
           placeholder="Search by movie title, year, or genre..."
           value={search}
-          onChange={(event) =>
-            setSearch(event.target.value)
-          }
+          onChange={(event) => {setPage(1); setSearch(event.target.value);}}
           style={{
             ...fieldStyle,
             fontSize: "16px",
@@ -315,9 +323,7 @@ export default function MovieCollection({
             <select
               id="movie-genre"
               value={genre}
-              onChange={(event) =>
-                setGenre(event.target.value)
-              }
+              onChange={(event) => {setPage(1); setGenre(event.target.value);}}
               style={fieldStyle}
             >
               <option value="all">All Genres</option>
@@ -341,9 +347,7 @@ export default function MovieCollection({
             <select
               id="movie-decade"
               value={decade}
-              onChange={(event) =>
-                setDecade(event.target.value)
-              }
+              onChange={(event) => {setPage(1); setDecade(event.target.value);}}
               style={fieldStyle}
             >
               <option value="all">All Decades</option>
@@ -368,9 +372,7 @@ export default function MovieCollection({
               <select
                 id="personal-rating"
                 value={ratingFilter}
-                onChange={(event) =>
-                  setRatingFilter(event.target.value)
-                }
+                onChange={(event) => {setPage(1); setRatingFilter(event.target.value);}}
                 style={fieldStyle}
               >
                 <option value="all">All Ratings</option>
@@ -406,9 +408,7 @@ export default function MovieCollection({
             <select
               id="imdb-filter"
               value={imdbFilter}
-              onChange={(event) =>
-                setImdbFilter(event.target.value)
-              }
+              onChange={(event) => {setPage(1); setImdbFilter(event.target.value);}}
               style={fieldStyle}
             >
               <option value="all">All IMDb Ratings</option>
@@ -423,7 +423,7 @@ export default function MovieCollection({
             </select>
           </div>
 
-          {awardsByMovie&&<><div><label htmlFor="award-filter" style={labelStyle}>RECORDED AWARDS</label><select id="award-filter" style={fieldStyle} value={awardFilter} onChange={e=>setAwardFilter(e.target.value)}><option value="all">All films</option><option value="any">Any award winner</option><option value="picture">Oscar Best Picture winners</option><option value="AMPAS">Oscar winners</option><option value="HFPA">Golden Globe winners</option><option value="BAFTA">BAFTA winners</option>{[...new Set(Object.values(awardsByMovie).flat().map(a=>a.organization))].filter(o=>!["AMPAS","HFPA","BAFTA"].includes(o)).sort().map(o=><option key={o} value={o}>{o} winners</option>)}</select></div><div><label htmlFor="award-year" style={labelStyle}>CEREMONY YEAR</label><select id="award-year" style={fieldStyle} value={awardYear} onChange={e=>setAwardYear(e.target.value)}><option value="all">All years</option>{awardYears.map(y=><option key={y} value={y}>{y}</option>)}</select></div></>}
+          {awardsByMovie&&<><div><label htmlFor="award-filter" style={labelStyle}>RECORDED AWARDS</label><select id="award-filter" style={fieldStyle} value={awardFilter} onChange={e=>{setPage(1);setAwardFilter(e.target.value);}}><option value="all">All films</option><option value="any">Any award winner</option><option value="picture">Oscar Best Picture winners</option><option value="AMPAS">Oscar winners</option><option value="HFPA">Golden Globe winners</option><option value="BAFTA">BAFTA winners</option>{[...new Set(Object.values(awardsByMovie).flat().map(a=>a.organization))].filter(o=>!["AMPAS","HFPA","BAFTA"].includes(o)).sort().map(o=><option key={o} value={o}>{o} winners</option>)}</select></div><div><label htmlFor="award-year" style={labelStyle}>CEREMONY YEAR</label><select id="award-year" style={fieldStyle} value={awardYear} onChange={e=>{setPage(1);setAwardYear(e.target.value);}}><option value="all">All years</option>{awardYears.map(y=><option key={y} value={y}>{y}</option>)}</select></div></>}
           <div>
             <label
               htmlFor="movie-sort"
@@ -435,9 +435,7 @@ export default function MovieCollection({
             <select
               id="movie-sort"
               value={sortBy}
-              onChange={(event) =>
-                setSortBy(event.target.value)
-              }
+              onChange={(event) => {setPage(1); setSortBy(event.target.value);}}
               style={fieldStyle}
             >
               {isSignedIn && (
@@ -477,7 +475,7 @@ export default function MovieCollection({
             aria-live="polite"
             style={{ margin: 0 }}
           >
-            Showing {Math.min(limit,filteredMovies.length)} of {filteredMovies.length} matching films ·{" "}
+            Showing {filteredMovies.length?first+1:0}–{Math.min(first+pageSize,filteredMovies.length)} of {filteredMovies.length} matching films ·{" "}
             {movies.length} films
           </p>
 
@@ -491,6 +489,7 @@ export default function MovieCollection({
         </div>
       </section>
 
+      <h2 id="movie-results" tabIndex={-1} style={{scrollMarginTop:24}}>Movie results</h2>
       {filteredMovies.length === 0 ? (
         <div className="collection-message">
           <h3>No matching movies found.</h3>
@@ -498,7 +497,7 @@ export default function MovieCollection({
         </div>
       ) : (
         <div className="movie-grid">
-          {filteredMovies.slice(0,limit).map((movie) => {
+          {filteredMovies.slice(first,first+pageSize).map((movie) => {
             const movieGenres = [
               movie.genre_1,
               movie.genre_2,
@@ -608,7 +607,11 @@ export default function MovieCollection({
           })}
         </div>
       )}
-      {filteredMovies.length>limit&&<div className="omh-load-more"><button type="button" className="button-secondary" onClick={()=>setLimit(n=>n+40)}>Show 40 more films</button></div>}
+      {totalPages>1&&<nav aria-label="Movie catalog pages" className="omh-load-more" style={{display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:12}}>
+        <button type="button" className="button-secondary" disabled={currentPage===1} onClick={()=>goToPage(currentPage-1)}>← Previous</button>
+        <span aria-live="polite">Page {currentPage} of {totalPages}</span>
+        <button type="button" className="button-secondary" disabled={currentPage===totalPages} onClick={()=>goToPage(currentPage+1)}>Next →</button>
+      </nav>}
     </>
   );
 }
