@@ -1,0 +1,67 @@
+import Link from "next/link";
+import {notFound,redirect} from "next/navigation";
+import {createClient} from "../../../lib/supabase/server";
+import {ownershipFormats,uuidPattern} from "../../../lib/ownership";
+import {changeFamilyLibrarySharing} from "./actions";
+
+export const dynamic="force-dynamic";
+export const metadata={title:"Family Movie Library",robots:{index:false,follow:false}};
+type Row={owner_id:string;owner_name:string;kind:"catalog"|"personal";film_id:string;title:string;release_year:number|null;format:string;edition:string|null;quantity:number};
+type Props={params:Promise<{groupId:string}>;searchParams:Promise<{q?:string;format?:string;owner?:string;page?:string;result?:string}>};
+export default async function FamilyLibrary({params,searchParams}:Props){
+ const {groupId}=await params;if(!uuidPattern.test(groupId))notFound();
+ const path="/families/"+groupId+"/library",p=await searchParams,s=await createClient();
+ const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login?next="+encodeURIComponent(path));
+ const membership=await s.from("family_group_members").select("id").eq("group_id",groupId).eq("user_id",user.id).maybeSingle();
+ if(membership.error||!membership.data)notFound();
+ const group=await s.from("family_groups").select("name,visibility").eq("id",groupId).maybeSingle();
+ if(group.error||!group.data)notFound();
+ const q=typeof p.q==="string"?p.q.trim().slice(0,200):"",format=ownershipFormats.some(f=>f===p.format)?p.format!:"",owner=typeof p.owner==="string"&&uuidPattern.test(p.owner)?p.owner:"";
+ const raw=Number(p.page),page=Number.isSafeInteger(raw)&&raw>0?Math.min(raw,100000):1,size=30;
+ const [sharing,inventory,memberRows]=await Promise.all([
+   s.rpc("omh_family_library_sharing",{p_group:groupId,p_enabled:null}),
+   s.rpc("omh_family_library_rows",{p_group:groupId,p_query:q,p_format:format,p_owner:owner||null,p_offset:(page-1)*size,p_limit:size+1}),
+   s.from("family_group_members").select("user_id").eq("group_id",groupId).order("user_id").limit(1000)
+ ]);
+ const members:{id:string;name:string}[]=[];
+ if(!memberRows.error){const ids=(memberRows.data??[]).map(m=>m.user_id);for(let i=0;i<ids.length;i+=100){
+   const names=await s.from("profiles").select("id,display_name").in("id",ids.slice(i,i+100));
+   if(!names.error)for(const n of names.data??[])members.push({id:n.id,name:n.display_name});
+ }}
+ members.sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
+ const available=!sharing.error&&typeof sharing.data==="boolean";
+ const rows=available&&!inventory.error?((inventory.data??[]) as Row[]):[],more=rows.length>size;
+ const href=(n:number)=>path+"?"+new URLSearchParams({q,format,owner,page:String(n)})+"#family-library-results";
+ return <main className="account-page omh-community-page omh-family-library"><div className="account-shell">
+  <Link href={"/families/"+groupId} className="back-link">← Back to family group</Link>
+  <div className="eyebrow">{group.data.name}</div><h1 className="omh-page-title">Family Movie Library</h1>
+  <p>Find movies your family members have chosen to share, including their formats, editions and quantities. This is separate from your shared watchlist and ratings.</p>
+  <section className="account-card"><h2>My library sharing</h2>
+   {!available?<p role="alert">Sharing settings are unavailable. Your library sharing status could not be verified.</p>:<>
+    <p><strong>{sharing.data?"Sharing with this group":"Not sharing with this group"}</strong></p>
+    <p>Sharing includes your titles, including private titles, formats, edition descriptions, quantities and display name. Notes, barcodes, acquisition dates and storage locations are not included.</p>
+    {group.data.visibility==="public"&&<p role="note"><strong>Public group:</strong> anyone who joins this group can see the library you share here. Only share if you are comfortable with future members seeing it.</p>}
+    <form action={changeFamilyLibrarySharing} className="account-form"><input type="hidden" name="group" value={groupId}/><input type="hidden" name="enabled" value={sharing.data?"no":"yes"}/>
+      {!sharing.data&&<label><input type="checkbox" name="confirm" value="yes" required/> I agree to share my entire movie inventory with this group.</label>}
+      <button type="submit" className={sharing.data?"button-secondary":"button-primary"}>{sharing.data?"Stop sharing":"Share my library"}</button>
+    </form><p className="detail-muted">You may stop sharing at any time. This removes future access but cannot recall information someone already saved.</p>
+   </>}
+   {(p.result==="error"||p.result==="invalid")&&<p role="alert">The sharing change could not be saved. Check your selection and try again.</p>}
+   <Link href="/my-movie-house/collection">Manage my personal movie library →</Link>
+  </section>
+  <form method="get" action={path} className="account-form account-card"><h2>Check family ownership</h2>
+   <label htmlFor="family-library-q">Title, title and year, or member name</label><input id="family-library-q" name="q" type="search" enterKeyHint="search" maxLength={200} defaultValue={q} placeholder="Casablanca 1942"/>
+   <label>Format<select name="format" defaultValue={format}><option value="">All formats</option>{ownershipFormats.map(f=><option key={f}>{f}</option>)}</select></label>
+   <label>Owner<select name="owner" defaultValue={owner}><option value="">All sharing members</option>{members.map(m=><option key={m.id} value={m.id}>{m.name}{m.id===user.id?" (you)":""}</option>)}{owner&&!members.some(m=>m.id===owner)&&<option value={owner}>Selected member</option>}</select></label>
+   <button className="button-primary" type="submit">Search family library</button><Link href={path}>Clear filters</Link>
+  </form>
+  <section id="family-library-results" aria-label="Shared ownership results">
+   {!available||inventory.error?<p role="alert">Shared inventory is unavailable. Ownership cannot be confirmed.</p>:<>
+    <p className="collection-count">Page {page} · {rows.slice(0,size).length} shared edition records</p>
+    {!rows.length&&<p>No matching shared copies found on this page. Unshared libraries are not included.</p>}
+    {rows.slice(0,size).map((r,i)=><article className="account-card" key={r.owner_id+":"+r.kind+":"+r.film_id+":"+i}><h2 style={{fontSize:"1.1rem"}}>{r.kind==="catalog"?<Link href={"/movies/"+r.film_id}>{r.title}</Link>:r.title} {r.release_year!=null&&<small>({r.release_year})</small>}</h2><p><strong>{r.owner_name}{r.owner_id===user.id?" (you)":""}</strong> · {r.format} · {r.quantity} {r.quantity===1?"copy":"copies"}</p>{r.edition&&<p>Edition: {r.edition}</p>}{r.kind==="personal"&&<small>Private library title — not a public catalog entry</small>}</article>)}
+    <nav aria-label="Family inventory pages" className="omh-load-more" style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:12}}>{page>1&&<Link className="button-secondary" href={href(page-1)}>← Previous</Link>}{more&&page<100000&&<Link className="button-secondary" href={href(page+1)}>Next →</Link>}</nav>
+   </>}
+  </section>
+ </div></main>;
+}
