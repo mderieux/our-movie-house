@@ -1709,7 +1709,7 @@
     }
   ],
   "draft": {
-    "title": "Intelligent Movie Import and consolidated security follow-up",
+    "title": "Consolidated movie discovery, family libraries and security update",
     "sections": {
       "features": [
         "Search Wikidata or TMDB directly from Add a Movie, then use existing duplicate checks and reviewed metadata import; manual entry remains available.",
@@ -1747,16 +1747,16 @@
       "tests": [
         "Workflow 46566535801 passed source regression checks, locked dependency audit, credential scan, simulated backup script and production compilation.",
         "Workflow 46623533382 passed all staged importer migrations and synthetic administrator/member functional checks, as well as the production compile. Fixture is not the full production schema.",
-        "Workflow 46627755461 passed after correcting the obsolete mobile assertion. Separate disposable rating privacy regression tests added; result pending.",
-        "Dedicated catalog route and sitemap entry added to production smoke tests; final integrated build and live checks not yet confirmed.",
-        "Workflow 46630496280 passed integrated compilation and existing checks with family export code. Dedicated isolated family database tests are staged; results pending."
+        "Workflow 46627853475 passed isolated independent rating privacy regression checks.",
+        "Dedicated catalog route and sitemap entry added to smoke tests; integrated compile passed; live and browser checks pending.",
+        "Workflow 46630902725 passed family library privacy and export database fixture, independent rating privacy and importer fixtures, source checks, dependency audit, credential scan and integrated compile. Browser steps skipped."
       ],
       "deferred": [
-        "Recoverable database backup verification, migration compatibility and execution checks, integrated build after final edits, production functional verification, full handbook review and release approval.",
+        "Backup verification deferred by administrator; reconcile migration dependencies and verify compatibility before activation. Final handbook review, authenticated browser acceptance, production verification and release approval remain pending.",
         "TMDB requires authorized provider configuration; manual trailer review remains available without TMDB after activation.",
         "Resettable test account remains disabled until its database and Auth prerequisites are verified; end-to-end password recovery remains unverified. No preview or test website deployment.",
         "Independent rating privacy requires migration activation and production verification; public rankings may temporarily become sparse until members opt into Public. No existing production preferences changed.",
-        "Family library database migration and live permission verification pending. Guide and release notes require a final integrated build. Backup verification deferred by administrator."
+        "Family library migration and live permission verification pending. Personal ownership checker links to family libraries; integrated own/shared/no-match results and genre/decade filters remain unimplemented. Backup verification deferred by administrator."
       ]
     }
   },
