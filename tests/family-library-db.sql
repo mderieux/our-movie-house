@@ -55,6 +55,10 @@ do $$ begin if ((select count(*) from public.omh_family_library_rows('10000000-0
 do $$ begin if (public.omh_family_library_sharing('10000000-0000-4000-8000-000000000001',true)) is not true then raise exception 'Second opt-in failed'; end if; end $$;
 do $$ begin if ((select count(*) from public.omh_collection_editions where user_id='00000000-0000-4000-8000-000000000001')=0) is not true then raise exception 'Direct ownership leak'; end if; end $$;
 do $$ begin begin perform (select membership_id from private.omh_family_library_consent limit 1); raise exception 'Unauthorized request succeeded'; exception when insufficient_privilege then null; end; end $$;
+-- Shopping checks exclude the viewer before aggregation and match exact catalog identity.
+do $$ begin if (exists(select 1 from public.omh_family_library_titles('10000000-0000-4000-8000-000000000001','', '', null,0,30,true,'30000000-0000-4000-8000-000000000001') where copy_count=3 and owner_count=1 and edition_count=2 and total_titles=1)) is not true then raise exception 'Shopping check includes own copies or wrong movie';end if;end $$;
+do $$ begin if ((select count(*) from public.omh_family_library_titles('10000000-0000-4000-8000-000000000001','', '', null,0,30,true,'30000000-0000-4000-8000-000000000003'))=0) is not true then raise exception 'Private identity treated as public film';end if;end $$;
+do $$ begin if ((select count(*) from public.omh_family_library_titles('10000000-0000-4000-8000-000000000001','', '', null,0,30,true))=2) is not true then raise exception 'Shopping check failed to exclude own private title';end if;end $$;
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',false);
