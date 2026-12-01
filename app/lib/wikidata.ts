@@ -72,3 +72,17 @@ export async function personDetails(id:string){
  if(birth.date&&death.date&&death.date<birth.date)throw Error("Conflicting life dates");
  return {id,name:item.labels.en.value,birth,death,occupations:occupations.flatMap(k=>labels[k]?.labels?.en?.value?[labels[k].labels!.en.value]:[]),images:values(item,"P18").filter((v):v is string=>typeof v==="string"&&v.length<250).slice(0,3)};
 }
+
+export async function filmAwardCandidates(id:string){
+ if(!validQid(id))throw Error("Invalid film item");
+ const item=(await entities([id]))[id];
+ if(!item||item.missing||!await filmType(item))throw Error("Not a confirmed film item");
+ const claims=["P166","P1411"].flatMap(property=>(item.claims?.[property]??[]).filter(c=>c.rank!=="deprecated"&&c.mainsnak.snaktype==="value").flatMap(c=>{
+  const v=c.mainsnak.datavalue?.value;
+  if(typeof v!=="object"||!v.id||!validQid(v.id))return [];
+  const years=[...new Set((c.qualifiers?.P585??[]).flatMap(q=>{const t=q.datavalue?.value;if(q.snaktype!=="value"||typeof t!=="object"||!t.time||(t.precision??0)<9)return [];const n=Number(/^\+(\d{4})-/.exec(t.time)?.[1]);return Number.isInteger(n)&&n>=1880&&n<=new Date().getFullYear()?[n]:[];}))];
+  return [{qid:v.id,result:property==="P166"?"Won":"Nominated",year:years.length===1?years[0]:null}];
+ })).slice(0,40);
+ const labels=await entities(claims.map(c=>c.qid),"labels");
+ return [...new Map(claims.map(c=>[c.qid+"|"+c.result+"|"+c.year,{...c,label:labels[c.qid]?.labels?.en?.value??c.qid,source:"https://www.wikidata.org/wiki/"+id,awardSource:"https://www.wikidata.org/wiki/"+c.qid}])).values()];
+}
