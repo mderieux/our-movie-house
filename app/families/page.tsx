@@ -84,6 +84,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
                   <div className="eyebrow">{group.visibility} group · {group.role}</div>
                   <h3>{group.name}</h3>
                   <Link href={`/families/${group.id}`} className="button-primary">Open Family Group</Link>
+                  <p><Link href={`/families/${group.id}/library`}>Family Movie Library →</Link></p>
                 </article>
               ))}
             </div>
