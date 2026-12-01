@@ -1711,7 +1711,9 @@
   "draft": {
     "title": "Security and release-history follow-up",
     "sections": {
-      "features": [],
+      "features": [
+        "Search Wikidata or TMDB directly from Add a Movie, then use existing duplicate checks and reviewed metadata import; manual entry remains available."
+      ],
       "improvements": [
         "Reconcile administrative release history with the latest verified production deployments."
       ],
@@ -1728,7 +1730,8 @@
         "Fresh dependency audit and build required; end-to-end password recovery remains unverified."
       ],
       "deferred": [
-        "Backup verification, database migrations, test account activation and member guide updates."
+        "Backup verification, database migrations, test account activation and member guide updates.",
+        "Expanded selective metadata, cast/crew linking and licensed image import remain future work; TMDB requires provider configuration."
       ]
     }
   },
