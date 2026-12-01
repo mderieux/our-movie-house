@@ -15,12 +15,12 @@ export async function GET(request:Request,{params}:{params:Promise<{groupId:stri
   const {groupId}=await params;if(!uuidPattern.test(groupId))return fail("Family library not found.",404);
   const s=await createClient(),{data:{user}}=await s.auth.getUser();
   if(!user)return fail("Sign in to download a family inventory.",401);
-  const p=new URL(request.url).searchParams,q=(p.get("q")??"").trim().slice(0,200),format=p.get("format")??"",owner=p.get("owner")??"";
-  if((format&&!ownershipFormats.some(f=>f===format))||(owner&&!uuidPattern.test(owner)))return fail("Invalid library filters.",400);
-  const {data,error}=await s.rpc("omh_family_library_export",{p_group:groupId,p_query:q,p_format:format,p_owner:owner||null});
+  const p=new URL(request.url).searchParams,q=(p.get("q")??"").trim().slice(0,200),format=p.get("format")??"",owner=p.get("owner")??"",genre=(p.get("genre")??"").trim(),decade=p.get("decade")??"";
+  if((format&&!ownershipFormats.some(f=>f===format))||(owner&&!uuidPattern.test(owner))||genre.length>100||(decade&&!/^(18[89]0|19[0-9]0|20[0-9]0|2100)$/.test(decade)))return fail("Invalid library filters.",400);
+  const {data,error}=await s.rpc("omh_family_library_export",{p_group:groupId,p_query:q,p_format:format,p_owner:owner||null,p_genre:genre,p_decade:decade?Number(decade):null});
   if(error)return fail(error.code==="42501"?"Family library access denied.":"Family inventory download unavailable.",error.code==="42501"?403:503);
   if(!data||typeof data.too_large!=="boolean"||!Array.isArray(data.rows))return fail("Family inventory download unavailable.",503);
-  if(data.too_large)return fail("More than 5,000 edition records match. Narrow the title, owner or format filters and try again. No partial file was created.",413);
+  if(data.too_large)return fail("More than 5,000 edition records match. Narrow the title, owner, format, genre or decade filters and try again. No partial file was created.",413);
   const rows=data.rows as Row[];
   const lines=[["Title","Release year","Owner","Format","Edition","Quantity","Catalog status"].map(cell).join(",")];
   for(const r of rows)lines.push([r.title,r.release_year,r.owner_name,r.format,r.edition,r.quantity,r.kind==="catalog"?"Public catalog":"Private library title"].map(cell).join(","));
