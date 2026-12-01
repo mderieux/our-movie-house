@@ -353,7 +353,7 @@ export default async function MoviePage({
             <div className="eyebrow">Your Movie House</div><h2>Rate, watch &amp; collect</h2>
             {familyRatings.length > 0 && (
               <section className="family-movie-control">
-                <h2>My Family Ratings</h2>
+                <h2>My Family Ratings</h2><p className="detail-muted">Each group is calculated separately using current members’ ratings that are visible to you, including your own. Unshared ratings are excluded.</p>
                 {familyRatings.map(group => (
                   <div key={group.id} style={{ padding: "14px 0", borderTop: "1px solid var(--border)" }}>
                     <Link href={"/families/" + group.id} style={{ fontWeight: 700 }}>{group.name}</Link>
@@ -362,7 +362,7 @@ export default async function MoviePage({
                         <div style={{ color: "var(--burgundy)", fontSize: 24, fontWeight: 700 }}>
                           {group.scores.length ? (group.scores.reduce((sum, r) => sum + r.score, 0) / group.scores.length).toFixed(3) + " / 10" : "Not rated yet"}
                         </div>
-                        <p>{group.scores.length} of {group.total} members rated</p>
+                        <p>{group.scores.length} visible ratings · {group.total} group members</p>
                         {group.scores.length > 0 && <details style={{ marginTop: 8 }}>
                           <summary style={{ cursor: "pointer" }}>Compare member ratings</summary>
                           {group.scores.map((r, i) => <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "5px 0" }}><span>{r.name}</span><strong>{r.score.toFixed(3)}</strong></div>)}
