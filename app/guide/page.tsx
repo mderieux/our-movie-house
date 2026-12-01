@@ -136,7 +136,7 @@ const sections=[
         "Do I Own It?",
         "/my-movie-house/collection?mode=check",
         "Check ownership quickly when shopping at a thrift store, used movie shop or online.",
-        "Open this shortcut on your phone, search the title and inspect its recorded formats and quantities before buying."
+        "Open this shortcut on your phone and search by title or format. Compare My personal ownership with Family ownership — other members. Choose one of your current family groups; the shared section excludes your own copies and only shows consenting members. A no-match result does not prove nobody owns the film. Private titles require identity confirmation. Your offline personal checker does not include family libraries; download a separate shared CSV if needed."
       ],
       [
         "Private movie titles",
