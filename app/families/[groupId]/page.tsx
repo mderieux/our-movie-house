@@ -111,6 +111,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
           This is your group's shared movie list. Everyone in the group can add movies and remove movies from it.
         </p>
 
+        <p><Link href={`/families/${groupId}/library`} className="button-primary">Family Movie Library →</Link></p>
         <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#family-ratings">Ratings</a><a href="#family-members">Members</a><a href="#family-watchlist">Watchlist</a></nav>
         {query.error && <p className="account-alert account-error" role="alert">{query.error}</p>}
         {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}
@@ -169,7 +170,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
           <section className="account-card watchlist-empty">
             <h2>Your shared watchlist is ready.</h2>
             <p>Open any movie in the library and add it to this group's list.</p>
-            <Link href="/#movies" className="button-primary">Explore the Movie Library</Link>
+            <Link href="/movies" className="button-primary">Explore the Movie Library</Link>
           </section>
         ) : (
           <div className="watchlist-grid">
