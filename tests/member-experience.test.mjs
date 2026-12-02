@@ -21,3 +21,10 @@ test("invite link shares the public registration URL without automatic friendshi
  assert.ok(friends.includes("<InviteFriends/>")&&friends.includes('href="#invite-friends"'));
  assert.ok(friends.includes('action={removeFriendship}')&&read("app/friends/actions.ts").includes('formData.get("confirm")!=="yes"'));
 });
+
+test("activity UI uses the restricted RPC and explicit privacy confirmation",()=>{
+ const feed=read("app/components/connection-activity.tsx"),profile=read("app/profile/page.tsx"),actions=read("app/profile/actions.ts"),home=read("app/components/member-home.tsx"),community=read("app/community/page.tsx");
+ assert.ok(feed.includes('if(!user)return null')&&feed.includes('rpc("omh_recent_connection_ratings"')&&!feed.includes('from("ratings")'));
+ assert.ok(profile.includes('id="activity-privacy"')&&profile.includes('action={updateActivitySharing}')&&actions.includes('formData.get("confirm")!=="yes"'));
+ assert.ok(home.includes('communityVisible&&<ConnectionActivity')&&community.includes('user&&!hidden.includes("community")&&<ConnectionActivity'));
+});

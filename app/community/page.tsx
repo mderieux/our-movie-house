@@ -1,5 +1,6 @@
 import Link from "next/link";
 import SocialNav from "../components/social-nav";
+import ConnectionActivity from "../components/connection-activity";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import {featureVisible} from "../lib/feature-preferences";
 import {EventTime} from "../events/EventTime";
@@ -38,6 +39,7 @@ export default async function CommunityPage(){
  {user&&<SocialNav current="/community"/>}
  <section className="account-card"><h2>Happening now</h2>{ballot.error?<p>Monthly ballot temporarily unavailable.</p>:ballot.data?<p><Link href={"/movie-of-the-month?ballot="+ballot.data.id}>Movie of the Month · {ballot.data.month.slice(0,7)}</Link> — {ballot.data.phase==="nominations"?"Nominations open":ballot.data.phase==="voting"?"Voting open":"View ballot results"}</p>:<p>No monthly ballot yet.</p>}{!polls.error&&<p><Link href="/polls">Explore community polls ({polls.count??0})</Link></p>}</section>
  {user&&<section className="account-card"><h2>Your community updates</h2><div className="omh-link-grid"><Link href="/notifications">Unread notifications: {unread.error?"Unavailable":unread.count??0}</Link><Link href="/friends#friend-requests">Incoming friend requests: {requests.error?"Unavailable":requests.count??0}</Link><Link href="/recommendations">Movie recommendations →</Link>{featureVisible("/friends",hidden)&&<Link href="/friends#invite-friends">Invite friends to join →</Link>}</div><h3>Upcoming movie nights</h3>{events.error?<p>Events unavailable.</p>:events.data?.length?events.data.map(e=><p key={e.id}><Link href="/events">{e.title}</Link> · <EventTime value={e.starts_at}/></p>):<p>No upcoming movie nights.</p>}<Link href="/events">View movie nights →</Link></section>}
+ {user&&!hidden.includes("community")&&<ConnectionActivity/>}
  <div className="omh-community-grid">{areas.filter(area=>featureVisible(area.href,hidden)).map(area=><article className="account-card" key={area.href}><h2>{area.title}</h2><p>{area.description}</p><Link className="button-secondary" href={user||area.public?area.href:"/login?next="+encodeURIComponent(area.href)}>{user||area.public?"Explore":"Sign in to access"} →</Link></article>)}</div>
  </div></main>;
 }

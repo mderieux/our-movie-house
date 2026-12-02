@@ -3,7 +3,7 @@ import AvatarPicker from "./avatar-picker";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
-import { signOut, updateProfile, changePassword, updateProfilePrivacy, updateDiscoverySettings, updateRatingSharing } from "./actions";
+import { signOut, updateProfile, changePassword, updateProfilePrivacy, updateDiscoverySettings, updateRatingSharing, updateActivitySharing } from "./actions";
 
 type ProfilePageProps = {
   searchParams: Promise<{ error?: string; message?: string }>;
@@ -26,6 +26,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
   const {data:discovery,error:discoveryError}=await supabase.rpc("get_my_discovery_settings").maybeSingle().overrideTypes<{ username: string | null; email_discoverable: boolean }, { merge: false }>();
 
   const {data:ratingSharing,error:ratingSharingError}=await supabase.from("omh_rating_sharing_preferences").select("visibility").eq("user_id",user.id).maybeSingle();
+  const {data:activitySharing,error:activityError}=await supabase.rpc("omh_activity_preference");
   const ratingVisibility=ratingSharing?.visibility??"private";
   const legacySharing=ratingVisibility==="connections"||ratingVisibility==="members";
 
@@ -97,7 +98,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
 
-        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#profile-ratings">My ratings</a><a href="#profile-account">Edit profile</a><a href="#privacy">Privacy</a><a href="#rating-privacy">Rating sharing</a><a href="#password">Password</a><a href="#discovery">Discovery</a></nav>
+        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#profile-ratings">My ratings</a><a href="#profile-account">Edit profile</a><a href="#privacy">Privacy</a><a href="#rating-privacy">Rating sharing</a><a href="#activity-privacy">Activity sharing</a><a href="#password">Password</a><a href="#discovery">Discovery</a></nav>
         {testAccount===true&&<section className="account-card"><h2>Test account</h2><p>Personal testing only. Ratings are excluded from community averages. Shared actions are disabled.</p><Link href="/profile/test-account" className="button-secondary">Reset test data →</Link></section>}
         <p className="profile-watchlist-link"><Link href="/watchlist" className="button-primary">Open My Watchlist</Link></p>
         <p className="omh-profile-primary-links"><Link href="/profile/features" className="button-secondary">Customize my features</Link> <Link href="/guide" className="button-secondary">Feature guide</Link></p>
@@ -223,6 +224,8 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
             <button className="button-primary account-submit" type="submit">Save Rating Privacy</button>
           </form>}
         </section>
+
+        <section id="activity-privacy" className="account-card" style={{marginTop:24}}><h2>Connection Activity Privacy</h2><p>Choose whether your new or edited ratings can appear in the recent activity feed of your accepted friends and current family groups. Your existing rating audience also applies. Private ratings are never shared through the feed.</p><p>Only ratings updated after you enable sharing, within the last 30 days, can appear. Turning sharing off removes your entries from future feed requests. No watchlists, private messages or reviews are included.</p>{activityError?<p role="status">Activity sharing is not available at the moment.</p>:testAccount===true?<p>Test accounts cannot share activity.</p>:<form action={updateActivitySharing} className="account-form"><p><strong>Sharing is {activitySharing===true?"on":"off"}.</strong></p>{activitySharing===true?<button name="enabled" value="no" className="button-secondary" type="submit">Turn activity sharing off</button>:<><label style={{display:"flex",gap:10,alignItems:"center"}}><input style={{width:"auto"}} type="checkbox" name="confirm" value="yes" required/> I agree to share eligible future rating activity with my current friends and family connections.</label><button name="enabled" value="yes" className="button-primary" type="submit">Turn activity sharing on</button></>}</form>}</section>
 
         <section id="password" className="account-card" style={{ marginTop: 24 }}>
           <h2>Change Password</h2>

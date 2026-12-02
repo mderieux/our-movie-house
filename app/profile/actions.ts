@@ -114,3 +114,15 @@ export async function updateRatingSharing(formData: FormData) {
   revalidatePath("/","layout");
   redirect("/profile?message="+encodeURIComponent("Rating sharing saved.")+"#rating-privacy");
 }
+
+export async function updateActivitySharing(formData:FormData){
+ const enabled=formData.get("enabled");
+ const fail=(message:string):never=>redirect("/profile?error="+encodeURIComponent(message)+"#activity-privacy");
+ if(enabled!=="yes"&&enabled!=="no")fail("Choose whether to share activity.");
+ if(enabled==="yes"&&formData.get("confirm")!=="yes")fail("Confirm your activity sharing choice.");
+ const s=await createClient();const {data:{user},error:authError}=await s.auth.getUser();if(authError||!user)redirect("/login?next=%2Fprofile");
+ const {data,error}=await s.rpc("omh_activity_preference",{p_enabled:enabled==="yes"});
+ if(error||data!==(enabled==="yes"))fail("Unable to save activity sharing. Refresh and try again.");
+ revalidatePath("/","layout");
+ redirect("/profile?message="+encodeURIComponent(enabled==="yes"?"Activity sharing enabled.":"Activity sharing disabled.")+"#activity-privacy");
+}
