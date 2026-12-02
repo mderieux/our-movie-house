@@ -1,7 +1,7 @@
 name: Dependency security audit (no deploy)
 on:
   push:
-    branches: [main, feature/security-release-hardening, feature/mobile-ownership-flow, feature/release-security-followup, feature/people-surname-directory]
+    branches: [main, feature/security-release-hardening, feature/mobile-ownership-flow, feature/release-security-followup, feature/people-surname-directory, feature/member-experience-2]
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
       - name: Audit known vulnerabilities
         run: npm audit --audit-level=high
       - name: Run local regression tests
-        run: node --test tests/feature-preferences.test.mjs tests/security-input.test.mjs tests/mobile-layout.test.mjs tests/release-history.test.mjs tests/movie-import.test.mjs tests/people-sort.test.mjs
+        run: node --test tests/feature-preferences.test.mjs tests/security-input.test.mjs tests/mobile-layout.test.mjs tests/release-history.test.mjs tests/movie-import.test.mjs tests/people-sort.test.mjs tests/member-experience.test.mjs
       - name: Execute importer migrations in disposable PostgreSQL fixture
         run: bash tests/importer-db-test.sh
       - name: Execute independent rating privacy regression in disposable PostgreSQL
@@ -60,21 +60,21 @@ jobs:
       - name: Compile production application without deployment
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-          NEXT_PUBLIC_SUPABASE_URL: ${{ (github.ref == 'refs/heads/feature/mobile-ownership-flow' || github.ref == 'refs/heads/feature/release-security-followup' || github.ref == 'refs/heads/feature/people-surname-directory') && 'http://127.0.0.1:43128' || 'https://build-only.invalid' }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ (github.ref == 'refs/heads/feature/mobile-ownership-flow' || github.ref == 'refs/heads/feature/release-security-followup' || github.ref == 'refs/heads/feature/people-surname-directory' || github.ref == 'refs/heads/feature/member-experience-2') && 'http://127.0.0.1:43128' || 'https://build-only.invalid' }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: build-only-placeholder
         run: npm run build
       - name: Install isolated browser test tooling (no deployment)
-        if: (github.ref == 'refs/heads/feature/mobile-ownership-flow' || github.ref == 'refs/heads/feature/release-security-followup' || github.ref == 'refs/heads/feature/people-surname-directory')
+        if: (github.ref == 'refs/heads/feature/mobile-ownership-flow' || github.ref == 'refs/heads/feature/release-security-followup' || github.ref == 'refs/heads/feature/people-surname-directory' || github.ref == 'refs/heads/feature/member-experience-2')
         run: |
           npm install --prefix "$RUNNER_TEMP/carousel-tools" --no-save --package-lock=false --ignore-scripts playwright@1.55.1
           "$RUNNER_TEMP/carousel-tools/node_modules/.bin/playwright" install --with-deps chromium webkit
       - name: Test real carousel component in a loopback-only fixture
-        if: (github.ref == 'refs/heads/feature/mobile-ownership-flow' || github.ref == 'refs/heads/feature/release-security-followup' || github.ref == 'refs/heads/feature/people-surname-directory')
+        if: (github.ref == 'refs/heads/feature/mobile-ownership-flow' || github.ref == 'refs/heads/feature/release-security-followup' || github.ref == 'refs/heads/feature/people-surname-directory' || github.ref == 'refs/heads/feature/member-experience-2')
         env:
           NEXT_TELEMETRY_DISABLED: "1"
         run: node tests/carousel-browser.mjs "$RUNNER_TEMP/carousel-tools"
       - name: Test compiled website navigation and public mobile routes on loopback
-        if: (github.ref == 'refs/heads/feature/mobile-ownership-flow' || github.ref == 'refs/heads/feature/release-security-followup' || github.ref == 'refs/heads/feature/people-surname-directory')
+        if: (github.ref == 'refs/heads/feature/mobile-ownership-flow' || github.ref == 'refs/heads/feature/release-security-followup' || github.ref == 'refs/heads/feature/people-surname-directory' || github.ref == 'refs/heads/feature/member-experience-2')
         env:
           NEXT_TELEMETRY_DISABLED: "1"
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:43128

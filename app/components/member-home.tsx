@@ -1,0 +1,55 @@
+import Link from "next/link";
+import {createClient} from "../lib/supabase/server";
+import {loadLibrary,loadOwnRatings,topCommunity,type LibraryMovie} from "../lib/library";
+import {featureVisible,type HiddenFeatures} from "../lib/feature-preferences";
+import RankedFilms from "./ranked-films";
+import CatalogImage from "./catalog-image";
+
+const shortcuts=[
+ ["Rate a movie","Find a film and share your six-category score","/movies","★"],
+ ["Do I Own It?","Check your collection before buying","/my-movie-house/collection?mode=check","✓"],
+ ["My collection","Manage your movies and editions","/my-movie-house/collection","▤"],
+ ["Watchlist","Choose your next film","/watchlist","♡"],
+ ["Friends & family","Find friends, groups and movie nights","/community","◎"],
+ ["Movie of the Month","Nominate, vote and discover the winner","/movie-of-the-month","☆"],
+ ["Trivia Battle","Challenge your cinema knowledge","/trivia","?"],
+ ["My Movie House","View your ratings, diary and cinema statistics","/my-movie-house","⌂"],
+] as const;
+export default async function MemberHome({userId,hidden}:{userId:string;hidden:HiddenFeatures}){
+ const s=await createClient();
+ const communityVisible=!hidden.includes("community");
+ const [profile,watchlist,owned,libraryResult,ownResult,unread,requests,ballot]=await Promise.all([
+  s.from("profiles").select("display_name").eq("id",userId).maybeSingle(),
+  s.from("watchlist_items").select("id,movie_id",{count:"exact"}).eq("user_id",userId).order("created_at",{ascending:false}).limit(6),
+  s.rpc("omh_collection_stats").maybeSingle(),
+  loadLibrary().catch(()=>null),
+  loadOwnRatings().catch(()=>null),
+  s.from("member_notifications").select("id",{count:"exact",head:true}).eq("user_id",userId).is("read_at",null),
+  communityVisible?s.from("friend_requests").select("id",{count:"exact",head:true}).eq("to_user_id",userId).eq("status","pending"):Promise.resolve({count:0,error:null}),
+  communityVisible?s.from("omh_monthly_ballots").select("id,month,phase").order("month",{ascending:false}).limit(1).maybeSingle():Promise.resolve({data:null,error:null}),
+ ]);
+ const films=libraryResult??[],ratings=ownResult?.ratings??{};
+ const movieById=new Map(films.map(m=>[m.id,m]));
+ const saved=(watchlist.data??[]).flatMap(row=>{const film=movieById.get(row.movie_id);return film?[film]:[]});
+ const genres=new Map<string,{sum:number,count:number}>();
+ for(const m of films){const score=ratings[m.id];if(score==null)continue;for(const g of new Set([m.genre_1,m.genre_2]))if(g){const v=genres.get(g)??{sum:0,count:0};genres.set(g,{sum:v.sum+score,count:v.count+1});}}
+ const affinity=(m:LibraryMovie)=>{const matches=[...new Set([m.genre_1,m.genre_2])].flatMap(g=>g&&genres.has(g)?[genres.get(g)!]:[]);return matches.length?matches.reduce((sum,g)=>sum+g.sum/g.count,0)/matches.length:-1};
+ const suggested=films.filter(m=>ratings[m.id]==null&&affinity(m)>=0).sort((a,b)=>affinity(b)-affinity(a)||a.title.localeCompare(b.title)).slice(0,6);
+ const recent=[...films].filter(m=>m.created_at&&Number.isFinite(Date.parse(m.created_at))).sort((a,b)=>Date.parse(b.created_at!)-Date.parse(a.created_at!)||a.title.localeCompare(b.title)).slice(0,6);
+ const ratedCount=ownResult?Object.keys(ratings).length:null;
+ const stats=[["Movies rated",ratedCount,"/profile"],["Watchlist",watchlist.error?null:watchlist.count,"/watchlist"],["Movies owned",owned.error?null:Number((owned.data as {films?:number}|null)?.films??0),"/my-movie-house/collection"],["Unread notifications",unread.error?null:unread.count,"/notifications"]] as const;
+ return <main className="omh-home-page omh-member-home" data-home-audience="member">
+  <section className="omh-member-home-banner"><div className="container"><div className="eyebrow">Your personal cinema companion</div><h1>Welcome back{profile.data?.display_name?", "+profile.data.display_name:""}</h1><p>Pick your next movie, manage your collection and enjoy cinema together.</p><div className="omh-hero-actions"><Link href="/movies#movie-search" className="button-primary">Search movies</Link><Link href="/profile/features" className="omh-outline-button">Customize my home</Link></div></div></section>
+  <div className="container omh-home-content">
+   <section aria-label="Your movie activity"><div className="omh-stat-grid">{stats.map(([label,value,href])=><Link className="omh-stat" href={href} key={label}><span className="detail-label">{label}</span><strong>{value??"—"}</strong></Link>)}</div></section>
+   <section><h2>What would you like to do?</h2><div className="omh-home-card-grid">{shortcuts.filter(([, ,href])=>featureVisible(href,hidden)).map(([title,desc,href,icon])=><Link className="omh-home-action" href={href} key={href}><span aria-hidden="true">{icon}</span><div><strong>{title}</strong><small>{desc}</small></div></Link>)}</div></section>
+   {ratedCount===0&&<section className="account-card omh-home-start"><h2>Make yourself at home</h2><p>Start with your first rating, add a movie you own, or explore the member guide. Your information stays with your account.</p><div className="omh-home-links"><Link href="/movies">Rate your first film →</Link><Link href="/my-movie-house/collection">Add a movie you own →</Link><Link href="/guide">Learn how everything works →</Link></div></section>}
+   {communityVisible&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Your community</h2><Link className="button-secondary" href="/community">Community hub →</Link></div><div className="omh-home-card-grid"><article className="account-card"><h3>Movie of the Month</h3><p>{ballot.error?"Temporarily unavailable.":ballot.data?(ballot.data.phase==="nominations"?"Nominations are open.":ballot.data.phase==="voting"?"Voting is open.":"View the latest ballot and results."):"No current ballot."}</p><Link href="/movie-of-the-month">Open Movie of the Month →</Link></article><article className="account-card"><h3>Friends & family</h3><p>{requests.error?"Friend requests unavailable.":(requests.count??0)+" incoming friend requests"}</p><div className="omh-home-links"><Link href="/friends">Friends →</Link><Link href="/families">Family groups →</Link><Link href="/events">Movie nights →</Link></div></article></div></section>}
+   <section className="omh-dashboard-section"><div className="omh-section-heading"><h2>From your watchlist</h2><Link className="button-secondary" href="/watchlist">View watchlist →</Link></div>{watchlist.error||!libraryResult?<p>Watchlist preview temporarily unavailable.</p>:saved.length?<div className="omh-film-shelf">{saved.map(m=><Link className="omh-shelf-card" key={m.id} href={"/movies/"+m.id}><div className="movie-poster">{m.poster_url?<CatalogImage src={m.poster_url} alt={m.title+" poster"}/>:<div className="poster-placeholder"><strong>{m.title}</strong></div>}</div><h3>{m.title}</h3><p>{m.release_year}</p></Link>)}</div>:<p>Save a movie to your watchlist to plan your next viewing.</p>}</section>
+   {!hidden.includes("recommendations")&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Recommended for you</h2><Link href="/my-movie-house#dashboard-recommendations" className="button-secondary">More about your tastes →</Link></div><p className="omh-section-note">Unrated movies in genres you have rated highly.</p>{!ownResult||!libraryResult?<p>Recommendations temporarily unavailable.</p>:suggested.length?<RankedFilms films={suggested}/>:<p>Rate a few movies to discover suggestions based on your tastes.</p>}</section>}
+   {!hidden.includes("discover")&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Community Top 10</h2><Link href="/rankings" className="button-secondary">All rankings →</Link></div><p className="omh-section-note">At least three members must explicitly choose Public sharing for a movie to qualify.</p>{libraryResult?<RankedFilms films={topCommunity(films,10)} ranked/>:<p>Rankings temporarily unavailable.</p>}</section>}
+   <section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Recently added movies</h2><Link href="/movies" className="button-secondary">Browse movies →</Link></div>{libraryResult?<RankedFilms films={recent}/>:<p>Catalog preview temporarily unavailable.</p>}</section>
+   <section className="omh-dashboard-section"><h2>Explore more</h2><div className="omh-link-grid">{[["Seasonal collections","/collections"],["People of Cinema","/people"],["Cinema timeline","/timeline"],["Awards","/awards"],["Film education","/education"],["Pick my movie","/random"],["Feature guide","/guide"],["Install on my phone","/install"]].filter(([,href])=>featureVisible(href,hidden)).map(([label,href])=><Link href={href} key={href}>{label} →</Link>)}</div></section>
+  </div>
+ </main>;
+}

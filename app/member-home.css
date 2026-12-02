@@ -1,0 +1,15 @@
+/* Member experience 2.0: shared responsive home layout, no hidden duplicate H1. */
+.omh-member-home-banner{background:radial-gradient(ellipse at 85% 0%,#62333b,#291b20 75%);color:#fff7e7;padding:clamp(28px,5vw,65px) 0}
+.omh-member-home-banner h1{font-size:clamp(30px,5vw,54px);line-height:1.1;overflow-wrap:anywhere;margin:10px 0}
+.omh-member-home-banner p{color:#e2d3c5;margin:12px 0 22px}
+.omh-home-content{padding-top:12px;padding-bottom:42px}
+.omh-home-content h2,.omh-public-benefits h2{font-size:clamp(25px,3vw,36px);margin:0 0 14px}
+.omh-home-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:16px 0}
+.omh-home-card-grid .account-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px;overflow-wrap:anywhere}
+.omh-home-card-grid .account-card h3{font-size:22px;margin:0}.omh-home-card-grid .account-card p{margin:0}
+.omh-home-action{display:flex;gap:13px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px;color:var(--burgundy);min-height:76px;min-width:0}
+.omh-home-action:hover,.omh-home-action:focus-visible{border-color:var(--burgundy);outline-offset:3px}
+.omh-home-action>span{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;background:#f2e7d5;border-radius:50%;font-size:20px}
+.omh-home-action strong,.omh-home-action small{display:block;overflow-wrap:anywhere}.omh-home-action small{color:var(--muted);margin-top:4px}
+.omh-home-start{margin:24px 0}.omh-home-links{display:flex;flex-wrap:wrap;gap:12px 18px}.omh-home-links a{color:var(--burgundy);font-weight:600;padding:6px 0}
+.omh-member-home .omh-stat{min-width:0}.omh-member-home .omh-stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}

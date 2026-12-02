@@ -10,6 +10,7 @@ import "./collection-views.css";
 import "./mobile-discovery.css";
 import "./mobile-member-pages.css";
 import "./mobile-secondary.css";
+import "./member-home.css";
 
 export const metadata: Metadata = {
   metadataBase:new URL(SITE_ORIGIN),

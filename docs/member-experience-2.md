@@ -1,0 +1,4 @@
+# Member Experience 2.0
+Branch: feature/member-experience-2. Code staged; do not deploy until approved and CI passes.
+Phase 1: split public landing page and signed-in home. Personal stats, quick actions, onboarding hints, private watchlist preview, taste-based suggestions, community updates, and filtered discovery links. No schema change, no public activity feed or new sharing consent. Profile and personal records remain account-scoped; do not add fake activity.
+Next phases: consolidate community navigation and friend actions; design explicit opt-in and audience restrictions for social activity before any database changes; improve onboarding, preference coverage and guide. Cloudflare and live test-account activation remain deferred. Validate signed-in browser workflow separately; guest browser suite is not authenticated acceptance.

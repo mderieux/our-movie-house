@@ -97,6 +97,9 @@ try{
     assert.deepEqual(await names.allTextContents(),["Zoe Able"]);await directory.getByRole("link",{name:"A",exact:true}).click();await page.waitForURL(url=>url.searchParams.get("letter")==="A");await page.waitForLoadState("networkidle");assert.equal(new URL(page.url()).searchParams.get("q"),"Zoe");assert.deepEqual(await names.allTextContents(),["Zoe Able"]);
     console.log(name+" surname directory sorting, A–Z filter and search passed");
     await page.setViewportSize({width:390,height:844});await open("/");
+    assert.equal(await page.locator('main[data-home-audience="guest"]').count(),1);
+    assert.equal(await page.locator('main[data-home-audience="member"]').count(),0);
+    assert.equal(await page.getByRole("link",{name:"Join free",exact:true}).count(),1);
     await tabs.getByRole("link",{name:"Movies",exact:true}).click();await page.waitForURL("**/movies");await page.waitForLoadState("networkidle");
     assert.equal(await tabs.getByRole("link",{name:"Movies",exact:true}).getAttribute("aria-current"),"page");
     const cards=page.locator(".movie-grid .movie-card"),pager=page.getByRole("navigation",{name:"Movie catalog pages"});
