@@ -244,7 +244,7 @@ const sections=[
         "Invite friends to join",
         "/friends#invite-friends",
         "Share a free registration link with someone who does not yet have an account.",
-        "Open Friends, then Invite friends to join. Choose Share invitation to use your device's available sharing apps, Copy link to paste it into a message, or Invite by email to open your own mail app. If sharing or copying is unsupported, select and copy the displayed link manually. Your friend registers and confirms their email, then you can find one another and send a mutual friend request. The invitation is a reusable registration link, not a private group invitation or an automatic friendship. The site does not collect the recipient's contact details or send the invitation for you."
+        "Open Friends, then Invite friends to join. Choose Share invitation to use your device's available sharing apps, Copy link to paste it into a message, or Invite by email to open your own mail app. If sharing or copying is unsupported, select and copy the displayed link manually. Your friend registers and confirms their email, then you can find one another and send a mutual friend request. The invitation is a reusable registration link, not a private group invitation. It is not an automatic friendship. The site does not collect the recipient's contact details or send the invitation for you."
       ],
       [
         "Community navigation",

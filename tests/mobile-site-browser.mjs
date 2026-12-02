@@ -9,7 +9,7 @@ const api="http://127.0.0.1:43128",base="http://127.0.0.1:43129";
 assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL,api,"Only loopback synthetic data is allowed");
 assert.equal(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,"build-only-placeholder");
 const id=n=>"10000000-0000-4000-8000-"+String(n).padStart(12,"0");
-const films=Array.from({length:45},(_,i)=>({id:id(i+1),movie_id:"FIXTURE-"+i,title:i===0?"A Sample Film With a Longer Title":("Fixture Film "+(i+1)),release_year:1932+(i%9)*4,genre_1:"Drama",genre_2:"Adventure",imdb_rating:8.2,runtime_minutes:100,poster_url:null,production_studio:"Fixture studio",synopsis:"Synthetic movie record for mobile browser tests only.",created_at:"2025-01-01T00:00:00Z"}));
+const films=Array.from({length:45},(_,i)=>({id:id(i+1),movie_id:"FIXTURE-"+i,title:i===0?"A Sample Film With a Longer Title":("Fixture Film "+(i+1)),release_year:1932+(i%9)*4,genre_1:i===0?"Western":"Drama",genre_2:"Adventure",imdb_rating:8.2,runtime_minutes:100,poster_url:null,production_studio:"Fixture studio",synopsis:"Synthetic movie record for mobile browser tests only.",created_at:"2025-01-01T00:00:00Z"}));
 const person={id:id(31),person_id:"FIXTURE-PERSON",name:"Sample Film Contributor",birth_year:1900,death_year:1975,biography:"Synthetic film contributor.",photo_url:null};
 const collection={id:id(41),name:"Sample Seasonal Collection",description:"Synthetic curated film collection.",season:"Winter",published:true};
 const list={id:id(42),name:"Sample Community List",description:"Synthetic public list.",visibility:"public"};
@@ -44,7 +44,7 @@ const app=spawn(process.execPath,[join(process.cwd(),"node_modules/next/dist/bin
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function ready(){for(let i=0;i<100;i++){try{if((await fetch(base)).ok)return}catch{}await sleep(200);}throw Error("Compiled app did not start");}
 const routes=["/","/movies","/login","/forgot-password","/about","/guide","/install","/education","/people","/people/"+person.id,"/timeline","/awards","/rankings","/rankings/people","/collections","/collections/"+collection.id,"/compare?a="+films[0].id+"&b="+films[1].id,"/random","/community","/lists","/lists/"+list.id,"/movie-of-the-month","/polls","/trivia","/trivia/awards","/image-credits","/movies/"+films[0].id];
-const protectedRoutes=["/my-movie-house","/my-movie-house/collection","/watchlist","/friends","/families","/events","/notifications","/classrooms","/profile","/admin/releases","/families/"+id(99)+"/library"];
+const protectedRoutes=["/my-movie-house","/my-movie-house/collection","/watchlist","/friends","/families","/events","/notifications","/classrooms","/profile","/start","/admin/releases","/families/"+id(99)+"/library"];
 const failures=[];
 try{
  await ready();
@@ -84,6 +84,39 @@ try{
     try{await page.setViewportSize({width:320,height:844});await open(path);assert.ok(await tabs.isVisible(),"mobile tabs not visible");await layout(path,320);await layout(path,430);if(path.startsWith("/compare?")){await page.getByLabel("First film",{exact:true}).selectOption(films[2].id);assert.equal(await page.getByLabel("First film",{exact:true}).inputValue(),films[2].id);await page.getByRole("button",{name:"Compare films",exact:true}).click();await page.waitForURL(url=>url.searchParams.get("a")===films[2].id);await page.waitForLoadState("networkidle");await layout("changed comparison selection",320);}console.log(name+" public mobile route passed: "+path);}
     catch(e){failures.push(name+" "+path+": "+e.message);}
    }
+   try{
+    await page.setViewportSize({width:320,height:844});await open("/trivia");
+    assert.ok(await page.getByRole("radio",{name:"All genres",exact:true}).isChecked());
+    await page.getByText("45 movies eligible for questions · All genres.",{exact:true}).waitFor();
+    await page.getByRole("radio",{name:"Choose genres",exact:true}).check();
+    await page.getByText("0 movies eligible for questions · No genres.",{exact:true}).waitFor();
+    await page.getByRole("button",{name:"Start Trivia Battle",exact:true}).click();
+    await page.getByText("Select at least one genre or choose All genres.",{exact:true}).waitFor();
+    await page.getByRole("checkbox",{name:"Western",exact:true}).check();
+    await page.getByText("1 movies eligible for questions · Western.",{exact:true}).waitFor();
+    await layout("trivia genre selection",320);
+    await page.getByLabel("Movie collection",{exact:true}).selectOption("custom");
+    await page.getByRole("button",{name:"Select matching movies",exact:true}).click();
+    await page.getByText("1 movies eligible for questions · Western.",{exact:true}).waitFor();
+    await page.getByRole("button",{name:"Remove",exact:true}).last().click();
+    await page.getByLabel("Questions per team",{exact:true}).fill("1");
+    await page.getByLabel("Time per question",{exact:true}).selectOption("0");
+    await page.getByRole("button",{name:"Start Trivia Battle",exact:true}).click();
+    await page.getByRole("heading",{name:"In what year was A Sample Film With a Longer Title released?",exact:true}).waitFor();
+    await page.getByRole("button",{name:/1932/}).click();
+    await page.getByRole("heading",{name:"Correct! +1 points",exact:true}).waitFor();
+    await page.getByRole("button",{name:"See Results",exact:true}).click();
+    await page.getByRole("heading",{name:"Game complete!",exact:true}).waitFor();
+    await open("/trivia/awards");
+    await page.getByRole("checkbox",{name:"Western",exact:true}).check();
+    await page.getByRole("button",{name:"Apply genres",exact:true}).click();
+    await page.waitForURL(url=>url.searchParams.get("genre")==="western");
+    await page.getByText(/Selected genres: Western/).waitFor();
+    await layout("awards genre selection",320);
+    await page.getByRole("link",{name:"All genres",exact:true}).click();
+    await page.waitForURL(url=>!url.searchParams.has("genre"));
+    console.log(name+" trivia genre selection, empty selection, custom movie pool, scoring and awards filtering passed");
+   }catch(e){failures.push(name+" trivia genre controls: "+e.message);}
    try{
     await page.setViewportSize({width:320,height:844});await open("/people");
     const directory=page.getByRole("navigation",{name:"Browse people by last name",exact:true});
