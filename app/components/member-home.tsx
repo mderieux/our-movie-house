@@ -30,7 +30,8 @@ export default async function MemberHome({userId,hidden}:{userId:string;hidden:H
  ]);
  const films=libraryResult??[],ratings=ownResult?.ratings??{};
  const movieById=new Map(films.map(m=>[m.id,m]));
- const saved=(watchlist.data??[]).flatMap(row=>{const film=movieById.get(row.movie_id);return film?[film]:[]});
+ const saved:LibraryMovie[]=[];
+ for(const row of (watchlist.data??[]) as {movie_id:string}[]){const film=movieById.get(row.movie_id);if(film)saved.push(film);}
  const genres=new Map<string,{sum:number,count:number}>();
  for(const m of films){const score=ratings[m.id];if(score==null)continue;for(const g of new Set([m.genre_1,m.genre_2]))if(g){const v=genres.get(g)??{sum:0,count:0};genres.set(g,{sum:v.sum+score,count:v.count+1});}}
  const affinity=(m:LibraryMovie)=>{const matches=[...new Set([m.genre_1,m.genre_2])].flatMap(g=>g&&genres.has(g)?[genres.get(g)!]:[]);return matches.length?matches.reduce((sum,g)=>sum+g.sum/g.count,0)/matches.length:-1};
