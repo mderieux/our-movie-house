@@ -36,3 +36,8 @@ test("welcome checklist uses account presentation metadata and supports dismiss/
  assert.ok(lib.includes('omh_welcome_v1')&&lib.includes('welcomeSteps.map(s=>s.id).filter'));
  assert.ok(home.includes('!welcome.dismissed')&&home.includes('href="/start"')&&home.includes('name="fromHome"'));
 });
+
+test("phone installation is the first welcome step",()=>{
+ const lib=read("app/lib/welcome.ts");
+ assert.match(lib,/welcomeSteps=\[\s*\{id:"install"/);
+});
