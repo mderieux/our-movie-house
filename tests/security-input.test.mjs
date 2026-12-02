@@ -35,3 +35,12 @@ test("profile avatars accept only approved icons and bounded JPEG or HTTPS",()=>
  assert.equal(validProfileAvatar("https://example.invalid/p.jpg"),true);
  assert.equal(validProfileAvatar(""),true);
 });
+
+import {captchaToken} from "../app/lib/auth-captcha.ts";
+test("captcha token extraction rejects missing, repeated, non-text and oversized tokens",()=>{
+ const f=new FormData();assert.equal(captchaToken(f),undefined);
+ f.set("captchaToken"," sample-token ");assert.equal(captchaToken(f),"sample-token");
+ f.append("captchaToken","duplicate");assert.equal(captchaToken(f),undefined);
+ f.set("captchaToken",new Blob(["bad"]),"bad.txt");assert.equal(captchaToken(f),undefined);
+ f.set("captchaToken","x".repeat(2049));assert.equal(captchaToken(f),undefined);
+});

@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import {safeNextPath,trustedAuthOrigin} from "../lib/auth-redirect";
+import {captchaToken,turnstileSiteKey} from "../lib/auth-captcha";
 
 const validEmail=(email:string)=>email.length<=254&&/^\S+@\S+\.\S+$/.test(email);
 
@@ -25,12 +26,15 @@ export async function signUp(formData: FormData) {
     loginNotice(next,"error","Enter your name and email, and use a password of 8 to 128 characters.");
   }
 
+  const token=captchaToken(formData);
+  if(turnstileSiteKey()&&!token)loginNotice(next,"error","Complete human verification and try again.");
   const supabase = await createClient();
   const origin = await getSiteOrigin();
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
+      captchaToken: token,
       data: { display_name: displayName },
       emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
     },
@@ -46,8 +50,10 @@ export async function signIn(formData: FormData) {
   const next = safeNextPath(String(formData.get("next") ?? "/profile"));
 
   if(!validEmail(email)||!password||password.length>128)loginNotice(next,"error","Unable to sign in. Check your email and password or try again later.");
+  const token=captchaToken(formData);
+  if(turnstileSiteKey()&&!token)loginNotice(next,"error","Complete human verification and try again.");
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, options: {captchaToken:token} });
 
   if(error?.status===429)loginNotice(next,"error","Too many requests. Please try again later.");
   if (error) loginNotice(next,"error",error.code==="email_not_confirmed"?"Please confirm your email before signing in.":"Unable to sign in. Check your email and password or try again later.");
@@ -65,12 +71,15 @@ export async function resendConfirmation(formData: FormData) {
     loginNotice(next,"error","Please enter a valid email address.");
   }
 
+  const token=captchaToken(formData);
+  if(turnstileSiteKey()&&!token)loginNotice(next,"error","Complete human verification and try again.");
   const supabase = await createClient();
   const origin = await getSiteOrigin();
   const { error } = await supabase.auth.resend({
     type: "signup",
     email,
     options: {
+      captchaToken:token,
       emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
