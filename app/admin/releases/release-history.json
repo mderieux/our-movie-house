@@ -1,7 +1,39 @@
 {
-  "snapshotDate": "2026-11-30",
-  "coverage": "154 recorded production-target deployment attempts, including the latest verified Vercel records. READY means build ready, not proof that every feature was verified or served traffic. Dates are deployment creation times. Earlier or deleted records may not be available from Vercel.",
+  "snapshotDate": "2026-12-02",
+  "coverage": "158 recorded production-target deployment attempts, including verified recent Vercel records. READY means build ready, not proof that every feature was verified or served traffic. Dates are deployment creation times. Earlier or deleted records may not be available from Vercel.",
   "deployments": [
+    {
+      "id": "dpl_E4fZgAvnKR754tpcvwnTWX8erfKn",
+      "status": "READY",
+      "sha": "4f5127a25cb3dff93b684fd4eeae3243893c7130",
+      "date": "2026-12-02T10:40:24.378Z",
+      "message": "Restore public welcome and registration on mobile home in both view modes",
+      "url": "https://our-movie-house-awfgfheem-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6qF1zKuF7LUKVZ8y4NYQUmwKgxLa",
+      "status": "READY",
+      "sha": "8fc8cd4868db77e80a36512c3f5f13702ae8b073",
+      "date": "2026-12-02T09:36:14.499Z",
+      "message": "Align directory regression checks and exercise alphabetical navigation in browsers",
+      "url": "https://our-movie-house-a4ow1df5b-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_AAdkHTNaUJroBiaShn5yfH6jyxVK",
+      "status": "READY",
+      "sha": "f88d5aa245dd9a6d62e342f79693c78a19899a44",
+      "date": "2026-12-01T14:34:54.023Z",
+      "message": "Preserve existing importer functions before database migration activation",
+      "url": "https://our-movie-house-kgn5wdir4-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_3h6ts42LSHVxcBcDbqQjJp9c2x9G",
+      "status": "READY",
+      "sha": "ec489fc4deff6d273442f74c37272b2f6e8cf08f",
+      "date": "2026-12-01T01:56:16.492Z",
+      "message": "Clarify recovery email rate-limit guidance without exposing account existence",
+      "url": "https://our-movie-house-7xod8oof8-our-movie-house.vercel.app"
+    },
     {
       "id": "dpl_B2ztnyiqvR9PEBZpgR3Ej5wrF2bP",
       "status": "READY",
@@ -1237,6 +1269,72 @@
   ],
   "details": [
     {
+      "id": "dpl_E4fZgAvnKR754tpcvwnTWX8erfKn",
+      "title": "Member Experience 2.0",
+      "sections": {
+        "features": [
+          "Separate public introduction and personalized signed-in Home; member stats, shortcuts, saved films and recommendations.",
+          "Friend invitations via a reusable registration link, device sharing, copy or personal email; friendship still requires mutual acceptance.",
+          "Opt-in recent connection rating activity, restricted to eligible current friends and family.",
+          "Phone-first eight-step member checklist; progress and feature preferences persist with the account.",
+          "Trivia Battle and Awards Trivia support all genres or multiple selected catalog genres, including secondary genres; existing movie-pool choices retained."
+        ],
+        "improvements": [
+          "Friends and family navigation, profile links, comparisons and recommendations.",
+          "Seven additional optional display settings; hiding sections does not change privacy or delete content.",
+          "Member handbook: 59 feature explanations in ten sections, including installation, invitations, consent and trivia."
+        ],
+        "fixes": [
+          "Removed obsolete mobile rules hiding the public welcome and Join Free button; verified both supported browser engines.",
+          "Corrected handbook invitation wording and expanded browser regression checks."
+        ],
+        "security": [
+          "Activity sharing defaults off; no backfill. Current rating audience and relationship checked on each read; private, pre-consent, test-account and legacy-import-exception ratings excluded.",
+          "Consent table has RLS and no direct anonymous/member grants; authenticated RPCs only. Anonymous execution denied.",
+          "Cloudflare postponed; no paid upgrade."
+        ],
+        "database": [
+          "Migration 20261202103952 member_activity_sharing applied successfully on December 2. Existing 111 ratings unchanged by checksum; 88 movies, 459 people and 519 awards preserved. No automatic opt-ins."
+        ],
+        "tests": [
+          "Exact commit 4f5127a passed workflow 46862332536: 41 source regressions, dependency and credential scans, disposable database privacy and importer tests, backup script simulation, production build and Chromium/WebKit browser checks.",
+          "Vercel READY, production domain alias verified. Public homepage, movie catalog, Trivia Battle, Awards Trivia, guide, installation and login pages returned HTTP 200 and expected content; guest onboarding redirected to sign-in.",
+          "Read-only live member RPC returned opt-in false and zero feed rows. No errors in sampled deployment runtime logs."
+        ],
+        "deferred": [
+          "Owner authorized proceeding with December 1 verified recovery backup instead of a fresh backup; it predates the latest migrations.",
+          "Actual signed-in browser acceptance, dedicated test login, and Cloudflare remain deferred.",
+          "Existing leaked-password protection advisory remains; no paid upgrade authorized. Activity feed currently covers ratings only."
+        ]
+      }
+    },
+    {
+      "id": "dpl_6qF1zKuF7LUKVZ8y4NYQUmwKgxLa",
+      "title": "Consolidated catalog, privacy and security release",
+      "sections": {
+        "features": [
+          "Dedicated Movies browsing, family library sharing, independent rating audiences and review-gated catalog imports; People of Cinema surname groups and continuous browsing."
+        ],
+        "improvements": [
+          "Group invitation form collapsed by default; updated member guide and collection filters."
+        ],
+        "fixes": [],
+        "security": [
+          "Least-privilege grants, profile input bounds, admin activity coverage, test-account isolation infrastructure, independent rating privacy and family sharing consent."
+        ],
+        "database": [
+          "Ten recorded migrations applied December 2: security_least_privilege, security_profile_input_bounds, admin_activity_coverage, test_account_personal_workflows, independent_rating_sharing, family_library_sharing, admin_wikidata_character_review, admin_movie_studio_import, admin_movie_trailers and admin_award_discovery.",
+          "Existing 111 ratings preserved; no initial family consent or public aggregate opt-ins."
+        ],
+        "tests": [
+          "Workflow 46784355549 passed. Vercel READY and domain alias verified; public homepage checked. Live role checks confirmed member-only privacy, library restrictions and denial of admin RPCs."
+        ],
+        "deferred": [
+          "Dedicated test login and Cloudflare postponed; live authenticated browser acceptance deferred. Provider imports require configured credentials."
+        ]
+      }
+    },
+    {
       "id": "dpl_B2ztnyiqvR9PEBZpgR3Ej5wrF2bP",
       "title": "Password recovery feedback",
       "sections": {
@@ -1709,59 +1807,18 @@
     }
   ],
   "draft": {
-    "title": "Consolidated movie discovery, family libraries and security update",
+    "title": "Next maintenance release — preparation",
     "sections": {
-      "features": [
-        "Search Wikidata or TMDB directly from Add a Movie, then use existing duplicate checks and reviewed metadata import; manual entry remains available.",
-        "Review and selectively import runtime, genres and production studios; link existing Wikidata movie and person records; approve individual or bulk cast and director credits, including explicit source character names.",
-        "Discover and preview Commons poster candidates; review identity, rights and attribution before approval. Import can lead directly to poster review.",
-        "Review provider-marked official YouTube trailers or manually reviewed links, save source and review date, and show approved-format links on movie pages.",
-        "Discover award and nomination claims, review independent evidence, save pending records, and connect to existing Library of Congress preservation review.",
-        "Compare linked Wikidata and TMDB metadata against the catalog; flag differences without changing existing values.",
-        "Independent Movie Rating Privacy settings: Private, Friends only, Family only and Public, separate from profile visibility; saved account-wide and applied to historical and future ratings.",
-        "Family Movie Library Sharing: per-membership opt-in, combined catalog film cards with owner and copy counts, expandable editions, owner/title/format filters, and private CSV downloads of authorized editions.",
-        "Do I Own It? checks personal ownership and other consenting family members separately, with exact catalog movie matching and a current family selector. Family libraries and matching CSV downloads also support recorded genre and release decade filters."
-      ],
+      "features": [],
       "improvements": [
-        "Reconcile administrative release history with the latest verified production deployments.",
-        "Collapse Invite someone to this group by default; keep invitation and revoke controls available to authorized group managers.",
-        "Refresh member guide instructions for invitations, trailers and rating limitations.",
-        "Family rankings and member comparisons use authorized ratings even when profile details are hidden; clarify viewer-dependent group averages and eligible public counts.",
-        "Dedicated public Movies page replaces the full homepage grid; desktop and mobile navigation, movie detail return links, search shortcuts and member guide point to the catalog. Existing filters and personal scores are retained; Previous and Next browse up to 40 posters at a time.",
-        "Member handbook covers 53 features in ten sections. Clarify same-browser password recovery, newest-link and rate-limit guidance, family library whole-inventory consent and membership revocation, and unavailable feature behavior."
+        "Reconcile administrator release history with actual production records through December 2, including detailed Member Experience 2.0 notes."
       ],
-      "fixes": [
-        "Restore missing production release records.",
-        "Correct TMDB import RPC permission signature to match all eight arguments."
-      ],
-      "security": [
-        "Extend dependency security checks to main and the follow-up branch without Vercel deployment.",
-        "External imports fail closed for new films beyond the configured publication cutoff; the existing database publication trigger and separate private titles remain in place.",
-        "New review actions require catalog administrator authorization, validate source identifiers and protect existing records.",
-        "Family library access requires current viewer and owner membership plus owner consent; private collector details excluded; membership deletion/reassignment clears consent. Exports use a single database snapshot, private no-store headers, formula-safe text and a 5,000-edition limit.",
-        "Test accounts cannot create or update independent rating sharing preferences; exclude test accounts from preference backfill and public aggregates. Added isolated regression assertions; fresh CI result required."
-      ],
-      "database": [
-        "Four unapplied scripts: admin-wikidata-character-review.sql, admin-movie-studio-import.sql, admin-movie-trailers.sql, admin-award-discovery.sql. Five RPCs and three trailer columns; existing award and credit tables retained.",
-        "Prior deferred security, profile and test-account migrations must be reconciled before any approved activation.",
-        "independent-rating-sharing.sql adds owner-only preference rows and a rating RLS predicate; apply after test-account-personal-workflows.sql. Existing individual audiences preserved as legacy settings; explicit public consent is required for public aggregates.",
-        "family-library-sharing.sql adds membership-bound consent and restricted read/aggregate/export functions. Apply after test-account-personal-workflows.sql; no consent backfill or ownership-table policy broadening."
-      ],
-      "tests": [
-        "Workflow 46566535801 passed source regression checks, locked dependency audit, credential scan, simulated backup script and production compilation.",
-        "Workflow 46623533382 passed all staged importer migrations and synthetic administrator/member functional checks, as well as the production compile. Fixture is not the full production schema.",
-        "Workflow 46627853475 passed isolated independent rating privacy regression checks.",
-        "Dedicated catalog route and sitemap entry added to smoke tests; integrated compile passed; live and browser checks pending.",
-        "Workflow 46630902725 passed family library privacy and export database fixture, independent rating privacy and importer fixtures, source checks, dependency audit, credential scan and integrated compile. Browser steps skipped.",
-        "Workflow 46632137381 passed integrated ownership checker build and updated isolated regression checks. Genre and decade filter tests added; latest results pending.",
-        "Read-only production inspection confirmed all public tables have RLS, all five deny-by-default advisory tables deny member/anonymous SELECT and TRUNCATE, and the required family, rating and edition schema exists. The test-account helper is absent and must be installed first."
-      ],
+      "fixes": [],
+      "security": [],
+      "database": [],
+      "tests": [],
       "deferred": [
-        "Backup verification deferred by administrator; reconcile migration dependencies and verify compatibility before activation. Final integrated build after handbook updates, authenticated browser acceptance, production verification and release approval remain pending.",
-        "TMDB requires authorized provider configuration; manual trailer review remains available without TMDB after activation.",
-        "Resettable test account remains disabled until its database and Auth prerequisites are verified; end-to-end password recovery remains unverified. No preview or test website deployment.",
-        "Independent rating privacy requires migration activation and production verification; public rankings may temporarily become sparse until members opt into Public. No existing production preferences changed.",
-        "Family library migration and live permission verification pending. Genre is available for catalog titles only; private titles can be filtered by release decade. Backup verification deferred by administrator."
+        "Future catalog and historical accuracy improvements not yet included in this draft. Signed-in acceptance, test account and Cloudflare remain deferred."
       ]
     }
   },

@@ -9,3 +9,5 @@
 Record published database-only content updates separately from staged code releases and actual deployment attempts. Keep the data update date, affected records, verified outcome and whether a deployment or schema change occurred. Both pages of available historical deployment records were retrieved; the snapshot includes 151 attempts.
 
 The no-deploy Production release notes workflow checks pull requests targeting main for app, public asset, database, dependency or configuration changes without a corresponding release-history JSON update. It is an automated check, not a required branch protection rule unless configured by the repository owner. Direct pushes are not blocked by this workflow; retain the documented pre-release review. Draft downloads remain administrator-only.
+
+December 2 reconciliation: 158 recorded deployment attempts; added 4 actual Vercel records, detailed consolidated security/catalog and Member Experience 2.0 release notes, and retired the obsolete draft. Prepared on a nonproduction branch for inclusion in the next consolidated production release; no deployment initiated for this archive-only change.
