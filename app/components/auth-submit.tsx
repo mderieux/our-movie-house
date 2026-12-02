@@ -1,39 +1,63 @@
 "use client";
-import Script from "next/script";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {useFormStatus} from "react-dom";
 
 type TurnstileApi={
+ ready:(callback:()=>void)=>void;
  render:(element:HTMLElement,options:Record<string,unknown>)=>string;
  reset:(id:string)=>void;
  remove:(id:string)=>void;
 };
 function api(){return (window as Window & {turnstile?:TurnstileApi}).turnstile;}
 const siteKey=process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
-
+let loading:Promise<TurnstileApi>|undefined;
+function loadTurnstile():Promise<TurnstileApi>{
+ const existing=api();
+ if(existing)return new Promise(resolve=>existing.ready(()=>resolve(existing)));
+ if(loading)return loading;
+ loading=new Promise<TurnstileApi>((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  script.async=true;
+  const timeout=window.setTimeout(()=>fail("script-timeout"),20000);
+  function fail(code:string){window.clearTimeout(timeout);script.remove();reject(new Error(code));}
+  script.onerror=()=>fail("script-load");
+  script.onload=()=>{
+   const turnstile=api();
+   if(!turnstile){fail("api-unavailable");return;}
+   turnstile.ready(()=>{window.clearTimeout(timeout);resolve(turnstile);});
+  };
+  document.head.appendChild(script);
+ }).catch(error=>{loading=undefined;throw error;});
+ return loading;
+}
 export default function AuthSubmit({children,className="button-primary"}:{children:ReactNode;className?:string}){
  const {pending}=useFormStatus();
  const container=useRef<HTMLDivElement>(null);
  const widget=useRef<string|null>(null);
  const wasPending=useRef(false);
- const [ready,setReady]=useState(false);
  const [token,setToken]=useState("");
- const [failed,setFailed]=useState(false);
+ const [error,setError]=useState("");
+ const [attempt,setAttempt]=useState(0);
  useEffect(()=>{
-  if(!siteKey||!ready||!container.current)return;
-  const turnstile=api();
-  if(!turnstile){setFailed(true);return;}
-  try{
-   widget.current=turnstile.render(container.current,{
-    sitekey:siteKey,appearance:"interaction-only",size:"flexible","response-field":false,
-    callback:(value:string)=>{setToken(value);setFailed(false);},
-    "expired-callback":()=>{setToken("");if(widget.current)turnstile.reset(widget.current);},
-    "error-callback":()=>{setToken("");setFailed(true);},
-    "timeout-callback":()=>{setToken("");setFailed(true);}
+  if(!siteKey)return;
+  let cancelled=false;
+  let turnstile:TurnstileApi|undefined;
+  setToken("");setError("");
+  loadTurnstile().then(instance=>{
+   if(cancelled||!container.current)return;
+   turnstile=instance;
+   widget.current=instance.render(container.current,{
+    sitekey:siteKey,size:"normal",appearance:"interaction-only","response-field":false,
+    retry:"auto","retry-interval":8000,"refresh-expired":"auto","refresh-timeout":"auto",
+    callback:(value:string)=>{if(!cancelled){setToken(value);setError("");}},
+    "expired-callback":()=>{if(!cancelled)setToken("");},
+    "error-callback":(code:string)=>{if(!cancelled){setToken("");setError(String(code||"widget-error"));}},
+    "timeout-callback":()=>{if(!cancelled){setToken("");setError("challenge-timeout");}}
    });
-  }catch{setFailed(true);}
-  return ()=>{if(widget.current!==null){turnstile.remove(widget.current);widget.current=null;}};
- },[ready]);
+  }).catch(err=>{if(!cancelled)setError(err instanceof Error&&/^(script-timeout|script-load|api-unavailable)$/.test(err.message)?err.message:"widget-initialization");});
+  return ()=>{cancelled=true;if(widget.current!==null){try{turnstile?.remove(widget.current);}catch{}widget.current=null;}};
+ },[attempt]);
  useEffect(()=>{
   if(wasPending.current&&!pending&&widget.current!==null){
    setToken("");api()?.reset(widget.current);
@@ -42,12 +66,10 @@ export default function AuthSubmit({children,className="button-primary"}:{childr
  },[pending]);
  return <>
   {siteKey&&<>
-   <Script id="omh-turnstile" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={()=>setReady(true)} onError={()=>setFailed(true)}/>
-   <div ref={container}/>
+   <div ref={container} style={{maxWidth:"100%",minHeight:0}}/>
    <input type="hidden" name="captchaToken" value={token}/>
-   {!token&&!failed&&<small role="status">Completing security verification…</small>}
-   {failed&&<p role="alert">Security verification was unsuccessful. Refresh the page or check your browser settings.</p>}
-   {failed&&widget.current!==null&&<button type="button" className="button-secondary" onClick={()=>{setToken("");setFailed(false);if(widget.current!==null)api()?.reset(widget.current);}}>Retry verification</button>}
+   {!token&&!error&&<small role="status">Completing security verification…</small>}
+   {error&&<><p role="alert">Security verification unsuccessful (code: {error}). Try again or check browser settings.</p><button type="button" className="button-secondary" disabled={pending} onClick={()=>{setToken("");setError("");setAttempt(n=>n+1);}}>Retry verification</button></>}
   </>}
   <button className={className} type="submit" disabled={pending||Boolean(siteKey&&!token)} aria-busy={pending}>{pending?"Please wait…":children}</button>
  </>;
