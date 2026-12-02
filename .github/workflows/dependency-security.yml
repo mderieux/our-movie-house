@@ -1,7 +1,7 @@
 name: Dependency security audit (no deploy)
 on:
   push:
-    branches: [main, feature/security-release-hardening, feature/mobile-ownership-flow, feature/release-security-followup]
+    branches: [main, feature/security-release-hardening, feature/mobile-ownership-flow, feature/release-security-followup, feature/people-surname-directory]
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,7 +42,7 @@ jobs:
       - name: Audit known vulnerabilities
         run: npm audit --audit-level=high
       - name: Run local regression tests
-        run: node --test tests/feature-preferences.test.mjs tests/security-input.test.mjs tests/mobile-layout.test.mjs tests/release-history.test.mjs tests/movie-import.test.mjs
+        run: node --test tests/feature-preferences.test.mjs tests/security-input.test.mjs tests/mobile-layout.test.mjs tests/release-history.test.mjs tests/movie-import.test.mjs tests/people-sort.test.mjs
       - name: Execute importer migrations in disposable PostgreSQL fixture
         run: bash tests/importer-db-test.sh
       - name: Execute independent rating privacy regression in disposable PostgreSQL
