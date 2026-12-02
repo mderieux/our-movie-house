@@ -32,3 +32,5 @@
 .omh-welcome-step{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px;min-width:0}
 .omh-welcome-step label{display:flex;align-items:flex-start;gap:10px;flex:1 1 220px;min-width:0}.omh-welcome-step label input[type=checkbox]{width:auto;flex-shrink:0;margin:5px 0 0}
 .omh-welcome-step label strong,.omh-welcome-step label small{display:block;overflow-wrap:anywhere}.omh-welcome-step label small{color:var(--muted);margin-top:6px}
+
+.omh-trivia-genres{border:1px solid var(--border);border-radius:5px;padding:16px;min-width:0;margin:12px 0}.omh-trivia-genres legend{font-weight:700}.omh-trivia-genres p{margin:0 0 12px}.omh-trivia-genres label{display:flex;align-items:center;gap:8px;min-height:44px;overflow-wrap:anywhere}.omh-trivia-genres input[type=radio],.omh-trivia-genres input[type=checkbox]{width:auto;flex-shrink:0}.omh-trivia-genre-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:4px 14px}.omh-trivia-genre-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}

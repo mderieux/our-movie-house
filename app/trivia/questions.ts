@@ -1,4 +1,4 @@
-export type TriviaMovie = {id:string;movie_id:string;title:string;release_year:number|null;production_studio:string|null;poster_url:string|null};
+export type TriviaMovie = {id:string;movie_id:string;title:string;release_year:number|null;production_studio:string|null;poster_url:string|null;genre_1?:string|null;genre_2?:string|null};
 export type TriviaCredit = {movie_id:string;credit_type:string|null;character_name:string|null;name:string;photo_url:string|null};
 export type Question = {id:string;movieId:string;category:string;prompt:string;options:string[];answer:string;explanation:string;difficulty:"easy"|"medium"|"hard";image?:string};
 export function shuffle<T>(items:T[]):T[]{

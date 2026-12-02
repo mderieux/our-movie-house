@@ -2,6 +2,7 @@
 import {useState,useEffect,useRef} from "react";
 import Link from "next/link";
 import {buildQuestions,shuffle,type Question,type TriviaMovie,type TriviaCredit} from "./questions";
+import {filterGenres,genreOptions} from "./genres";
 type Team={id:number;name:string;score:number};
 type FamilyPool={id:string;name:string;movieIds:string[]};
 type Props={movies:TriviaMovie[];credits:TriviaCredit[];ratedIds:string[];isSignedIn:boolean;ratingError:boolean;familyPools:FamilyPool[];storageKey:string};
@@ -10,6 +11,7 @@ type Result={id:string;date:string;scope:string;mode:string;teams:Team[];rounds:
 export default function TriviaGame({movies,credits,ratedIds,isSignedIn,ratingError,familyPools,storageKey}:Props){
  const [names,setNames]=useState(["Team 1","Team 2"]);
  const [scope,setScope]=useState("all");
+ const [selectedGenres,setSelectedGenres]=useState<string[]|null>(null);
  const [custom,setCustom]=useState<string[]>([]);
  const [search,setSearch]=useState("");
  const [rounds,setRounds]=useState("5");
@@ -62,7 +64,10 @@ export default function TriviaGame({movies,credits,ratedIds,isSignedIn,ratingErr
  },[game,loaded]);
  useEffect(()=>{if(loaded)try{localStorage.setItem(key,JSON.stringify(history));}catch{setStorageError(true);}},[history,loaded,key]);
  const selectedIds=scope==="rated"?ratedIds:scope==="custom"?custom:familyPools.find(f=>"family:"+f.id===scope)?.movieIds;
- const pool=scope==="all"?movies:movies.filter(m=>selectedIds?.includes(m.id));
+ const availableGenres=genreOptions(movies);
+ const genrePool=filterGenres(movies,selectedGenres);
+ const pool=scope==="all"?genrePool:genrePool.filter(m=>selectedIds?.includes(m.id));
+ const genreLabel=selectedGenres===null?"All genres":availableGenres.filter(g=>selectedGenres.includes(g.id)).map(g=>g.label).join(", ")||"No genres";
  const scopeName=scope==="all"?"All movies":scope==="rated"?"My rated movies":scope==="custom"?"Custom collection":familyPools.find(f=>"family:"+f.id===scope)?.name??"Family watchlist";
  function openQuestion(prev:Game,q:Question,stake=0):Game{
    const bonusTurn=prev.bonus&&(Math.floor(prev.index/prev.teams.length)+1)%5===0;
@@ -70,17 +75,19 @@ export default function TriviaGame({movies,credits,ratedIds,isSignedIn,ratingErr
    return {...prev,current:q,used:[...prev.used,q.id],selected:null,phase:"question",deadline:prev.seconds?Date.now()+prev.seconds*1000:null,points,wager:stake,timedOut:false};
  }
  function start(){
+   if(selectedGenres!==null&&selectedGenres.length===0){setError("Select at least one genre or choose All genres.");return;}
+   if(!pool.length){setError("No movies match this collection and genre selection. Choose more genres or another collection.");return;}
    const requested=Number(rounds);
    if(!Number.isSafeInteger(requested)||requested<1){setError("Choose a positive whole number of questions per team.");return;}
    const normalized=names.map(n=>n.trim());
    if(normalized.some(n=>!n)||new Set(normalized.map(n=>n.toLowerCase())).size!==names.length){setError("Give every player or team a different name.");return;}
    const qs=shuffle(buildQuestions(pool,credits).filter(q=>(difficulty==="mixed"||q.difficulty===difficulty)&&(visual||!q.image)));
    const available=Math.floor(qs.length/names.length);
-   if(!available){setError("Not enough unique questions for every team. Select more movies, mixed difficulty, or fewer teams.");return;}
+   if(!available){setError("Not enough unique questions for every team. Select more movies or genres, mixed difficulty, or fewer teams.");return;}
    const actual=Math.min(available,requested);
    setNotice(actual<requested?"Reduced to "+actual+" rounds so every team receives the same number of unique questions.":"");
    setError("");setWager("0");
-   const next:Game={id:globalThis.crypto?.randomUUID?.()??Date.now().toString()+Math.random(),teams:normalized.map((name,id)=>({id,name,score:0})),questions:qs,used:[],total:actual*names.length,index:0,current:null,selected:null,phase:"board",deadline:null,points:0,wager:0,timedOut:false,mode,scope:scopeName,seconds:Number(seconds),bonus};
+   const next:Game={id:globalThis.crypto?.randomUUID?.()??Date.now().toString()+Math.random(),teams:normalized.map((name,id)=>({id,name,score:0})),questions:qs,used:[],total:actual*names.length,index:0,current:null,selected:null,phase:"board",deadline:null,points:0,wager:0,timedOut:false,mode,scope:scopeName+" · "+genreLabel,seconds:Number(seconds),bonus};
    setGame(mode==="classic"?openQuestion(next,qs[0]):next);
  }
  function choose(q:Question){
@@ -117,15 +124,16 @@ export default function TriviaGame({movies,credits,ratedIds,isSignedIn,ratingErr
  const categories=[...new Set(game?.questions.map(q=>q.category)??[])];
  const question=game?.current;
  const isBonus=Boolean(game?.bonus&&round%5===0);
- const visibleMovies=movies.filter(m=>m.title.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>a.title.localeCompare(b.title));
+ const visibleMovies=genrePool.filter(m=>m.title.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>a.title.localeCompare(b.title));
  return <div ref={root} className={"omh-trivia-game"+(tv||fullscreen?" omh-trivia-tv":"")} style={{background:"var(--background,#fffdf8)",color:"var(--foreground,#222)",padding:fullscreen||tv?24:0,overflowY:fullscreen?"auto":undefined,...(tv&&!fullscreen?{position:"fixed",inset:0,zIndex:1000,overflowY:"auto"}:{})}}>
   <div style={{display:"flex",flexWrap:"wrap",gap:10,marginBottom:16}}><button className="button-secondary" onClick={toggleFullscreen}>{fullscreen?"Exit Full Screen":"Full Screen"}</button><button className="button-secondary" onClick={()=>setTv(v=>!v)}>{tv?"Exit TV Layout":"TV Layout"}</button></div>
   {!game?<><section className="account-card"><h2>Set up your game</h2><form className="account-form" onSubmit={e=>{e.preventDefault();start();}}>
    <label htmlFor="trivia-scope">Movie collection</label><select id="trivia-scope" value={scope} onChange={e=>{setScope(e.target.value);setError("");}}>
    <option value="all">All movies ({movies.length})</option><option value="rated" disabled={!isSignedIn||ratingError||!ratedIds.length}>Only movies I have rated ({ratedIds.length})</option><option value="custom">Choose individual movies</option>{familyPools.map(f=><option key={f.id} value={"family:"+f.id}>{f.name} — family watchlist ({f.movieIds.length})</option>)}</select>
    {!isSignedIn?<p><Link href="/login?next=%2Ftrivia">Sign in</Link> for rated movies and family watchlists.</p>:ratingError?<p role="alert">Your rated movies could not be loaded.</p>:null}
+   <fieldset className="omh-trivia-genres"><legend>Movie genres</legend><p>Choose all genres or one or more specific genres. Movies matching either recorded genre are included, within your chosen collection.</p><label className="omh-trivia-genre-all"><input type="radio" name="genreMode" checked={selectedGenres===null} onChange={()=>{setSelectedGenres(null);setError("");}}/> All genres</label><label className="omh-trivia-genre-all"><input type="radio" name="genreMode" checked={selectedGenres!==null} onChange={()=>{setSelectedGenres([]);setError("");}}/> Choose genres</label>{selectedGenres!==null&&<><div className="omh-trivia-genre-actions"><button type="button" className="button-secondary" onClick={()=>{setSelectedGenres(availableGenres.map(g=>g.id));setError("");}}>Select all listed genres</button><button type="button" className="button-secondary" onClick={()=>{setSelectedGenres([]);setError("");}}>Clear genres</button></div><div className="omh-trivia-genre-grid">{availableGenres.map(g=><label key={g.id}><input type="checkbox" checked={selectedGenres.includes(g.id)} onChange={e=>{const checked=e.target.checked;setSelectedGenres(old=>checked?[...new Set([...(old??[]),g.id])]:(old??[]).filter(id=>id!==g.id));setError("");}}/>{g.label}</label>)}</div></>}</fieldset>
    {scope==="custom"&&<><label htmlFor="trivia-search">Search movies to select ({custom.length} selected)</label><input id="trivia-search" type="search" enterKeyHint="search" onKeyDown={e=>{if(e.key==="Enter")e.preventDefault()}} value={search} onChange={e=>setSearch(e.target.value)}/><div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button type="button" className="button-secondary" onClick={()=>setCustom(old=>[...new Set([...old,...visibleMovies.map(m=>m.id)])])}>Select matching movies</button><button type="button" className="button-secondary" onClick={()=>setCustom([])}>Clear selection</button></div><div style={{maxHeight:250,overflowY:"auto",border:"1px solid var(--border)",padding:12}}>{visibleMovies.map(m=><label key={m.id} style={{display:"flex",gap:8,alignItems:"center",padding:5}}><input type="checkbox" style={{width:"auto"}} checked={custom.includes(m.id)} onChange={e=>setCustom(old=>e.target.checked?[...old,m.id]:old.filter(id=>id!==m.id))}/>{m.title} ({m.release_year??"Unknown year"})</label>)}</div></>}
-   <p>{pool.length} movies eligible for questions.</p>
+   <p aria-live="polite">{pool.length} movies eligible for questions · {genreLabel}.</p>
    <label htmlFor="trivia-mode">Game mode</label><select id="trivia-mode" value={mode} onChange={e=>setMode(e.target.value)}><option value="classic">Classic — random questions</option><option value="board">Category board — choose category and points</option></select>
    <label htmlFor="trivia-difficulty">Difficulty</label><select id="trivia-difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="mixed">Mixed</option><option value="easy">Easy — years and posters</option><option value="medium">Medium — directors and portraits</option><option value="hard">Hard — character and studio credits</option></select>
    <label htmlFor="trivia-timer">Time per question</label><select id="trivia-timer" value={seconds} onChange={e=>setSeconds(e.target.value)}>{[0,10,15,30,45,60,90].map(n=><option key={n} value={n}>{n===0?"No timer":n+" seconds"}</option>)}</select>

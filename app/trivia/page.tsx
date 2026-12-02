@@ -12,7 +12,7 @@ export default async function TriviaPage(){
   const familyPools:{id:string;name:string;movieIds:string[]}[]=[];
   let failed=false,ratingError=false;
   for(let offset=0;;offset+=500){
-    const {data,error}=await supabase.from("movies").select("id,movie_id,title,release_year,production_studio,poster_url").order("id").range(offset,offset+499);
+    const {data,error}=await supabase.from("movies").select("id,movie_id,title,release_year,production_studio,poster_url,genre_1,genre_2").order("id").range(offset,offset+499);
     if(error){failed=true;break;}
     movies.push(...((data??[]) as TriviaMovie[]));
     if(!data||data.length<500)break;
