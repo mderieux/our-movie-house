@@ -8,12 +8,12 @@ export const featureGroups=[
  {id:"recommendations",label:"Personal movie suggestions",description:"Recommended for me on your personal dashboard."},
  {id:"statistics",label:"Detailed cinema statistics",description:"Genre, decade and viewing statistics on My Movie House."},
  {id:"activity_feed",label:"Connection activity feed",description:"Recent shared ratings on Home and Community. Does not change your activity-sharing consent."},
- {id:"home_overview",label:"Home summary counters",description:"Hide the personal rating, ownership, watchlist and notification counters on Home."},
- {id:"home_watchlist",label:"Home watchlist preview",description:"Hide the poster preview on Home; your watchlist remains accessible."},
- {id:"home_recent",label:"Recently added movies on Home",description:"Hide the recently added movie shelf on your signed-in homepage."},
- {id:"monthly",label:"Movie of the Month",description:"Hide monthly ballot shortcuts and summaries without changing notification preferences."},
- {id:"movie_nights",label:"Movie nights",description:"Hide event shortcuts and upcoming movie night summaries without changing invitations."},
- {id:"trivia",label:"Trivia Battle",description:"Hide trivia shortcuts independently of film education and classrooms."}
+ {id:"home_overview",label:"Home summary counters",description:"Show personal rating, ownership, watchlist and notification counters on Home."},
+ {id:"home_watchlist",label:"Home watchlist preview",description:"Show the poster preview on Home; your watchlist remains accessible even when this is off."},
+ {id:"home_recent",label:"Recently added movies on Home",description:"Show the recently added movie shelf on your signed-in homepage."},
+ {id:"monthly",label:"Movie of the Month",description:"Show monthly ballot shortcuts and summaries. Requires Community; does not change notification preferences."},
+ {id:"movie_nights",label:"Movie nights",description:"Show event shortcuts and upcoming movie night summaries. Requires Community; does not change invitations."},
+ {id:"trivia",label:"Trivia Battle",description:"Show Trivia Battle shortcuts. Requires Learning and games; does not affect film education or classrooms."}
 ] as const;
 export type FeatureId=typeof featureGroups[number]["id"];
 export type HiddenFeatures=FeatureId[];
