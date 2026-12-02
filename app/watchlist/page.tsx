@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PendingSubmit from "../components/pending-submit";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { removeFromWatchlist } from "./actions";
@@ -89,9 +90,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
                     <p><a className="button-secondary" href={"https://www.justwatch.com/us/search?q="+encodeURIComponent(movie.title)} target="_blank" rel="noopener noreferrer">Check where to watch ↗</a></p>
                     <form action={removeFromWatchlist}>
                       <input type="hidden" name="movieId" value={movie.id} />
-                      <button type="submit" className="button-secondary watchlist-remove">
-                        Remove
-                      </button>
+                      <PendingSubmit className="button-secondary watchlist-remove" pendingLabel="Removing…">Remove</PendingSubmit>
                     </form>
                   </div>
                 </article>
