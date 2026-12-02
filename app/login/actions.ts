@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import {safeNextPath,trustedAuthOrigin} from "../lib/auth-redirect";
+import {readCaptchaToken,captchaConfigured} from "../lib/auth-captcha";
 
 const validEmail=(email:string)=>email.length<=254&&/^\S+@\S+\.\S+$/.test(email);
 
@@ -20,6 +21,8 @@ export async function signUp(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? "/profile"));
+  const captchaToken=readCaptchaToken(formData);
+  if(captchaConfigured()&&!captchaToken)loginNotice(next,"error","Complete security verification and try again.");
 
   if (!displayName || displayName.length>60 || !validEmail(email) || password.length < 8 || password.length>128) {
     loginNotice(next,"error","Enter your name and email, and use a password of 8 to 128 characters.");
@@ -31,11 +34,13 @@ export async function signUp(formData: FormData) {
     email,
     password,
     options: {
+      captchaToken,
       data: { display_name: displayName },
       emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
 
+  if(error?.code==="captcha_failed")loginNotice(next,"error","Security verification failed. Please try again.");
   if (error) loginNotice(next,"error","Unable to create your account. Check your details or try again later.");
   loginNotice(next,"message","Check your email for the confirmation link.");
 }
@@ -44,11 +49,14 @@ export async function signIn(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? "/profile"));
+  const captchaToken=readCaptchaToken(formData);
+  if(captchaConfigured()&&!captchaToken)loginNotice(next,"error","Complete security verification and try again.");
 
   if(!validEmail(email)||!password||password.length>128)loginNotice(next,"error","Unable to sign in. Check your email and password or try again later.");
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email, password, options:{captchaToken} });
 
+  if(error?.code==="captcha_failed")loginNotice(next,"error","Security verification failed. Please try again.");
   if(error?.status===429)loginNotice(next,"error","Too many requests. Please try again later.");
   if (error) loginNotice(next,"error",error.code==="email_not_confirmed"?"Please confirm your email before signing in.":"Unable to sign in. Check your email and password or try again later.");
 
@@ -60,6 +68,8 @@ export async function signIn(formData: FormData) {
 export async function resendConfirmation(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const next = safeNextPath(String(formData.get("next") ?? "/profile"));
+  const captchaToken=readCaptchaToken(formData);
+  if(captchaConfigured()&&!captchaToken)loginNotice(next,"error","Complete security verification and try again.");
 
   if (!validEmail(email)) {
     loginNotice(next,"error","Please enter a valid email address.");
@@ -71,10 +81,12 @@ export async function resendConfirmation(formData: FormData) {
     type: "signup",
     email,
     options: {
+      captchaToken,
       emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
 
+  if(error?.code==="captcha_failed")loginNotice(next,"error","Security verification failed. Please try again.");
   if (error) {
     console.error("Confirmation resend failed",error.code??error.status);
   }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {safeNextPath} from "../lib/auth-redirect";
 import BrandLogo from "../components/brand-logo";
+import AuthSubmit from "../components/auth-submit";
 import { resendConfirmation, signIn, signUp } from "./actions";
 
 type LoginPageProps = {
@@ -36,7 +37,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <input id="signinEmail" name="email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} autoComplete="email" required />
               <label htmlFor="signinPassword">Password</label>
               <input id="signinPassword" name="password" type="password" autoComplete="current-password" required />
-              <button className="button-primary account-submit" type="submit">Sign in</button>
+              <AuthSubmit className="button-primary account-submit">Sign in</AuthSubmit>
             </form>
           </section>
 
@@ -52,7 +53,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <label htmlFor="signupPassword">Password</label>
               <input id="signupPassword" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
               <small>Use at least 8 characters.</small>
-              <button className="button-primary account-submit" type="submit">Create free account</button>
+              <AuthSubmit className="button-primary account-submit">Create free account</AuthSubmit>
             </form>
           </section>
 
@@ -65,7 +66,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <input type="hidden" name="next" value={next} />
             <label htmlFor="resendEmail">Registration email address</label>
             <input id="resendEmail" name="email" type="email" inputMode="email" autoCapitalize="none" spellCheck={false} autoComplete="email" required />
-            <button className="button-primary account-submit" type="submit">Resend confirmation email</button>
+            <AuthSubmit className="button-primary account-submit">Resend confirmation email</AuthSubmit>
           </form>
         </section>
       </div>
