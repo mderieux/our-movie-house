@@ -3,7 +3,7 @@ export const featureGroups=[
  {id:"discover",label:"Discovery tools",description:"Seasonal collections, comparisons, rankings and random movie picker."},
  {id:"history",label:"Cinema history",description:"People of Cinema, timeline and awards."},
  {id:"community",label:"Community",description:"Friends, families, clubs, movie nights, nominations, polls and recommendations."},
- {id:"activities",label:"Learning and games",description:"Trivia Battle, film education, classrooms and viewing challenges."},
+ {id:"activities",label:"Learning and games",description:"Film education, classrooms and viewing challenges."},
  {id:"extras",label:"Personal extras",description:"Achievements, annual recap, diary, custom lists and followed performers."},
  {id:"recommendations",label:"Personal movie suggestions",description:"Recommended for me on your personal dashboard."},
  {id:"statistics",label:"Detailed cinema statistics",description:"Genre, decade and viewing statistics on My Movie House."},
@@ -13,7 +13,7 @@ export const featureGroups=[
  {id:"home_recent",label:"Recently added movies on Home",description:"Show the recently added movie shelf on your signed-in homepage."},
  {id:"monthly",label:"Movie of the Month",description:"Show monthly ballot shortcuts and summaries. Requires Community; does not change notification preferences."},
  {id:"movie_nights",label:"Movie nights",description:"Show event shortcuts and upcoming movie night summaries. Requires Community; does not change invitations."},
- {id:"trivia",label:"Trivia Battle",description:"Show Trivia Battle shortcuts. Requires Learning and games; does not affect film education or classrooms."}
+ {id:"trivia",label:"Trivia Battle",description:"Show Trivia Battle shortcuts independently of other learning and games."}
 ] as const;
 export type FeatureId=typeof featureGroups[number]["id"];
 export type HiddenFeatures=FeatureId[];
@@ -24,7 +24,7 @@ const routes:Record<string,FeatureId>={
  "/rankings":"discover","/rankings/people":"discover","/collections":"discover","/compare":"discover","/random":"discover",
  "/people":"history","/timeline":"history","/awards":"history",
  "/community":"community","/lists":"community","/movie-of-the-month":"community","/polls":"community","/clubs":"community","/friends":"community","/families":"community","/events":"community","/recommendations":"community",
- "/trivia":"activities","/trivia/awards":"activities","/education":"activities","/classrooms":"activities","/my-movie-house/challenges":"activities",
+ "/education":"activities","/classrooms":"activities","/my-movie-house/challenges":"activities",
  "/my-movie-house/achievements":"extras","/my-movie-house/recap":"extras","/my-movie-house/library":"extras","/my-movie-house/following":"extras"
 };
 export function featureVisible(href:string,hidden:readonly FeatureId[]):boolean{

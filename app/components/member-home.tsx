@@ -12,8 +12,8 @@ const shortcuts=[
  ["Rate a movie","Find a film and record your score","/movies","★"],
  ["My ratings","Revisit films you have rated","/profile#profile-ratings","★"],
  ["Watchlist","Choose your next film","/watchlist","♡"],
- ["Friends & family","Connect and share movies together","/community","◎"],
  ["My Movie Library","Manage the movies you own","/my-movie-house/collection","▤"],
+ ["Friends & family","Connect and share movies together","/community","◎"],
  ["Do I Own It?","Check your collection before buying","/my-movie-house/collection?mode=check","✓"],
 ] as const;
 export default async function MemberHome({userId,hidden,welcome}:{userId:string;hidden:HiddenFeatures;welcome:ReturnType<typeof normalizeWelcome>}){
@@ -54,7 +54,7 @@ export default async function MemberHome({userId,hidden,welcome}:{userId:string;
    {activityVisible&&<ConnectionActivity limit={6}/>}
    {!hidden.includes("discover")&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Community Top 10</h2><Link href="/rankings" className="button-secondary">All rankings →</Link></div><p className="omh-section-note">At least three members must explicitly choose Public sharing for a movie to qualify.</p>{libraryResult?<RankedFilms films={topCommunity(films,10)} ranked/>:<p>Rankings temporarily unavailable.</p>}</section>}
    {!hidden.includes("home_recent")&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Recently added movies</h2><Link href="/movies" className="button-secondary">Browse movies →</Link></div>{libraryResult?<RankedFilms films={recent}/>:<p>Catalog preview temporarily unavailable.</p>}</section>}
-   <section className="omh-dashboard-section"><h2>More to enjoy</h2><div className="omh-link-grid">{[["Trivia Battle","/trivia"],["Movie of the Month","/movie-of-the-month"],["Movie diary & lists","/my-movie-house/library"],["Seasonal collections","/collections"],["People of Cinema","/people"],["Cinema timeline","/timeline"],["Awards","/awards"],["Film education","/education"],["Pick my movie","/random"]].filter(([,href])=>featureVisible(href,hidden)).map(([label,href])=><Link href={href} key={href}>{label} →</Link>)}</div></section>
+   <section className="omh-dashboard-section"><h2>More to enjoy</h2><div className="omh-link-grid">{[["Trivia Battle","/trivia"],["Movie diary & lists","/my-movie-house/library"],["Seasonal collections","/collections"],["People of Cinema","/people"],["Cinema timeline","/timeline"],["Awards","/awards"],["Film education","/education"],["Pick my movie","/random"]].filter(([,href])=>featureVisible(href,hidden)).map(([label,href])=><Link href={href} key={href}>{label} →</Link>)}</div></section>
    {!welcome.dismissed&&<section className="account-card omh-home-start"><h2>{ratedCount===0?"Make yourself at home":"Your getting-started checklist"}</h2><p>{welcome.done.length} of {welcomeSteps.length} optional steps marked complete. Learn the features at your own pace.</p><progress value={welcome.done.length} max={welcomeSteps.length} aria-label="Welcome checklist progress"/><div className="omh-home-links"><Link className="button-primary" href="/start">{welcome.done.length?"Continue checklist":"Get started"} →</Link><form action={saveWelcome}><input type="hidden" name="fromHome" value="yes"/><button type="submit" name="intent" value="dismiss" className="button-secondary">Hide for now</button></form></div></section>}
    <section className="omh-dashboard-section"><h2>Account &amp; help</h2><div className="omh-link-grid"><Link href="/profile">Account settings →</Link><Link href="/profile/features">Customize my home →</Link><Link href="/guide">Feature guide →</Link><Link href="/install">Install on my phone →</Link></div></section>
   </div>
