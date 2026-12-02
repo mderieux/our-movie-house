@@ -49,3 +49,10 @@ test("optional homepage panels and individual activities respect account prefere
  for(const path of ["/movie-of-the-month","/events","/trivia"])assert.ok(header.includes('featureVisible("'+path+'",hidden)'));
  assert.ok(read("app/profile/features/page.tsx").includes("Fine-tune your experience"));
 });
+
+test("handbook documents member experience and installation first",()=>{
+ const guide=read("app/guide/page.tsx");
+ assert.ok(guide.indexOf('"Add Our Movie House to your phone"')<guide.indexOf('"Explore without joining"'));
+ for(const path of ["/start","/friends#invite-friends","/community#connection-activity","/profile#activity-privacy","/profile/features"])assert.ok(guide.includes('"'+path+'"'));
+ assert.ok(guide.includes("Fine-tune your experience")&&guide.includes("Sharing starts off")&&guide.includes("not an automatic friendship"));
+});

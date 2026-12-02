@@ -7,6 +7,12 @@ const sections=[
     "title": "Getting started",
     "items": [
       [
+        "Add Our Movie House to your phone",
+        "/install",
+        "Put the Our Movie House icon on your phone's home screen for quick access. No app-store download is required.",
+        "On iPhone or iPad, open the site in Safari, tap Share, choose Add to Home Screen and tap Add. On Android, open the site in Chrome, open its menu and choose Add to Home Screen or Install when available. Open the icon and sign in with your usual account. This is optional and is the first step in the member welcome checklist. Internet access is required for the website; download the separate offline ownership checker before going somewhere without service."
+      ],
+      [
         "Explore without joining",
         "/movies",
         "Browse the curated public collection, discover classic films and learn about cinema history without creating an account.",
@@ -16,7 +22,19 @@ const sections=[
         "Create your account",
         "/login",
         "Your free membership connects your ratings, library, watchlist and preferences to your account.",
-        "Choose Sign In / Join. Register with an email and password, confirm your email if prompted, then sign in. Open My Movie House to get started."
+        "Choose Sign In / Join, enter your display name, email and password, and follow the email confirmation instructions. Then sign in. Open Home and the optional Getting Started checklist, or visit My Movie House. If you already registered, use Sign In or password recovery instead of creating another account."
+      ],
+      [
+        "Getting-started checklist",
+        "/start",
+        "Learn the features at your own pace using eight optional steps. Your progress follows your account.",
+        "Sign in and choose Get started on Home, or open the Getting-started checklist from Account. Begin with adding the website to your phone. Follow the remaining links to explore movies, the rating rubric, watchlist, ownership, privacy, friends and customization. Mark the steps you have explored and choose Save progress before leaving the page. Use Save and hide from Home to dismiss the checklist or Start over and show on Home to reset the checkmarks. You can always return to this page. Completing a step does not automatically perform its action or change privacy settings."
+      ],
+      [
+        "Your personalized Home",
+        "/",
+        "The signed-out homepage introduces classic cinema and free membership. The signed-in homepage is your personal cinema companion.",
+        "Sign in and select Home. Use the movie search and quick actions for ratings, ownership lookup, collection and watchlist. View personal counters, the welcome checklist, community updates, eligible connection activity, saved movie previews, taste-based recommendations, community rankings and recently added films. Choose Customize my home to hide optional panels. Select My Movie House for more detailed personal statistics and tools."
       ],
       [
         "My Movie House",
@@ -64,7 +82,7 @@ const sections=[
         "People of Cinema",
         "/people",
         "Explore actors, actresses, directors and other filmmakers, their biographies and movie credits.",
-        "Search or filter the directory and select a person. Open their credited films. Signed-in members can follow people to revisit their filmographies."
+        "Open People of Cinema. Browse the alphabetical last-name groups or choose a letter, search by name, or filter by credited role. Select a person and open their credited films. Signed-in members can follow people to revisit their filmographies."
       ],
       [
         "Actor and director rankings",
@@ -220,7 +238,25 @@ const sections=[
         "Friends",
         "/friends",
         "Connect with other members through mutual friend requests.",
-        "Search by name, username or discoverable email. Choose Add Friend. The recipient can accept or decline. Manage pending requests and remove friends from your friends page."
+        "Open Friends from Community. Your incoming requests and accepted friends appear before the search form on a normal visit. Choose Find friends to search by name, username or exact email if the member has enabled email discovery. Choose Add Friend; the recipient accepts or declines. Select a friend's name or picture to open their profile. Use Recommend a film or Compare ratings to interact directly; comparisons respect rating privacy. Expand Manage friendship and confirm before removing a friend."
+      ],
+      [
+        "Invite friends to join",
+        "/friends#invite-friends",
+        "Share a free registration link with someone who does not yet have an account.",
+        "Open Friends, then Invite friends to join. Choose Share invitation to use your device's available sharing apps, Copy link to paste it into a message, or Invite by email to open your own mail app. If sharing or copying is unsupported, select and copy the displayed link manually. Your friend registers and confirms their email, then you can find one another and send a mutual friend request. The invitation is a reusable registration link, not a private group invitation or an automatic friendship. The site does not collect the recipient's contact details or send the invitation for you."
+      ],
+      [
+        "Community navigation",
+        "/community",
+        "Move between Friends, Family Groups, Movie Nights, Recommendations and Notifications using shared navigation on Community, Friends, Family Groups and Recommendations.",
+        "Open Community for current ballot updates, incoming friend requests, unread notifications and available movie nights. Use the community navigation and follow links to specific pages. Hidden optional features are omitted from these shortcuts. Notifications remain accessible. For detailed member activity, see the connection feed."
+      ],
+      [
+        "Recent connection activity",
+        "/community#connection-activity",
+        "See eligible recent movie ratings from consenting accepted friends or current family connections.",
+        "Open Home or Community and look for Recent activity from your connections. Select a member or movie to explore it. The feed shows the latest eligible rating for a movie updated in the last 30 days and after the member opted in. It checks current relationships and the rating owner's existing rating audience each time. Private ratings, pre-consent ratings, legacy-import-exception scores, test-account activity, private watchlists, reviews and messages are not included. Use Activity privacy to control your own sharing, or Customize to hide the feed without changing your consent."
       ],
       [
         "Family groups",
@@ -331,10 +367,16 @@ const sections=[
         "In Account, open Movie Rating Privacy. Select Private (only you), Friends only (accepted friends), Family only (current members of shared family groups), or Public (all signed-in members, plus eligible public averages). Confirm the choice and save. Public averages need at least three eligible public ratings; other choices do not contribute. If you have a preserved earlier sharing preference, choose a new audience when ready. You can change it at any time; previously downloaded or separately submitted classroom scores are not recalled. Your scoring rubric and rating history are unchanged. If this card reports that sharing is unavailable, the independent controls have not been activated or could not be loaded."
       ],
       [
+        "Connection activity privacy",
+        "/profile#activity-privacy",
+        "Control whether eligible new or edited ratings appear in your connections' activity feeds. Sharing starts off.",
+        "Open Account and find Connection Activity Privacy. To enable sharing, confirm the opt-in and select Turn activity sharing on. Your rating audience still applies: private ratings cannot be shown, even when activity sharing is on. Only currently connected friends or family who are allowed to see the rating can receive it in their feed. Turning activity sharing off removes your entries from future feed requests. Re-enabling does not automatically publish older ratings. Hiding the feed in Customize changes only what you see, not what you share. Information already seen or copied by others cannot be recalled."
+      ],
+      [
         "Customize features",
         "/profile/features",
         "Simplify the site without losing any saved data.",
-        "Check optional feature groups you want to hide, then choose Save my layout. Your signed-in account stores the choices, so they apply on other computers and phones when the site opens or refreshes. Choose Show all features to restore defaults. The guide, essential navigation and account remain accessible. This does not change privacy or email subscriptions."
+        "Open Customize, check optional groups you want hidden and use Fine-tune your experience to separately hide the connection feed, homepage summary counters, homepage watchlist preview, recently added movies, Movie of the Month, Movie nights or Trivia Battle. Choose Save my layout. Group choices take precedence over individual settings. Your signed-in account stores these choices across computers and phones when the site opens or refreshes. Choose Show all features to restore the defaults. Essential navigation, Movies, rating access, collection, watchlist, account, notifications and the guide remain accessible. You may still open hidden features directly through this guide. Hiding does not delete data, revoke activity-sharing consent, change rating privacy, cancel invitations or alter email subscriptions. The welcome checklist has separate hide/reopen controls."
       ],
       [
         "Change password",
@@ -361,12 +403,6 @@ const sections=[
         "On phones, use Home, Movies, Collection, Watchlist and More. Use the Site view selector to choose Automatic (follows your screen width), Mobile (keeps the compact page layout as you browse), or Desktop (restores the desktop navigation and regular page layout). Your choice stays selected as you move between pages. Your feature preferences follow your account; the screen layout selector is device-specific."
       ],
       [
-        "Add to your home screen",
-        "/install",
-        "Launch Our Movie House from its own icon without installing an app-store app.",
-        "Follow the installation page for iPhone, iPad or Android. In Safari use Share and Add to Home Screen; in a compatible Android browser use its install or Add to Home screen menu. Open the icon and sign in if needed. Offline access is limited to downloaded collection files."
-      ],
-      [
         "About and sources",
         "/about",
         "Learn why the website exists and how its film data and imagery are sourced.",
@@ -385,10 +421,11 @@ const rubric=[["Story & Structure","25%"],["Performances","25%"],["Direction & V
 export default function Guide(){return <main className="section omh-secondary-page"><div className="container">
 <Link href="/" className="back-link">← Home</Link><div className="eyebrow">Your member handbook</div>
 <h1 className="omh-page-title">Your Guide to Our Movie House</h1>
-<p className="account-intro">Learn what each feature does, why you might use it, and exactly where to get started. Some tools require signing in or belonging to a group, and tools dependent on a database update may report that they are temporarily unavailable. You can always use this guide even when a feature is hidden from your navigation.</p>
+<p className="account-intro">Learn what each feature does, why you might use it, and exactly where to get started. New here? Start with the phone home-screen shortcut and optional welcome checklist. Some tools require signing in or belonging to a group, and tools dependent on a database update may report that they are temporarily unavailable. You can always use this guide even when a feature is hidden from your navigation.</p>
 <nav id="guide-start" className="omh-link-grid" aria-label="Guide sections">{sections.map(s=><a key={s.id} href={"#guide-"+s.id}>{s.title} ↓</a>)}</nav>
 {sections.map(s=><section key={s.id} id={"guide-"+s.id} className="omh-dashboard-section"><h2>{s.title}</h2>
 {s.id==="ratings"&&<div className="account-card"><h3>How your rating is calculated</h3><p>Each lens is scored from 1 to 10. The weighted total is rounded to three decimal places.</p><dl>{rubric.map(([label,weight])=><div key={label} style={{display:"flex",justifyContent:"space-between",gap:12}}><dt>{label}</dt><dd>{weight}</dd></div>)}</dl></div>}
 <div className="omh-community-grid">{s.items.map(([title,href,purpose,steps])=><article className="account-card" key={title}><h3>{title}</h3><p>{purpose}</p><h4>How to use it</h4><p>{steps}</p><Link className="button-secondary" href={href}>Open {title} →</Link></article>)}</div><p><a href="#guide-start">Back to guide sections ↑</a></p></section>)}
+<p><Link href="/start">Open your getting-started checklist</Link> · <Link href="/install">Add to your phone</Link></p>
 <p>Want less clutter? <Link href="/profile/features">Customize your features</Link> at any time.</p>
 </div></main>}
