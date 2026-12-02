@@ -15,6 +15,7 @@ test("handles suffixes, particles, accents and compound surnames",()=>{
  assert.equal(surname("Jorge Martínez de Hoyos"),"Martínez de Hoyos");
  assert.equal(surname("  Charles   Chaplin  "),"Chaplin");
  assert.equal(surname("Cantinflas"),"Cantinflas");
+ assert.equal(surnameInitial("Olivia de Havilland"),"H");
  assert.equal(surnameInitial("Test Éclair"),"E");
  assert.equal(surnameInitial("123"),"#");
 });

@@ -2,10 +2,7 @@
 // Compound names with a different family-name convention can be reviewed here.
 const overrides: Record<string,string> = {
   "Jorge Martínez de Hoyos": "Martínez de Hoyos",
-  "Edward G. Robinson Jr.": "Robinson",
-  "Jean-Claude Van Damme": "Van Damme",
-  "Basil Rathbone": "Rathbone",
-  "Hedy Lamarr": "Lamarr",
+  "Olivia de Havilland": "Havilland",
 };
 const suffix = /^(?:jr|sr|ii|iii|iv|v)\.?$/i;
 const particle = /^(?:al|ap|ben|bin|da|de|del|della|der|di|dos|du|la|le|st\.?|van|von|den|ten|ter)$/i;

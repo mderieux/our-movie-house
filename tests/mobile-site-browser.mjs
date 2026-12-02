@@ -16,7 +16,7 @@ const list={id:id(42),name:"Sample Community List",description:"Synthetic public
 const ballot={id:id(43),month:"2025-01-01",phase:"nominations"};
 const poll={id:id(44),question:"Which sample genre do you prefer?",closed:false,created_at:"2025-01-01"};
 const rows={
- movies:films,people:[person],omh_community_rating_summary:films.map(m=>({movie_id:m.id,average:8.125,rating_count:3})),
+ movies:films,people:[person,{...person,id:id(101),person_id:"FIXTURE-PERSON-B",name:"Aaron Zebra"},{...person,id:id(102),person_id:"FIXTURE-PERSON-C",name:"Zoe Able"}],omh_community_rating_summary:films.map(m=>({movie_id:m.id,average:8.125,rating_count:3})),
  movie_cast:films.slice(0,3).map((m,i)=>({id:id(60+i),movie_id:m.movie_id,person_id:person.person_id,credit_type:"Actor",role_importance:"Lead",character_name:"Sample character",people:person,person,movie:m})),
  omh_editorial_collections:[collection],omh_editorial_collection_items:films.map(m=>({collection_id:collection.id,movie_id:m.id,movie:m})),
  omh_movie_lists:[list],omh_movie_list_items:films.map(m=>({list_id:list.id,movie_id:m.id,movie:m})),
@@ -85,6 +85,17 @@ try{
     catch(e){failures.push(name+" "+path+": "+e.message);}
    }
    try{
+    await page.setViewportSize({width:320,height:844});await open("/people");
+    const directory=page.getByRole("navigation",{name:"Browse people by last name",exact:true});
+    const names=page.locator(".omh-people-grid h3");
+    assert.deepEqual(await names.allTextContents(),["Zoe Able","Sample Film Contributor","Aaron Zebra"]);
+    await directory.getByRole("link",{name:"Z",exact:true}).click();await page.waitForURL(url=>url.searchParams.get("letter")==="Z");await page.waitForLoadState("networkidle");
+    assert.deepEqual(await names.allTextContents(),["Aaron Zebra"]);await layout("surname letter filter",320);
+    await directory.getByRole("link",{name:"All",exact:true}).click();await page.waitForURL(url=>!url.searchParams.has("letter"));await page.waitForLoadState("networkidle");
+    assert.equal(await names.count(),3);
+    await page.getByLabel("Search by name").fill("Zoe");await page.getByRole("button",{name:"Search People"}).click();await page.waitForURL(url=>url.searchParams.get("q")==="Zoe");await page.waitForLoadState("networkidle");
+    assert.deepEqual(await names.allTextContents(),["Zoe Able"]);await directory.getByRole("link",{name:"A",exact:true}).click();await page.waitForURL(url=>url.searchParams.get("letter")==="A");await page.waitForLoadState("networkidle");assert.equal(new URL(page.url()).searchParams.get("q"),"Zoe");assert.deepEqual(await names.allTextContents(),["Zoe Able"]);
+    console.log(name+" surname directory sorting, A–Z filter and search passed");
     await page.setViewportSize({width:390,height:844});await open("/");
     await tabs.getByRole("link",{name:"Movies",exact:true}).click();await page.waitForURL("**/movies");await page.waitForLoadState("networkidle");
     assert.equal(await tabs.getByRole("link",{name:"Movies",exact:true}).getAttribute("aria-current"),"page");

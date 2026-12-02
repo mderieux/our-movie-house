@@ -83,7 +83,7 @@ test("admin mobile scope and dashboard shortcuts preserve existing edit and acti
 
 test("discovery and classroom mobile controls retain navigation and permission gates",()=>{
  const people=read("app/people/page.tsx"),timeline=read("app/timeline/timeline.tsx"),classroom=read("app/classrooms/[id]/page.tsx"),activity=read("app/admin/activity/page.tsx");
- assert.ok(people.includes('className="omh-people-grid"')&&people.includes('filtered.map'));
+ assert.ok(people.includes('className="omh-people-grid"')&&people.includes('group.people.map')&&people.includes('visibleGroups.map')&&people.includes('aria-label="Browse people by last name"')&&people.includes('new URLSearchParams({q,role,')&&people.includes('prefetch={false}'));
  assert.ok(timeline.includes('role="region" aria-label={g.label+" film timeline"} tabIndex={0}')&&timeline.includes('?from=timeline'));
  for(const id of ["class-assignments","class-discussion","class-management","class-assign"])assert.ok(classroom.includes('href="#'+id+'"')&&classroom.includes('id="'+id+'"'));
  assert.ok(classroom.includes('teacher&&!c.archived')&&classroom.includes('action={submitAnalysis}')&&classroom.includes('action={gradeAnalysis}'));
