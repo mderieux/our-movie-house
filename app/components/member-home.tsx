@@ -5,6 +5,8 @@ import {featureVisible,type HiddenFeatures} from "../lib/feature-preferences";
 import RankedFilms from "./ranked-films";
 import CatalogImage from "./catalog-image";
 import ConnectionActivity from "./connection-activity";
+import {normalizeWelcome,welcomeSteps} from "../lib/welcome";
+import {saveWelcome} from "../start/actions";
 
 const shortcuts=[
  ["Rate a movie","Find a film and share your six-category score","/movies","★"],
@@ -16,7 +18,7 @@ const shortcuts=[
  ["Trivia Battle","Challenge your cinema knowledge","/trivia","?"],
  ["My Movie House","View your ratings, diary and cinema statistics","/my-movie-house","⌂"],
 ] as const;
-export default async function MemberHome({userId,hidden}:{userId:string;hidden:HiddenFeatures}){
+export default async function MemberHome({userId,hidden,welcome}:{userId:string;hidden:HiddenFeatures;welcome:ReturnType<typeof normalizeWelcome>}){
  const s=await createClient();
  const communityVisible=!hidden.includes("community");
  const [profile,watchlist,owned,libraryResult,ownResult,unread,requests,ballot]=await Promise.all([
@@ -46,7 +48,7 @@ export default async function MemberHome({userId,hidden}:{userId:string;hidden:H
   <div className="container omh-home-content">
    <section aria-label="Your movie activity"><div className="omh-stat-grid">{stats.map(([label,value,href])=><Link className="omh-stat" href={href} key={label}><span className="detail-label">{label}</span><strong>{value??"—"}</strong></Link>)}</div></section>
    <section><h2>What would you like to do?</h2><div className="omh-home-card-grid">{shortcuts.filter(([, ,href])=>featureVisible(href,hidden)).map(([title,desc,href,icon])=><Link className="omh-home-action" href={href} key={href}><span aria-hidden="true">{icon}</span><div><strong>{title}</strong><small>{desc}</small></div></Link>)}</div></section>
-   {ratedCount===0&&<section className="account-card omh-home-start"><h2>Make yourself at home</h2><p>Start with your first rating, add a movie you own, or explore the member guide. Your information stays with your account.</p><div className="omh-home-links"><Link href="/movies">Rate your first film →</Link><Link href="/my-movie-house/collection">Add a movie you own →</Link><Link href="/guide">Learn how everything works →</Link></div></section>}
+   {!welcome.dismissed&&<section className="account-card omh-home-start"><h2>{ratedCount===0?"Make yourself at home":"Your getting-started checklist"}</h2><p>{welcome.done.length} of {welcomeSteps.length} optional steps marked complete. Learn the features at your own pace.</p><progress value={welcome.done.length} max={welcomeSteps.length} aria-label="Welcome checklist progress"/><div className="omh-home-links"><Link className="button-primary" href="/start">{welcome.done.length?"Continue checklist":"Get started"} →</Link><form action={saveWelcome}><input type="hidden" name="fromHome" value="yes"/><button type="submit" name="intent" value="dismiss" className="button-secondary">Hide for now</button></form></div></section>}
    {communityVisible&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Your community</h2><Link className="button-secondary" href="/community">Community hub →</Link></div><div className="omh-home-card-grid"><article className="account-card"><h3>Movie of the Month</h3><p>{ballot.error?"Temporarily unavailable.":ballot.data?(ballot.data.phase==="nominations"?"Nominations are open.":ballot.data.phase==="voting"?"Voting is open.":"View the latest ballot and results."):"No current ballot."}</p><Link href="/movie-of-the-month">Open Movie of the Month →</Link></article><article className="account-card"><h3>Friends & family</h3><p>{requests.error?"Friend requests unavailable.":(requests.count??0)+" incoming friend requests"}</p><div className="omh-home-links"><Link href="/friends">Friends →</Link><Link href="/friends#invite-friends">Invite friends to join →</Link><Link href="/families">Family groups →</Link><Link href="/events">Movie nights →</Link></div></article></div></section>}
    {communityVisible&&<ConnectionActivity limit={6}/>}
    <section className="omh-dashboard-section"><div className="omh-section-heading"><h2>From your watchlist</h2><Link className="button-secondary" href="/watchlist">View watchlist →</Link></div>{watchlist.error||!libraryResult?<p>Watchlist preview temporarily unavailable.</p>:saved.length?<div className="omh-film-shelf">{saved.map(m=><Link className="omh-shelf-card" key={m.id} href={"/movies/"+m.id}><div className="movie-poster">{m.poster_url?<CatalogImage src={m.poster_url} alt={m.title+" poster"}/>:<div className="poster-placeholder"><strong>{m.title}</strong></div>}</div><h3>{m.title}</h3><p>{m.release_year}</p></Link>)}</div>:<p>Save a movie to your watchlist to plan your next viewing.</p>}</section>

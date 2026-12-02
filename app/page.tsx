@@ -6,6 +6,7 @@ import Link from "next/link";
 import {getHiddenFeatures} from "./lib/feature-preferences-server";
 import {featureVisible} from "./lib/feature-preferences";
 import MemberHome from "./components/member-home";
+import {normalizeWelcome,welcomeKey} from "./lib/welcome";
 import {loadLibrary,topCommunity} from "./lib/library";
 import RankedFilms from "./components/ranked-films";
 import { getMovies } from "./lib/movies";
@@ -25,7 +26,7 @@ export default async function Home() {
   } = await supabase.auth.getUser();
 
   const hidden=await getHiddenFeatures(user);
-  if(user)return <MemberHome userId={user.id} hidden={hidden}/>;
+  if(user)return <MemberHome userId={user.id} hidden={hidden} welcome={normalizeWelcome(user.user_metadata?.[welcomeKey])}/>;
 
   // Retrieve the movie collection.
 

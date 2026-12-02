@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 const read=p=>readFileSync(p,"utf8");
 test("home separates authenticated member experience from public landing",()=>{
  const home=read("app/page.tsx"), member=read("app/components/member-home.tsx");
- assert.ok(home.includes("if(user)return <MemberHome userId={user.id} hidden={hidden}/>"));
+ assert.ok(home.includes("if(user)return <MemberHome userId={user.id} hidden={hidden} welcome="));
  assert.ok(home.includes('data-home-audience="guest"')&&member.includes('data-home-audience="member"'));
  assert.ok(home.includes("Join free")&&home.includes("Make cinema your own")&&!home.includes('className="omh-mobile-dashboard'));
  for(const table of ["profiles","watchlist_items","member_notifications","friend_requests"]) assert.match(member,new RegExp('from\\("'+table+'"\\)'));
@@ -27,4 +27,12 @@ test("activity UI uses the restricted RPC and explicit privacy confirmation",()=
  assert.ok(feed.includes('if(!user)return null')&&feed.includes('rpc("omh_recent_connection_ratings"')&&!feed.includes('from("ratings")'));
  assert.ok(profile.includes('id="activity-privacy"')&&profile.includes('action={updateActivitySharing}')&&actions.includes('formData.get("confirm")!=="yes"'));
  assert.ok(home.includes('communityVisible&&<ConnectionActivity')&&community.includes('user&&!hidden.includes("community")&&<ConnectionActivity'));
+});
+
+test("welcome checklist uses account presentation metadata and supports dismiss/reopen",()=>{
+ const page=read("app/start/page.tsx"),actions=read("app/start/actions.ts"),lib=read("app/lib/welcome.ts"),home=read("app/components/member-home.tsx");
+ assert.ok(page.includes('if(!user)redirect')&&page.includes('action={saveWelcome}')&&page.includes('name="done"'));
+ assert.ok(actions.includes('auth.updateUser({data:{[welcomeKey]:next}})')&&actions.includes('auth.getUser()')&&actions.includes('normalizeWelcome'));
+ assert.ok(lib.includes('omh_welcome_v1')&&lib.includes('welcomeSteps.map(s=>s.id).filter'));
+ assert.ok(home.includes('!welcome.dismissed')&&home.includes('href="/start"')&&home.includes('name="fromHome"'));
 });

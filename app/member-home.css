@@ -26,3 +26,9 @@
 .omh-invite-input{display:block;width:100%;max-width:100%;padding:12px;margin:8px 0 14px;border:1px solid var(--border);border-radius:4px;font:inherit;color:var(--foreground);background:var(--surface)}
 
 .omh-activity-list{display:grid;gap:10px}.omh-activity-entry{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px;min-width:0;overflow-wrap:anywhere}.omh-activity-entry>div{min-width:0}.omh-activity-entry p{margin:0 0 5px}.omh-activity-entry a{color:var(--burgundy);font-weight:700}.omh-activity-entry small{color:var(--muted)}.omh-activity-score{color:var(--burgundy);font-size:clamp(18px,3vw,24px);flex-shrink:0}
+
+.omh-welcome-progress progress,.omh-home-start progress{display:block;width:100%;max-width:380px;height:14px;accent-color:var(--burgundy);margin:12px 0}
+.omh-welcome-steps{border:0;padding:0;margin:12px 0;min-width:0;display:grid;gap:10px}
+.omh-welcome-step{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px;min-width:0}
+.omh-welcome-step label{display:flex;align-items:flex-start;gap:10px;flex:1 1 220px;min-width:0}.omh-welcome-step label input[type=checkbox]{width:auto;flex-shrink:0;margin:5px 0 0}
+.omh-welcome-step label strong,.omh-welcome-step label small{display:block;overflow-wrap:anywhere}.omh-welcome-step label small{color:var(--muted);margin-top:6px}
