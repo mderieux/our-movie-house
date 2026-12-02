@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import {validProfileAvatar} from "../lib/profile-avatar";
+import {readCaptchaToken,captchaConfigured} from "../lib/auth-captcha";
 
 export async function updateProfile(formData: FormData) {
   const supabase = await createClient();
@@ -57,11 +58,14 @@ export async function changePassword(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  if (!current || password.length < 8 || password.length > 128) fail("Enter your current password and a new password of 8 to 128 characters.");
+  if (!current || current.length > 128 || password.length < 8 || password.length > 128) fail("Enter your current password and a new password of 8 to 128 characters.");
   if (password !== confirm) fail("The new passwords do not match.");
   if (password === current) fail("Choose a different new password.");
   if (!user.email) fail("Password changes require an email account.");
-  const { data: verified, error: verifyError } = await supabase.auth.signInWithPassword({ email: user.email!, password: current });
+  const captchaToken=readCaptchaToken(formData);
+  if(captchaConfigured()&&!captchaToken)fail("Complete security verification and try again.");
+  const { data: verified, error: verifyError } = await supabase.auth.signInWithPassword({ email: user.email!, password: current, options:{captchaToken} });
+  if(verifyError?.code==="captcha_failed")fail("Security verification failed. Please try again.");
   if (verifyError || verified.user?.id !== user.id) fail("Could not verify your current password.");
   const { error } = await supabase.auth.updateUser({ password });
   if (error) fail("Unable to change your password. Choose a stronger password or sign in again.");

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AvatarPicker from "./avatar-picker";
+import AuthSubmit from "../components/auth-submit";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
@@ -240,7 +241,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
             <input id="newPassword" name="newPassword" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
             <label htmlFor="confirmPassword">Confirm new password</label>
             <input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
-            <button className="button-primary account-submit" type="submit">Change Password</button>
+            <AuthSubmit className="button-primary account-submit">Change Password</AuthSubmit>
           </form>
         </section>
 
