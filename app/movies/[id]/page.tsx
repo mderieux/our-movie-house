@@ -13,10 +13,7 @@ import {
   getMovieRatingSummary,
 } from "../../lib/movies";
 import { createClient } from "../../lib/supabase/server";
-import {
-  addToWatchlist,
-  removeFromWatchlist,
-} from "../../watchlist/actions";
+import WatchlistToggle from "../../components/watchlist-toggle";
 import {
   addToFamilyWatchlist,
   removeFromFamilyWatchlist,
@@ -388,37 +385,7 @@ export default async function MoviePage({
 
             <div id="movie-watchlist" className="movie-watchlist-control">
               {user ? (
-                isInWatchlist ? (
-                  <form action={removeFromWatchlist}>
-                    <input
-                      type="hidden"
-                      name="movieId"
-                      value={movie.id}
-                    />
-
-                    <button
-                      type="submit"
-                      className="button-secondary"
-                    >
-                      ✓ Saved to My Watchlist — Remove
-                    </button>
-                  </form>
-                ) : (
-                  <form action={addToWatchlist}>
-                    <input
-                      type="hidden"
-                      name="movieId"
-                      value={movie.id}
-                    />
-
-                    <button
-                      type="submit"
-                      className="button-primary"
-                    >
-                      ＋ Add to My Watchlist
-                    </button>
-                  </form>
-                )
+                <WatchlistToggle key={`${movie.id}-${user.id}-${isInWatchlist}`} movieId={movie.id} saved={isInWatchlist}/>
               ) : (
                 <Link
                   href="/login"

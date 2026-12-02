@@ -22,7 +22,7 @@ type RatingFormProps = {
 
 function RatingSubmit({disabled,existing}:{disabled:boolean;existing:boolean}) {
   const {pending}=useFormStatus();
-  return <button type="submit" disabled={disabled||pending} className="button-primary" aria-busy={pending}>{pending?"Saving rating…":existing?"Save Updated Rating":"Submit My Rating"}</button>;
+  return <><button type="submit" disabled={disabled||pending} className="button-primary" aria-busy={pending}>{pending?"Saving rating…":existing?"Save Updated Rating":"Submit My Rating"}</button><span role="status" aria-live="polite">{pending?" Saving your rating. Your score will be confirmed after it is stored.":""}</span></>;
 }
 
 export default function RatingForm({
