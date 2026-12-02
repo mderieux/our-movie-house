@@ -13,19 +13,20 @@ const siteKey=process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
 let loading:Promise<TurnstileApi>|undefined;
 function loadTurnstile():Promise<TurnstileApi>{
  const existing=api();
- if(existing)return new Promise(resolve=>existing.ready(()=>resolve(existing)));
+ if(existing&&typeof existing.render==="function")return Promise.resolve(existing);
  if(loading)return loading;
  loading=new Promise<TurnstileApi>((resolve,reject)=>{
   const script=document.createElement("script");
   script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
   script.async=true;
-  const timeout=window.setTimeout(()=>fail("script-timeout"),20000);
-  function fail(code:string){window.clearTimeout(timeout);script.remove();reject(new Error(code));}
+  let settled=false;
+  const timeout=window.setTimeout(()=>fail("script-timeout"),30000);
+  function fail(code:string){if(settled)return;settled=true;window.clearTimeout(timeout);script.remove();reject(new Error(code));}
   script.onerror=()=>fail("script-load");
   script.onload=()=>{
    const turnstile=api();
-   if(!turnstile){fail("api-unavailable");return;}
-   turnstile.ready(()=>{window.clearTimeout(timeout);resolve(turnstile);});
+   if(!turnstile||typeof turnstile.render!=="function"){fail("api-unavailable");return;}
+   if(settled)return;settled=true;window.clearTimeout(timeout);resolve(turnstile);
   };
   document.head.appendChild(script);
  }).catch(error=>{loading=undefined;throw error;});
