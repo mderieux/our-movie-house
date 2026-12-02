@@ -1,6 +1,7 @@
 export type TriviaMovie = {id:string;movie_id:string;title:string;release_year:number|null;production_studio:string|null;poster_url:string|null;genre_1?:string|null;genre_2?:string|null};
 export type TriviaCredit = {movie_id:string;credit_type:string|null;character_name:string|null;name:string;photo_url:string|null};
-export type Question = {id:string;movieId:string;category:string;prompt:string;options:string[];answer:string;explanation:string;difficulty:"easy"|"medium"|"hard";image?:string};
+export type Question = {id:string;movieId:string;category:string;prompt:string;options:string[];answer:string;explanation:string;difficulty:"easy"|"medium"|"hard";image?:string;sourceUrl?:string};
+export type CuratedQuestion={id:string;movie_id:string;category:string;prompt:string;answer:string;distractors:string[];explanation:string;difficulty:Question['difficulty'];source_url:string};
 export function shuffle<T>(items:T[]):T[]{
   const result=[...items];
   for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
@@ -8,7 +9,7 @@ export function shuffle<T>(items:T[]):T[]{
 }
 const clean=(s:string|null|undefined)=>s?.trim()??"";
 const unique=(items:string[])=>[...new Set(items.filter(Boolean))];
-export function buildQuestions(movies:TriviaMovie[],credits:TriviaCredit[]):Question[]{
+export function buildQuestions(movies:TriviaMovie[],credits:TriviaCredit[],curated:CuratedQuestion[]=[]):Question[]{
   const questions:Question[]=[];
   const byMovie=new Map<string,TriviaCredit[]>();
   for(const c of credits){const list=byMovie.get(c.movie_id)??[];list.push(c);byMovie.set(c.movie_id,list);}
@@ -50,5 +51,7 @@ export function buildQuestions(movies:TriviaMovie[],credits:TriviaCredit[]):Ques
       add(m,"Characters","Who played "+character+" in "+title+"?",names[0],actors.filter(n=>!castNames.includes(n)),names[0]+" is credited as "+character+" in "+title+".","hard");
     }
   }
+  const allowed=new Set(movies.map(m=>m.id));
+  for(const q of curated){if(!allowed.has(q.movie_id)||q.distractors.length!==3||new Set([q.answer,...q.distractors]).size!==4)continue;questions.push({id:'curated:'+q.id,movieId:q.movie_id,category:q.category,prompt:q.prompt,answer:q.answer,options:shuffle([q.answer,...q.distractors]),explanation:q.explanation,difficulty:q.difficulty,sourceUrl:q.source_url});}
   return shuffle(questions);
 }

@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { createClient } from "../lib/supabase/server";
 import TriviaGame from "./TriviaGame";
-import type {TriviaMovie,TriviaCredit} from "./questions";
+import type {TriviaMovie,TriviaCredit,CuratedQuestion} from "./questions";
 
 export default async function TriviaPage(){
   const supabase=await createClient();
   const {data:{user}}=await supabase.auth.getUser();
   const movies:TriviaMovie[]=[];
   const credits:TriviaCredit[]=[];
+  const curated:CuratedQuestion[]=[];
+  let curatedError=false;
+  for(let offset=0;;offset+=500){const {data,error}=await supabase.from('omh_film_trivia').select('id,movie_id,category,prompt,answer,distractors,explanation,difficulty,source_url').order('id').range(offset,offset+499);if(error){curatedError=true;curated.length=0;break;}curated.push(...((data??[]) as CuratedQuestion[]));if(!data||data.length<500)break;}
   const ratedIds:string[]=[];
   const familyPools:{id:string;name:string;movieIds:string[]}[]=[];
   let failed=false,ratingError=false;
@@ -53,6 +56,6 @@ export default async function TriviaPage(){
     <div className="eyebrow">Game night at Our Movie House</div>
     <h1>Trivia Battle</h1><p><Link href="/trivia/awards">Play Awards Trivia</Link></p>
     <p className="account-intro">Gather your family and friends, choose your teams, and see who knows the most about the movies.</p>
-    {failed?<p role="alert" className="account-alert account-error">The trivia collection could not be loaded. Please refresh.</p>:<TriviaGame movies={movies} credits={credits} ratedIds={ratingError?[]:ratedIds} isSignedIn={Boolean(user)} ratingError={ratingError} familyPools={familyPools} storageKey={user?.id??"guest"}/>}
+    {failed?<p role="alert" className="account-alert account-error">The trivia collection could not be loaded. Please refresh.</p>:<TriviaGame movies={movies} credits={credits} curated={curated} curatedError={curatedError} ratedIds={ratingError?[]:ratedIds} isSignedIn={Boolean(user)} ratingError={ratingError} familyPools={familyPools} storageKey={user?.id??"guest"}/>}
   </div></main>;
 }

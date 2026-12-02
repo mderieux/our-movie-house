@@ -1,14 +1,14 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
 import Link from "next/link";
-import {buildQuestions,shuffle,type Question,type TriviaMovie,type TriviaCredit} from "./questions";
+import {buildQuestions,shuffle,type Question,type TriviaMovie,type TriviaCredit,type CuratedQuestion} from "./questions";
 import {filterGenres,genreOptions} from "./genres";
 type Team={id:number;name:string;score:number};
 type FamilyPool={id:string;name:string;movieIds:string[]};
-type Props={movies:TriviaMovie[];credits:TriviaCredit[];ratedIds:string[];isSignedIn:boolean;ratingError:boolean;familyPools:FamilyPool[];storageKey:string};
+type Props={movies:TriviaMovie[];credits:TriviaCredit[];curated:CuratedQuestion[];curatedError:boolean;ratedIds:string[];isSignedIn:boolean;ratingError:boolean;familyPools:FamilyPool[];storageKey:string};
 type Game={id:string;teams:Team[];questions:Question[];used:string[];total:number;index:number;current:Question|null;selected:string|null;phase:"board"|"question"|"answer"|"finished";deadline:number|null;points:number;wager:number;timedOut:boolean;mode:string;scope:string;seconds:number;bonus:boolean};
 type Result={id:string;date:string;scope:string;mode:string;teams:Team[];rounds:number};
-export default function TriviaGame({movies,credits,ratedIds,isSignedIn,ratingError,familyPools,storageKey}:Props){
+export default function TriviaGame({movies,credits,curated,curatedError,ratedIds,isSignedIn,ratingError,familyPools,storageKey}:Props){
  const [names,setNames]=useState(["Team 1","Team 2"]);
  const [scope,setScope]=useState("all");
  const [selectedGenres,setSelectedGenres]=useState<string[]|null>(null);
@@ -17,6 +17,7 @@ export default function TriviaGame({movies,credits,ratedIds,isSignedIn,ratingErr
  const [rounds,setRounds]=useState("5");
  const [difficulty,setDifficulty]=useState("mixed");
  const [visual,setVisual]=useState(true);
+ const [historyOnly,setHistoryOnly]=useState(false);
  const [seconds,setSeconds]=useState("30");
  const [bonus,setBonus]=useState(true);
  const [mode,setMode]=useState("classic");
@@ -81,7 +82,7 @@ export default function TriviaGame({movies,credits,ratedIds,isSignedIn,ratingErr
    if(!Number.isSafeInteger(requested)||requested<1){setError("Choose a positive whole number of questions per team.");return;}
    const normalized=names.map(n=>n.trim());
    if(normalized.some(n=>!n)||new Set(normalized.map(n=>n.toLowerCase())).size!==names.length){setError("Give every player or team a different name.");return;}
-   const qs=shuffle(buildQuestions(pool,credits).filter(q=>(difficulty==="mixed"||q.difficulty===difficulty)&&(visual||!q.image)));
+   const qs=shuffle(buildQuestions(pool,credits,curated).filter(q=>(!historyOnly||!!q.sourceUrl)&&(difficulty==="mixed"||q.difficulty===difficulty)&&(visual||!q.image)));
    const available=Math.floor(qs.length/names.length);
    if(!available){setError("Not enough unique questions for every team. Select more movies or genres, mixed difficulty, or fewer teams.");return;}
    const actual=Math.min(available,requested);
@@ -135,8 +136,9 @@ export default function TriviaGame({movies,credits,ratedIds,isSignedIn,ratingErr
    {scope==="custom"&&<><label htmlFor="trivia-search">Search movies to select ({custom.length} selected)</label><input id="trivia-search" type="search" enterKeyHint="search" onKeyDown={e=>{if(e.key==="Enter")e.preventDefault()}} value={search} onChange={e=>setSearch(e.target.value)}/><div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button type="button" className="button-secondary" onClick={()=>setCustom(old=>[...new Set([...old,...visibleMovies.map(m=>m.id)])])}>Select matching movies</button><button type="button" className="button-secondary" onClick={()=>setCustom([])}>Clear selection</button></div><div style={{maxHeight:250,overflowY:"auto",border:"1px solid var(--border)",padding:12}}>{visibleMovies.map(m=><label key={m.id} style={{display:"flex",gap:8,alignItems:"center",padding:5}}><input type="checkbox" style={{width:"auto"}} checked={custom.includes(m.id)} onChange={e=>setCustom(old=>e.target.checked?[...old,m.id]:old.filter(id=>id!==m.id))}/>{m.title} ({m.release_year??"Unknown year"})</label>)}</div></>}
    <p aria-live="polite">{pool.length} movies eligible for questions · {genreLabel}.</p>
    <label htmlFor="trivia-mode">Game mode</label><select id="trivia-mode" value={mode} onChange={e=>setMode(e.target.value)}><option value="classic">Classic — random questions</option><option value="board">Category board — choose category and points</option></select>
-   <label htmlFor="trivia-difficulty">Difficulty</label><select id="trivia-difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="mixed">Mixed</option><option value="easy">Easy — years and posters</option><option value="medium">Medium — directors and portraits</option><option value="hard">Hard — character and studio credits</option></select>
+   <label htmlFor="trivia-difficulty">Difficulty</label><select id="trivia-difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
    <label htmlFor="trivia-timer">Time per question</label><select id="trivia-timer" value={seconds} onChange={e=>setSeconds(e.target.value)}>{[0,10,15,30,45,60,90].map(n=><option key={n} value={n}>{n===0?"No timer":n+" seconds"}</option>)}</select>
+   {curatedError?<p role="status">Film-history questions are temporarily unavailable; standard trivia remains available.</p>:<label style={{display:"flex",gap:10,alignItems:"center"}}><input type="checkbox" checked={historyOnly} onChange={e=>setHistoryOnly(e.target.checked)}/> Film history and behind-the-scenes questions only ({curated.filter(q=>pool.some(m=>m.id===q.movie_id)).length} available for selected movies)</label>}
    <label style={{display:"flex",gap:10,alignItems:"center"}}><input type="checkbox" style={{width:"auto"}} checked={visual} onChange={e=>setVisual(e.target.checked)}/> Include poster and portrait questions</label>
    <label style={{display:"flex",gap:10,alignItems:"center"}}><input type="checkbox" style={{width:"auto"}} checked={bonus} onChange={e=>setBonus(e.target.checked)}/> Double points every fifth round (optional wagers in board mode)</label>
    <h3>Players or teams</h3>{names.map((name,i)=><div className="omh-trivia-team-entry" key={i} style={{display:"flex",gap:10}}><input aria-label={"Player or team "+(i+1)} value={name} maxLength={60} required onChange={e=>setNames(old=>old.map((n,j)=>j===i?e.target.value:n))}/><button type="button" className="button-secondary" disabled={names.length===1} onClick={()=>setNames(old=>old.filter((_,j)=>i!==j))}>Remove</button></div>)}
@@ -153,7 +155,7 @@ export default function TriviaGame({movies,credits,ratedIds,isSignedIn,ratingErr
    <h3 style={{fontSize:tv||fullscreen?"clamp(26px,4vw,54px)":"clamp(20px,3vw,32px)",margin:"16px 0"}}>{question.prompt}</h3>
    {question.image&&<img key={question.id} src={question.image} alt="Trivia image clue" style={{display:"block",maxHeight:tv||fullscreen?"36vh":300,maxWidth:"100%",objectFit:"contain",margin:"0 auto 20px"}} onError={e=>{e.currentTarget.style.display="none";}}/>}
    <div className="omh-trivia-answers" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(240px,100%),1fr))",gap:12}}>{question.options.map((choice,i)=>{const reveal=game.phase==="answer",correct=reveal&&choice===question.answer,wrong=reveal&&choice===game.selected&&!correct;return <button key={choice} disabled={reveal} className="button-secondary" style={{textAlign:"left",whiteSpace:"normal",minHeight:64,padding:18,fontSize:tv||fullscreen?"clamp(18px,2vw,30px)":undefined,opacity:1,...(correct?{background:"#245b3b",color:"white"}:wrong?{background:"#922d36",color:"white"}:{})}} onClick={()=>setGame(p=>p?score(p,choice):p)}>{String.fromCharCode(65+i)}. {choice}{correct?" ✓":wrong?" ✗":""}</button>})}</div>
-   {game.phase==="question"?<button className="button-secondary" style={{marginTop:16}} onClick={()=>setGame(p=>p?score(p,null):p)}>Skip Question</button>:<div aria-live="polite" style={{marginTop:16}}><h3>{game.selected===question.answer?"Correct! +"+(game.points+game.wager)+" points":game.timedOut?"Time's up!":game.selected===null?"Skipped":"Not quite!"}</h3><p>{question.explanation}</p><div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button className="button-primary" onClick={next}>{game.index+1===game.total?"See Results":"Next Turn"}</button><Link className="button-secondary" href={"/movies/"+question.movieId} target="_blank" rel="noreferrer">View Movie</Link></div></div>}
+   {game.phase==="question"?<button className="button-secondary" style={{marginTop:16}} onClick={()=>setGame(p=>p?score(p,null):p)}>Skip Question</button>:<div aria-live="polite" style={{marginTop:16}}><h3>{game.selected===question.answer?"Correct! +"+(game.points+game.wager)+" points":game.timedOut?"Time's up!":game.selected===null?"Skipped":"Not quite!"}</h3><p>{question.explanation}</p>{question.sourceUrl&&<p><a href={question.sourceUrl} target="_blank" rel="noopener noreferrer">Read the source ↗</a></p>}<div style={{display:"flex",gap:10,flexWrap:"wrap"}}><button className="button-primary" onClick={next}>{game.index+1===game.total?"See Results":"Next Turn"}</button><Link className="button-secondary" href={"/movies/"+question.movieId} target="_blank" rel="noreferrer">View Movie</Link></div></div>}
   </>}
   </section><section className="account-card"><h2>Scoreboard</h2><div className="omh-trivia-scoreboard" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(125px,1fr))",gap:12}}>{game.teams.map(t=><div key={t.id} style={{border:t.id===team?.id?"2px solid var(--burgundy)":"1px solid var(--border)",padding:12,borderRadius:4,overflowWrap:"anywhere"}}><strong>{t.name}</strong><strong style={{display:"block",fontSize:28}}>{t.score}</strong></div>)}</div><button className="button-secondary" style={{marginTop:16}} onClick={()=>{if(window.confirm("End game and discard scores?"))reset();}}>End Game</button></section>
   </>}
