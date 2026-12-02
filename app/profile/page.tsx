@@ -104,7 +104,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         <p className="omh-profile-primary-links"><Link href="/profile/features" className="button-secondary">Customize my features</Link> <Link href="/guide" className="button-secondary">Feature guide</Link> <Link href="/start" className="button-secondary">Getting-started checklist</Link></p>
         {!hidden.includes("community")&&<><p className="profile-watchlist-link"><Link href="/families" className="button-secondary">Manage Family Groups</Link></p>
         <p className="profile-watchlist-link"><Link href="/recommendations" className="button-secondary">Movie Recommendations</Link></p>
-        <p className="profile-watchlist-link"><Link href="/events" className="button-secondary">My Movie Nights &amp; Events</Link></p>
+        {!hidden.includes("movie_nights")&&<p className="profile-watchlist-link"><Link href="/events" className="button-secondary">My Movie Nights &amp; Events</Link></p>}
         <p className="profile-watchlist-link"><Link href="/friends" className="button-secondary">Manage Friends</Link></p></>}
         <p className="profile-watchlist-link"><Link href="/notifications" className="button-secondary">Notifications &amp; Email Preferences</Link></p>
 

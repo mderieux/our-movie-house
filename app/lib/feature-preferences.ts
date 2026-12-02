@@ -6,7 +6,14 @@ export const featureGroups=[
  {id:"activities",label:"Learning and games",description:"Trivia Battle, film education, classrooms and viewing challenges."},
  {id:"extras",label:"Personal extras",description:"Achievements, annual recap, diary, custom lists and followed performers."},
  {id:"recommendations",label:"Personal movie suggestions",description:"Recommended for me on your personal dashboard."},
- {id:"statistics",label:"Detailed cinema statistics",description:"Genre, decade and viewing statistics on My Movie House."}
+ {id:"statistics",label:"Detailed cinema statistics",description:"Genre, decade and viewing statistics on My Movie House."},
+ {id:"activity_feed",label:"Connection activity feed",description:"Recent shared ratings on Home and Community. Does not change your activity-sharing consent."},
+ {id:"home_overview",label:"Home summary counters",description:"Hide the personal rating, ownership, watchlist and notification counters on Home."},
+ {id:"home_watchlist",label:"Home watchlist preview",description:"Hide the poster preview on Home; your watchlist remains accessible."},
+ {id:"home_recent",label:"Recently added movies on Home",description:"Hide the recently added movie shelf on your signed-in homepage."},
+ {id:"monthly",label:"Movie of the Month",description:"Hide monthly ballot shortcuts and summaries without changing notification preferences."},
+ {id:"movie_nights",label:"Movie nights",description:"Hide event shortcuts and upcoming movie night summaries without changing invitations."},
+ {id:"trivia",label:"Trivia Battle",description:"Hide trivia shortcuts independently of film education and classrooms."}
 ] as const;
 export type FeatureId=typeof featureGroups[number]["id"];
 export type HiddenFeatures=FeatureId[];
@@ -17,13 +24,15 @@ const routes:Record<string,FeatureId>={
  "/rankings":"discover","/rankings/people":"discover","/collections":"discover","/compare":"discover","/random":"discover",
  "/people":"history","/timeline":"history","/awards":"history",
  "/community":"community","/lists":"community","/movie-of-the-month":"community","/polls":"community","/clubs":"community","/friends":"community","/families":"community","/events":"community","/recommendations":"community",
- "/trivia":"activities","/education":"activities","/classrooms":"activities","/my-movie-house/challenges":"activities",
+ "/trivia":"activities","/trivia/awards":"activities","/education":"activities","/classrooms":"activities","/my-movie-house/challenges":"activities",
  "/my-movie-house/achievements":"extras","/my-movie-house/recap":"extras","/my-movie-house/library":"extras","/my-movie-house/following":"extras"
 };
 export function featureVisible(href:string,hidden:readonly FeatureId[]):boolean{
  const path=href.split(/[?#]/)[0];
  const group=routes[path];
- return !group||!hidden.includes(group);
+ const specific:Record<string,FeatureId>={"/movie-of-the-month":"monthly","/events":"movie_nights","/trivia":"trivia","/trivia/awards":"trivia"};
+ const individual=specific[path];
+ return (!group||!hidden.includes(group))&&(!individual||!hidden.includes(individual));
 }
 
 // Account metadata is user-editable and used only for presentation preferences.
