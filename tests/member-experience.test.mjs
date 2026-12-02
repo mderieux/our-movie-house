@@ -11,7 +11,7 @@ test("home separates authenticated member experience from public landing",()=>{
  assert.ok(home.includes("Shared experiences.")&&home.includes("Create your free account")&&home.includes('"/login?next=%2F#auth-register"')&&home.includes(".slice(0,3)"));
  const header=read("app/components/site-header.tsx"),nav=read("app/components/mobile-navigation.tsx");
  assert.ok(header.includes('if(!user)return <header className="site-header omh-header omh-guest-header">')&&header.includes('MobileNavigation signedIn={false} admin={false}'));
- assert.ok(nav.includes('signedIn?[["Home"')&&nav.includes('["About","/about","i"],["Join free","/login?next=%2F#auth-register","+"]')&&nav.includes('signedIn?[...publicItems,...memberItems]:guestItems'));
+ assert.ok(nav.includes('signedIn?[["Home"')&&nav.includes('["About","/about","i"],["Join free","/login?next=%2F#auth-register","+"]')&&nav.includes('const groups=signedIn?memberGroups.map'));
  assert.ok(read("app/layout.tsx").includes('import "./guest-landing.css";'));
  for(const table of ["profiles","watchlist_items","member_notifications","friend_requests"]) assert.match(member,new RegExp('from\\("'+table+'"\\)'));
  assert.ok(member.includes('.eq("user_id",userId)')&&member.includes('.eq("to_user_id",userId)'));
@@ -68,4 +68,14 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  assert.ok(game.includes('useState<string[]|null>(null)')&&game.includes('filterGenres(movies,selectedGenres)')&&game.includes('genrePool.filter')&&game.includes('buildQuestions(pool,credits)'));
  assert.ok(awards.includes('filterGenres(movies,selected)')&&awards.includes('name="genre"')&&awards.includes('Apply genres'));
  assert.ok(guide.includes('A film qualifies if either recorded genre matches')&&guide.includes('choose Apply genres'));
+});
+
+ test("member navigation prioritizes daily actions over occasional tools",()=>{
+ const header=read("app/components/site-header.tsx"),mobile=read("app/components/mobile-navigation.tsx"),home=read("app/components/member-home.tsx"),dash=read("app/my-movie-house/page.tsx"),community=read("app/community/page.tsx");
+ const nav=header.split('aria-label="Main navigation"').at(-1);
+ assert.ok(nav.indexOf("My Ratings")<nav.indexOf('label="Discover"')&&nav.indexOf("Watchlist")<nav.indexOf('label="More"'));
+ assert.ok(mobile.indexOf('title:"My Movie House"')<mobile.indexOf('title:"Discover & explore"')&&mobile.indexOf('title:"Friends & family"')<mobile.indexOf('title:"Account & help"'));
+ assert.ok(home.indexOf("Your everyday movie tools")<home.indexOf("From your watchlist")&&home.indexOf("From your watchlist")<home.indexOf("Community Top 10")&&home.indexOf("More to enjoy")<home.indexOf("Account &amp; help"));
+ assert.ok(dash.indexOf("My everyday tools")<dash.indexOf("My highest-rated movies")&&dash.indexOf("My highest-rated movies")<dash.indexOf("Annual cinema recap"));
+ assert.ok(community.indexOf('title:"Friends"')<community.indexOf('title:"Community Polls"'));
 });
