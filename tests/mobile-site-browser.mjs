@@ -132,7 +132,16 @@ try{
     await page.setViewportSize({width:390,height:844});await open("/");
     assert.equal(await page.locator('main[data-home-audience="guest"]').count(),1);
     assert.equal(await page.locator('main[data-home-audience="member"]').count(),0);
-    assert.equal(await page.getByRole("link",{name:"Join free",exact:true}).count(),1);
+    const landing=page.locator('main[data-home-audience="guest"]');
+    assert.ok(await landing.getByRole("heading",{name:/Great movies.*Timeless stories.*Shared experiences/}).isVisible());
+    assert.ok(await landing.getByRole("link",{name:"Join free",exact:true}).isVisible());
+    assert.equal(await landing.getByRole("link",{name:"Join free",exact:true}).getAttribute("href"),"/login?next=%2F#auth-register");
+    assert.equal(await landing.locator(".omh-landing-benefit").count(),4);
+    assert.equal(await landing.locator(".omh-landing-poster-card").count(),3);
+    assert.equal(await landing.getByRole("heading",{name:"Community Top 10",exact:true}).count(),0);
+    assert.equal(await tabs.getByRole("link",{name:"Collection",exact:true}).count(),0);
+    assert.equal(await tabs.getByRole("link",{name:"Watchlist",exact:true}).count(),0);
+    assert.ok(await tabs.getByRole("link",{name:"About",exact:true}).isVisible());
     await tabs.getByRole("link",{name:"Movies",exact:true}).click();await page.waitForURL("**/movies");await page.waitForLoadState("networkidle");
     assert.equal(await tabs.getByRole("link",{name:"Movies",exact:true}).getAttribute("aria-current"),"page");
     const cards=page.locator(".movie-grid .movie-card"),pager=page.getByRole("navigation",{name:"Movie catalog pages"});
@@ -144,12 +153,15 @@ try{
     await more.click();await menu.waitFor();assert.equal(await more.getAttribute("aria-expanded"),"true");
     await page.keyboard.press("Escape");await menu.waitFor({state:"hidden"});assert.ok(await more.evaluate(el=>document.activeElement===el),"More focus was not restored");
     await more.click();await menu.getByRole("link",{name:"Feature guide",exact:true}).click();await page.waitForURL("**/guide");await menu.waitFor({state:"hidden"});await page.waitForLoadState("networkidle");
+    await open("/");
     await view.selectOption("desktop");await tabs.waitFor({state:"hidden"});await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.omhView==="desktop");assert.ok(!await tabs.isVisible());
+    const guestNav=page.getByRole("navigation",{name:"Main navigation",exact:true});assert.deepEqual(await guestNav.getByRole("link").allTextContents(),["Home","Movies","About","Sign in","Join free"]);await layout("explicit desktop on phone",390);
     await page.setViewportSize({width:1280,height:844});await view.selectOption("mobile");await tabs.waitFor();await layout("explicit mobile on desktop",1280);
-    await view.selectOption("auto");await tabs.waitFor({state:"hidden"});await layout("automatic desktop",1280);await page.setViewportSize({width:390,height:844});await tabs.waitFor();
-    await tabs.getByRole("link",{name:"Collection",exact:true}).click();await page.waitForURL("**/login?next=*");assert.equal(new URL(page.url()).searchParams.get("next"),"/my-movie-house/collection");
-    await page.getByRole("link",{name:"Forgot your password?",exact:true}).click();await page.waitForURL("**/forgot-password");await page.waitForLoadState("networkidle");await tabs.getByRole("link",{name:"Watchlist",exact:true}).click();await page.waitForURL("**/login?next=*");assert.equal(new URL(page.url()).searchParams.get("next"),"/watchlist");await page.waitForLoadState("networkidle");
-    console.log(name+" mobile menu, keyboard, view persistence, desktop, recovery and guest ownership/watchlist redirects passed");
+    await view.selectOption("auto");await tabs.waitFor({state:"hidden"});await layout("automatic desktop landing",1280);assert.ok(await guestNav.getByRole("link",{name:"Join free",exact:true}).isVisible());
+    await page.setViewportSize({width:390,height:844});await tabs.waitFor();
+    await tabs.getByRole("link",{name:"Join free",exact:true}).click();await page.waitForURL(url=>url.pathname==="/login"&&url.hash==="#auth-register");assert.equal(new URL(page.url()).searchParams.get("next"),"/");await page.getByRole("button",{name:"Create free account",exact:true}).waitFor();
+    await page.getByRole("link",{name:"Forgot your password?",exact:true}).click();await page.waitForURL("**/forgot-password");await page.waitForLoadState("networkidle");
+    console.log(name+" focused guest landing, menu, keyboard, view persistence, desktop and registration passed");
    }catch(e){failures.push(name+" navigation: "+e.message);}
    for(const path of protectedRoutes){try{await open(path);assert.equal(new URL(page.url()).pathname,"/login","guest access did not redirect");}catch(e){failures.push(name+" guest "+path+": "+e.message);}}
    if(errors.length)failures.push(name+" browser exceptions: "+errors.join(" | "));

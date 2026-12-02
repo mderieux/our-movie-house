@@ -1,0 +1,5 @@
+# Focused guest landing page
+
+Staged for desktop and mobile. The same responsive semantic markup renders at all widths; the existing Site view switch remains available. Signed-in Home and member navigation are unchanged. Guest desktop navigation is Home, Movies, About, Sign in and Join free. Guest mobile tabs are Home, Movies, About, Join free and More; More contains a short public exploration list. Account-only Collection and Watchlist tabs remain for members. Existing public pages are not removed.
+
+The landing shows a short welcome, membership CTA, editor-selected or rotating featured catalog film, four core benefits, a concise membership summary, three sample films and closing CTA. It no longer requests community rating aggregates or recent additions. Samples use existing catalog poster URLs and fallbacks; no new artwork or licensing claim. Registration links use a safe Home return path. The existing global footer provides image credits and policies. No database changes or new dependencies. No preview deployments. Browser and production acceptance pending.

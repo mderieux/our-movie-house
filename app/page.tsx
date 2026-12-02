@@ -1,150 +1,63 @@
 import CatalogImage from "./components/catalog-image";
 import {publicMetadata} from "./lib/seo";
-export const metadata=publicMetadata("Discover Great Movies","Discover classic cinema, explore film history, and build your own movie collection with a free membership.","/");
-
 import Link from "next/link";
 import {getHiddenFeatures} from "./lib/feature-preferences-server";
-import {featureVisible} from "./lib/feature-preferences";
 import MemberHome from "./components/member-home";
 import {normalizeWelcome,welcomeKey} from "./lib/welcome";
-import {loadLibrary,topCommunity} from "./lib/library";
-import RankedFilms from "./components/ranked-films";
-import { getMovies } from "./lib/movies";
-import { createClient } from "./lib/supabase/server";
-import type { Movie } from "./MovieCollection";
+import {getMovies} from "./lib/movies";
+import {createClient} from "./lib/supabase/server";
+import type {Movie} from "./MovieCollection";
 
-export default async function Home() {
-  let movies: Movie[] = [];
-  let movieLoadError = false;
-
-  // Retrieve the signed-in member.
-
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const hidden=await getHiddenFeatures(user);
-  if(user)return <MemberHome userId={user.id} hidden={hidden} welcome={normalizeWelcome(user.user_metadata?.[welcomeKey])}/>;
-
-  // Retrieve the movie collection.
-
-  try {
-    movies = (await getMovies()) as Movie[];
-  } catch (error) {
-    console.error(
-      "Unable to load the movie collection:",
-      error
-    );
-
-    movieLoadError = true;
-  }
-
-  let library:Awaited<ReturnType<typeof loadLibrary>>=[];let rankingFailed=false;
-  try{library=await loadLibrary();}catch{rankingFailed=true;}
-  const ranked=topCommunity(library,10);
-  const recent=library.filter(m=>m.created_at&&Number.isFinite(Date.parse(m.created_at))).sort((a,b)=>Date.parse(b.created_at!)-Date.parse(a.created_at!)||a.title.localeCompare(b.title)).slice(0,6);
-  // Rotate through existing films every week; not a fabricated trending claim.
-  const featurePool=[...movies].sort((a,b)=>a.id.localeCompare(b.id));
-  const {data:featureSetting}=await supabase.from("omh_featured_film").select("movie_id").eq("singleton",true).maybeSingle();
-  const pinned=featurePool.find(m=>m.id===featureSetting?.movie_id);
-  const featured=pinned??(featurePool.length?featurePool[Math.floor(Date.now()/604800000)%featurePool.length]:null);
-  return (
-    <>
-      <main className="omh-home-page" data-home-audience="guest">
-        <section className="omh-hero" id="home">
-          <div className="container omh-hero-inner"><div><div className="eyebrow">A home for cinema lovers</div>
-            <h1>Great movies.<br/>Timeless stories.</h1>
-            <p>Rediscover the golden age of cinema. Explore our curated collection of films primarily released before 1970, learn what makes a great movie, and share the experience with people you love.</p>
-            <div className="omh-hero-actions"><Link href="/movies" className="button-primary">Explore the collection</Link><Link href="/login#auth-register" className="omh-outline-button">Join free</Link><Link href="/about" className="omh-outline-button">Why we exist</Link></div>
-          </div>{featured&&<Link className="omh-featured" href={"/movies/"+featured.id}><div className="movie-poster">{featured.poster_url?<CatalogImage src={featured.poster_url} alt={featured.title+" poster"}/>:<div className="poster-placeholder"><strong>{featured.title}</strong></div>}</div><div><div className="eyebrow">Featured film · {pinned?"editor’s selection":"weekly selection"}</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}</div>
-        </section>
-        <section className="section omh-public-benefits"><div className="container"><div className="eyebrow">A richer way to watch</div><h2>Make cinema your own</h2><div className="omh-home-card-grid">{[["Discover timeless films","Browse by title, decade and genre. Explore film history and the artists behind each movie.","/movies","Explore movies"],["Rate with purpose","Use our six-category rating rubric to explore storytelling, acting, direction, writing and more.","/education","Learn the rubric"],["Build your movie house","Keep a watchlist, track the movies and editions you own, and discover what to watch next.","/login?next=%2Fmy-movie-house","Create your free account"],["Share the experience","Connect with friends, create family groups, plan movie nights and vote for Movie of the Month.","/community","Explore the community"]].map(([title,description,href,label])=><article className="account-card" key={title}><h3>{title}</h3><p>{description}</p><Link href={href} className="button-secondary">{label} →</Link></article>)}</div><p className="omh-section-note">Free membership. Explore the public catalog without signing in.</p></div></section>
-        {!hidden.includes("discover")&&<section className="section omh-rankings"><div className="container"><div className="omh-section-heading"><div><div className="eyebrow">Rated by our community</div><h2>Community Top 10</h2></div><Link href="/rankings" className="button-secondary">Global Top 100 →</Link></div><p className="omh-section-note">Rankings include films with at least three ratings from members who explicitly choose Public rating sharing. More films will qualify as the community grows.</p>{rankingFailed?<p role="alert">Community rankings are temporarily unavailable.</p>:<RankedFilms films={ranked} ranked/>}</div></section>}
-        <section className="section"><div className="container"><div className="eyebrow">New to the collection</div><h2>Recently Added Movies</h2>{rankingFailed?<p role="alert">Recent additions temporarily unavailable.</p>:recent.length?<RankedFilms films={recent}/>:<p className="omh-section-note">Newly cataloged films will appear here as they are added.</p>}</div></section>
-        <section className="omh-discovery"><div className="container"><h2>Explore cinema</h2><div className="omh-link-grid">{[["Movies & genres","/movies"],["Seasonal collections","/collections"],["Compare movies","/compare"],["Pick my movie","/random"],["Cinema people","/people"],["Film history","/timeline"],["Awards & recognition","/awards"],["Trivia Battle","/trivia"],["Film education","/education"]].filter(([,href])=>featureVisible(href,hidden)).map(([label,href])=><Link key={label} href={href}>{label} →</Link>)}</div></div></section>
-        <section className="section" id="movies"><div className="container"><div className="section-heading"><div className="eyebrow">The Collection</div><h2>Discover Classic Cinema</h2><p>Browse the complete movie catalog, search by title, and filter by genre, decade or ratings.</p>{!movieLoadError&&<p className="collection-count">{movies.length} {movies.length===1?"film":"films"} in the collection</p>}<Link href="/movies" className="button-primary">Browse all movies →</Link><span id="movie-search" aria-hidden="true"/></div></div></section>
-
-        {!hidden.includes("history")&&<><section className="section" id="people">
-          <div className="container">
-            <div className="section-heading">
-              <div className="eyebrow">
-                Behind the Magic
-              </div>
-
-              <h2>Meet the Legends</h2>
-
-              <p>
-                Discover the actors, directors,
-                writers, and artists who brought
-                classic cinema to life.
-              </p>
-              <a href="/people" className="button-primary" style={{marginTop:16}}>Explore People of Cinema</a>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="hero"
-          id="timeline"
-          style={{ background: "#792f3b" }}
-        >
-          <div className="eyebrow">
-            A Journey Through Time
-          </div>
-
-          <h2>Explore Cinema History</h2>
-
-          <p>
-            Travel through the decades and discover
-            how movies evolved from the silent era
-            to the golden age and beyond.
-          </p>
-
-          <a
-            href="/timeline"
-            className="omh-outline-button"
-          >
-            Explore the Cinema Timeline
-          </a>
-        </section></>}
-
-        {!hidden.includes("community")&&<section className="section" id="community">
-          <div className="container">
-            <div className="section-heading">
-              <div className="eyebrow">
-                More Than a Movie Database
-              </div>
-
-              <h2>A House for Movie Lovers</h2>
-
-              <p>
-                Share your opinions, rate your
-                favorite films, discover new classics,
-                and connect with a community that
-                loves the history of cinema.
-              </p>
-              {!hidden.includes("activities")&&<a href="/trivia" className="button-primary" style={{marginTop:16}}>Play Trivia Battle</a>}
-            </div>
-          </div>
-        </section>}
-      </main>
-
-      <footer className="site-footer">
-        <div className="logo">
-          OUR <span>MOVIE</span> HOUSE
-        </div>
-
-        <p style={{ marginTop: "12px" }}>
-          Celebrating the history, artistry,
-          and timeless magic of cinema.
-        </p>
-
-        <p style={{ marginTop: "20px" }}>
-          © {new Date().getFullYear()} Our Movie House · <Link href="/about">About &amp; data credits</Link>
-        </p>
-      </footer>
-    </>
-  );
+export const metadata=publicMetadata("Discover Great Movies","Discover classic cinema, build your movie collection and share the experience with a free membership.","/");
+const join="/login?next=%2F#auth-register";
+const benefits=[
+ ["Discover classics","Explore the golden age of cinema, the stories behind the films and the artists who made them.","film"],
+ ["Connect with family","Share your favorite movies, compare ratings and make movie nights a tradition.","family"],
+ ["Rate with purpose","Look beyond a single star rating with a thoughtful six-category film rubric.","rating"],
+ ["Build your collection","Keep track of what you own, in every format, and save films you want to watch.","collection"],
+] as const;
+const sampleTitles=["Casablanca","Rear Window","It's a Wonderful Life","The African Queen","The Philadelphia Story"];
+function Poster({film}:{film:Movie}){
+ return <div className="movie-poster">{film.poster_url?<CatalogImage src={film.poster_url} alt={film.title+" poster"} loading="lazy" width={200} height={300}/>:<div className="poster-placeholder"><strong>{film.title}</strong><small>{film.release_year}</small></div>}</div>;
+}
+export default async function Home(){
+ const supabase=await createClient();
+ const {data:{user}}=await supabase.auth.getUser();
+ const hidden=await getHiddenFeatures(user);
+ if(user)return <MemberHome userId={user.id} hidden={hidden} welcome={normalizeWelcome(user.user_metadata?.[welcomeKey])}/>;
+ let movies:Movie[]=[];
+ try{movies=(await getMovies()) as Movie[];}catch(error){console.error("Unable to load landing film preview:",error);}
+ const pool=[...movies].sort((a,b)=>a.id.localeCompare(b.id));
+ const {data:featureSetting}=await supabase.from("omh_featured_film").select("movie_id").eq("singleton",true).maybeSingle();
+ const pinned=pool.find(m=>m.id===featureSetting?.movie_id);
+ const featured=pinned??(pool.length?pool[Math.floor(Date.now()/604800000)%pool.length]:null);
+ const chosen=sampleTitles.flatMap(title=>{const film=pool.find(m=>m.title.toLowerCase()===title.toLowerCase());return film?[film]:[]});
+ const preview=[...new Map([...chosen,...pool.filter(m=>m.poster_url),...pool].filter(m=>m.id!==featured?.id).map(m=>[m.id,m] as const)).values()].slice(0,3);
+ return <main className="omh-home-page omh-landing" data-home-audience="guest">
+  <section className="omh-landing-hero" id="home">
+   <div className={"container omh-landing-hero-inner"+(featured?"":" omh-landing-no-feature")}>
+    <div className="omh-landing-intro"><div className="eyebrow">A home for cinema lovers</div>
+     <h1>Great movies. Timeless stories. <span>Shared experiences.</span></h1>
+     <p>Rediscover classic cinema, make a record of the movies you love, and share the experience with family and friends.</p>
+     <div className="omh-landing-actions"><Link href={join} className="button-primary omh-landing-join">Join free</Link><Link href="/movies" className="omh-outline-button">Explore movies</Link></div>
+     <p className="omh-landing-reassurance">Free membership · No subscription · Browse without an account</p>
+    </div>
+    {featured&&<Link className="omh-landing-feature" href={"/movies/"+featured.id}><Poster film={featured}/><div><div className="eyebrow">{pinned?"Editor's selection":"Featured classic"}</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}
+   </div>
+  </section>
+  <section className="omh-landing-section" aria-labelledby="landing-benefits"><div className="container">
+   <div className="omh-landing-heading"><div className="eyebrow">More than a movie database</div><h2 id="landing-benefits">Make cinema your own</h2><p>Great films are worth discovering, understanding and sharing.</p></div>
+   <div className="omh-landing-benefits">{benefits.map(([title,description,icon],i)=><article className="omh-landing-benefit" key={title} id={i===1?"community":undefined}><span className="omh-landing-symbol" aria-hidden="true">{icon==="film"?"▣":icon==="family"?"◎":icon==="rating"?"★":"▤"}</span><h3>{title}</h3><p>{description}</p></article>)}</div>
+  </div></section>
+  <section className="omh-landing-section omh-landing-members"><div className="container omh-landing-member-inner">
+   <div><div className="eyebrow">Your own movie house</div><h2>Make every movie night count.</h2><p>Save films for later, log what you've watched, organize your collection, and bring your favorite people along. Your sharing choices stay in your control.</p></div>
+   <div><ul className="omh-landing-feature-list"><li>Personal watchlist &amp; movie diary</li><li>Ownership by format</li><li>Ratings &amp; recommendations</li><li>Friends &amp; family groups</li><li>Movie of the Month</li><li>Trivia Battle</li></ul><Link href="/guide" className="omh-landing-text-link">See what members can do →</Link></div>
+  </div></section>
+  <section className="omh-landing-section" id="movies"><div className="container">
+   <div className="omh-landing-heading"><div className="eyebrow">Rediscover the magic</div><h2>Stories worth revisiting</h2><p>Our curated public collection focuses on films released before 1970.</p></div>
+   {preview.length>0&&<div className="omh-landing-preview">{preview.map(film=><Link className="omh-landing-poster-card" href={"/movies/"+film.id} key={film.id}><Poster film={film}/><h3>{film.title}</h3><p>{film.release_year}</p></Link>)}</div>}
+   <div className="omh-landing-catalog-links" id="movie-search"><Link href="/movies" className="button-secondary">Browse all movies →</Link><Link href="/people" id="people">People of Cinema</Link><Link href="/timeline" id="timeline">Film history</Link></div>
+  </div></section>
+  <section className="omh-landing-close"><div className="container"><div className="eyebrow">Pull up a chair</div><h2>Your movie house awaits.</h2><p>Start your own movie history, share discoveries and celebrate the films that stay with us.</p><Link href={join} className="button-primary omh-landing-join">Create your free account</Link><p className="omh-landing-reassurance">Free membership. No subscription.</p><Link href="/about" className="omh-landing-text-link">Learn why we exist →</Link></div></section>
+ </main>;
 }

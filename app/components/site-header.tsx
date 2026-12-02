@@ -16,6 +16,15 @@ export default async function SiteHeader() {
     user ? supabase.from("omh_catalog_admins").select("user_id").eq("user_id", user.id).maybeSingle() : Promise.resolve({data:null}),
     supabase.from("omh_site_settings").select("announcement,announcement_enabled").eq("singleton",true).maybeSingle()
   ]);
+  if(!user)return <header className="site-header omh-header omh-guest-header">
+    <div className="omh-view-toolbar"><ViewSwitch/></div>
+    {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
+    <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link><Link href="/login?next=%2F#auth-signin">Sign in</Link></div>
+    <div className="omh-header-top"><Link href="/" prefetch={false} className="omh-brand-link" aria-label="Our Movie House home"><BrandLogo variant="wordmark"/></Link>
+      <nav className="omh-guest-nav" aria-label="Main navigation"><Link href="/" prefetch={false}>Home</Link><Link href="/movies">Movies</Link><Link href="/about">About</Link><Link href="/login?next=%2F#auth-signin">Sign in</Link><Link href="/login?next=%2F#auth-register" className="omh-member-link">Join free</Link></nav>
+    </div>
+    <MobileNavigation signedIn={false} admin={false}/>
+  </header>;
   const hidden=await getHiddenFeatures(user);
   const show=(id:typeof hidden[number])=>!hidden.includes(id);
   return (

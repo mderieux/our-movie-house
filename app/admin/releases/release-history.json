@@ -1807,16 +1807,24 @@
     }
   ],
   "draft": {
-    "title": "Next maintenance release — preparation",
+    "title": "Focused public landing page — preparation",
     "sections": {
-      "features": [],
-      "improvements": [
-        "Reconcile administrator release history with actual production records through December 2, including detailed Member Experience 2.0 notes."
+      "features": [
+        "Focused guest introduction with four core benefits, a short membership overview, a featured catalog film, up to three sample posters and registration calls to action."
       ],
-      "fixes": [],
+      "improvements": [
+        "Reconcile administrator release history with actual production records through December 2, including detailed Member Experience 2.0 notes.",
+        "Simplified desktop and mobile guest navigation; signed-in dashboard and member navigation retained. Existing public discovery routes remain accessible through About, the guide and the compact mobile More menu.",
+        "New registrations from the guest landing page return to the personalized home after confirmation; no new images or database schema required."
+      ],
+      "fixes": [
+        "Remove duplicate homepage footer and guest ranking/recent-addition queries."
+      ],
       "security": [],
       "database": [],
-      "tests": [],
+      "tests": [
+        "Expanded Chromium/WebKit loopback acceptance coverage for the focused guest landing, registration destination and forced desktop/mobile navigation. Exact candidate results pending."
+      ],
       "deferred": [
         "Future catalog and historical accuracy improvements not yet included in this draft. Signed-in acceptance, test account and Cloudflare remain deferred."
       ]

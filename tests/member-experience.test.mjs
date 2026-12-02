@@ -7,6 +7,12 @@ test("home separates authenticated member experience from public landing",()=>{
  assert.ok(home.includes("if(user)return <MemberHome userId={user.id} hidden={hidden} welcome="));
  assert.ok(home.includes('data-home-audience="guest"')&&member.includes('data-home-audience="member"'));
  assert.ok(home.includes("Join free")&&home.includes("Make cinema your own")&&!home.includes('className="omh-mobile-dashboard'));
+ assert.ok(!home.includes("loadLibrary")&&!home.includes("Community Top 10")&&!home.includes("Recently Added Movies"));
+ assert.ok(home.includes("Shared experiences.")&&home.includes("Create your free account")&&home.includes('"/login?next=%2F#auth-register"')&&home.includes(".slice(0,3)"));
+ const header=read("app/components/site-header.tsx"),nav=read("app/components/mobile-navigation.tsx");
+ assert.ok(header.includes('if(!user)return <header className="site-header omh-header omh-guest-header">')&&header.includes('MobileNavigation signedIn={false} admin={false}'));
+ assert.ok(nav.includes('signedIn?[["Home"')&&nav.includes('["About","/about","i"],["Join free","/login?next=%2F#auth-register","+"]')&&nav.includes('signedIn?[...publicItems,...memberItems]:guestItems'));
+ assert.ok(read("app/layout.tsx").includes('import "./guest-landing.css";'));
  for(const table of ["profiles","watchlist_items","member_notifications","friend_requests"]) assert.match(member,new RegExp('from\\("'+table+'"\\)'));
  assert.ok(member.includes('.eq("user_id",userId)')&&member.includes('.eq("to_user_id",userId)'));
  assert.ok(member.includes('featureVisible(href,hidden)')&&member.includes('!hidden.includes("recommendations")')&&member.includes('!hidden.includes("community")'));

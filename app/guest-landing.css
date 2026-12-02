@@ -1,0 +1,70 @@
+/* Focused guest landing: one semantic layout, responsive in automatic and forced views. */
+.omh-guest-header .omh-header-top{gap:18px}
+.omh-guest-header .omh-brand-link{flex:0 1 310px}
+.omh-guest-nav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 22px;font-size:14px;font-weight:600}
+.omh-guest-nav a{display:inline-flex;align-items:center;min-height:44px}
+.omh-guest-nav a:hover{color:#e8c689}
+.omh-landing{color:var(--foreground);background:var(--background)}
+.omh-landing-hero{background:radial-gradient(ellipse at 82% 15%,#65343e 0%,#322026 48%,#21181c 100%);color:#fff7e7;padding:clamp(40px,6.5vw,90px) 0}
+.omh-landing-hero-inner{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,70px)}
+.omh-landing-no-feature{grid-template-columns:minmax(0,760px);justify-content:center;text-align:center}
+.omh-landing-no-feature .omh-landing-actions{justify-content:center}
+.omh-landing-intro,.omh-landing-feature>div{min-width:0;overflow-wrap:anywhere}
+.omh-landing h1{font-size:clamp(40px,5.2vw,72px);line-height:1.08;letter-spacing:-.025em;margin:0 0 20px}
+.omh-landing h1 span{color:#e8c689;display:block}
+.omh-landing-intro>p{max-width:55ch;font-size:clamp(16px,1.6vw,19px);line-height:1.65;color:#eaded3;margin:0 0 24px}
+.omh-landing-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.omh-landing-join{background:#e8c689;color:#291b20;border:1px solid #e8c689;font-weight:700}
+.omh-landing-join:hover{background:#f4dbaa;color:#291b20}
+.omh-landing :is(a,button):focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.omh-landing :is(.button-primary,.button-secondary,.omh-outline-button){display:inline-flex;min-height:48px;align-items:center;justify-content:center;text-align:center}
+.omh-landing p.omh-landing-reassurance{font-size:13px;line-height:1.5;color:#e2d3c5;margin:15px 0 0}
+.omh-landing-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;background:#ffffff0b;border:1px solid #b28a624d;border-radius:10px;padding:18px;min-width:0}
+.omh-landing-feature .movie-poster{border-radius:4px;box-shadow:0 10px 28px #0005}
+.omh-landing-feature .eyebrow{font-size:10px;letter-spacing:1px;margin-bottom:8px}
+.omh-landing-feature h2{font-size:clamp(20px,2.7vw,32px);margin-bottom:9px}
+.omh-landing-feature p{font-size:14px;color:#e2d3c5;margin:8px 0}
+.omh-landing-feature span{color:#e8c689;font-weight:700;font-size:14px}
+.omh-landing-section{padding:clamp(32px,5vw,65px) 0}
+.omh-landing-heading{text-align:center;max-width:700px;margin:0 auto 24px}
+.omh-landing-heading .eyebrow,.omh-landing-members .eyebrow{color:var(--burgundy);margin-bottom:9px}
+.omh-landing h2{overflow-wrap:anywhere}
+.omh-landing-heading h2,.omh-landing-member-inner h2,.omh-landing-close h2{font-size:clamp(28px,3.5vw,44px);margin-bottom:12px;line-height:1.15}
+.omh-landing-heading p,.omh-landing-member-inner p{color:#5c554c;line-height:1.6}
+.omh-landing-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.omh-landing-benefit{padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.omh-landing-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#f1e5d3;color:var(--burgundy);font-size:23px;margin-bottom:12px}
+.omh-landing-benefit h3{font-size:22px;margin-bottom:9px}
+.omh-landing-benefit p{font-size:15px;color:#5c554c}
+.omh-landing-members{background:#eee5d8}
+.omh-landing-member-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.omh-landing-feature-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:0 0 14px}
+.omh-landing-feature-list li{padding:9px 10px;border-left:3px solid var(--gold);background:var(--surface);font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.omh-landing-text-link,.omh-landing-catalog-links>a:not(.button-secondary){color:var(--burgundy);font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.omh-landing-preview{width:min(100%,660px);margin:0 auto 24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2.4vw,24px)}
+.omh-landing-poster-card{display:block;min-width:0;border-radius:6px;overflow:hidden;background:var(--surface);border:1px solid var(--border)}
+.omh-landing-poster-card h3{font-size:clamp(14px,2vw,20px);margin:10px 9px 4px;overflow-wrap:anywhere}
+.omh-landing-poster-card p{font-size:13px;color:#5c554c;margin:0 9px 12px}
+.omh-landing-catalog-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.omh-landing-close{background:#291b20;color:#fff7e7;text-align:center;padding:clamp(32px,5vw,64px) 0}
+.omh-landing-close p{max-width:55ch;margin:0 auto 18px;color:#e2d3c5}
+.omh-landing-close .omh-landing-text-link{color:#e8c689}
+@media(max-width:950px){.omh-landing-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:750px){
+ .omh-guest-nav{justify-content:center;gap:6px 14px}
+ .omh-guest-header .omh-header-top{justify-content:center}
+ .omh-landing-hero-inner,.omh-landing-member-inner{grid-template-columns:minmax(0,1fr);gap:20px}
+ .omh-landing-hero{padding:28px 0}
+ .omh-landing h1{font-size:clamp(32px,8vw,46px)}
+ .omh-landing-intro>p{font-size:16px;margin-bottom:18px}
+ .omh-landing-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .omh-landing-actions a{padding:12px 10px}
+ .omh-landing-feature{max-width:400px;grid-template-columns:84px minmax(0,1fr);padding:12px;gap:14px}
+ .omh-landing-benefit{padding:14px}
+ .omh-landing-benefit h3{font-size:19px}
+ .omh-landing-benefit p{font-size:14px}
+ .omh-landing-preview .poster-placeholder{padding:7px}
+ .omh-landing-preview .poster-placeholder strong{font-size:13px}
+}
+@media(max-width:360px){.omh-landing-benefits{gap:8px}.omh-landing-benefit h3{font-size:17px}.omh-landing-feature-list{grid-template-columns:minmax(0,1fr)}.omh-landing-preview{gap:7px}.omh-landing-poster-card h3{font-size:13px}}
+@media screen{html[data-omh-view=mobile] .omh-landing-hero-inner,html[data-omh-view=mobile] .omh-landing-member-inner{grid-template-columns:minmax(0,1fr);max-width:680px;gap:20px}html[data-omh-view=mobile] .omh-landing-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-omh-view=mobile] .omh-landing-feature{max-width:400px;grid-template-columns:84px minmax(0,1fr);padding:12px}html[data-omh-view=mobile] .omh-landing h1{font-size:clamp(32px,6vw,46px)}}
