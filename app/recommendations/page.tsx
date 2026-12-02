@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SocialNav from "../components/social-nav";
 import CatalogImage from "../components/catalog-image";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
@@ -31,10 +32,11 @@ export default async function RecommendationsPage({ searchParams }: { searchPara
   const sent = rows.filter(r => r.sender_id === user.id);
   return (
     <main className="account-page omh-recommendations-page"><div className="account-shell">
-      <Link href="/profile" className="back-link">← Back to My Profile</Link>
+      <Link href="/community" className="back-link">← Community</Link>
       <div className="eyebrow">Share your love of cinema</div>
       <h1>Movie Recommendations</h1>
       <p className="account-intro">Discover films recommended by your friends and share your own favorites.</p>
+      <SocialNav current="/recommendations"/>
       {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
       {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
       <nav className="omh-mobile-community-jumps" aria-label="Recommendation sections"><a href="#recommend-send">Recommend</a>{!recommendations.error&&<><a href="#recommend-received">Received</a><a href="#recommend-sent">Sent</a></>}</nav><section id="recommend-send" className="account-card" style={{ marginBottom: 28 }}>

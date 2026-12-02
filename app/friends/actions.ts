@@ -35,6 +35,7 @@ export async function respondToFriendRequest(formData: FormData) {
   redirect(response === "accepted" ? "/friends?message=Friend%20request%20accepted." : "/friends?message=Friend%20request%20declined.");
 }
 export async function removeFriendship(formData: FormData) {
+  if(formData.get("confirm")!=="yes")redirect("/friends?error=Confirm%20friendship%20removal.");
   const friendshipId = String(formData.get("friendshipId") ?? "");
   if (!UUID_PATTERN.test(friendshipId)) redirect("/friends?error=Invalid%20friendship.");
   const { supabase } = await requireUser();

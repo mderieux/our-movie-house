@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SocialNav from "../components/social-nav";
 import PendingInvitations from "./PendingInvitations";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
@@ -26,7 +27,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
   });
   const memberGroupIds = new Set(groups.map((group: { id: string }) => group.id));
 
-  const { data: publicGroups } = await supabase
+  const { data: publicGroups,error:publicGroupsError } = await supabase
     .from("family_groups")
     .select("id, name, created_at")
     .eq("visibility", "public")
@@ -38,7 +39,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
   return (
     <main className="account-page omh-community-page">
       <div className="account-shell">
-        <Link href="/my-movie-house" className="back-link">← My Movie House</Link>
+        <Link href="/community" className="back-link">← Community</Link>
         <div className="eyebrow">Watch movies together</div>
         <h1 className="omh-page-title">My Family Groups</h1>
         <p className="account-intro">
@@ -46,6 +47,8 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
           Your personal watchlist stays separate.
         </p>
 
+        <SocialNav current="/families"/>
+        <div className="omh-social-status"><a href="#your-family-groups"><strong>{error?"—":groups.length}</strong> My groups</a><a href="#family-pending">Invitations →</a><a href="#family-create">Create group →</a></div>
         {params.message&&<p className="account-alert account-success" role="status">{params.message}</p>}
         <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#your-family-groups">My groups</a><a href="#family-pending">Invitations</a><a href="#family-create">Create group</a><a href="#family-discover">Discover</a></nav><div id="family-pending"><PendingInvitations from="families"/></div>
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
@@ -57,6 +60,24 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
           </section>
         )}
         {error && <p className="account-alert account-error" role="alert">We couldn't load your groups. Please try again.</p>}
+
+        <section id="your-family-groups" className="family-groups-section">
+          <h2>Your groups</h2>
+          {error ? <p>Group list unavailable.</p> : groups.length === 0 ? (
+            <p className="detail-muted">You haven't joined a family group yet. Create your first group or join a public one below.</p>
+          ) : (
+            <div className="family-group-grid">
+              {groups.map((group: any) => (
+                <article className="account-card family-group-card" key={group.id}>
+                  <div className="eyebrow">{group.visibility} group · {group.role}</div>
+                  <h3>{group.name}</h3>
+                  <Link href={`/families/${group.id}`} className="button-primary">Open Family Group</Link>
+                  <p><Link href={`/families/${group.id}/library`}>Family Movie Library →</Link></p>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
 
         <section id="family-create" className="account-card family-create-card">
           <h2>Create a family group</h2>
@@ -73,28 +94,10 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
           </form>
         </section>
 
-        <section id="your-family-groups" className="family-groups-section">
-          <h2>Your groups</h2>
-          {groups.length === 0 ? (
-            <p className="detail-muted">You haven't joined a family group yet. Create your first group above or join a public one below.</p>
-          ) : (
-            <div className="family-group-grid">
-              {groups.map((group: any) => (
-                <article className="account-card family-group-card" key={group.id}>
-                  <div className="eyebrow">{group.visibility} group · {group.role}</div>
-                  <h3>{group.name}</h3>
-                  <Link href={`/families/${group.id}`} className="button-primary">Open Family Group</Link>
-                  <p><Link href={`/families/${group.id}/library`}>Family Movie Library →</Link></p>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-
         <section id="family-discover" className="family-groups-section">
           <h2>Discover public groups</h2>
           <p className="account-intro">Public groups can be joined without an invitation. Private groups require an invitation from an owner or administrator.</p>
-          {discoverableGroups.length === 0 ? (
+          {publicGroupsError ? <p role="alert">Public groups temporarily unavailable.</p> : discoverableGroups.length === 0 ? (
             <p className="detail-muted">There are no other public groups available right now.</p>
           ) : (
             <div className="family-group-grid">
