@@ -334,13 +334,13 @@ const sections=[
         "Trivia Battle",
         "/trivia",
         "Play a cinema knowledge game with friends or family.",
-        "Open Trivia Battle, choose teams and available movie pools. Signed-in members can use their rated films or eligible family watchlist pools. Start the game and answer questions using the displayed controls."
+        "Open Trivia Battle and choose a movie collection: all movies, your rated movies, individually selected movies, or an eligible family watchlist. Leave All genres selected or choose one or more genres. A film qualifies if either recorded genre matches; the Unclassified option includes titles without a recorded genre. Genre choices further restrict the selected movie collection, and the eligible movie count updates as you choose. For custom movies, search and select titles in the chosen genres. Choose teams, game mode, difficulty, timer, and questions per team. Start the game and answer using the displayed controls. If there are too few unique questions, choose more movies or genres, mixed difficulty, or fewer teams."
       ],
       [
         "Awards trivia",
         "/trivia/awards",
         "Challenge your knowledge of film awards.",
-        "Open Awards Trivia from Trivia Battle and use the on-screen questions and scoring controls."
+        "Open Awards Trivia from Trivia Battle. Browse questions from all genres by default or select one or more recorded genres and choose Apply genres. Select All genres to reset. Say your answer before expanding Reveal answer, then explore the movie if you wish."
       ],
       [
         "Classrooms",

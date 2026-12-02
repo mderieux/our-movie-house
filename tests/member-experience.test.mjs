@@ -56,3 +56,10 @@ test("handbook documents member experience and installation first",()=>{
  for(const path of ["/start","/friends#invite-friends","/community#connection-activity","/profile#activity-privacy","/profile/features"])assert.ok(guide.includes('"'+path+'"'));
  assert.ok(guide.includes("Fine-tune your experience")&&guide.includes("Sharing starts off")&&guide.includes("not an automatic friendship"));
 });
+
+test("trivia genre controls filter existing movie pools and guide explains both games",()=>{
+ const game=read("app/trivia/TriviaGame.tsx"),awards=read("app/trivia/awards/page.tsx"),guide=read("app/guide/page.tsx");
+ assert.ok(game.includes('useState<string[]|null>(null)')&&game.includes('filterGenres(movies,selectedGenres)')&&game.includes('genrePool.filter')&&game.includes('buildQuestions(pool,credits)'));
+ assert.ok(awards.includes('filterGenres(movies,selected)')&&awards.includes('name="genre"')&&awards.includes('Apply genres'));
+ assert.ok(guide.includes('A film qualifies if either recorded genre matches')&&guide.includes('choose Apply genres'));
+});
