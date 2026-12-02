@@ -459,12 +459,7 @@ html:not([data-omh-view=desktop]) .omh-mobile-actions a>span{font-size:23px;colo
 html:not([data-omh-view=desktop]) .omh-mobile-actions a>strong{font-size:15px;line-height:1.2}
 html:not([data-omh-view=desktop]) .omh-mobile-actions a>small{font-size:12px;color:var(--muted);line-height:1.3}
 html:not([data-omh-view=desktop]) .omh-home-page{display:flex;flex-direction:column}
-html:not([data-omh-view=desktop]) .omh-home-page .omh-mobile-dashboard{order:-5}
-html:not([data-omh-view=desktop]) .omh-home-page #movies{order:-4;padding-top:16px}
-html:not([data-omh-view=desktop]) .omh-home-page .omh-hero{order:-3;padding:24px 0}
-html:not([data-omh-view=desktop]) .omh-home-page .omh-hero-inner>div:first-child{display:none}
-html:not([data-omh-view=desktop]) .omh-home-page .omh-hero-inner:has(>div:only-child){display:none}
-html:not([data-omh-view=desktop]) .omh-home-page .omh-hero:has(.omh-hero-inner>div:only-child){display:none}
+html:not([data-omh-view=desktop]) .omh-home-page .omh-hero{padding:24px 0}
 html:not([data-omh-view=desktop]) #movie-search,html:not([data-omh-view=desktop]) #movies{scroll-margin-top:12px}
 html:not([data-omh-view=desktop]) .rating-form input[type=range]{min-height:44px}
 html:not([data-omh-view=desktop]) .omh-collection-search input,html:not([data-omh-view=desktop]) .omh-collection-search button,html:not([data-omh-view=desktop]) .omh-library-tabs a{min-height:44px}
@@ -500,12 +495,7 @@ html[data-omh-view=mobile] .omh-mobile-actions a>span{font-size:23px;color:var(-
 html[data-omh-view=mobile] .omh-mobile-actions a>strong{font-size:15px;line-height:1.2}
 html[data-omh-view=mobile] .omh-mobile-actions a>small{font-size:12px;color:var(--muted);line-height:1.3}
 html[data-omh-view=mobile] .omh-home-page{display:flex;flex-direction:column}
-html[data-omh-view=mobile] .omh-home-page .omh-mobile-dashboard{order:-5}
-html[data-omh-view=mobile] .omh-home-page #movies{order:-4;padding-top:16px}
-html[data-omh-view=mobile] .omh-home-page .omh-hero{order:-3;padding:24px 0}
-html[data-omh-view=mobile] .omh-home-page .omh-hero-inner>div:first-child{display:none}
-html[data-omh-view=mobile] .omh-home-page .omh-hero-inner:has(>div:only-child){display:none}
-html[data-omh-view=mobile] .omh-home-page .omh-hero:has(.omh-hero-inner>div:only-child){display:none}
+html[data-omh-view=mobile] .omh-home-page .omh-hero{padding:24px 0}
 html[data-omh-view=mobile] #movie-search,html[data-omh-view=mobile] #movies{scroll-margin-top:12px}
 html[data-omh-view=mobile] .rating-form input[type=range]{min-height:44px}
 html[data-omh-view=mobile] .omh-collection-search input,html[data-omh-view=mobile] .omh-collection-search button,html[data-omh-view=mobile] .omh-library-tabs a{min-height:44px}
