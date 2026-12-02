@@ -25,10 +25,11 @@ export default async function Home(){
  const {data:{user}}=await supabase.auth.getUser();
  const hidden=await getHiddenFeatures(user);
  if(user)return <MemberHome userId={user.id} hidden={hidden} welcome={normalizeWelcome(user.user_metadata?.[welcomeKey])}/>;
- let movies:Movie[]=[];
- try{movies=(await getMovies()) as Movie[];}catch(error){console.error("Unable to load landing film preview:",error);}
+ const [movies,{data:featureSetting}]=await Promise.all([
+  getMovies().catch(error=>{console.error("Unable to load landing film preview:",error);return [];}) as Promise<Movie[]>,
+  supabase.from("omh_featured_film").select("movie_id").eq("singleton",true).maybeSingle(),
+ ]);
  const pool=[...movies].sort((a,b)=>a.id.localeCompare(b.id));
- const {data:featureSetting}=await supabase.from("omh_featured_film").select("movie_id").eq("singleton",true).maybeSingle();
  const pinned=pool.find(m=>m.id===featureSetting?.movie_id);
  const featured=pinned??(pool.length?pool[Math.floor(Date.now()/604800000)%pool.length]:null);
  const chosen=sampleTitles.flatMap(title=>{const film=pool.find(m=>m.title.toLowerCase()===title.toLowerCase());return film?[film]:[]});

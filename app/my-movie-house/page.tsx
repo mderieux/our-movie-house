@@ -7,10 +7,15 @@ import {loadLibrary,loadOwnRatings} from "../lib/library";
 import RankedFilms from "../components/ranked-films";
 export default async function MyMovieHouse(){
   const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login");
-  const hidden=await getHiddenFeatures(user);
+  const [hidden, {count:watchlistCount,error:watchlistError}, {data:diaryRows,error:diaryError}, {data:ownershipStats,error:ownedError}, libraryAndRatings]=await Promise.all([
+    getHiddenFeatures(user),
+    s.from("watchlist_items").select("id",{count:"exact",head:true}).eq("user_id",user.id),
+    s.from("omh_diary_entries").select("movie_id").eq("user_id",user.id).limit(1000),
+    s.rpc("omh_collection_stats").maybeSingle(),
+    Promise.all([loadLibrary(),loadOwnRatings()]).catch(()=>null),
+  ]);
   let movies:Awaited<ReturnType<typeof loadLibrary>>=[];let ratings:Record<string,number>={};let failed=false;let again:Record<string,boolean>={};
-  try{const [library,own]=await Promise.all([loadLibrary(),loadOwnRatings()]);movies=library;ratings=own.ratings;again=own.again;}catch{failed=true;}
-  const {count:watchlistCount,error:watchlistError}=await s.from("watchlist_items").select("id",{count:"exact",head:true}).eq("user_id",user.id);
+  if(libraryAndRatings){const [library,own]=libraryAndRatings;movies=library;ratings=own.ratings;again=own.again;}else{failed=true;}
   const scores=Object.values(ratings), average=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null;
   const rated=movies.filter(m=>ratings[m.id]!=null).sort((a,b)=>ratings[b.id]-ratings[a.id]||a.title.localeCompare(b.title));
   const genres=new Map<string,{sum:number,count:number}>();
@@ -23,8 +28,6 @@ export default async function MyMovieHouse(){
   const decadeStats=[...decades].sort((a,b)=>a[0]-b[0]);
   const rewatchCount=rated.filter(m=>again[m.id]).length;
   const distribution=Array.from({length:10},(_,i)=>({min:i+1,count:scores.filter(score=>score>=i+1&&(i===9?score<=10:score<i+2)).length})).filter(r=>r.count>0);
-  const {data:diaryRows,error:diaryError}=await s.from("omh_diary_entries").select("movie_id").eq("user_id",user.id).limit(1000);
-  const {data:ownershipStats,error:ownedError}=await s.rpc("omh_collection_stats").maybeSingle();
   const runtimeById=new Map(movies.map(m=>[m.id,m.runtime_minutes]));
   const knownViewings=(diaryRows??[]).filter(r=>{const n=runtimeById.get(r.movie_id);return typeof n==="number"&&n>0;});
   const totalMinutes=knownViewings.reduce((sum,r)=>sum+(runtimeById.get(r.movie_id)??0),0);

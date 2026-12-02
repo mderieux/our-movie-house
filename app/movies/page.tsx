@@ -18,22 +18,15 @@ export default async function MoviesPage() {
 
   const supabase = await createClient();
 
+  const movieRequest = getMovies().catch(error => {
+    console.error("Unable to load the movie collection:", error);
+    movieLoadError = true;
+    return [];
+  });
+  const awardRequest = loadAwards();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  // Retrieve the movie collection.
-
-  try {
-    movies = (await getMovies()) as Movie[];
-  } catch (error) {
-    console.error(
-      "Unable to load the movie collection:",
-      error
-    );
-
-    movieLoadError = true;
-  }
 
   // Retrieve the signed-in member's saved ratings.
   // Use the stored score so historical ratings are preserved.
@@ -75,7 +68,8 @@ export default async function MoviesPage() {
     }
   }
 
-  const {awards,failed:awardError}=await loadAwards();
+  const [movieData,{awards,failed:awardError}]=await Promise.all([movieRequest,awardRequest]);
+  movies=movieData as Movie[];
   const awardsByMovie:Record<string,Pick<Award,"organization"|"event_year"|"category"|"result">[]>={};
   for(const a of awards)(awardsByMovie[a.movie_id]??=[]).push({organization:a.organization,event_year:a.event_year,category:a.category,result:a.result});
   return (
