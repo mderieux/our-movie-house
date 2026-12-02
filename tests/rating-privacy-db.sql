@@ -141,3 +141,61 @@ do $$ begin if not (not exists(select 1 from public.ratings where user_id='00000
 reset role;
 do $$ begin if not (exists(select 1 from public.ratings where user_id='00000000-0000-4000-8000-000000000001' and score=2 and legacy_import_exception)) then raise exception 'Historical rating modified'; end if;end $$;
 select 'Independent rating-sharing checks passed' as result;
+
+-- Activity feed checks: extend the disposable ratings fixture only.
+alter table public.profiles add column display_name text not null default 'Fixture member';
+alter table public.ratings add column updated_at timestamptz not null default now()-interval '1 day';
+create table public.movies(id uuid primary key,title text not null);
+insert into public.movies values('10000000-0000-4000-8000-000000000001','Fixture movie');
+\ir ../database/member-activity-sharing.sql
+-- Set an eligible rating audience, then opt in to the separate activity feed.
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
+do $$ begin
+ if public.omh_activity_preference() then raise exception 'Activity opted in by default';end if;
+ if not public.omh_activity_preference(true) then raise exception 'Opt-in failed';end if;
+end $$;
+reset role;
+insert into public.friendships values('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000005');
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',false);
+do $$ begin if exists(select 1 from public.omh_recent_connection_ratings()) then raise exception 'Pre-consent rating leaked';end if;end $$;
+reset role;
+update public.ratings set updated_at=clock_timestamp() where user_id='00000000-0000-4000-8000-000000000002';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',false);
+do $$ begin
+ if (select count(*) from public.omh_recent_connection_ratings())<>1 then raise exception 'Consenting friend event missing';end if;
+ if public.omh_activity_preference() then raise exception 'Another member preference leaked';end if;
+end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000006',false);
+do $$ begin if exists(select 1 from public.omh_recent_connection_ratings()) then raise exception 'Unrelated member saw event';end if;end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
+update public.omh_rating_sharing_preferences set visibility='private' where user_id=auth.uid();
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',false);
+do $$ begin if exists(select 1 from public.omh_recent_connection_ratings()) then raise exception 'Private rating leaked';end if;end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
+update public.omh_rating_sharing_preferences set visibility='friends' where user_id=auth.uid();
+do $$ begin if public.omh_activity_preference(false) then raise exception 'Opt-out failed';end if;end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',false);
+do $$ begin if exists(select 1 from public.omh_recent_connection_ratings()) then raise exception 'Revoked consent leaked';end if;end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000007',false);
+do $$ begin
+ if public.omh_activity_preference() then raise exception 'Test opted in';end if;
+ begin perform public.omh_activity_preference(true);raise exception 'Test opt-in allowed';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+do $$ begin if has_function_privilege('anon','public.omh_recent_connection_ratings(integer)','execute') then raise exception 'Anonymous feed access';end if;end $$;
+select 'Activity consent, rating privacy, relationship, opt-out and test-account checks passed' as result;
