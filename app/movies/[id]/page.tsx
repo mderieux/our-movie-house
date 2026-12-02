@@ -44,24 +44,20 @@ export default async function MoviePage({
   const { rating, from } = await searchParams;
 
   if(!uuidPattern.test(id))notFound();
-  const movie = await movieById(id);
+  const [movie, supabase] = await Promise.all([movieById(id), createClient()]);
+  if (!movie) notFound();
 
-  if (!movie) {
-    notFound();
-  }
+  // Public data and authenticated member lookup are independent.
+  const [[credits, ratingSummary], {awards,failed:awardsFailed}, {data:{user}}] = await Promise.all([
+    Promise.all([getMovieCast(movie.movie_id), getMovieRatingSummary(movie.id)]),
+    loadAwards(movie.id),
+    supabase.auth.getUser(),
+  ]);
 
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  // Load the member's existing personal rating
-
-  const { data: existingRating, error: ratingError } = user
-    ? await supabase
-        .from("ratings")
-        .select(`
+  // Member-specific queries remain scoped to the authenticated session.
+  const [ratingResult, watchlistResult, membershipsResult, familyItemsResult] = user
+    ? await Promise.all([
+        supabase.from("ratings").select(`
           story_score,
           performances_score,
           direction_visuals_score,
@@ -69,65 +65,19 @@ export default async function MoviePage({
           themes_timelessness_score,
           overall_impression_score,
           would_watch_again
-        `)
-        .eq("movie_id", movie.id)
-        .eq("user_id", user.id)
-        .maybeSingle()
-    : { data: null, error: null };
-
-  // Load cast and community ratings
-
-  const [credits, ratingSummary] = await Promise.all([
-    getMovieCast(movie.movie_id),
-    getMovieRatingSummary(movie.id),
-  ]);
-
-  // Load personal and family watchlists
-
-  let isInWatchlist = false;
-  let familyGroups: { id: string; name: string }[] = [];
-  let savedFamilyGroupIds = new Set<string>();
-
-  if (user) {
-    const { data: savedItem } = await supabase
-      .from("watchlist_items")
-      .select("id")
-      .eq("user_id", user.id)
-      .eq("movie_id", movie.id)
-      .maybeSingle();
-
-    isInWatchlist = Boolean(savedItem);
-
-    const { data: memberships } = await supabase
-      .from("family_group_members")
-      .select(
-        "group_id, family_group:family_groups!family_group_members_group_id_fkey(id, name)"
-      )
-      .eq("user_id", user.id);
-
-    familyGroups = (memberships ?? []).flatMap(
-      (membership: any) => {
-        const group = Array.isArray(membership.family_group)
-          ? membership.family_group[0]
-          : membership.family_group;
-
-        return group
-          ? [{ id: group.id, name: group.name }]
-          : [];
-      }
-    );
-
-    const { data: familyItems } = await supabase
-      .from("family_group_watchlist_items")
-      .select("group_id")
-      .eq("movie_id", movie.id);
-
-    savedFamilyGroupIds = new Set(
-      (familyItems ?? []).map(
-        (item: { group_id: string }) => item.group_id
-      )
-    );
-  }
+        `).eq("movie_id",movie.id).eq("user_id",user.id).maybeSingle(),
+        supabase.from("watchlist_items").select("id").eq("user_id",user.id).eq("movie_id",movie.id).maybeSingle(),
+        supabase.from("family_group_members").select("group_id, family_group:family_groups!family_group_members_group_id_fkey(id, name)").eq("user_id",user.id),
+        supabase.from("family_group_watchlist_items").select("group_id").eq("movie_id",movie.id),
+      ])
+    : [{data:null,error:null},{data:null},{data:null},{data:null}] as const;
+  const {data:existingRating,error:ratingError}=ratingResult;
+  const isInWatchlist=Boolean(watchlistResult.data);
+  const familyGroups: {id:string;name:string}[] = (membershipsResult.data??[]).flatMap((membership: any)=>{
+    const group=Array.isArray(membership.family_group)?membership.family_group[0]:membership.family_group;
+    return group?[{id:group.id,name:group.name}]:[];
+  });
+  const savedFamilyGroupIds=new Set((familyItemsResult.data??[]).map((item:{group_id:string})=>item.group_id));
 
   const familyRatings = await Promise.all(familyGroups.map(async group => {
     const { data: members, error: memberError } = await supabase
@@ -149,7 +99,6 @@ export default async function MoviePage({
     return { ...group, error: false, total: ids.length, scores };
   }));
 
-  const {awards,failed:awardsFailed}=await loadAwards(movie.id);
   const awardGroups=[...new Set(awards.map(a=>a.organization+"|"+a.event_year))];
   const genres = [movie.genre_1, movie.genre_2]
     .filter(Boolean)
