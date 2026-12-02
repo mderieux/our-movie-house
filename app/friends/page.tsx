@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MemberAvatar from "../components/member-avatar";
 import SocialNav from "../components/social-nav";
+import InviteFriends from "../components/invite-friends";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { removeFriendship, respondToFriendRequest, sendFriendRequest } from "./actions";
@@ -66,7 +67,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
       {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
       {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
       <SocialNav current="/friends"/>
-      <div className="omh-social-status"><a href="#my-friends"><strong>{friendsError?"—":friendRows.length}</strong> Friends</a><a href="#friend-requests"><strong>{requestsError?"—":incoming.length}</strong> Incoming requests</a><a href="#friend-search">Find friends →</a></div>
+      <div className="omh-social-status"><a href="#my-friends"><strong>{friendsError?"—":friendRows.length}</strong> Friends</a><a href="#friend-requests"><strong>{requestsError?"—":incoming.length}</strong> Incoming requests</a><a href="#friend-search">Find friends →</a><a href="#invite-friends">Invite friends to join →</a></div>
       {(requestsError||friendsError)&&<p role="alert" className="account-alert account-error">Some connection details are unavailable. Please refresh.</p>}
       <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#friend-search">Find friends</a><a href="#friend-requests">Requests</a><a href="#my-friends">My friends</a></nav>{query&&searchSection}
 <section id="friend-requests" className="friends-section"><h2>Friend requests {incoming.length > 0 && <span className="friends-count">{incoming.length}</span>}</h2>
@@ -95,6 +96,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
         })}</div>}
       </section>
 {!query&&searchSection}
+<InviteFriends/>
     </div></main>
   );
 }
