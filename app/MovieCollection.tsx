@@ -497,7 +497,7 @@ export default function MovieCollection({
         </div>
       ) : (
         <div className="movie-grid">
-          {filteredMovies.slice(first,first+pageSize).map((movie) => {
+          {filteredMovies.slice(first,first+pageSize).map((movie,index) => {
             const movieGenres = [
               movie.genre_1,
               movie.genre_2,
@@ -520,7 +520,8 @@ export default function MovieCollection({
                     <CatalogImage
                       src={movie.poster_url}
                       alt={`${movie.title} poster`}
-                      loading="lazy"
+                      loading={index<2?"eager":"lazy"}
+                      fetchPriority={index===0?"high":undefined}
                       decoding="async"
                     />
                   ) : (

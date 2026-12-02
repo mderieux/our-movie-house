@@ -172,6 +172,8 @@ export default async function MoviePage({
               // eslint-disable-next-line @next/next/no-img-element
               <CatalogImage
                 src={movie.poster_url}
+                loading="eager"
+                fetchPriority="high"
                 alt={`${movie.title} poster`}
               />
             ) : (

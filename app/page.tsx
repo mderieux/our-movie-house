@@ -17,8 +17,8 @@ const benefits=[
  ["Build your collection","Keep track of what you own, in every format, and save films you want to watch.","collection"],
 ] as const;
 const sampleTitles=["Casablanca","Rear Window","It's a Wonderful Life","The African Queen","The Philadelphia Story"];
-function Poster({film}:{film:Movie}){
- return <div className="movie-poster">{film.poster_url?<CatalogImage src={film.poster_url} alt={film.title+" poster"} loading="lazy" width={200} height={300}/>:<div className="poster-placeholder"><strong>{film.title}</strong><small>{film.release_year}</small></div>}</div>;
+function Poster({film,featured=false}:{film:Movie;featured?:boolean}){
+ return <div className="movie-poster">{film.poster_url?<CatalogImage src={film.poster_url} alt={film.title+" poster"} loading={featured?"eager":"lazy"} fetchPriority={featured?"high":undefined} width={200} height={300}/>:<div className="poster-placeholder"><strong>{film.title}</strong><small>{film.release_year}</small></div>}</div>;
 }
 export default async function Home(){
  const supabase=await createClient();
@@ -43,7 +43,7 @@ export default async function Home(){
      <div className="omh-landing-actions"><Link href={join} className="button-primary omh-landing-join">Join free</Link><Link href="/movies" className="omh-outline-button">Explore movies</Link></div>
      <p className="omh-landing-reassurance">Free membership · No subscription · Browse without an account</p>
     </div>
-    {featured&&<Link className="omh-landing-feature" href={"/movies/"+featured.id}><Poster film={featured}/><div><div className="eyebrow">{pinned?"Editor's selection":"Featured classic"}</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}
+    {featured&&<Link className="omh-landing-feature" href={"/movies/"+featured.id}><Poster film={featured} featured/><div><div className="eyebrow">{pinned?"Editor's selection":"Featured classic"}</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}
    </div>
   </section>
   <section className="omh-landing-section" aria-labelledby="landing-benefits"><div className="container">
