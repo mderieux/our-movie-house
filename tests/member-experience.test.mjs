@@ -26,7 +26,7 @@ test("activity UI uses the restricted RPC and explicit privacy confirmation",()=
  const feed=read("app/components/connection-activity.tsx"),profile=read("app/profile/page.tsx"),actions=read("app/profile/actions.ts"),home=read("app/components/member-home.tsx"),community=read("app/community/page.tsx");
  assert.ok(feed.includes('if(!user)return null')&&feed.includes('rpc("omh_recent_connection_ratings"')&&!feed.includes('from("ratings")'));
  assert.ok(profile.includes('id="activity-privacy"')&&profile.includes('action={updateActivitySharing}')&&actions.includes('formData.get("confirm")!=="yes"'));
- assert.ok(home.includes('communityVisible&&<ConnectionActivity')&&community.includes('user&&!hidden.includes("community")&&<ConnectionActivity'));
+ assert.ok(home.includes('activityVisible&&<ConnectionActivity')&&community.includes('user&&!hidden.includes("community")&&!hidden.includes("activity_feed")&&<ConnectionActivity'));
 });
 
 test("welcome checklist uses account presentation metadata and supports dismiss/reopen",()=>{
@@ -40,4 +40,12 @@ test("welcome checklist uses account presentation metadata and supports dismiss/
 test("phone installation is the first welcome step",()=>{
  const lib=read("app/lib/welcome.ts");
  assert.match(lib,/welcomeSteps=\[\s*\{id:"install"/);
+});
+
+test("optional homepage panels and individual activities respect account preferences",()=>{
+ const home=read("app/components/member-home.tsx"),community=read("app/community/page.tsx"),header=read("app/components/site-header.tsx");
+ for(const id of ["home_overview","home_watchlist","home_recent","activity_feed"])assert.ok(home.includes('!hidden.includes("'+id+'")'));
+ assert.ok(home.includes('monthlyVisible&&<article')&&community.includes('eventsVisible&&<>'));
+ for(const path of ["/movie-of-the-month","/events","/trivia"])assert.ok(header.includes('featureVisible("'+path+'",hidden)'));
+ assert.ok(read("app/profile/features/page.tsx").includes("Fine-tune your experience"));
 });

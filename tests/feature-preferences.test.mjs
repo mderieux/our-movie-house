@@ -18,3 +18,17 @@ test("account choices override stale browser preferences, including a reset to s
  assert.deepEqual(resolveHiddenFeatures(undefined,["discover"]),["discover"]);
  assert.deepEqual(resolveHiddenFeatures(["fake","community","community"],[]),["community"]);
 });
+
+test("fine-grained controls preserve core tools and existing parent groups",()=>{
+ assert.equal(featureVisible("/movie-of-the-month",["monthly"]),false);
+ assert.equal(featureVisible("/friends",["monthly"]),true);
+ assert.equal(featureVisible("/events",["movie_nights"]),false);
+ assert.equal(featureVisible("/families",["movie_nights"]),true);
+ assert.equal(featureVisible("/trivia/awards",["trivia"]),false);
+ assert.equal(featureVisible("/education",["trivia"]),true);
+ assert.equal(featureVisible("/trivia/awards",["activities"]),false);
+ assert.equal(featureVisible("/watchlist",["home_watchlist"]),true);
+ assert.equal(featureVisible("/notifications",["activity_feed","home_overview"]),true);
+ assert.equal(featureVisible("/movie-of-the-month",["community"]),false);
+ assert.deepEqual(normalizeHidden(["monthly","fake","monthly","home_watchlist"]),["home_watchlist","monthly"]);
+});
