@@ -45,7 +45,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
           Keep track of the movies you want to watch. Only you can see and manage this list.
         </p>
 
-        <p><Link href="/random?source=watchlist" className="button-secondary">Pick a movie from your watchlist →</Link></p>
+        <div className="omh-link-grid" aria-label="Watchlist tools"><Link href="/movies">Browse movies</Link><Link href="/random?source=watchlist">Pick a movie from your watchlist →</Link><Link href="/my-movie-house/library#diary">My viewing diary</Link><Link href="/my-movie-house/collection">My Movie Library</Link></div>
         {params.error && (
           <p className="account-alert account-error" role="alert">{params.error}</p>
         )}
@@ -59,7 +59,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
           <section className="account-card watchlist-empty">
             <h2>Your watchlist is waiting for its first movie.</h2>
             <p>Browse the collection and add films you want to watch later.</p>
-            <Link href="/#movies" className="button-primary">Explore the Movie Library</Link>
+            <Link href="/movies" className="button-primary">Explore the Movie Library</Link>
           </section>
         ) : (
           <div className="watchlist-grid">

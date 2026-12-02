@@ -101,6 +101,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#profile-ratings">My ratings</a><a href="#profile-account">Edit profile</a><a href="#privacy">Privacy</a><a href="#rating-privacy">Rating sharing</a><a href="#activity-privacy">Activity sharing</a><a href="#password">Password</a><a href="#discovery">Discovery</a></nav>
         {testAccount===true&&<section className="account-card"><h2>Test account</h2><p>Personal testing only. Ratings are excluded from community averages. Shared actions are disabled.</p><Link href="/profile/test-account" className="button-secondary">Reset test data →</Link></section>}
         <p className="profile-watchlist-link"><Link href="/watchlist" className="button-primary">Open My Watchlist</Link></p>
+        <div className="omh-link-grid" aria-label="My movie tools"><Link href="/my-movie-house">My Movie House dashboard</Link><Link href="/my-movie-house/collection">My Movie Library</Link><Link href="/my-movie-house/library#diary">My viewing diary</Link><Link href="/movies">Browse movies</Link></div>
         <p className="omh-profile-primary-links"><Link href="/profile/features" className="button-secondary">Customize my features</Link> <Link href="/guide" className="button-secondary">Feature guide</Link> <Link href="/start" className="button-secondary">Getting-started checklist</Link></p>
         {!hidden.includes("community")&&<><p className="profile-watchlist-link"><Link href="/families" className="button-secondary">Manage Family Groups</Link></p>
         <p className="profile-watchlist-link"><Link href="/recommendations" className="button-secondary">Movie Recommendations</Link></p>
@@ -161,7 +162,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
               </details>
             </>
           )}
-          {!ratingsError && ratings.length === 0 && <p>Start rating movies to build your personal movie history. <Link href="/#movies" style={{ color: "var(--burgundy)", textDecoration: "underline" }}>Explore the collection</Link>.</p>}
+          {!ratingsError && ratings.length === 0 && <p>Start rating movies to build your personal movie history. <Link href="/movies" style={{ color: "var(--burgundy)", textDecoration: "underline" }}>Explore the collection</Link>.</p>}
         </section>
 
         <section id="profile-account" className="account-card">

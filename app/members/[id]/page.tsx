@@ -75,7 +75,7 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
         <label htmlFor="friendMovie">Choose a movie</label>
         <select id="friendMovie" name="movie" required defaultValue=""><option value="" disabled>Select a movie</option>{movies.data.map(m=><option value={m.id} key={m.id}>{m.title} {m.release_year?"("+m.release_year+")":""}</option>)}</select>
         <div style={{display:"flex",flexWrap:"wrap",gap:10}}><button className="button-primary" type="submit">Recommend a Movie</button><button className="button-secondary" type="submit" formAction="/events">Plan a Movie Night</button></div>
-      </form>:<Link href="/#movies" className="button-primary">Explore movies</Link>}
+      </form>:<Link href="/movies" className="button-primary">Explore movies</Link>}
     </section>}
     <section id="member-stats" className="account-card" style={{marginBottom:24}}>
         <h2>Movie Statistics</h2>

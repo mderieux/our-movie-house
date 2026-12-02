@@ -21,8 +21,13 @@ export async function createMovieNight(form: FormData) {
   const location = String(form.get("location") ?? "").trim();
   const notes = String(form.get("notes") ?? "").trim();
   if (!uuid.test(movie) || !title || title.length > 120 || !Number.isFinite(Date.parse(starts)) || Date.parse(starts) <= Date.now() || location.length > 500 || notes.length > 1000) finish("Please choose a movie, event title and future date, and check the field lengths.", true);
-  const { error } = await supabase.from("movie_nights").insert({host_id:user.id,movie_id:movie,title,starts_at:starts,location,notes});
+  const friend = String(form.get("friend") ?? "");
+  const { data: created, error } = await supabase.from("movie_nights").insert({host_id:user.id,movie_id:movie,title,starts_at:starts,location,notes}).select("id").single();
   if (error) finish("Unable to create movie night.", true);
+  if (created?.id && uuid.test(friend) && friend!==user.id) {
+    revalidatePath("/events");
+    redirect("/events?"+new URLSearchParams({message:"Movie night created! Review and send your invitation below.",event:created.id,friend})+"#event-"+created.id);
+  }
   finish("Movie night created! Invite your friends below.");
 }
 export async function inviteToMovieNight(form: FormData) {
