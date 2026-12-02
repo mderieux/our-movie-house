@@ -1,6 +1,6 @@
 import { publicMetadata } from "../lib/seo";
 import { loadAwards, type Award } from "../lib/awards";
-import { getMovies } from "../lib/movies";
+import {getCachedPublicMovies as getMovies} from "../lib/public-catalog-cache";
 import { createClient } from "../lib/supabase/server";
 import MovieCollection, { type Movie } from "../MovieCollection";
 import Link from "next/link";

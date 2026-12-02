@@ -4,7 +4,7 @@ import Link from "next/link";
 import {getHiddenFeatures} from "./lib/feature-preferences-server";
 import MemberHome from "./components/member-home";
 import {normalizeWelcome,welcomeKey} from "./lib/welcome";
-import {getMovies} from "./lib/movies";
+import {getCachedPublicMovies as getMovies} from "./lib/public-catalog-cache";
 import {createClient} from "./lib/supabase/server";
 import type {Movie} from "./MovieCollection";
 
