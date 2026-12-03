@@ -159,7 +159,7 @@ export default async function MoviesPage() {
             </div>
 
             {user && <nav aria-label="Personal movie tools" className="omh-link-grid" style={{margin:"0 0 18px"}}><Link href="/profile#profile-ratings">My Ratings →</Link><Link href="/my-movie-house/collection">My Movie Library →</Link><Link href="/watchlist">Watchlist →</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It? →</Link></nav>}
-            <p className="detail-muted">Community scores require three or more members with Public rating sharing. A dash means no qualifying score is available. {user&&<Link href="/profile#rating-privacy">Manage rating sharing</Link>}</p>
+            <p className="detail-muted">Community scores include all member ratings (excluding test accounts) once at least three different members have rated a movie. Individual rating visibility is unchanged. A dash means no qualifying average is available.</p>
             {personalRatingLoadError && (
               <p
                 className="account-alert account-error"

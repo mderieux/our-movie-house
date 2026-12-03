@@ -207,16 +207,16 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
           <h2>Movie Rating Privacy</h2>
           <p>Control who can see your existing and future movie ratings independently of your profile photo and biography.</p>
           {ratingSharingError?<p role="status">Independent rating sharing is not available at the moment. No rating preference has been changed.</p>:testAccount===true?<p>Test-account ratings are always excluded from other members' views and community averages.</p>:<form action={updateRatingSharing} className="account-form">
-            {legacySharing&&<p>Your previous sharing audience has been preserved. Select a new preference to replace it. Your ratings will not contribute to public averages until you explicitly select Public.</p>}
+            {legacySharing&&<p>Your previous sharing audience has been preserved. Select a new preference to replace it.</p>}
             <label htmlFor="ratingVisibility">Who can see my movie ratings?</label>
             <select id="ratingVisibility" name="ratingVisibility" defaultValue={legacySharing?"":ratingVisibility} required>
               {legacySharing&&<option value="" disabled>Choose a new audience</option>}
               <option value="private">Private — only me</option>
               <option value="friends">Friends only — accepted friends</option>
               <option value="family">Family only — shared family groups</option>
-              <option value="public">Public — signed-in members and public aggregates</option>
+              <option value="public">Public — individual ratings visible to signed-in members</option>
             </select>
-            <p className="detail-muted">Only Public ratings contribute to public movie averages, which require at least three eligible ratings. Family-only and friends-only ratings are visible to the relevant current connections. Changing this setting affects all of your ratings, including older ratings, but does not change scores or separately submitted classroom assignments.</p>
+            <p className="detail-muted">Community averages include all genuine member ratings when at least three different members have rated a movie, regardless of this setting. Only the combined average and count are published; individual access is controlled separately. A small group average may still allow someone who knows the other scores to infer a score. Family-only and friends-only ratings are visible to the relevant current connections. Changing this setting affects individual visibility for existing and future ratings, not community averages, saved scores or separately submitted classroom assignments.</p>
             <label style={{display:"flex",gap:10,alignItems:"center"}}><input style={{width:"auto"}} type="checkbox" name="confirmRatingSharing" value="yes" required/> Apply this audience to my existing and future ratings.</label>
             <button className="button-primary account-submit" type="submit">Save Rating Privacy</button>
           </form>}

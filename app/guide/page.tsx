@@ -57,7 +57,7 @@ const sections=[
       [
         "Community rankings",
         "/rankings",
-        "Find films rated highly by the community. Rankings require at least three eligible ratings from members who have selected Public sharing.",
+        "Find films rated highly by the community. Rankings require ratings from at least three different members, regardless of individual rating-sharing settings; test accounts are excluded.",
         "Open Rankings, browse the qualifying films and select a title to inspect it. Your own scores remain distinct from community averages."
       ],
       [
@@ -364,7 +364,7 @@ const sections=[
         "Movie rating privacy",
         "/profile#rating-privacy",
         "Choose who may see your ratings separately from your profile photo and biography. Your choice applies to existing and future ratings.",
-        "In Account, open Movie Rating Privacy. Select Private (only you), Friends only (accepted friends), Family only (current members of shared family groups), or Public (all signed-in members, plus eligible public averages). Confirm the choice and save. Public averages need at least three eligible public ratings; other choices do not contribute. If you have a preserved earlier sharing preference, choose a new audience when ready. You can change it at any time; previously downloaded or separately submitted classroom scores are not recalled. Your scoring rubric and rating history are unchanged. If this card reports that sharing is unavailable, the independent controls have not been activated or could not be loaded."
+        "In Account, open Movie Rating Privacy. Select Private (only you), Friends only (accepted friends), Family only (current members of shared family groups), or Public (individual scores visible to all signed-in members). Confirm the choice and save. Community averages include all genuine member ratings regardless of your sharing choice, once three distinct members have rated a film. Only the combined average and count are published; small-group averages may permit inference if other scores are known. If you have a preserved earlier sharing preference, choose a new audience when ready. You can change it at any time; previously downloaded or separately submitted classroom scores are not recalled. Your scoring rubric and rating history are unchanged. If this card reports that sharing is unavailable, the independent controls have not been activated or could not be loaded."
       ],
       [
         "Connection activity privacy",

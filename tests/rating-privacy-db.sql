@@ -26,13 +26,14 @@ create function omh_private.community_rating_summary() returns table(movie_id uu
 create view public.omh_community_rating_summary with(security_invoker=true) as select * from omh_private.community_rating_summary();
 grant select on public.omh_community_rating_summary to authenticated,anon;
 \ir ../database/independent-rating-sharing.sql
+\ir ../database/community-rating-aggregates.sql
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
 do $$ begin if not (exists(select 1 from public.ratings where user_id='00000000-0000-4000-8000-000000000001')) then raise exception 'Owner must see own historic rating'; end if;end $$;
 do $$ begin if not (exists(select 1 from public.ratings where user_id='00000000-0000-4000-8000-000000000002')) then raise exception 'Legacy connections lost'; end if;end $$;
 do $$ begin if not (exists(select 1 from public.ratings where user_id='00000000-0000-4000-8000-000000000003')) then raise exception 'Legacy members lost'; end if;end $$;
 do $$ begin if not (not exists(select 1 from public.ratings where user_id='00000000-0000-4000-8000-000000000004')) then raise exception 'Unrelated private rating visible'; end if;end $$;
-do $$ begin if not (not exists(select 1 from public.omh_community_rating_summary)) then raise exception 'Legacy settings published without consent'; end if;end $$;
+do $$ begin if not (exists(select 1 from public.omh_community_rating_summary where movie_id='10000000-0000-4000-8000-000000000001' and rating_count=7 and average=5.143)) then raise exception 'Aggregate must include all real ratings regardless of visibility'; end if;end $$;
 update public.omh_rating_sharing_preferences set visibility='family' where user_id=auth.uid();
 reset role;
 set role authenticated;
@@ -113,7 +114,7 @@ reset role;
 set role anon;
 select set_config('request.jwt.claim.sub','',false);
 do $$ begin if not (not exists(select 1 from public.ratings)) then raise exception 'Anonymous individual access'; end if;end $$;
-do $$ begin if not (not exists(select 1 from public.omh_community_rating_summary)) then raise exception 'Threshold or test-account exclusion failed'; end if;end $$;
+do $$ begin if not (exists(select 1 from public.omh_community_rating_summary where movie_id='10000000-0000-4000-8000-000000000001' and rating_count=7 and average=5.143)) then raise exception 'Test-account exclusion or visibility independence failed'; end if;end $$;
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',false);
@@ -121,7 +122,7 @@ update public.omh_rating_sharing_preferences set visibility='public' where user_
 reset role;
 set role anon;
 select set_config('request.jwt.claim.sub','',false);
-do $$ begin if not (exists(select 1 from public.omh_community_rating_summary where movie_id='10000000-0000-4000-8000-000000000001' and rating_count=3 and average=3.000)) then raise exception 'Public aggregate wrong'; end if;end $$;
+do $$ begin if not (exists(select 1 from public.omh_community_rating_summary where movie_id='10000000-0000-4000-8000-000000000001' and rating_count=7 and average=5.143)) then raise exception 'Public aggregate wrong'; end if;end $$;
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
@@ -131,7 +132,7 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',false);
 do $$ begin if not (not exists(select 1 from public.ratings where user_id='00000000-0000-4000-8000-000000000001')) then raise exception 'Profile change broadened rating sharing'; end if;end $$;
-do $$ begin if not (not exists(select 1 from public.omh_community_rating_summary)) then raise exception 'Revoked public rating still aggregated'; end if;end $$;
+do $$ begin if not (exists(select 1 from public.omh_community_rating_summary where movie_id='10000000-0000-4000-8000-000000000001' and rating_count=7 and average=5.143)) then raise exception 'Individual privacy change must not alter aggregate'; end if;end $$;
 do $$ begin if not (not exists(select 1 from public.ratings where user_id='00000000-0000-4000-8000-000000000007')) then raise exception 'Test rating visible'; end if;end $$;
 reset role;
 set role authenticated;
@@ -199,3 +200,18 @@ end $$;
 reset role;
 do $$ begin if has_function_privilege('anon','public.omh_recent_connection_ratings(integer)','execute') then raise exception 'Anonymous feed access';end if;end $$;
 select 'Activity consent, rating privacy, relationship, opt-out and test-account checks passed' as result;
+
+-- Minimum threshold: two genuine members plus a test account cannot qualify.
+reset role;
+insert into public.ratings(movie_id,user_id,score) values
+ ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001',6),
+ ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002',8),
+ ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000007',10);
+set role anon;
+select set_config('request.jwt.claim.sub','',false);
+do $$ begin if exists(select 1 from public.omh_community_rating_summary where movie_id='10000000-0000-4000-8000-000000000002') then raise exception 'Two real members must not qualify'; end if; end $$;
+reset role;
+insert into public.ratings(movie_id,user_id,score) values ('10000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000004',7);
+set role anon;
+do $$ begin if not exists(select 1 from public.omh_community_rating_summary where movie_id='10000000-0000-4000-8000-000000000002' and rating_count=3 and average=7.000) then raise exception 'Three real members must qualify'; end if; end $$;
+reset role;

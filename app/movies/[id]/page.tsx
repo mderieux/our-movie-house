@@ -185,17 +185,17 @@ export default async function MoviePage({
 
                 <strong>
                   {ratingSummary.failed ? "Temporarily unavailable" : ratingSummary.average === null
-                    ? "Not enough public ratings"
+                    ? "Not enough ratings"
                     : `${ratingSummary.average.toFixed(3)} / 10`}
                 </strong>
 
                 <small>
-                  {ratingSummary.failed ? "Please try again." : ratingSummary.average===null ? "Requires 3 members with Public rating sharing." : `${ratingSummary.count} public ratings`}
+                  {ratingSummary.failed ? "Please try again." : ratingSummary.average===null ? "Requires ratings from 3 different members." : `${ratingSummary.count} member ratings`}
                 </small>
               </div>
             </div>
 
-            {user&&<p className="detail-muted"><Link href="/profile#rating-privacy">Manage your rating sharing</Link></p>}
+            {user&&<p className="detail-muted"><Link href="/profile#rating-privacy">Manage individual rating visibility</Link></p>}
             {movie.central_message&&<p className="omh-film-message">{movie.central_message}</p>}
             <div className="omh-mobile-film-actions" aria-label="Quick movie actions"><a className="button-primary" href="#personal-rating">{user?(existingRating?"My rating":"Rate this movie"):"Sign in to rate"}</a><a className="button-secondary" href="#movie-watchlist">Watchlist</a>{user&&<Link className="button-secondary" href={"/my-movie-house/collection?mode=check&film="+movie.id+"#ownership-results"}>My ownership</Link>}<a className="button-secondary" href="#cast">Cast &amp; crew</a></div>
             <nav className="omh-detail-nav" aria-label="Movie sections"><a href="#about-film">About the film</a><a href="#my-film">Ratings &amp; library</a><a href="#awards">Awards</a><a href="#cast">Cast &amp; crew</a>{user&&<Link href={"/report/"+movie.id}>Report an issue</Link>}</nav>
