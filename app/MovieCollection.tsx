@@ -321,15 +321,50 @@ export default function MovieCollection({
           }}
         />
 
-        <div
-          className="omh-catalog-filter-grid"
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              "repeat(auto-fit, minmax(150px, 1fr))",
-            gap: "16px",
-          }}
-        >
+        {!personalRanking&&<div className="omh-catalog-primary-sort">
+          <div>
+            <label
+              htmlFor="movie-sort"
+              style={labelStyle}
+            >
+              SORT BY
+            </label>
+
+            <select
+              id="movie-sort"
+              value={sortBy}
+                disabled={personalRanking}
+              onChange={(event) => {setPage(1); setSortBy(event.target.value);}}
+              style={fieldStyle}
+            >
+              {isSignedIn && (
+                <optgroup label="My Ratings">
+                  <option value="personal-high">Highest Personal Score First</option>
+                  <option value="personal-low">Lowest Personal Score First</option>
+                  <option value="personal-unrated">Unrated Movies First</option>
+                </optgroup>
+              )}
+              <optgroup label="Community Ratings">
+                <option value="community-high">Highest Community Score First</option>
+                <option value="community-low">Lowest Community Score First</option>
+              </optgroup>
+              <optgroup label="IMDb Ratings">
+                <option value="imdb-high">Highest IMDb Score First</option>
+                <option value="imdb-low">Lowest IMDb Score First</option>
+                <option value="imdb-unrated">No IMDb Score First</option>
+              </optgroup>
+              <optgroup label="Release Date and Title">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="title-az">Title A–Z</option>
+                <option value="title-za">Title Z–A</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>}
+        <details className="omh-catalog-advanced">
+          <summary>Filter movies{[genre,decade,ratingFilter,imdbFilter,awardFilter,awardYear].filter(v=>v!=="all").length>0?" ("+[genre,decade,ratingFilter,imdbFilter,awardFilter,awardYear].filter(v=>v!=="all").length+" active)":""}</summary>
+          <div className="omh-catalog-filter-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))",gap:16,marginTop:12}}>
           <div>
             <label
               htmlFor="movie-genre"
@@ -442,46 +477,9 @@ export default function MovieCollection({
           </div>
 
           {awardsByMovie&&<><div><label htmlFor="award-filter" style={labelStyle}>RECORDED AWARDS</label><select id="award-filter" style={fieldStyle} value={awardFilter} onChange={e=>{setPage(1);setAwardFilter(e.target.value);}}><option value="all">All films</option><option value="any">Any award winner</option><option value="picture">Oscar Best Picture winners</option><option value="AMPAS">Oscar winners</option><option value="HFPA">Golden Globe winners</option><option value="BAFTA">BAFTA winners</option>{[...new Set(Object.values(awardsByMovie).flat().map(a=>a.organization))].filter(o=>!["AMPAS","HFPA","BAFTA"].includes(o)).sort().map(o=><option key={o} value={o}>{o} winners</option>)}</select></div><div><label htmlFor="award-year" style={labelStyle}>CEREMONY YEAR</label><select id="award-year" style={fieldStyle} value={awardYear} onChange={e=>{setPage(1);setAwardYear(e.target.value);}}><option value="all">All years</option>{awardYears.map(y=><option key={y} value={y}>{y}</option>)}</select></div></>}
-          <div>
-            <label
-              htmlFor="movie-sort"
-              style={labelStyle}
-            >
-              SORT BY
-            </label>
 
-            <select
-              id="movie-sort"
-              value={sortBy}
-                disabled={personalRanking}
-              onChange={(event) => {setPage(1); setSortBy(event.target.value);}}
-              style={fieldStyle}
-            >
-              {isSignedIn && (
-                <optgroup label="My Ratings">
-                  <option value="personal-high">Highest Personal Score First</option>
-                  <option value="personal-low">Lowest Personal Score First</option>
-                  <option value="personal-unrated">Unrated Movies First</option>
-                </optgroup>
-              )}
-              <optgroup label="Community Ratings">
-                <option value="community-high">Highest Community Score First</option>
-                <option value="community-low">Lowest Community Score First</option>
-              </optgroup>
-              <optgroup label="IMDb Ratings">
-                <option value="imdb-high">Highest IMDb Score First</option>
-                <option value="imdb-low">Lowest IMDb Score First</option>
-                <option value="imdb-unrated">No IMDb Score First</option>
-              </optgroup>
-              <optgroup label="Release Date and Title">
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
-                <option value="title-az">Title A–Z</option>
-                <option value="title-za">Title Z–A</option>
-              </optgroup>
-            </select>
           </div>
-        </div>
+        </details>
 
         <div
           style={{

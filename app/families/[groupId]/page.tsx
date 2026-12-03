@@ -127,47 +127,6 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
           </section>
         )}
 
-        {canManageInvites && (
-          <details className="account-card family-invite-card">
-            <summary style={{cursor:"pointer",fontWeight:700,fontSize:"1.25rem"}}>Invite someone to this group</summary>
-            <p>Enter the email address they use for their confirmed Our Movie House account. They can accept or decline in Notifications or My Family Groups.</p>
-            <form action={sendDirectFamilyInvitation} className="account-form">
-              <input type="hidden" name="groupId" value={groupId} />
-              <label htmlFor="inviteEmail">Their email address</label>
-              <input id="inviteEmail" name="email" type="email" autoComplete="email" inputMode="email" required placeholder="friend@example.com" />
-              <button className="button-primary account-submit" type="submit">Send Invitation</button>
-            </form>
-            {invitations.length > 0 && (
-              <div className="family-invitation-list">
-                <h3>Recent invitations</h3>
-                {invitations.map((invite) => (
-                  <div className="family-invitation-row" key={invite.id}>
-                    <div>
-                      <strong>{invite.invited_email}</strong>
-                      <small>
-                        {invite.accepted_at ? "Accepted" : invite.declined_at ? "Declined" : invite.revoked_at ? "Revoked" : new Date(invite.expires_at) < new Date() ? "Expired" : "Pending"}
-                      </small>
-                    </div>
-                    {!invite.accepted_at && !invite.revoked_at && new Date(invite.expires_at) > new Date() && (
-                      <form action={revokeFamilyInvitation}>
-                        <input type="hidden" name="groupId" value={groupId} />
-                        <input type="hidden" name="invitationId" value={invite.id} />
-                        <button type="submit" className="button-secondary">Revoke</button>
-                      </form>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </details>
-        )}
-
-        <FamilyRatings films={rankedFilms} members={members.map(m=>({id:m.id,name:m.name}))} failed={familyRatingError||namesError}/>
-        <section id="family-members" className="account-card">
-          <h2>Group Members</h2>
-          {namesError||membersError?<p role="alert">Members could not be fully loaded.</p>:members.map(m=><div key={m.id} className="omh-list-row"><div><strong>{m.id===user.id?<Link href="/profile">{m.name} (you)</Link>:memberNames.has(m.id)?<Link href={"/members/"+m.id}>{m.name}</Link>:m.name}</strong><p>{m.role==="owner"?"Owner":m.role==="admin"?"Administrator":"Member"}</p></div>{membership.role==="owner"&&m.role!=="owner"&&<form action={changeFamilyMemberRole} className="account-form"><input type="hidden" name="groupId" value={groupId}/><input type="hidden" name="memberId" value={m.id}/><input type="hidden" name="role" value={m.role==="admin"?"member":"admin"}/><label><input type="checkbox" name="confirm" value="yes" required/> Confirm role change</label><button className="button-secondary">{m.role==="admin"?"Remove admin access":"Make administrator"}</button></form>}</div>)}
-        </section>
-        {membership.role==="owner"&&<section className="account-card"><h2>Delete Family Group</h2><p>Permanently removes the group, memberships, shared watchlist and invitations. Members' own movie ratings, accounts and personal watchlists are preserved.</p><details><summary>Delete group options</summary><form action={deleteFamilyGroup} className="account-form"><input type="hidden" name="groupId" value={groupId}/><label>Type the exact group name ({group.name})<input name="confirmation" required autoComplete="off"/></label><label><input type="checkbox" name="confirm" value="yes" required/> I understand that this permanently deletes the group.</label><button className="button-secondary" type="submit">Permanently delete group</button></form></details></section>}
         <h2 id="family-watchlist" style={{ marginBottom: 18 }}>Shared Watchlist</h2>
 
         {items.length === 0 && !error ? (
@@ -212,6 +171,47 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
             })}
           </div>
         )}
+        <FamilyRatings films={rankedFilms} members={members.map(m=>({id:m.id,name:m.name}))} failed={familyRatingError||namesError}/>
+        <section id="family-members" className="account-card">
+          <h2>Group Members</h2>
+          {namesError||membersError?<p role="alert">Members could not be fully loaded.</p>:members.map(m=><div key={m.id} className="omh-list-row"><div><strong>{m.id===user.id?<Link href="/profile">{m.name} (you)</Link>:memberNames.has(m.id)?<Link href={"/members/"+m.id}>{m.name}</Link>:m.name}</strong><p>{m.role==="owner"?"Owner":m.role==="admin"?"Administrator":"Member"}</p></div>{membership.role==="owner"&&m.role!=="owner"&&<details><summary>Manage role</summary><form action={changeFamilyMemberRole} className="account-form"><input type="hidden" name="groupId" value={groupId}/><input type="hidden" name="memberId" value={m.id}/><input type="hidden" name="role" value={m.role==="admin"?"member":"admin"}/><label><input type="checkbox" name="confirm" value="yes" required/> Confirm role change</label><button className="button-secondary">{m.role==="admin"?"Remove admin access":"Make administrator"}</button></form></details>}</div>)}
+        </section>
+        {canManageInvites && (
+          <details className="account-card family-invite-card">
+            <summary style={{cursor:"pointer",fontWeight:700,fontSize:"1.25rem"}}>Invite someone to this group</summary>
+            <p>Enter the email address they use for their confirmed Our Movie House account. They can accept or decline in Notifications or My Family Groups.</p>
+            <form action={sendDirectFamilyInvitation} className="account-form">
+              <input type="hidden" name="groupId" value={groupId} />
+              <label htmlFor="inviteEmail">Their email address</label>
+              <input id="inviteEmail" name="email" type="email" autoComplete="email" inputMode="email" required placeholder="friend@example.com" />
+              <button className="button-primary account-submit" type="submit">Send Invitation</button>
+            </form>
+            {invitations.length > 0 && (
+              <div className="family-invitation-list">
+                <h3>Recent invitations</h3>
+                {invitations.map((invite) => (
+                  <div className="family-invitation-row" key={invite.id}>
+                    <div>
+                      <strong>{invite.invited_email}</strong>
+                      <small>
+                        {invite.accepted_at ? "Accepted" : invite.declined_at ? "Declined" : invite.revoked_at ? "Revoked" : new Date(invite.expires_at) < new Date() ? "Expired" : "Pending"}
+                      </small>
+                    </div>
+                    {!invite.accepted_at && !invite.revoked_at && new Date(invite.expires_at) > new Date() && (
+                      <form action={revokeFamilyInvitation}>
+                        <input type="hidden" name="groupId" value={groupId} />
+                        <input type="hidden" name="invitationId" value={invite.id} />
+                        <button type="submit" className="button-secondary">Revoke</button>
+                      </form>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </details>
+        )}
+
+        {membership.role==="owner"&&<details className="account-card omh-secondary-section"><summary>Delete Family Group</summary><p>Permanently removes the group, memberships, shared watchlist and invitations. Members' own movie ratings, accounts and personal watchlists are preserved.</p><form action={deleteFamilyGroup} className="account-form"><input type="hidden" name="groupId" value={groupId}/><label>Type the exact group name ({group.name})<input name="confirmation" required autoComplete="off"/></label><label><input type="checkbox" name="confirm" value="yes" required/> I understand that this permanently deletes the group.</label><button className="button-secondary" type="submit">Permanently delete group</button></form></details>}
       </div>
     </main>
   );

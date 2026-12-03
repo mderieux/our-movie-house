@@ -633,3 +633,11 @@ html:not([data-omh-view=desktop]) .omh-ownership-page .omh-ownership-offline{mar
 .omh-film-next-actions .omh-link-grid,.omh-film-next-details .omh-link-grid{margin:8px 0 0;}
 .omh-film-next-details{margin:8px 0;}
 .omh-film-next-details summary{cursor:pointer;}
+
+/* Everyday-first member layouts. Native disclosures keep secondary tools accessible. */
+.omh-catalog-primary-sort{margin-bottom:12px;max-width:440px;}
+.omh-catalog-advanced>summary,.omh-secondary-section>summary,.omh-mobile-menu-disclosure>summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px;}
+.omh-secondary-section{margin-block:12px;}
+.omh-secondary-section>.omh-link-grid,.omh-mobile-menu-disclosure>.omh-mobile-menu-grid{margin-top:8px;}
+.omh-catalog-advanced>summary:focus-visible,.omh-secondary-section>summary:focus-visible,.omh-mobile-menu-disclosure>summary:focus-visible{outline:2px solid var(--burgundy);outline-offset:3px;}
+.omh-film-next-details summary{min-height:44px;padding:8px 0;}
