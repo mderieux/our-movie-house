@@ -519,6 +519,7 @@ export default function MovieCollection({
         <div className="collection-message">
           <h3>No matching movies found.</h3>
           <p>Try changing your search or filters.</p>
+          {isSignedIn&&!personalRanking&&search.trim()&&<p>Missing a classic released before 1970? <Link className="button-secondary" href={"/movies/suggest?"+new URLSearchParams({q:search.trim().slice(0,200)})}>Suggest a Classic</Link></p>}
         </div>
       ) : (
         <div className="movie-grid">
