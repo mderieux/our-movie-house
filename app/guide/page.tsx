@@ -55,6 +55,12 @@ const sections=[
         "Open the dedicated Movies page from desktop navigation or the mobile Movies tab. Search by title, year or genre. Use the available rating and sorting controls, then Previous and Next to browse pages of up to 40 films. Select a poster to open the film's page. If a reviewed trailer is available, use Movie Trailer to watch it on YouTube. External streaming links may help locate viewing options but do not guarantee availability. Not Rated means a modern rating is not recorded for that release; it does not imply suitability for all ages."
       ],
       [
+        "Suggest a Classic",
+        "/movies/suggest",
+        "Help expand the curated catalog by suggesting a missing film released in 1969 or earlier.",
+        "Sign in and open Movie Catalog, then Suggest a Classic. On mobile, you can also find it under More → Movie Catalog. Search Wikidata, choose the correct film and confirm its year. Add an optional reason, choose whether to receive an in-site notification when it is added, and select a recognition preference. Submit for administrator review. If someone has already suggested the film, support that suggestion instead. Follow your submissions under My suggestions; approval does not itself publish a movie. You can change recognition there at any time. Named recognition is visible only to signed-in members when your profile visibility permits it."
+      ],
+      [
         "Community rankings",
         "/rankings",
         "Find films rated highly by the community. Rankings require ratings from at least three different members, regardless of individual rating-sharing settings; test accounts are excluded.",
@@ -125,6 +131,12 @@ const sections=[
         "/profile",
         "Review your personal scores, highest-rated films and rating distribution.",
         "Open Account to see your saved ratings. Select a film to revisit or revise your rating."
+      ],
+      [
+        "My Movie Rankings",
+        "/my-movie-house/rankings",
+        "Browse the catalog ranked by your own saved movie scores, with numbered posters showing your personal ranking.",
+        "Sign in and open My Movie House → My Movie Rankings, or use the link in the Movie Catalog. Your highest score appears first; unrated films follow without a rank. Equal scores are ordered by title, release year and catalog ID. Use the available filters to narrow the gallery without changing the overall ranking numbers. Select a poster to open the film and update your rating. Community averages are separate from your personal rankings."
       ],
       [
         "Film education",
