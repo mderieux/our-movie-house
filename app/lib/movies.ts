@@ -52,7 +52,9 @@ export async function getMovieRatingSummary(movieId: string) {
     .select("average,rating_count").eq("movie_id",movieId).maybeSingle();
   if (error) {
     console.error("Error fetching community rating:",error.message);
-    return {average:null,count:0};
+    return {average:null,count:0,failed:true};
   }
-  return {average:data?.average == null ? null : Number(data.average),count:Number(data?.rating_count ?? 0)};
+  const average=data?.average == null ? null : Number(data.average);
+  const count=Number(data?.rating_count ?? 0);
+  return count>=3 && average!==null && Number.isFinite(average) ? {average,count,failed:false} : {average:null,count:0,failed:false};
 }
