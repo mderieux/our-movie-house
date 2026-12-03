@@ -26,7 +26,10 @@ test("fine-grained controls preserve core tools and existing parent groups",()=>
  assert.equal(featureVisible("/families",["movie_nights"]),true);
  assert.equal(featureVisible("/trivia/awards",["trivia"]),false);
  assert.equal(featureVisible("/education",["trivia"]),true);
- assert.equal(featureVisible("/trivia/awards",["activities"]),false);
+ assert.equal(featureVisible("/trivia/awards",["activities"]),true);
+ assert.equal(featureVisible("/trivia",["activities"]),true);
+ assert.equal(featureVisible("/trivia",["trivia"]),false);
+ assert.equal(featureVisible("/education",["activities"]),false);
  assert.equal(featureVisible("/watchlist",["home_watchlist"]),true);
  assert.equal(featureVisible("/notifications",["activity_feed","home_overview"]),true);
  assert.equal(featureVisible("/movie-of-the-month",["community"]),false);
