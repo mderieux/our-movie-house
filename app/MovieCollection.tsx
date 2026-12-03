@@ -20,6 +20,9 @@ type MovieCollectionProps = {
   movies: Movie[];
   awardsByMovie?: Record<string,{organization:string;event_year:number;category:string;result:string}[]>;
   personalRatings: Record<string, number>;
+  communityRatings?: Record<string,number>;
+  statuses?: Record<string,string[]>;
+  showPersonalStatuses?: boolean;
   isSignedIn: boolean;
 };
 
@@ -27,8 +30,13 @@ export default function MovieCollection({
   movies,
   awardsByMovie,
   personalRatings,
+  communityRatings = {},
+  statuses = {},
+  showPersonalStatuses = false,
   isSignedIn,
 }: MovieCollectionProps) {
+  const indicators = [{key:"owned",symbol:"▣",label:"I own this movie"},{key:"rated",symbol:"★",label:"I rated this movie"},{key:"watchlist",symbol:"♡",label:"On my watchlist"},{key:"watched",symbol:"✓",label:"Logged in my movie diary"},{key:"rewatch",symbol:"↻",label:"Would watch again"}];
+  const [hiddenIndicators,setHiddenIndicators] = useState<string[]>([]);
   const [awardFilter,setAwardFilter]=useState("all");
   const [awardYear,setAwardYear]=useState("all");
   const awardYears=[...new Set(Object.values(awardsByMovie??{}).flat().map(a=>a.event_year))].sort((a,b)=>a-b);
@@ -191,12 +199,15 @@ export default function MovieCollection({
         case "imdb-high":
         case "imdb-low":
         case "imdb-unrated":
+        case "community-high":
+        case "community-low":
         case "personal-high":
         case "personal-low":
         case "personal-unrated": {
           const personal = sortBy.startsWith("personal-") && isSignedIn;
-          const aScore = personal ? personalRatings[a.id] : a.imdb_rating;
-          const bScore = personal ? personalRatings[b.id] : b.imdb_rating;
+          const community = sortBy.startsWith("community-");
+          const aScore = personal ? personalRatings[a.id] : community ? communityRatings[a.id] : a.imdb_rating;
+          const bScore = personal ? personalRatings[b.id] : community ? communityRatings[b.id] : b.imdb_rating;
           const aRated = aScore != null && Number.isFinite(Number(aScore));
           const bRated = bScore != null && Number.isFinite(Number(bScore));
           const unratedFirst = sortBy.endsWith("-unrated");
@@ -222,6 +233,7 @@ export default function MovieCollection({
   }, [
     movies,
     personalRatings,
+    communityRatings,
     search,
     genre,
     decade,
@@ -445,6 +457,10 @@ export default function MovieCollection({
                   <option value="personal-unrated">Unrated Movies First</option>
                 </optgroup>
               )}
+              <optgroup label="Community Ratings">
+                <option value="community-high">Highest Community Score First</option>
+                <option value="community-low">Lowest Community Score First</option>
+              </optgroup>
               <optgroup label="IMDb Ratings">
                 <option value="imdb-high">Highest IMDb Score First</option>
                 <option value="imdb-low">Lowest IMDb Score First</option>
@@ -489,6 +505,7 @@ export default function MovieCollection({
         </div>
       </section>
 
+      {showPersonalStatuses && <details style={{margin:"12px 0"}}><summary>Poster icons — legend &amp; display options</summary><div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:8}}>{indicators.map(item=><label key={item.key} style={{display:"inline-flex",alignItems:"center",gap:5}}><input type="checkbox" checked={!hiddenIndicators.includes(item.key)} onChange={e=>setHiddenIndicators(old=>e.target.checked?old.filter(k=>k!==item.key):[...old,item.key])}/><span aria-hidden="true">{item.symbol}</span>{item.label}</label>)}</div><small>Display choices apply to this catalog visit.</small></details>}
       <h2 id="movie-results" tabIndex={-1} style={{scrollMarginTop:24}}>Movie results</h2>
       {filteredMovies.length === 0 ? (
         <div className="collection-message">
@@ -514,7 +531,7 @@ export default function MovieCollection({
                 className="movie-card"
                 key={movie.id}
               >
-                <div className="movie-poster">
+                <div className="movie-poster" style={{position:"relative"}}>
                   {movie.poster_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <CatalogImage
@@ -537,6 +554,7 @@ export default function MovieCollection({
                       )}
                     </div>
                   )}
+                  {showPersonalStatuses && <div style={{position:"absolute",top:6,right:6,display:"flex",flexDirection:"column",gap:4,zIndex:1}}>{indicators.filter(item=>statuses[movie.id]?.includes(item.key)&&!hiddenIndicators.includes(item.key)).map(item=><span key={item.key} title={item.label} role="img" aria-label={item.label} style={{display:"grid",placeItems:"center",width:25,height:25,borderRadius:"50%",background:"#242321",color:"#fff",border:"1px solid #fff",fontSize:16,fontWeight:700,lineHeight:1,boxShadow:"0 1px 4px #0008"}}>{item.symbol}</span>)}</div>}
                 </div>
 
                 <div className="movie-card-content">
@@ -598,11 +616,10 @@ export default function MovieCollection({
                     </div>
                   )}
 
-                  {movie.imdb_rating != null && (
-                    <p className="movie-rating">
-                      IMDb {movie.imdb_rating}
-                    </p>
-                  )}
+                  <div style={{display:"flex",flexWrap:"wrap",justifyContent:"space-between",gap:6,fontSize:12}}>
+                    <span><strong>Community</strong> {communityRatings[movie.id]!=null?communityRatings[movie.id].toFixed(3):"—"}</span>
+                    <span><strong>IMDb</strong> {movie.imdb_rating??"—"}</span>
+                  </div>
                 </div>
               </Link>
             );

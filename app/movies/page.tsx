@@ -28,6 +28,41 @@ export default async function MoviesPage() {
     data: { user },
   } = await getRenderUser();
 
+  const communityRatings: Record<string,number> = {};
+  const statuses: Record<string,string[]> = {};
+  let extraLoadError = false;
+  function mark(id:string, status:string) {
+    const values = statuses[id] ??= [];
+    if (!values.includes(status)) values.push(status);
+  }
+  const communityRequest = (async()=>{
+    for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("omh_community_rating_summary").select("movie_id,average,rating_count").order("movie_id").range(offset,offset+499);
+      if(error){extraLoadError=true;return;}
+      for(const row of data??[])if(Number(row.rating_count)>=3&&row.average!=null&&Number.isFinite(Number(row.average)))communityRatings[row.movie_id]=Number(row.average);
+      if((data??[]).length<500)return;
+    }
+  })();
+  const statusRequest = user ? Promise.all([
+    (async()=>{for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("watchlist_items").select("movie_id").eq("user_id",user.id).order("movie_id").range(offset,offset+499);
+      if(error){extraLoadError=true;return;}
+      for(const row of data??[])mark(row.movie_id,"watchlist");
+      if((data??[]).length<500)return;
+    }})(),
+    (async()=>{for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("omh_diary_entries").select("movie_id").eq("user_id",user.id).order("id").range(offset,offset+499);
+      if(error){extraLoadError=true;return;}
+      for(const row of data??[])mark(row.movie_id,"watched");
+      if((data??[]).length<500)return;
+    }})(),
+    (async()=>{for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("omh_collection_titles").select("film_id").eq("kind","catalog").gt("copy_count",0).order("film_id").range(offset,offset+499);
+      if(error){extraLoadError=true;return;}
+      for(const row of data??[])mark(row.film_id,"owned");
+      if((data??[]).length<500)return;
+    }})()
+  ]) : Promise.resolve();
   // Retrieve the signed-in member's saved ratings.
   // Use the stored score so historical ratings are preserved.
 
@@ -37,7 +72,7 @@ export default async function MoviesPage() {
     for (let offset = 0; ; offset += pageSize) {
       const { data: ratings, error } = await supabase
         .from("ratings")
-        .select("movie_id, score")
+        .select("movie_id, score, would_watch_again")
         .eq("user_id", user.id)
         .order("movie_id", { ascending: true })
         .range(offset, offset + pageSize - 1);
@@ -59,6 +94,8 @@ export default async function MoviesPage() {
         ) {
           personalRatings[rating.movie_id] =
             Number(rating.score);
+          mark(rating.movie_id,"rated");
+          if(rating.would_watch_again===true)mark(rating.movie_id,"rewatch");
         }
       }
 
@@ -69,6 +106,7 @@ export default async function MoviesPage() {
   }
 
   const [movieData,{awards,failed:awardError}]=await Promise.all([movieRequest,awardRequest]);
+  await Promise.all([communityRequest,statusRequest]);
   movies=movieData as Movie[];
   const awardsByMovie:Record<string,Pick<Award,"organization"|"event_year"|"category"|"result">[]>={};
   for(const a of awards)(awardsByMovie[a.movie_id]??=[]).push({organization:a.organization,event_year:a.event_year,category:a.category,result:a.result});
@@ -111,6 +149,7 @@ export default async function MoviesPage() {
               </p>
             )}
 
+            {extraLoadError && <p role="status">Some ratings or poster indicators could not be loaded.</p>}
             {movieLoadError ? (
               <div
                 className="collection-message"
@@ -142,6 +181,9 @@ export default async function MoviesPage() {
                 movies={movies}
                 awardsByMovie={awardError?undefined:awardsByMovie}
                 personalRatings={personalRatings}
+                communityRatings={communityRatings}
+                statuses={statuses}
+                showPersonalStatuses={Boolean(user)}
                 isSignedIn={
                   Boolean(user) &&
                   !personalRatingLoadError
