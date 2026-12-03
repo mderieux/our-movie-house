@@ -623,3 +623,6 @@ html:not([data-omh-view=desktop]) .omh-ownership-page .omh-ownership-offline{mar
 .omh-account-nav details>div a{padding:9px;overflow-wrap:anywhere}
 .omh-account-nav summary:focus-visible,.omh-account-nav details a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media(max-width:750px){.omh-account-nav summary{min-height:44px}.omh-account-nav details>div{position:static;max-width:100%;min-width:0}.omh-account-nav details>div a{min-height:44px;display:flex;align-items:center}}
+
+/* Personal rank is distinct from the existing right-side member status icons. */
+.omh-personal-rank{position:absolute;top:6px;left:6px;z-index:1;display:grid;place-items:center;min-width:32px;min-height:30px;padding:4px 7px;border:1px solid #fff1c5;border-radius:5px;background:#d5b46c;color:#302219;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;box-shadow:0 1px 4px #0008}

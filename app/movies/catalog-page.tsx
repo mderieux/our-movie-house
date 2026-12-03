@@ -1,0 +1,221 @@
+import { redirect } from "next/navigation";
+import { loadAwards, type Award } from "../lib/awards";
+import {getCachedPublicMovies as getMovies} from "../lib/public-catalog-cache";
+import {createClient,getRenderUser} from "../lib/supabase/server";
+import MovieCollection, { type Movie } from "../MovieCollection";
+import Link from "next/link";
+import {getHiddenFeatures} from "../lib/feature-preferences-server";
+
+
+export default async function CatalogPage({personalRanking=false}:{personalRanking?:boolean}) {
+  let movies: Movie[] = [];
+  let movieLoadError = false;
+  let personalRatingLoadError = false;
+
+  const personalRatings: Record<string, number> = {};
+
+  // Retrieve the signed-in member.
+
+  const supabase = await createClient();
+
+  const movieRequest = getMovies().catch(error => {
+    console.error("Unable to load the movie collection:", error);
+    movieLoadError = true;
+    return [];
+  });
+  const awardRequest = loadAwards();
+  const {
+    data: { user },
+  } = await getRenderUser();
+
+  if(personalRanking && !user) redirect("/login?next=%2Fmy-movie-house%2Frankings#auth-signin");
+  const hidden = await getHiddenFeatures(user);
+  const communityRatings: Record<string,number> = {};
+  const statuses: Record<string,string[]> = {};
+  let extraLoadError = false;
+  function mark(id:string, status:string) {
+    const values = statuses[id] ??= [];
+    if (!values.includes(status)) values.push(status);
+  }
+  const communityRequest = (async()=>{
+    for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("omh_community_rating_summary").select("movie_id,average,rating_count").order("movie_id").range(offset,offset+499);
+      if(error){extraLoadError=true;return;}
+      for(const row of data??[])if(Number(row.rating_count)>=3&&row.average!=null&&Number.isFinite(Number(row.average)))communityRatings[row.movie_id]=Number(row.average);
+      if((data??[]).length<500)return;
+    }
+  })();
+  const statusRequest = user ? Promise.all([
+    (async()=>{for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("watchlist_items").select("movie_id").eq("user_id",user.id).order("movie_id").range(offset,offset+499);
+      if(error){extraLoadError=true;return;}
+      for(const row of data??[])mark(row.movie_id,"watchlist");
+      if((data??[]).length<500)return;
+    }})(),
+    (async()=>{for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("omh_diary_entries").select("movie_id").eq("user_id",user.id).order("id").range(offset,offset+499);
+      if(error){extraLoadError=true;return;}
+      for(const row of data??[])mark(row.movie_id,"watched");
+      if((data??[]).length<500)return;
+    }})(),
+    (async()=>{for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("omh_collection_titles").select("film_id").eq("kind","catalog").gt("copy_count",0).order("film_id").range(offset,offset+499);
+      if(error){extraLoadError=true;return;}
+      for(const row of data??[])mark(row.film_id,"owned");
+      if((data??[]).length<500)return;
+    }})()
+  ]) : Promise.resolve();
+  // Check only explicitly shared holdings in groups the member currently belongs to.
+  // Keep only catalog IDs; no owner identity, private titles, or counts reach the browser.
+  const familyRequest = user && !hidden.includes("poster_family") ? (async()=>{
+    for(let groupOffset=0;;groupOffset+=100){
+      const {data:groups,error}=await supabase.from("family_group_members").select("group_id").eq("user_id",user.id).order("group_id").range(groupOffset,groupOffset+99);
+      if(error){extraLoadError=true;return;}
+      for(const group of groups??[]){
+        for(let offset=0;;offset+=100){
+          const {data,error}=await supabase.rpc("omh_family_library_titles",{p_group:group.group_id,p_query:"",p_format:"",p_owner:null,p_offset:offset,p_limit:100,p_exclude_self:true,p_catalog_film:null});
+          if(error){extraLoadError=true;break;}
+          const rows=(data??[]) as {kind:string;film_id:string;copy_count:number|string}[];
+          for(const row of rows)if(row.kind==="catalog"&&Number(row.copy_count)>0)mark(row.film_id,"family");
+          if(rows.length<100)break;
+        }
+      }
+      if((groups??[]).length<100)break;
+    }
+  })() : Promise.resolve();
+  // Retrieve the signed-in member's saved ratings.
+  // Use the stored score so historical ratings are preserved.
+
+  if (user) {
+    const pageSize = 500;
+
+    for (let offset = 0; ; offset += pageSize) {
+      const { data: ratings, error } = await supabase
+        .from("ratings")
+        .select("movie_id, score, would_watch_again")
+        .eq("user_id", user.id)
+        .order("movie_id", { ascending: true })
+        .range(offset, offset + pageSize - 1);
+
+      if (error) {
+        console.error(
+          "Unable to load personal ratings:",
+          error
+        );
+
+        personalRatingLoadError = true;
+        break;
+      }
+
+      for (const rating of ratings ?? []) {
+        if (
+          rating.score != null &&
+          Number.isFinite(Number(rating.score))
+        ) {
+          personalRatings[rating.movie_id] =
+            Number(rating.score);
+          mark(rating.movie_id,"rated");
+          if(rating.would_watch_again===true)mark(rating.movie_id,"rewatch");
+        }
+      }
+
+      if (!ratings || ratings.length < pageSize) {
+        break;
+      }
+    }
+  }
+
+  const [movieData,{awards,failed:awardError}]=await Promise.all([movieRequest,awardRequest]);
+  await Promise.all([communityRequest,statusRequest,familyRequest]);
+  movies=movieData as Movie[];
+  const awardsByMovie:Record<string,Pick<Award,"organization"|"event_year"|"category"|"result">[]>={};
+  for(const a of awards)(awardsByMovie[a.movie_id]??=[]).push({organization:a.organization,event_year:a.event_year,category:a.category,result:a.result});
+  return (
+    <main className="omh-movies-page">
+      <div className="container" style={{paddingTop:24}}><Link href={personalRanking?"/my-movie-house":"/"}>{personalRanking?"← My Movie House":"← Home"}</Link></div>
+        <section className="section" id="movies">
+          <div className="container">
+            <div className="section-heading">
+              <div className="eyebrow">
+                {personalRanking?"Your personal cinema journey":"Discover, rate and explore"}
+              </div>
+
+              <h1>{personalRanking?"My Movie Rankings":"Movie Catalog"}</h1>
+
+              <p>
+                {personalRanking?"Your complete movie catalog, ranked from your highest personal score to your lowest. Unrated films follow without a rank. Equal scores are ordered by title, year, then catalog ID. Filters keep your overall ranking numbers.":"Explore the shared film catalog and discover your next movie."}
+                {!personalRanking && user && " Your ratings and personal poster icons appear here when available."}
+              </p>
+
+              {!movieLoadError && (
+                <p className="collection-count">
+                  {movies.length}{" "}
+                  {movies.length === 1
+                    ? "film"
+                    : "films"}{" "}
+                  in the collection
+                </p>
+              )}
+            </div>
+
+            {user && <nav aria-label="Personal movie tools" className="omh-link-grid" style={{margin:"0 0 18px"}}>{personalRanking?<Link href="/movies">Movie Catalog →</Link>:<Link href="/my-movie-house/rankings">My Movie Rankings →</Link>}<Link href="/profile#profile-ratings">My Ratings →</Link><Link href="/my-movie-house/collection">My Movie Library →</Link><Link href="/watchlist">Watchlist →</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It? →</Link></nav>}
+            <p className="detail-muted">Community scores include all member ratings (excluding test accounts) once at least three different members have rated a movie. Individual rating visibility is unchanged. A dash means no qualifying average is available.</p>
+            {personalRatingLoadError && (
+              <p
+                className="account-alert account-error"
+                role="alert"
+              >
+                Your personal ratings could not be
+                fully loaded. Please refresh the page.
+              </p>
+            )}
+
+            {extraLoadError && <p role="status">Some ratings or poster indicators could not be loaded.</p>}
+            {personalRanking && personalRatingLoadError ? <p role="alert">Rankings are unavailable until all your personal ratings can be loaded.</p> : movieLoadError ? (
+              <div
+                className="collection-message"
+                role="alert"
+              >
+                <h3>
+                  We couldn't load the movie collection.
+                </h3>
+
+                <p>
+                  Please check the Supabase connection
+                  and try again.
+                </p>
+              </div>
+            ) : movies.length === 0 ? (
+              <div className="collection-message">
+                <h3>
+                  Your collection is ready
+                  for its first film.
+                </h3>
+
+                <p>
+                  Movies added to the database
+                  will appear here.
+                </p>
+              </div>
+            ) : (
+              <MovieCollection
+                movies={movies}
+                personalRanking={personalRanking}
+                awardsByMovie={awardError?undefined:awardsByMovie}
+                personalRatings={personalRatings}
+                communityRatings={communityRatings}
+                statuses={statuses}
+                showPersonalStatuses={Boolean(user)}
+                hiddenIndicatorKeys={hidden.filter(id=>id.startsWith("poster_")).map(id=>id.slice(7))}
+                isSignedIn={
+                  Boolean(user) &&
+                  !personalRatingLoadError
+                }
+              />
+            )}
+          </div>
+        </section>
+
+    </main>
+  );
+}

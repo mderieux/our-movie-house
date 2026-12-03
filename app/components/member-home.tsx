@@ -10,6 +10,7 @@ import {saveWelcome} from "../start/actions";
 
 const shortcuts=[
  ["Movie Catalog","Discover films, compare ratings and rate movies","/movies","▣"],
+ ["My Movie Rankings","See your complete numbered movie gallery","/my-movie-house/rankings","★"],
  ["My Ratings","Review your saved scores","/profile#profile-ratings","★"],
  ["Watchlist","Choose your next film","/watchlist","♡"],
  ["My Movie Library","Manage the movies you own","/my-movie-house/collection","▤"],

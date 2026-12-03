@@ -136,7 +136,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
                   </div>
                 ))}
               </div>
-              <h3>My Highest-Rated Movies</h3>
+              <h3>My Highest-Rated Movies</h3><p><Link className="button-secondary" href="/my-movie-house/rankings">View My Movie Rankings →</Link></p>
               <div style={{ margin: "12px 0 24px" }}>
                 {ranked.slice(0, 5).map(rating => (
                   <Link className="omh-profile-rating-link" key={rating.movie_id} href={"/movies/" + rating.movie_id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--border)" }}>

@@ -4,6 +4,7 @@
 import CatalogImage from "./components/catalog-image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import {personalRankMap} from "./lib/personal-rankings";
 
 export type Movie = {
   id: string;
@@ -25,6 +26,7 @@ type MovieCollectionProps = {
   showPersonalStatuses?: boolean;
   hiddenIndicatorKeys?: string[];
   isSignedIn: boolean;
+  personalRanking?: boolean;
 };
 
 export default function MovieCollection({
@@ -36,6 +38,7 @@ export default function MovieCollection({
   showPersonalStatuses = false,
   hiddenIndicatorKeys = [],
   isSignedIn,
+  personalRanking = false,
 }: MovieCollectionProps) {
   const indicators = [{key:"owned",symbol:"▣",label:"I own this movie"},{key:"rated",symbol:"★",label:"I rated this movie"},{key:"watchlist",symbol:"♡",label:"On my watchlist"},{key:"watched",symbol:"✓",label:"Logged in my movie diary"},{key:"rewatch",symbol:"↻",label:"Would watch again"},{key:"family",symbol:"♧",label:"Another member of one of my family groups shares this movie"}];
   const hiddenIndicators = hiddenIndicatorKeys;
@@ -51,6 +54,7 @@ export default function MovieCollection({
   const [imdbFilter, setImdbFilter] = useState("all");
   const defaultSort = isSignedIn ? "personal-high" : "imdb-high";
   const [sortBy, setSortBy] = useState(defaultSort);
+  const personalRanks = useMemo(()=>personalRanking&&isSignedIn?personalRankMap(movies,personalRatings):new Map<string,number>(),[personalRanking,isSignedIn,movies,personalRatings]);
 
   const genres = useMemo(
     () =>
@@ -449,6 +453,7 @@ export default function MovieCollection({
             <select
               id="movie-sort"
               value={sortBy}
+                disabled={personalRanking}
               onChange={(event) => {setPage(1); setSortBy(event.target.value);}}
               style={fieldStyle}
             >
@@ -508,7 +513,8 @@ export default function MovieCollection({
       </section>
 
       {showPersonalStatuses && <details style={{margin:"12px 0"}}><summary>Poster icons — legend &amp; display options</summary><div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:8}}>{indicators.map(item=><span key={item.key} style={{display:"inline-flex",alignItems:"center",gap:5}}><strong aria-hidden="true">{item.symbol}</strong>{item.label}{hiddenIndicators.includes(item.key)?" (hidden)":""}</span>)}</div><p><Link href="/profile/features">Customize and save poster icons to my account</Link></p></details>}
-      <h2 id="movie-results" tabIndex={-1} style={{scrollMarginTop:24}}>Movie results</h2>
+      <h2 id="movie-results" tabIndex={-1} style={{scrollMarginTop:24}}>{personalRanking?"Your ranked movie gallery":"Movie results"}</h2>
+      {personalRanking&&<p className="detail-muted">{personalRanks.size} ranked · {movies.length-personalRanks.size} unrated. Ranking numbers reflect your entire catalog, even when filtered.</p>}
       {filteredMovies.length === 0 ? (
         <div className="collection-message">
           <h3>No matching movies found.</h3>
@@ -556,6 +562,7 @@ export default function MovieCollection({
                       )}
                     </div>
                   )}
+                  {personalRanking&&personalRanks.has(movie.id)&&<span className="omh-personal-rank" aria-label={"Personal rank "+personalRanks.get(movie.id)} title={"Personal rank "+personalRanks.get(movie.id)}>#{personalRanks.get(movie.id)}</span>}
                   {showPersonalStatuses && <div style={{position:"absolute",top:6,right:6,display:"flex",flexDirection:"column",gap:4,zIndex:1}}>{indicators.filter(item=>statuses[movie.id]?.includes(item.key)&&!hiddenIndicators.includes(item.key)).map(item=><span key={item.key} title={item.label} role="img" aria-label={item.label} style={{display:"grid",placeItems:"center",width:25,height:25,borderRadius:"50%",background:"#242321",color:"#fff",border:"1px solid #fff",fontSize:16,fontWeight:700,lineHeight:1,boxShadow:"0 1px 4px #0008"}}>{item.symbol}</span>)}</div>}
                 </div>
 
@@ -628,7 +635,7 @@ export default function MovieCollection({
           })}
         </div>
       )}
-      {totalPages>1&&<nav aria-label="Movie catalog pages" className="omh-load-more" style={{display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:12}}>
+      {totalPages>1&&<nav aria-label={personalRanking?"Personal rankings pages":"Movie catalog pages"} className="omh-load-more" style={{display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:12}}>
         <button type="button" className="button-secondary" disabled={currentPage===1} onClick={()=>goToPage(currentPage-1)}>← Previous</button>
         <span aria-live="polite">Page {currentPage} of {totalPages}</span>
         <button type="button" className="button-secondary" disabled={currentPage===totalPages} onClick={()=>goToPage(currentPage+1)}>Next →</button>
