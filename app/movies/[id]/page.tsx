@@ -395,7 +395,7 @@ export default async function MoviePage({
 
             {user && (
               <section className="family-movie-control">
-                <h2>Add to a Family Watchlist</h2>
+                <h2 id="family-watchlists">Add to a Family Watchlist</h2>
 
                 {familyGroups.length === 0 ? (
                   <p>

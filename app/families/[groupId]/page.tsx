@@ -3,6 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
 import { sendDirectFamilyInvitation, removeFromFamilyWatchlist, revokeFamilyInvitation, changeFamilyMemberRole, deleteFamilyGroup } from "../actions";
 
+import {featureVisible} from "../../lib/feature-preferences";
+import {getHiddenFeatures} from "../../lib/feature-preferences-server";
+import CatalogImage from "../../components/catalog-image";
 import FamilyRatings, {type FamilyFilm} from "../FamilyRatings";
 
 type FamilyPageProps = {
@@ -46,6 +49,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
     .maybeSingle();
 
   if (!membership) redirect("/families");
+  const hidden=await getHiddenFeatures(user);
 
   const { data, error } = await supabase
     .from("family_group_watchlist_items")
@@ -108,10 +112,10 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
         <div className="eyebrow">{group.visibility} family group</div>
         <h1>{group.name}</h1>
         <p className="account-intro">
-          This is your group's shared movie list. Everyone in the group can add movies and remove movies from it.
+          Discover what your family owns, compare shared ratings and choose a film to enjoy together. Your personal collection and ratings remain yours.
         </p>
 
-        <p><Link href={`/families/${groupId}/library`} className="button-primary">Family Movie Library →</Link></p>
+        <nav className="omh-link-grid" aria-label="Family movie tools"><Link href={`/families/${groupId}/library`}>Family Movie Library →</Link><a href="#family-ratings">Compare family ratings →</a><a href="#family-watchlist">Shared watchlist →</a><Link href="/movies">Discover movies to share →</Link>{featureVisible("/events",hidden)&&<Link href="/events#event-plan">Plan a movie night →</Link>}<Link href="/my-movie-house/collection">My own movie library →</Link></nav>
         <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#family-ratings">Ratings</a><a href="#family-members">Members</a><a href="#family-watchlist">Watchlist</a></nav>
         {query.error && <p className="account-alert account-error" role="alert">{query.error}</p>}
         {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}
@@ -161,7 +165,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
         <FamilyRatings films={rankedFilms} members={members.map(m=>({id:m.id,name:m.name}))} failed={familyRatingError||namesError}/>
         <section id="family-members" className="account-card">
           <h2>Group Members</h2>
-          {namesError||membersError?<p role="alert">Members could not be fully loaded.</p>:members.map(m=><div key={m.id} className="omh-list-row"><div><strong>{m.name}{m.id===user.id?" (you)":""}</strong><p>{m.role==="owner"?"Owner":m.role==="admin"?"Administrator":"Member"}</p></div>{membership.role==="owner"&&m.role!=="owner"&&<form action={changeFamilyMemberRole} className="account-form"><input type="hidden" name="groupId" value={groupId}/><input type="hidden" name="memberId" value={m.id}/><input type="hidden" name="role" value={m.role==="admin"?"member":"admin"}/><label><input type="checkbox" name="confirm" value="yes" required/> Confirm role change</label><button className="button-secondary">{m.role==="admin"?"Remove admin access":"Make administrator"}</button></form>}</div>)}
+          {namesError||membersError?<p role="alert">Members could not be fully loaded.</p>:members.map(m=><div key={m.id} className="omh-list-row"><div><strong>{m.id===user.id?<Link href="/profile">{m.name} (you)</Link>:memberNames.has(m.id)?<Link href={"/members/"+m.id}>{m.name}</Link>:m.name}</strong><p>{m.role==="owner"?"Owner":m.role==="admin"?"Administrator":"Member"}</p></div>{membership.role==="owner"&&m.role!=="owner"&&<form action={changeFamilyMemberRole} className="account-form"><input type="hidden" name="groupId" value={groupId}/><input type="hidden" name="memberId" value={m.id}/><input type="hidden" name="role" value={m.role==="admin"?"member":"admin"}/><label><input type="checkbox" name="confirm" value="yes" required/> Confirm role change</label><button className="button-secondary">{m.role==="admin"?"Remove admin access":"Make administrator"}</button></form>}</div>)}
         </section>
         {membership.role==="owner"&&<section className="account-card"><h2>Delete Family Group</h2><p>Permanently removes the group, memberships, shared watchlist and invitations. Members' own movie ratings, accounts and personal watchlists are preserved.</p><details><summary>Delete group options</summary><form action={deleteFamilyGroup} className="account-form"><input type="hidden" name="groupId" value={groupId}/><label>Type the exact group name ({group.name})<input name="confirmation" required autoComplete="off"/></label><label><input type="checkbox" name="confirm" value="yes" required/> I understand that this permanently deletes the group.</label><button className="button-secondary" type="submit">Permanently delete group</button></form></details></section>}
         <h2 id="family-watchlist" style={{ marginBottom: 18 }}>Shared Watchlist</h2>
@@ -170,7 +174,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
           <section className="account-card watchlist-empty">
             <h2>Your shared watchlist is ready.</h2>
             <p>Open any movie in the library and add it to this group's list.</p>
-            <Link href="/movies" className="button-primary">Explore the Movie Library</Link>
+            <Link href="/movies" className="button-primary">Explore the Movie Catalog</Link>
           </section>
         ) : (
           <div className="watchlist-grid">
@@ -183,7 +187,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
                     <div className="watchlist-poster">
                       {movie.poster_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={movie.poster_url} alt={`${movie.title} poster`} />
+                        <CatalogImage src={movie.poster_url} thumbnailWidth={500} alt={`${movie.title} poster`} loading="lazy" decoding="async"/>
                       ) : (
                         <div className="poster-placeholder">
                           <span>OUR MOVIE HOUSE</span>
@@ -196,6 +200,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
                   <div className="watchlist-card-content">
                     <h2><Link href={`/movies/${movie.id}`}>{movie.title}</Link></h2>
                     <p>{movie.release_year ?? "Year unknown"}</p>
+                    <details className="omh-film-next-details"><summary>More movie actions</summary><div className="omh-link-grid"><Link href={"/families/"+groupId+"/library?"+new URLSearchParams({q:movie.title+(movie.release_year?" "+movie.release_year:"")})+"#family-library-results"}>Find shared copies →</Link><Link href={"/movies/"+movie.id+"#personal-rating"}>Rate this film →</Link>{featureVisible("/events",hidden)&&<Link href={"/events?movie="+movie.id+"#event-plan"}>Plan a movie night →</Link>}</div></details>
                     <form action={removeFromFamilyWatchlist}>
                       <input type="hidden" name="groupId" value={groupId} />
                       <input type="hidden" name="movieId" value={movie.id} />

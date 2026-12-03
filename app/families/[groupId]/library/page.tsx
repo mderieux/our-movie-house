@@ -1,6 +1,8 @@
 import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {createClient} from "../../../lib/supabase/server";
+import {featureVisible} from "../../../lib/feature-preferences";
+import {getHiddenFeatures} from "../../../lib/feature-preferences-server";
 import {ownershipFormats,uuidPattern} from "../../../lib/ownership";
 import {changeFamilyLibrarySharing} from "./actions";
 
@@ -15,6 +17,7 @@ export default async function FamilyLibrary({params,searchParams}:Props){
  const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login?next="+encodeURIComponent(path));
  const membership=await s.from("family_group_members").select("id").eq("group_id",groupId).eq("user_id",user.id).maybeSingle();
  if(membership.error||!membership.data)notFound();
+ const hidden=await getHiddenFeatures(user);
  const group=await s.from("family_groups").select("name,visibility").eq("id",groupId).maybeSingle();
  if(group.error||!group.data)notFound();
  const q=typeof p.q==="string"?p.q.trim().slice(0,200):"",format=ownershipFormats.some(f=>f===p.format)?p.format!:"",owner=typeof p.owner==="string"&&uuidPattern.test(p.owner)?p.owner:"";
@@ -38,7 +41,7 @@ export default async function FamilyLibrary({params,searchParams}:Props){
   <Link href={"/families/"+groupId} className="back-link">← Back to family group</Link>
   <div className="eyebrow">{group.data.name}</div><h1 className="omh-page-title">Family Movie Library</h1>
   <p>Find movies your family members have chosen to share, including their formats, editions and quantities. This is separate from your shared watchlist and ratings.</p>
-  <section className="account-card"><h2>My library sharing</h2>
+  <nav className="omh-link-grid" aria-label="Related family tools"><Link href={"/families/"+groupId+"#family-watchlist"}>Shared watchlist →</Link><Link href={"/families/"+groupId+"#family-ratings"}>Family ratings →</Link><Link href="/my-movie-house/collection">My movie library →</Link></nav><section className="account-card"><h2>My library sharing</h2>
    {!available?<p role="alert">Sharing settings are unavailable. Your library sharing status could not be verified.</p>:<>
     <p><strong>{sharing.data?"Sharing with this group":"Not sharing with this group"}</strong></p>
     <p>Sharing includes your titles, including private titles, formats, edition descriptions, quantities and display name. Notes, barcodes, acquisition dates and storage locations are not included.</p>
@@ -76,7 +79,7 @@ export default async function FamilyLibrary({params,searchParams}:Props){
         <strong>{h.owner_name}{h.owner_id===user.id?" (you)":""}</strong><p>{h.format} · {h.quantity} {h.quantity===1?"copy":"copies"}</p>{h.edition&&<p>Edition: {h.edition}</p>}
        </div>)}
       </details>
-      {r.kind==="personal"&&<small>Private library title — not a public catalog entry</small>}
+      {r.kind==="catalog"?<div className="omh-link-grid"><Link href={"/movies/"+r.film_id+"#family-watchlists"}>Add to a family watchlist →</Link><Link href={"/movies/"+r.film_id+"#personal-rating"}>Rate this movie →</Link><Link href={"/my-movie-house/collection?mode=check&film="+r.film_id+"#ownership-results"}>Check my ownership →</Link>{featureVisible("/events",hidden)&&<Link href={"/events?movie="+r.film_id+"#event-plan"}>Plan a movie night →</Link>}</div>:<small>Private library title — not a public catalog entry</small>}
     </article>)}
     <nav aria-label="Family inventory pages" className="omh-load-more" style={{display:"flex",justifyContent:"center",flexWrap:"wrap",gap:12}}>{page>1&&<Link className="button-secondary" href={href(page-1)}>← Previous</Link>}{more&&page<100000&&<Link className="button-secondary" href={href(page+1)}>Next →</Link>}</nav>
    </>}

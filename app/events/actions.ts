@@ -28,6 +28,7 @@ export async function createMovieNight(form: FormData) {
     revalidatePath("/events");
     redirect("/events?"+new URLSearchParams({message:"Movie night created! Review and send your invitation below.",event:created.id,friend})+"#event-"+created.id);
   }
+  if(created?.id){revalidatePath("/events");redirect("/events?"+new URLSearchParams({message:"Movie night created! Invite your friends below.",event:created.id})+"#event-"+created.id);}
   finish("Movie night created! Invite your friends below.");
 }
 export async function inviteToMovieNight(form: FormData) {

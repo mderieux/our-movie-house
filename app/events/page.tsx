@@ -1,4 +1,7 @@
 import Link from "next/link";
+import SocialNav from "../components/social-nav";
+import {featureVisible} from "../lib/feature-preferences";
+import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight } from "./actions";
@@ -9,6 +12,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  const hidden=await getHiddenFeatures(user);
   const movieId = typeof query.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.movie) ? query.movie : null;
   const [events, invites, friendships, selected] = await Promise.all([
     supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,movie:movies!movie_nights_movie_id_fkey(title),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
@@ -27,9 +31,10 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const upcoming = rows.filter(e=>!e.cancelled && Date.parse(e.starts_at)>now);
   const past = rows.filter(e=>e.cancelled || Date.parse(e.starts_at)<=now);
   return <main className="account-page omh-community-page omh-events-page"><div className="account-shell">
-    <Link href="/my-movie-house" className="back-link">← My Movie House</Link>
+    <Link href="/community" className="back-link">← Community</Link>
     <div className="eyebrow">Enjoy cinema together</div><h1 className="omh-page-title">Movie Nights &amp; Events</h1>
     <p className="account-intro">Host a movie night, invite friends, and see who is coming. Only hosts and invited members can see event details.</p>
+    <SocialNav current="/events"/>
     {query.error && <p className="account-alert account-error" role="alert">{query.error}</p>}
     {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}
     <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#event-upcoming">Upcoming</a><a href="#event-plan">Plan a night</a><a href="#event-past">Past events</a></nav><section id="event-plan" className="account-card" style={{marginBottom:28}}>
@@ -43,7 +48,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <label htmlFor="eventLocation">Location or viewing link (optional)</label><input id="eventLocation" name="location" maxLength={500} placeholder="Address, theater, or online viewing link"/>
         <label htmlFor="eventNotes">Message to guests (optional)</label><textarea id="eventNotes" name="notes" rows={3} maxLength={1000}/>
         <button type="submit" className="button-primary account-submit">Create Movie Night</button>
-      </form> : <><p>Choose a movie from the library to plan your next gathering.</p><Link href="/movies" className="button-primary">Choose a Movie</Link></>}
+      </form> : <><p>Choose a movie from the catalog to plan your next gathering.</p><Link href="/movies" className="button-primary">Choose a Movie</Link></>}
     </section>
     {events.error || invites.error ? <p role="alert">Unable to load events. Please refresh.</p> : <>
       {[{id:"event-upcoming",title:"Upcoming Movie Nights",items:upcoming},{id:"event-past",title:"Past or Cancelled Events",items:past}].map(section=><section id={section.id} key={section.title} style={{marginBottom:32}}>
@@ -61,6 +66,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             <div className="eyebrow">{event.cancelled?"Cancelled":hosted?"You're hosting":"You're invited"}</div>
             <h3 style={{fontSize:24}}>{event.title}</h3>
             <p><Link href={"/movies/"+event.movie_id} style={{color:"var(--burgundy)",textDecoration:"underline"}}>{movie?.title??"Movie"}</Link></p>
+            <details className="omh-film-next-details"><summary>Movie tools</summary><div className="omh-link-grid"><Link href={"/movies/"+event.movie_id+"#personal-rating"}>Rate this movie →</Link><Link href={"/my-movie-house/collection?mode=check&film="+event.movie_id+"#ownership-results"}>Check ownership →</Link>{featureVisible("/my-movie-house/library",hidden)&&!active&&!event.cancelled&&<Link href={"/my-movie-house/library?movie="+event.movie_id+"#diary"}>Log a viewing →</Link>}</div></details>
             <p><EventTime value={event.starts_at}/></p>
             <p>Hosted by {hosted?"you":host?.display_name??"Member"}</p>
             {event.location && <p style={{overflowWrap:"anywhere"}}><strong>Location / viewing link:</strong> {event.location}</p>}
