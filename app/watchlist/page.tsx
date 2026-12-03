@@ -3,6 +3,8 @@ import CatalogImage from "../components/catalog-image";
 import PendingSubmit from "../components/pending-submit";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
+import {featureVisible} from "../lib/feature-preferences";
+import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { removeFromWatchlist } from "./actions";
 
 type Movie = {
@@ -29,6 +31,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
 
   if (!user) redirect("/login");
 
+  const hidden=await getHiddenFeatures(user);
   const { data, error } = await supabase
     .from("watchlist_items")
     .select("id, created_at, movie:movies!watchlist_items_movie_id_fkey(id, title, release_year, poster_url)")
@@ -61,7 +64,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
           <section className="account-card watchlist-empty">
             <h2>Your watchlist is waiting for its first movie.</h2>
             <p>Browse the collection and add films you want to watch later.</p>
-            <Link href="/movies" className="button-primary">Explore the Movie Library</Link>
+            <Link href="/movies" className="button-primary">Explore the Movie Catalog</Link>
           </section>
         ) : (
           <div className="watchlist-grid">
@@ -89,6 +92,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
                     <h2><Link href={`/movies/${movie.id}`}>{movie.title}</Link></h2>
                     <p>{movie.release_year ?? "Year unknown"}</p>
                     <p><a className="button-secondary" href={"https://www.justwatch.com/us/search?q="+encodeURIComponent(movie.title)} target="_blank" rel="noopener noreferrer">Check where to watch ↗</a></p>
+                    <details className="omh-film-next-details"><summary>More movie actions</summary><div className="omh-link-grid"><Link href={"/movies/"+movie.id+"#personal-rating"}>Rate this film →</Link><Link href={"/my-movie-house/collection?mode=check&film="+movie.id+"#ownership-results"}>Check ownership →</Link>{featureVisible("/my-movie-house/library",hidden)&&<Link href={"/my-movie-house/library?movie="+movie.id+"#diary"}>Log a viewing →</Link>}{featureVisible("/events",hidden)&&<Link href={"/events?movie="+movie.id+"#event-plan"}>Plan a movie night →</Link>}</div></details>
                     <form action={removeFromWatchlist}>
                       <input type="hidden" name="movieId" value={movie.id} />
                       <PendingSubmit className="button-secondary watchlist-remove" pendingLabel="Removing…">Remove</PendingSubmit>

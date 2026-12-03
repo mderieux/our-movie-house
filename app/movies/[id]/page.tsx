@@ -13,6 +13,8 @@ import {
   getMovieRatingSummary,
 } from "../../lib/movies";
 import { createClient } from "../../lib/supabase/server";
+import {featureVisible} from "../../lib/feature-preferences";
+import {getHiddenFeatures} from "../../lib/feature-preferences-server";
 import WatchlistToggle from "../../components/watchlist-toggle";
 import {
   addToFamilyWatchlist,
@@ -52,6 +54,7 @@ export default async function MoviePage({
     supabase.rpc("omh_classic_movie_credit",{p_movie:movie.id}),
   ]);
 
+  const hidden = await getHiddenFeatures(user);
   // Member-specific queries remain scoped to the authenticated session.
   const [ratingResult, watchlistResult, membershipsResult, familyItemsResult] = user
     ? await Promise.all([
@@ -200,6 +203,7 @@ export default async function MoviePage({
             {user&&<p className="detail-muted"><Link href="/profile#rating-privacy">Manage individual rating visibility</Link></p>}
             {movie.central_message&&<p className="omh-film-message">{movie.central_message}</p>}
             <div className="omh-mobile-film-actions" aria-label="Quick movie actions"><a className="button-primary" href="#personal-rating">{user?(existingRating?"My rating":"Rate this movie"):"Sign in to rate"}</a><a className="button-secondary" href="#movie-watchlist">Watchlist</a>{user&&<Link className="button-secondary" href={"/my-movie-house/collection?mode=check&film="+movie.id+"#ownership-results"}>My ownership</Link>}<a className="button-secondary" href="#cast">Cast &amp; crew</a></div>
+            {user&&<nav className="omh-film-next-actions" aria-label="Continue your movie journey"><h2>Make this film part of your Movie House</h2><div className="omh-link-grid"><a href="#personal-rating">{existingRating?"Review my rating":"Rate this film"} →</a><a href="#movie-watchlist">{isInWatchlist?"Manage watchlist":"Add to watchlist"} →</a><Link href={"/my-movie-house/collection?mode=check&film="+movie.id+"#ownership-results"}>Check or manage ownership →</Link>{featureVisible("/my-movie-house/library",hidden)&&<><Link href={"/my-movie-house/library?movie="+movie.id+"#diary"}>Log a viewing →</Link><Link href={"/my-movie-house/library?movie="+movie.id+"#lists"}>Add to a personal list →</Link></>}{featureVisible("/recommendations",hidden)&&<Link href={"/recommendations?movie="+movie.id+"#recommend-send"}>Recommend to a friend →</Link>}{featureVisible("/events",hidden)&&<Link href={"/events?movie="+movie.id+"#event-plan"}>Plan a movie night →</Link>}{featureVisible("/compare",hidden)&&<Link href={"/compare?a="+movie.id}>Compare with another film →</Link>}</div></nav>}
             <nav className="omh-detail-nav" aria-label="Movie sections"><a href="#about-film">About the film</a><a href="#my-film">Ratings &amp; library</a><a href="#awards">Awards</a><a href="#cast">Cast &amp; crew</a>{user&&<Link href={"/report/"+movie.id}>Report an issue</Link>}</nav>
           </div>
         </section>
@@ -330,7 +334,7 @@ export default async function MoviePage({
                 className="rating-success"
                 role="status"
               >
-                ✓ Your rating has been saved successfully!
+                ✓ Your rating has been saved successfully! <Link href="/my-movie-house/rankings">See my updated rankings →</Link>
               </div>
             )}
 
@@ -369,15 +373,6 @@ export default async function MoviePage({
               </section>
             )}
 
-            {user && (
-              <div className="movie-watchlist-control">
-                <Link href={"/recommendations?movie=" + movie.id} className="button-secondary">Recommend to a Friend</Link>
-              </div>
-            )}
-
-            {user && <div className="movie-watchlist-control"><Link href={"/events?movie=" + movie.id} className="button-secondary">Plan a Movie Night</Link></div>}
-
-            {user && <div className="omh-link-grid"><Link href={"/my-movie-house/library?movie="+movie.id+"#diary"}>Log a viewing →</Link><Link href={"/my-movie-house/collection?mode=check&film="+movie.id}>Manage ownership →</Link><Link href={"/my-movie-house/library?movie="+movie.id+"#lists"}>Add to a custom list →</Link></div>}
 
             {typeof movie.trailer_url==="string"&&/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(movie.trailer_url)&&<section className="detail-section"><h2>Movie Trailer</h2><a className="button-secondary" href={movie.trailer_url} target="_blank" rel="noopener noreferrer">Watch trailer on YouTube ↗</a><p className="detail-muted">External video; availability may change.</p></section>}<section className="detail-section"><h2>Where to Watch</h2><p>Check current US streaming, rental and purchase options. Confirm the title and release year on the provider's site.</p><a className="button-secondary" href={"https://www.justwatch.com/us/search?q="+encodeURIComponent(movie.title)} target="_blank" rel="noopener noreferrer">Find on JustWatch ↗</a><p className="detail-muted">External streaming guide; availability changes by region and date.</p></section>
 

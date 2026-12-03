@@ -626,3 +626,10 @@ html:not([data-omh-view=desktop]) .omh-ownership-page .omh-ownership-offline{mar
 
 /* Personal rank is distinct from the existing right-side member status icons. */
 .omh-personal-rank{position:absolute;top:6px;left:6px;z-index:1;display:grid;place-items:center;min-width:32px;min-height:30px;padding:4px 7px;border:1px solid #fff1c5;border-radius:5px;background:#d5b46c;color:#302219;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;box-shadow:0 1px 4px #0008}
+
+/* Contextual links for the member movie journey. */
+.omh-film-next-actions{margin:16px 0;padding:14px;border:1px solid var(--border);border-radius:10px;}
+.omh-film-next-actions h2{font-size:1.05rem;margin:0 0 10px;}
+.omh-film-next-actions .omh-link-grid,.omh-film-next-details .omh-link-grid{margin:8px 0 0;}
+.omh-film-next-details{margin:8px 0;}
+.omh-film-next-details summary{cursor:pointer;}

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import {featureVisible} from "../lib/feature-preferences";
+import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import SocialNav from "../components/social-nav";
 import CatalogImage from "../components/catalog-image";
 import { redirect } from "next/navigation";
@@ -15,6 +17,7 @@ export default async function RecommendationsPage({ searchParams }: { searchPara
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next="+encodeURIComponent("/recommendations"+(typeof params.movie==="string"?"?movie="+encodeURIComponent(params.movie):"")));
+  const hidden=await getHiddenFeatures(user);
   const movieId = typeof params.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.movie) ? params.movie : null;
   const [recommendations, friendships, selected, catalog, watchlist] = await Promise.all([
     supabase.from("movie_recommendations").select("id,sender_id,recipient_id,movie_id,message,created_at,movie:movies!movie_recommendations_movie_id_fkey(title,release_year,poster_url),sender:profiles!movie_recommendations_sender_id_fkey(display_name),recipient:profiles!movie_recommendations_recipient_id_fkey(display_name)").or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`).order("created_at", { ascending: false }).limit(100),
@@ -42,7 +45,7 @@ export default async function RecommendationsPage({ searchParams }: { searchPara
       <nav className="omh-mobile-community-jumps" aria-label="Recommendation sections"><a href="#recommend-send">Recommend</a>{!recommendations.error&&<><a href="#recommend-received">Received</a><a href="#recommend-sent">Sent</a></>}</nav><section id="recommend-send" className="account-card" style={{ marginBottom: 28 }}>
         <h2>Recommend a movie</h2>
         {selected.error || friendships.error || friends.error ? <p>Unable to load recommendation options. Please refresh.</p> : selected.data ? (
-          <><p>Share {selected.data.title} ({selected.data.release_year ?? "Year unknown"}) with a friend.</p>
+          <><p>Share {selected.data.title} ({selected.data.release_year ?? "Year unknown"}) with a friend.</p><p><Link href={"/movies/"+selected.data.id}>← Back to this movie</Link> · <Link href="/recommendations#recommend-send">Choose a different film</Link></p>
           {friends.data?.length ? <form className="account-form" action={recommendMovie}>
             <input type="hidden" name="movieId" value={selected.data.id} />
             <label htmlFor="recipient">Choose a friend</label>
@@ -66,6 +69,7 @@ export default async function RecommendationsPage({ searchParams }: { searchPara
                 <div style={{display:"flex",gap:12,alignItems:"start"}}><CatalogImage src={movie?.poster_url} alt="" width={54} height={81} loading="lazy" style={{width:54,height:81,objectFit:"contain",flexShrink:0}}/><div style={{minWidth:0}}><h3><Link href={"/movies/" + row.movie_id}>{movie?.title ?? "Movie"} {movie?.release_year ? "(" + movie.release_year + ")" : ""}</Link></h3>
                 <p className="detail-muted">{incoming ? "From" : "To"} {person?.display_name ?? "Member"}</p>
                 {row.message && <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "8px 0" }}>{row.message}</p>}
+                {incoming&&<div className="omh-link-grid"><Link href={"/movies/"+row.movie_id+"#personal-rating"}>Rate this film →</Link>{featureVisible("/events",hidden)&&<Link href={"/events?movie="+row.movie_id+"#event-plan"}>Plan a movie night →</Link>}</div>}
                 {incoming && (savedMovies.has(row.movie_id)?<p><Link href="/watchlist">Already on your watchlist ✓</Link></p>:<form action={saveRecommendedMovie} style={{ marginTop: 12 }}>
                   <input type="hidden" name="recommendationId" value={row.id} />
                   <button className="button-secondary" type="submit">Save to My Watchlist</button>
