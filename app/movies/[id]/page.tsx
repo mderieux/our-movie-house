@@ -45,10 +45,11 @@ export default async function MoviePage({
   if (!movie) notFound();
 
   // Public data and authenticated member lookup are independent.
-  const [[credits, ratingSummary], {awards,failed:awardsFailed}, {data:{user}}] = await Promise.all([
+  const [[credits, ratingSummary], {awards,failed:awardsFailed}, {data:{user}}, suggestionCredit] = await Promise.all([
     Promise.all([getMovieCast(movie.movie_id), getMovieRatingSummary(movie.id)]),
     loadAwards(movie.id),
     supabase.auth.getUser(),
+    supabase.rpc("omh_classic_movie_credit",{p_movie:movie.id}),
   ]);
 
   // Member-specific queries remain scoped to the authenticated session.
@@ -143,6 +144,7 @@ export default async function MoviePage({
             </div>
 
             <h1>{movie.title}</h1>
+            {!suggestionCredit.error&&typeof suggestionCredit.data==="string"&&suggestionCredit.data&&<p className="detail-muted">{suggestionCredit.data}</p>}
 
             <p className="movie-detail-year">
               {movie.release_year ?? "Release year unknown"}

@@ -17,6 +17,7 @@ export async function importWikidata(form:FormData){
  if(result.error?.code==="PGRST202"&&form.get("studio")!=="yes")result=await supabase.rpc("omh_admin_import_wikidata",{p_qid:id,p_title:d.title,p_year:d.year,p_runtime:form.get("runtime")==="yes"?d.runtime:null,p_genre1:form.get("genre1")==="yes"?d.genres[0]??null:null,p_genre2:form.get("genre2")==="yes"?d.genres[1]??null:null,p_target:target||null});
  const {data,error}=result;
  if(error||typeof data!=="string")redirect("/admin/wikidata?id="+id+"&error=1");
+ revalidatePath("/movies/suggest");revalidatePath("/admin/suggestions");revalidatePath("/notifications");
  revalidatePath("/");revalidatePath("/admin");revalidatePath("/movies/"+data);
  if(form.get("next")==="posters")redirect("/admin/wikidata/images?"+new URLSearchParams({kind:"movie",id:data,discover:"yes"}));
  redirect("/admin/movies/"+data+"?saved=1");
