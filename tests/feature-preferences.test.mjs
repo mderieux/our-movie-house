@@ -35,3 +35,11 @@ test("fine-grained controls preserve core tools and existing parent groups",()=>
  assert.equal(featureVisible("/movie-of-the-month",["community"]),false);
  assert.deepEqual(normalizeHidden(["monthly","fake","monthly","home_watchlist"]),["home_watchlist","monthly"]);
 });
+
+
+test("poster choices persist independently and do not hide catalog navigation",()=>{
+ const keys=["poster_owned","poster_rated","poster_watchlist","poster_watched","poster_rewatch","poster_family"];
+ assert.deepEqual(normalizeHidden([...keys,"unknown"]),keys);
+ assert.deepEqual(resolveHiddenFeatures(["poster_family"],["poster_owned"]),["poster_family"]);
+ for(const key of keys)assert.equal(featureVisible("/movies",[key]),true);
+});

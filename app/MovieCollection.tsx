@@ -23,6 +23,7 @@ type MovieCollectionProps = {
   communityRatings?: Record<string,number>;
   statuses?: Record<string,string[]>;
   showPersonalStatuses?: boolean;
+  hiddenIndicatorKeys?: string[];
   isSignedIn: boolean;
 };
 
@@ -33,10 +34,11 @@ export default function MovieCollection({
   communityRatings = {},
   statuses = {},
   showPersonalStatuses = false,
+  hiddenIndicatorKeys = [],
   isSignedIn,
 }: MovieCollectionProps) {
-  const indicators = [{key:"owned",symbol:"▣",label:"I own this movie"},{key:"rated",symbol:"★",label:"I rated this movie"},{key:"watchlist",symbol:"♡",label:"On my watchlist"},{key:"watched",symbol:"✓",label:"Logged in my movie diary"},{key:"rewatch",symbol:"↻",label:"Would watch again"}];
-  const [hiddenIndicators,setHiddenIndicators] = useState<string[]>([]);
+  const indicators = [{key:"owned",symbol:"▣",label:"I own this movie"},{key:"rated",symbol:"★",label:"I rated this movie"},{key:"watchlist",symbol:"♡",label:"On my watchlist"},{key:"watched",symbol:"✓",label:"Logged in my movie diary"},{key:"rewatch",symbol:"↻",label:"Would watch again"},{key:"family",symbol:"♧",label:"Another member of one of my family groups shares this movie"}];
+  const hiddenIndicators = hiddenIndicatorKeys;
   const [awardFilter,setAwardFilter]=useState("all");
   const [awardYear,setAwardYear]=useState("all");
   const awardYears=[...new Set(Object.values(awardsByMovie??{}).flat().map(a=>a.event_year))].sort((a,b)=>a-b);
@@ -505,7 +507,7 @@ export default function MovieCollection({
         </div>
       </section>
 
-      {showPersonalStatuses && <details style={{margin:"12px 0"}}><summary>Poster icons — legend &amp; display options</summary><div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:8}}>{indicators.map(item=><label key={item.key} style={{display:"inline-flex",alignItems:"center",gap:5}}><input type="checkbox" checked={!hiddenIndicators.includes(item.key)} onChange={e=>setHiddenIndicators(old=>e.target.checked?old.filter(k=>k!==item.key):[...old,item.key])}/><span aria-hidden="true">{item.symbol}</span>{item.label}</label>)}</div><small>Display choices apply to this catalog visit.</small></details>}
+      {showPersonalStatuses && <details style={{margin:"12px 0"}}><summary>Poster icons — legend &amp; display options</summary><div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:8}}>{indicators.map(item=><span key={item.key} style={{display:"inline-flex",alignItems:"center",gap:5}}><strong aria-hidden="true">{item.symbol}</strong>{item.label}{hiddenIndicators.includes(item.key)?" (hidden)":""}</span>)}</div><p><Link href="/profile/features">Customize and save poster icons to my account</Link></p></details>}
       <h2 id="movie-results" tabIndex={-1} style={{scrollMarginTop:24}}>Movie results</h2>
       {filteredMovies.length === 0 ? (
         <div className="collection-message">

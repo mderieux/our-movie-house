@@ -13,7 +13,13 @@ export const featureGroups=[
  {id:"home_recent",label:"Recently added movies on Home",description:"Show the recently added movie shelf on your signed-in homepage."},
  {id:"monthly",label:"Movie of the Month",description:"Show monthly ballot shortcuts and summaries. Requires Community; does not change notification preferences."},
  {id:"movie_nights",label:"Movie nights",description:"Show event shortcuts and upcoming movie night summaries. Requires Community; does not change invitations."},
- {id:"trivia",label:"Trivia Battle",description:"Show Trivia Battle shortcuts independently of other learning and games."}
+ {id:"trivia",label:"Trivia Battle",description:"Show Trivia Battle shortcuts independently of other learning and games."},
+ {id:"poster_owned",label:"Poster icon: Owned",description:"Show an icon on catalog movies in your library."},
+ {id:"poster_rated",label:"Poster icon: Rated",description:"Show an icon for your saved movie ratings."},
+ {id:"poster_watchlist",label:"Poster icon: Watchlist",description:"Show an icon for movies on your watchlist."},
+ {id:"poster_watched",label:"Poster icon: Watched",description:"Show an icon for movies logged in your diary."},
+ {id:"poster_rewatch",label:"Poster icon: Would watch again",description:"Show an icon when you marked a movie for rewatching."},
+ {id:"poster_family",label:"Poster icon: Family owns it",description:"Show an icon for catalog movies explicitly shared by another member in one of your current family groups."}
 ] as const;
 export type FeatureId=typeof featureGroups[number]["id"];
 export type HiddenFeatures=FeatureId[];

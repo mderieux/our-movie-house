@@ -4,6 +4,7 @@ import {getCachedPublicMovies as getMovies} from "../lib/public-catalog-cache";
 import {createClient,getRenderUser} from "../lib/supabase/server";
 import MovieCollection, { type Movie } from "../MovieCollection";
 import Link from "next/link";
+import {getHiddenFeatures} from "../lib/feature-preferences-server";
 
 export const metadata = publicMetadata("Movies", "Browse the complete classic movie catalog by title, decade, genre, awards and ratings.", "/movies");
 
@@ -28,6 +29,7 @@ export default async function MoviesPage() {
     data: { user },
   } = await getRenderUser();
 
+  const hidden = await getHiddenFeatures(user);
   const communityRatings: Record<string,number> = {};
   const statuses: Record<string,string[]> = {};
   let extraLoadError = false;
@@ -63,6 +65,24 @@ export default async function MoviesPage() {
       if((data??[]).length<500)return;
     }})()
   ]) : Promise.resolve();
+  // Check only explicitly shared holdings in groups the member currently belongs to.
+  // Keep only catalog IDs; no owner identity, private titles, or counts reach the browser.
+  const familyRequest = user && !hidden.includes("poster_family") ? (async()=>{
+    for(let groupOffset=0;;groupOffset+=100){
+      const {data:groups,error}=await supabase.from("family_group_members").select("group_id").eq("user_id",user.id).order("group_id").range(groupOffset,groupOffset+99);
+      if(error){extraLoadError=true;return;}
+      for(const group of groups??[]){
+        for(let offset=0;;offset+=100){
+          const {data,error}=await supabase.rpc("omh_family_library_titles",{p_group:group.group_id,p_query:"",p_format:"",p_owner:null,p_offset:offset,p_limit:100,p_exclude_self:true,p_catalog_film:null});
+          if(error){extraLoadError=true;break;}
+          const rows=(data??[]) as {kind:string;film_id:string;copy_count:number|string}[];
+          for(const row of rows)if(row.kind==="catalog"&&Number(row.copy_count)>0)mark(row.film_id,"family");
+          if(rows.length<100)break;
+        }
+      }
+      if((groups??[]).length<100)break;
+    }
+  })() : Promise.resolve();
   // Retrieve the signed-in member's saved ratings.
   // Use the stored score so historical ratings are preserved.
 
@@ -106,7 +126,7 @@ export default async function MoviesPage() {
   }
 
   const [movieData,{awards,failed:awardError}]=await Promise.all([movieRequest,awardRequest]);
-  await Promise.all([communityRequest,statusRequest]);
+  await Promise.all([communityRequest,statusRequest,familyRequest]);
   movies=movieData as Movie[];
   const awardsByMovie:Record<string,Pick<Award,"organization"|"event_year"|"category"|"result">[]>={};
   for(const a of awards)(awardsByMovie[a.movie_id]??=[]).push({organization:a.organization,event_year:a.event_year,category:a.category,result:a.result});
@@ -184,6 +204,7 @@ export default async function MoviesPage() {
                 communityRatings={communityRatings}
                 statuses={statuses}
                 showPersonalStatuses={Boolean(user)}
+                hiddenIndicatorKeys={hidden.filter(id=>id.startsWith("poster_")).map(id=>id.slice(7))}
                 isSignedIn={
                   Boolean(user) &&
                   !personalRatingLoadError
