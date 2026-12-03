@@ -21,13 +21,20 @@ export default async function MemberHome({userId,hidden,welcome}:{userId:string;
  const communityVisible=!hidden.includes("community");
  const monthlyVisible=featureVisible("/movie-of-the-month",hidden);
  const activityVisible=communityVisible&&!hidden.includes("activity_feed");
+ const overviewVisible=!hidden.includes("home_overview");
+ const watchlistVisible=!hidden.includes("home_watchlist");
+ const recommendationsVisible=!hidden.includes("recommendations");
+ const rankingsVisible=!hidden.includes("discover");
+ const recentVisible=!hidden.includes("home_recent");
+ const needsLibrary=watchlistVisible||recommendationsVisible||rankingsVisible||recentVisible;
+ const needsRatings=overviewVisible||recommendationsVisible||!welcome.dismissed;
  const [profile,watchlist,owned,libraryResult,ownResult,unread,requests,ballot]=await Promise.all([
   s.from("profiles").select("display_name").eq("id",userId).maybeSingle(),
-  s.from("watchlist_items").select("id,movie_id",{count:"exact"}).eq("user_id",userId).order("created_at",{ascending:false}).limit(6),
-  s.rpc("omh_collection_stats").maybeSingle(),
-  loadLibrary().catch(()=>null),
-  loadOwnRatings().catch(()=>null),
-  s.from("member_notifications").select("id",{count:"exact",head:true}).eq("user_id",userId).is("read_at",null),
+  watchlistVisible?s.from("watchlist_items").select("id,movie_id",{count:"exact"}).eq("user_id",userId).order("created_at",{ascending:false}).limit(6):overviewVisible?s.from("watchlist_items").select("id,movie_id",{count:"exact",head:true}).eq("user_id",userId):Promise.resolve({data:null,count:null,error:null}),
+  overviewVisible?s.rpc("omh_collection_stats").maybeSingle():Promise.resolve({data:null,error:null}),
+  needsLibrary?loadLibrary(rankingsVisible).catch(()=>null):Promise.resolve(null),
+  needsRatings?loadOwnRatings().catch(()=>null):Promise.resolve(null),
+  overviewVisible?s.from("member_notifications").select("id",{count:"exact",head:true}).eq("user_id",userId).is("read_at",null):Promise.resolve({count:null,error:null}),
   communityVisible?s.from("friend_requests").select("id",{count:"exact",head:true}).eq("to_user_id",userId).eq("status","pending"):Promise.resolve({count:0,error:null}),
   monthlyVisible?s.from("omh_monthly_ballots").select("id,month,phase").order("month",{ascending:false}).limit(1).maybeSingle():Promise.resolve({data:null,error:null}),
  ]);
