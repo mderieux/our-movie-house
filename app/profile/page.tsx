@@ -17,31 +17,22 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
   if (!user) redirect("/login");
 
-  const hidden=await getHiddenFeatures(user);
-  const {data:testAccount}=process.env.OMH_TEST_ACCOUNT_ENABLED==="true"?await supabase.rpc("omh_is_test_account"):{data:false};
-  const { data: profile } = await supabase
-    .rpc("get_shared_profile", { p_target: user.id })
-    .maybeSingle()
-    .overrideTypes<{ id: string; display_name: string; avatar_url: string | null; bio: string | null; profile_visibility: string }, { merge: false }>();
-
-  const {data:discovery,error:discoveryError}=await supabase.rpc("get_my_discovery_settings").maybeSingle().overrideTypes<{ username: string | null; email_discoverable: boolean }, { merge: false }>();
-
-  const {data:ratingSharing,error:ratingSharingError}=await supabase.from("omh_rating_sharing_preferences").select("visibility").eq("user_id",user.id).maybeSingle();
-  const {data:activitySharing,error:activityError}=await supabase.rpc("omh_activity_preference");
-  const ratingVisibility=ratingSharing?.visibility??"private";
-  const legacySharing=ratingVisibility==="connections"||ratingVisibility==="members";
-
-  const displayName =
-    profile?.display_name ||
-    String(user.user_metadata?.display_name ?? "") ||
-    String(user.email ?? "").split("@")[0];
-
-  // Load only the authenticated member's rating history.
+  // All reads are scoped to the verified member; independent requests run concurrently.
+  const userId=user.id;
   type RatedMovie = {
     movie_id: string;
     score: number;
     movie: { title: string; release_year: number | null; genre_1: string | null; genre_2: string | null } | null;
   };
+
+  const [hidden,{data:testAccount},{data:profile},{data:discovery,error:discoveryError},{data:ratingSharing,error:ratingSharingError},{data:activitySharing,error:activityError},{ratings,ratingsError},{count:watchlistCount,error:watchlistError}]=await Promise.all([
+    getHiddenFeatures(user),
+    process.env.OMH_TEST_ACCOUNT_ENABLED==="true"?supabase.rpc("omh_is_test_account"):Promise.resolve({data:false}),
+    supabase.rpc("get_shared_profile",{p_target:userId}).maybeSingle().overrideTypes<{ id: string; display_name: string; avatar_url: string | null; bio: string | null; profile_visibility: string }, { merge: false }>(),
+    supabase.rpc("get_my_discovery_settings").maybeSingle().overrideTypes<{ username: string | null; email_discoverable: boolean }, { merge: false }>(),
+    supabase.from("omh_rating_sharing_preferences").select("visibility").eq("user_id",userId).maybeSingle(),
+    supabase.rpc("omh_activity_preference"),
+    (async()=>{
   const ratings: RatedMovie[] = [];
   let ratingsError = false;
   const pageSize = 500;
@@ -49,7 +40,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     const { data, error } = await supabase
       .from("ratings")
       .select("movie_id, score, movie:movies!ratings_movie_id_fkey(title, release_year, genre_1, genre_2)")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .order("movie_id")
       .range(offset, offset + pageSize - 1);
     if (error) {
@@ -66,10 +57,14 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     if (!data || data.length < pageSize) break;
   }
 
-  const { count: watchlistCount, error: watchlistError } = await supabase
-    .from("watchlist_items")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", user.id);
+
+      return {ratings,ratingsError};
+    })(),
+    supabase.from("watchlist_items").select("id",{count:"exact",head:true}).eq("user_id",userId)
+  ]);
+  const ratingVisibility=ratingSharing?.visibility??"private";
+  const legacySharing=ratingVisibility==="connections"||ratingVisibility==="members";
+  const displayName=profile?.display_name||String(user.user_metadata?.display_name??"")||String(user.email??"").split("@")[0];
 
   const average = ratings.length
     ? ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length
