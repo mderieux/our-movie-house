@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CatalogImage from "../components/catalog-image";
 import PendingSubmit from "../components/pending-submit";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
@@ -74,7 +75,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
                     <div className="watchlist-poster">
                       {movie.poster_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={movie.poster_url} alt={`${movie.title} poster`} loading="lazy" decoding="async" />
+                        <CatalogImage thumbnailWidth={500} src={movie.poster_url} alt={`${movie.title} poster`} loading="lazy" decoding="async" />
                       ) : (
                         <div className="poster-placeholder">
                           <span>OUR MOVIE HOUSE</span>

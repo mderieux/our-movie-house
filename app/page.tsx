@@ -18,7 +18,7 @@ const benefits=[
 ] as const;
 const sampleTitles=["Casablanca","Rear Window","It's a Wonderful Life","The African Queen","The Philadelphia Story"];
 function Poster({film,featured=false}:{film:Movie;featured?:boolean}){
- return <div className="movie-poster">{film.poster_url?<CatalogImage src={film.poster_url} alt={film.title+" poster"} loading={featured?"eager":"lazy"} fetchPriority={featured?"high":undefined} width={200} height={300}/>:<div className="poster-placeholder"><strong>{film.title}</strong><small>{film.release_year}</small></div>}</div>;
+ return <div className="movie-poster">{film.poster_url?<CatalogImage thumbnailWidth={500} src={film.poster_url} alt={film.title+" poster"} loading={featured?"eager":"lazy"} fetchPriority={featured?"high":undefined} width={200} height={300}/>:<div className="poster-placeholder"><strong>{film.title}</strong><small>{film.release_year}</small></div>}</div>;
 }
 export default async function Home(){
  const supabase=await createClient();

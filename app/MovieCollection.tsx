@@ -518,6 +518,7 @@ export default function MovieCollection({
                   {movie.poster_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <CatalogImage
+                      thumbnailWidth={500}
                       src={movie.poster_url}
                       alt={`${movie.title} poster`}
                       loading={index<2?"eager":"lazy"}
