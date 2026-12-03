@@ -22,20 +22,18 @@ export async function updateProfile(formData: FormData) {
     redirect("/profile?error=Please%20enter%20a%20display%20name.");
   }
 
-  const { error } = await supabase
-    .from("profiles")
-    .upsert(
-      {
-        id: user.id,
-        display_name: displayName,
-        bio: bio || null,
-        avatar_url: avatarUrl || null,
-      },
-      { onConflict: "id" }
-    );
-
-  if (error) {
-    redirect("/profile?error=Unable+to+save+profile.");
+  const fields = { display_name: displayName, bio: bio || null, avatar_url: avatarUrl || null };
+  const updated = await supabase.from("profiles").update(fields).eq("id", user.id).select("id").maybeSingle();
+  if (updated.error) {
+    console.error("Profile update failed:", updated.error.code);
+    redirect("/profile?error=Unable+to+save+profile.#profile-account");
+  }
+  if (!updated.data) {
+    const inserted = await supabase.from("profiles").insert({ id: user.id, ...fields }).select("id").single();
+    if (inserted.error || !inserted.data) {
+      console.error("Profile creation failed:", inserted.error?.code);
+      redirect("/profile?error=Unable+to+save+profile.#profile-account");
+    }
   }
 
   revalidatePath("/","layout");
