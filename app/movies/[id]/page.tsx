@@ -186,7 +186,7 @@ export default async function MoviePage({
                 <strong>
                   {ratingSummary.failed ? "Temporarily unavailable" : ratingSummary.average === null
                     ? "Not enough ratings"
-                    : `${ratingSummary.average.toFixed(3)} / 10`}
+                    : `${ratingSummary.average.toFixed(2)} / 10`}
                 </strong>
 
                 <small>

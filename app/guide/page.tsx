@@ -58,7 +58,7 @@ const sections=[
         "Community rankings",
         "/rankings",
         "Find films rated highly by the community. Rankings require ratings from at least three different members, regardless of individual rating-sharing settings; test accounts are excluded.",
-        "Open Rankings, browse the qualifying films and select a title to inspect it. Your own scores remain distinct from community averages."
+        "Open Rankings, browse the qualifying films and select a title to inspect it. Community averages are rounded to two decimal places; your own scores remain distinct and retain three decimal places."
       ],
       [
         "Compare movies",

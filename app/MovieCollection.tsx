@@ -619,7 +619,7 @@ export default function MovieCollection({
                   )}
 
                   <div style={{display:"flex",flexWrap:"wrap",justifyContent:"space-between",gap:6,fontSize:12}}>
-                    <span><strong>Community</strong> {communityRatings[movie.id]!=null?communityRatings[movie.id].toFixed(3):"—"}</span>
+                    <span><strong>Community</strong> {communityRatings[movie.id]!=null?communityRatings[movie.id].toFixed(2):"—"}</span>
                     <span><strong>IMDb</strong> {movie.imdb_rating??"—"}</span>
                   </div>
                 </div>
