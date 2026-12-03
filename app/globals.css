@@ -611,3 +611,15 @@ html:not([data-omh-view=desktop]) .omh-ownership-page .omh-admin-actions a{displ
 html:not([data-omh-view=desktop]) .omh-ownership-page .omh-ownership-offline{margin:20px 0}
 
 }
+
+/* Keep account utilities separate from the main cinema navigation. */
+.omh-account-nav details{position:relative;min-width:0}
+.omh-account-nav summary{cursor:pointer;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none}
+.omh-account-nav summary::-webkit-details-marker{display:none}
+.omh-account-nav summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);flex:none;margin:0 3px 3px auto}
+.omh-account-nav details[open]>summary::after{transform:rotate(225deg);margin-bottom:-3px}
+.omh-account-nav details>div{position:absolute;top:100%;right:0;z-index:25;min-width:190px;max-width:min(320px,90vw);background:#38242a;color:#fff7e7;border:1px solid #8b6554;box-shadow:0 8px 24px #0004;padding:8px;border-radius:5px;display:grid}
+.omh-account-nav details:not([open])>div{display:none}
+.omh-account-nav details>div a{padding:9px;overflow-wrap:anywhere}
+.omh-account-nav summary:focus-visible,.omh-account-nav details a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(max-width:750px){.omh-account-nav summary{min-height:44px}.omh-account-nav details>div{position:static;max-width:100%;min-width:0}.omh-account-nav details>div a{min-height:44px;display:flex;align-items:center}}
