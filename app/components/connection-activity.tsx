@@ -1,10 +1,10 @@
 import Link from "next/link";
-import {createClient} from "../lib/supabase/server";
+import {createClient,getRenderUser} from "../lib/supabase/server";
 import {EventTime} from "../events/EventTime";
 type Entry={member_id:string;member_name:string;movie_id:string;movie_title:string;score:number;occurred_at:string};
 export default async function ConnectionActivity({limit=12}:{limit?:number}){
  const s=await createClient();
- const {data:{user}}=await s.auth.getUser();
+ const {data:{user}}=await getRenderUser();
  if(!user)return null;
  const {data,error}=await s.rpc("omh_recent_connection_ratings",{p_limit:limit});
  const rows=(data??[]) as Entry[];

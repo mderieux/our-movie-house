@@ -5,7 +5,7 @@ import {getHiddenFeatures} from "./lib/feature-preferences-server";
 import MemberHome from "./components/member-home";
 import {normalizeWelcome,welcomeKey} from "./lib/welcome";
 import {getCachedPublicMovies as getMovies} from "./lib/public-catalog-cache";
-import {createClient} from "./lib/supabase/server";
+import {createClient,getRenderUser} from "./lib/supabase/server";
 import type {Movie} from "./MovieCollection";
 
 export const metadata=publicMetadata("Discover Great Movies","Discover classic cinema, build your movie collection and share the experience with a free membership.","/");
@@ -22,7 +22,7 @@ function Poster({film,featured=false}:{film:Movie;featured?:boolean}){
 }
 export default async function Home(){
  const supabase=await createClient();
- const {data:{user}}=await supabase.auth.getUser();
+ const {data:{user}}=await getRenderUser();
  const hidden=await getHiddenFeatures(user);
  if(user)return <MemberHome userId={user.id} hidden={hidden} welcome={normalizeWelcome(user.user_metadata?.[welcomeKey])}/>;
  const [movies,{data:featureSetting}]=await Promise.all([

@@ -2,12 +2,12 @@ import Link from "next/link";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import {featureVisible} from "../lib/feature-preferences";
 import {redirect} from "next/navigation";
-import {createClient} from "../lib/supabase/server";
+import {createClient,getRenderUser} from "../lib/supabase/server";
 import {loadLibrary,loadOwnRatings} from "../lib/library";
 import RankedFilms from "../components/ranked-films";
 import CatalogImage from "../components/catalog-image";
 export default async function MyMovieHouse(){
-  const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login");
+  const s=await createClient();const {data:{user}}=await getRenderUser();if(!user)redirect("/login");
   const [hidden, {count:watchlistCount,error:watchlistError}, {data:diaryRows,error:diaryError}, {data:ownershipStats,error:ownedError}, libraryAndRatings]=await Promise.all([
     getHiddenFeatures(user),
     s.from("watchlist_items").select("id",{count:"exact",head:true}).eq("user_id",user.id),

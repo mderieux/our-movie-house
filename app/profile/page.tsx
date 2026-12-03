@@ -3,7 +3,7 @@ import AvatarPicker from "./avatar-picker";
 import AuthSubmit from "../components/auth-submit";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
-import { createClient } from "../lib/supabase/server";
+import {createClient,getRenderUser} from "../lib/supabase/server";
 import { signOut, updateProfile, changePassword, updateProfilePrivacy, updateDiscoverySettings, updateRatingSharing, updateActivitySharing } from "./actions";
 
 type ProfilePageProps = {
@@ -13,7 +13,7 @@ type ProfilePageProps = {
 export default async function ProfilePage({ searchParams }: ProfilePageProps) {
   const params = await searchParams;
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user } } = await getRenderUser();
 
   if (!user) redirect("/login");
 

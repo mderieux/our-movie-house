@@ -1,4 +1,4 @@
-import {createClient} from "./supabase/server";
+import {createClient,getRenderUser} from "./supabase/server";
 import type {Movie} from "../MovieCollection";
 export type LibraryMovie=Movie & {created_at?:string;communityScore:number|null;communityCount:number};
 export async function loadLibrary(includeCommunityScores=true){
@@ -20,4 +20,4 @@ export async function loadLibrary(includeCommunityScores=true){
  return movies;
 }
 export function topCommunity(movies:LibraryMovie[],limit=100){return movies.filter(m=>m.communityScore!==null&&m.communityCount>=3).sort((a,b)=>b.communityScore!-a.communityScore!||b.communityCount-a.communityCount||a.title.localeCompare(b.title)||a.id.localeCompare(b.id)).slice(0,limit);}
-export async function loadOwnRatings(){const s=await createClient();const {data:{user}}=await s.auth.getUser();const ratings:Record<string,number>={};const again:Record<string,boolean>={};if(user)for(let offset=0;;offset+=500){const {data,error}=await s.from("ratings").select("movie_id,score,would_watch_again").eq("user_id",user.id).order("movie_id").range(offset,offset+499);if(error)throw error;for(const r of data??[]){if(r.score!=null&&Number.isFinite(Number(r.score)))ratings[r.movie_id]=Number(r.score);again[r.movie_id]=r.would_watch_again===true;}if((data??[]).length<500)break;}return {user,ratings,again};}
+export async function loadOwnRatings(){const s=await createClient();const {data:{user}}=await getRenderUser();const ratings:Record<string,number>={};const again:Record<string,boolean>={};if(user)for(let offset=0;;offset+=500){const {data,error}=await s.from("ratings").select("movie_id,score,would_watch_again").eq("user_id",user.id).order("movie_id").range(offset,offset+499);if(error)throw error;for(const r of data??[]){if(r.score!=null&&Number.isFinite(Number(r.score)))ratings[r.movie_id]=Number(r.score);again[r.movie_id]=r.would_watch_again===true;}if((data??[]).length<500)break;}return {user,ratings,again};}

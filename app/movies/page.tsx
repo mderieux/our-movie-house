@@ -1,7 +1,7 @@
 import { publicMetadata } from "../lib/seo";
 import { loadAwards, type Award } from "../lib/awards";
 import {getCachedPublicMovies as getMovies} from "../lib/public-catalog-cache";
-import { createClient } from "../lib/supabase/server";
+import {createClient,getRenderUser} from "../lib/supabase/server";
 import MovieCollection, { type Movie } from "../MovieCollection";
 import Link from "next/link";
 
@@ -26,7 +26,7 @@ export default async function MoviesPage() {
   const awardRequest = loadAwards();
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getRenderUser();
 
   // Retrieve the signed-in member's saved ratings.
   // Use the stored score so historical ratings are preserved.

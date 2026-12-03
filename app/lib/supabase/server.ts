@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -25,3 +26,10 @@ export async function createClient() {
     }
   );
 }
+
+// React cache is scoped to the current server render, never shared between requests.
+// Keep mutations, route handlers and the session-refresh proxy on their existing auth checks.
+export const getRenderUser=cache(async()=>{
+ const supabase=await createClient();
+ return supabase.auth.getUser();
+});
