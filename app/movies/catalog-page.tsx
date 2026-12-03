@@ -147,6 +147,7 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
                 {!personalRanking && user && " Your ratings and personal poster icons appear here when available."}
               </p>
 
+              {!personalRanking&&user&&<p><Link className="button-secondary" href="/movies/suggest">Suggest a Classic</Link></p>}
               {!movieLoadError && (
                 <p className="collection-count">
                   {movies.length}{" "}

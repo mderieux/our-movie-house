@@ -6,6 +6,7 @@ import { markNotificationsRead,saveMonthlyEmailPreference,openNotification } fro
 import { EventTime } from "../events/EventTime";
 
 const descriptions: Record<string,{title:string;body:string;href:string;icon:string}> = {
+ classic_suggestion_added:{title:"Your classic suggestion was added",body:"A film you suggested is now in the movie catalog.",href:"/movies/suggest?mine=1",icon:"🎬"},
  monthly_nominations:{title:"Movie of the Month: nominations open",body:"Nominate a film for the monthly ballot.",href:"/movie-of-the-month",icon:"🎬"},
  monthly_voting:{title:"Movie of the Month: voting open",body:"Cast your vote for the monthly winner.",href:"/movie-of-the-month",icon:"🗳️"},
  monthly_closed:{title:"Movie of the Month: voting ended",body:"See the final results.",href:"/movie-of-the-month",icon:"🏆"},
