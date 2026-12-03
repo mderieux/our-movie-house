@@ -139,11 +139,11 @@ try{
     assert.equal(await landing.locator(".omh-landing-benefit").count(),4);
     assert.equal(await landing.locator(".omh-landing-poster-card").count(),3);
     assert.equal(await landing.getByRole("heading",{name:"Community Top 10",exact:true}).count(),0);
-    assert.equal(await tabs.getByRole("link",{name:"Collection",exact:true}).count(),0);
+    assert.equal(await tabs.getByRole("link",{name:"Library",exact:true}).count(),0);
     assert.equal(await tabs.getByRole("link",{name:"Watchlist",exact:true}).count(),0);
     assert.ok(await tabs.getByRole("link",{name:"About",exact:true}).isVisible());
-    await tabs.getByRole("link",{name:"Movies",exact:true}).click();await page.waitForURL("**/movies");await page.waitForLoadState("networkidle");
-    assert.equal(await tabs.getByRole("link",{name:"Movies",exact:true}).getAttribute("aria-current"),"page");
+    await tabs.getByRole("link",{name:"Catalog",exact:true}).click();await page.waitForURL("**/movies");await page.waitForLoadState("networkidle");
+    assert.equal(await tabs.getByRole("link",{name:"Catalog",exact:true}).getAttribute("aria-current"),"page");
     const cards=page.locator(".movie-grid .movie-card"),pager=page.getByRole("navigation",{name:"Movie catalog pages"});
     assert.equal(await cards.count(),40);await pager.getByRole("button",{name:/Next/}).click();await page.getByText("Page 2 of 2",{exact:true}).waitFor();assert.equal(await cards.count(),5);
     await pager.getByRole("button",{name:/Previous/}).click();await page.getByText("Page 1 of 2",{exact:true}).waitFor();assert.equal(await cards.count(),40);
@@ -155,7 +155,7 @@ try{
     await more.click();await menu.getByRole("link",{name:"Feature guide",exact:true}).click();await page.waitForURL("**/guide");await menu.waitFor({state:"hidden"});await page.waitForLoadState("networkidle");
     await open("/");
     await view.selectOption("desktop");await tabs.waitFor({state:"hidden"});await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.omhView==="desktop");assert.ok(!await tabs.isVisible());
-    const guestNav=page.getByRole("navigation",{name:"Main navigation",exact:true});assert.deepEqual(await guestNav.getByRole("link").allTextContents(),["Home","Movies","About","Sign in","Join free"]);await layout("explicit desktop on phone",390);
+    const guestNav=page.getByRole("navigation",{name:"Main navigation",exact:true});assert.deepEqual(await guestNav.getByRole("link").allTextContents(),["Home","Movie Catalog","About","Sign in","Join free"]);await layout("explicit desktop on phone",390);
     await page.setViewportSize({width:1280,height:844});await view.selectOption("mobile");await tabs.waitFor();await layout("explicit mobile on desktop",1280);
     await view.selectOption("auto");await tabs.waitFor({state:"hidden"});await layout("automatic desktop landing",1280);assert.ok(await guestNav.getByRole("link",{name:"Join free",exact:true}).isVisible());
     await page.setViewportSize({width:390,height:844});await tabs.waitFor();

@@ -6,7 +6,7 @@ import MovieCollection, { type Movie } from "../MovieCollection";
 import Link from "next/link";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 
-export const metadata = publicMetadata("Movies", "Browse the complete classic movie catalog by title, decade, genre, awards and ratings.", "/movies");
+export const metadata = publicMetadata("Movie Catalog", "Browse the complete classic movie catalog by title, decade, genre, awards and ratings.", "/movies");
 
 export default async function MoviesPage() {
   let movies: Movie[] = [];
@@ -137,15 +137,14 @@ export default async function MoviesPage() {
           <div className="container">
             <div className="section-heading">
               <div className="eyebrow">
-                The Collection
+                Discover, rate and explore
               </div>
 
-              <h1>Movies</h1>
+              <h1>Movie Catalog</h1>
 
               <p>
-                Revisit unforgettable stories and
-                the films that continue to inspire
-                generations.
+                Explore the shared film catalog and discover your next movie.
+                {user && " Your ratings and personal poster icons appear here when available."}
               </p>
 
               {!movieLoadError && (
@@ -159,6 +158,7 @@ export default async function MoviesPage() {
               )}
             </div>
 
+            {user && <nav aria-label="Personal movie tools" className="omh-link-grid" style={{margin:"0 0 18px"}}><Link href="/profile#profile-ratings">My Ratings →</Link><Link href="/my-movie-house/collection">My Movie Library →</Link><Link href="/watchlist">Watchlist →</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It? →</Link></nav>}
             {personalRatingLoadError && (
               <p
                 className="account-alert account-error"

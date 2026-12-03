@@ -21,7 +21,7 @@ export default async function SiteHeader() {
     {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
     <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link><Link href="/login?next=%2F#auth-signin">Sign in</Link></div>
     <div className="omh-header-top"><Link href="/" prefetch={false} className="omh-brand-link" aria-label="Our Movie House home"><BrandLogo variant="wordmark"/></Link>
-      <nav className="omh-guest-nav" aria-label="Main navigation"><Link href="/" prefetch={false}>Home</Link><Link href="/movies">Movies</Link><Link href="/about">About</Link><Link href="/login?next=%2F#auth-signin">Sign in</Link><Link href="/login?next=%2F#auth-register" className="omh-member-link">Join free</Link></nav>
+      <nav className="omh-guest-nav" aria-label="Main navigation"><Link href="/" prefetch={false}>Home</Link><Link href="/movies">Movie Catalog</Link><Link href="/about">About</Link><Link href="/login?next=%2F#auth-signin">Sign in</Link><Link href="/login?next=%2F#auth-register" className="omh-member-link">Join free</Link></nav>
     </div>
     <MobileNavigation signedIn={false} admin={false}/>
   </header>;
@@ -46,7 +46,7 @@ export default async function SiteHeader() {
       </div>
       <nav className="omh-main-nav" aria-label="Main navigation">
         <Link href="/" prefetch={false}>Home</Link>
-        <Link href="/movies">Movies</Link>
+        <Link href="/movies">Movie Catalog</Link>
         <Link href="/profile#profile-ratings">My Ratings</Link>
         <Link href="/watchlist">Watchlist</Link>
         <NavDropdown label="My Library"><Link href="/my-movie-house/collection">My Movie Library</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It?</Link>{show("extras")&&<><Link href="/my-movie-house/library#diary">Movie Diary</Link><Link href="/my-movie-house/library#lists">My Lists</Link></>}<Link href="/my-movie-house/personal-titles">Private Movie Titles</Link></NavDropdown>
