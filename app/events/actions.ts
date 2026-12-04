@@ -92,3 +92,20 @@ export async function inviteExternalGuests(form:FormData){
  }
  finish(Number(data)>0?Number(data)+" external invitation(s) queued. Email delivery is not yet active.":"No new invitations were created. Duplicate or unavailable addresses are skipped.");
 }
+
+export async function editMovieNight(form:FormData){
+ const {supabase}=await requireUser();
+ const event=String(form.get("eventId")??""),movie=String(form.get("movieId")??""),title=String(form.get("title")??"").trim(),starts=String(form.get("startsAt")??""),location=String(form.get("location")??"").trim(),notes=String(form.get("notes")??"").trim();
+ if(!uuid.test(event)||!uuid.test(movie)||!title||title.length>120||!Number.isFinite(Date.parse(starts))||Date.parse(starts)<=Date.now()||location.length>500||notes.length>1000)finish("Please check the movie, title, future date and field lengths.",true);
+ const {error}=await supabase.rpc("omh_edit_movie_night",{p_event:event,p_movie:movie,p_title:title,p_starts:starts,p_location:location,p_notes:notes});
+ if(error)finish("Unable to update this movie night. Only the owner and assigned co-hosts can edit upcoming events.",true);
+ finish("Movie night updated. Existing invitations and RSVPs are preserved.");
+}
+export async function setMovieNightCohost(form:FormData){
+ const {supabase}=await requireUser();
+ const event=String(form.get("eventId")??""),member=String(form.get("memberId")??""),operation=String(form.get("operation")??"");
+ if(!uuid.test(event)||!uuid.test(member)||!["add","remove"].includes(operation))finish("Invalid co-host selection.",true);
+ const {error}=await supabase.rpc("omh_set_movie_night_cohost",{p_event:event,p_user:member,p_enable:operation==="add"});
+ if(error)finish("Unable to change co-host access. Only the event owner can appoint invited members, up to ten co-hosts.",true);
+ finish(operation==="add"?"Co-host assigned.":"Co-host access removed.");
+}
