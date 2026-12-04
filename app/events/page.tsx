@@ -4,7 +4,7 @@ import {featureVisible} from "../lib/feature-preferences";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
-import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight } from "./actions";
+import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight, resendMovieNight } from "./actions";
 import { EventTime, EventTimeInput } from "./EventTime";
 import CalendarOptions from "./CalendarOptions";
 
@@ -17,7 +17,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const movieId = typeof query.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.movie) ? query.movie : null;
   const [events, invites, friendships, selected, ownGroups] = await Promise.all([
     supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,movie:movies!movie_nights_movie_id_fkey(title,runtime_minutes),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
-    supabase.from("movie_night_invitations").select("event_id,invitee_id,response"),
+    supabase.from("movie_night_invitations").select("event_id,invitee_id,response,last_invited_at"),
     supabase.from("friendships").select("user_low_id,user_high_id").or(`user_low_id.eq.${user.id},user_high_id.eq.${user.id}`),
     movieId ? supabase.from("movies").select("id,title").eq("id",movieId).maybeSingle() : Promise.resolve({data:null,error:null}),
     supabase.from("family_group_members").select("group_id").eq("user_id",user.id),
@@ -81,7 +81,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             {hosted ? <>
               <h4 style={{marginTop:16}}>Guest responses</h4>
               {!eventInvites.length && <p>No invitations yet.</p>}
-              {eventInvites.map(i=><p key={i.invitee_id}>{nameById.get(i.invitee_id)??"Member"} — {i.response}</p>)}
+              {eventInvites.map(i=><div key={i.invitee_id} style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,marginBottom:8}}><span>{nameById.get(i.invitee_id)??"Member"} — {i.response}</span>{i.response==="pending"&&<small>Last invitation: <EventTime value={i.last_invited_at}/></small>}{active&&i.response==="pending"&&<form action={resendMovieNight}><input type="hidden" name="eventId" value={event.id}/><input type="hidden" name="guestId" value={i.invitee_id}/><button type="submit" className="button-secondary" disabled={Date.parse(i.last_invited_at)>now-86400000}>Resend Invite</button></form>}</div>)}
+              {active&&eventInvites.some(i=>i.response==="pending")&&<form action={resendMovieNight} style={{marginTop:12}}><input type="hidden" name="eventId" value={event.id}/><button type="submit" className="button-secondary" disabled={!eventInvites.some(i=>i.response==="pending"&&Date.parse(i.last_invited_at)<=now-86400000)}>Resend All Pending Invitations</button><p className="detail-muted">Reminders are limited to once every 24 hours per guest.</p></form>}
               {active && <>
                 {friendships.error || ownGroups.error || groupMembers.error || profiles.error ? <p>Unable to load eligible guests. Please refresh.</p> : available.length ? <form action={inviteToMovieNight} style={{marginTop:16}}>
                   <input type="hidden" name="eventId" value={event.id}/>
