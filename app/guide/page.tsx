@@ -52,7 +52,7 @@ const sections=[
         "Movie catalog",
         "/movies",
         "Find classic films, primarily released before 1970, and explore their cast, credits, synopsis, historical significance and available awards.",
-        "Open the dedicated Movies page from desktop navigation or the mobile Movies tab. Search by title, year or genre. Use the available rating and sorting controls, then Previous and Next to browse pages of up to 40 films. Select a poster to open the film's page. If a reviewed trailer is available, use Movie Trailer to watch it on YouTube. External streaming links may help locate viewing options but do not guarantee availability. Not Rated means a modern rating is not recorded for that release; it does not imply suitability for all ages."
+        "Open Movie Catalog from desktop navigation or the mobile Catalog tab. Search by title, year or genre. Use the available rating and sorting controls, then Previous and Next to browse pages of up to 40 films. Select a poster to open the film's page. If a reviewed trailer is available, use Movie Trailer to watch it on YouTube. External streaming links may help locate viewing options but do not guarantee availability. Not Rated means a modern rating is not recorded for that release; it does not imply suitability for all ages."
       ],
       [
         "Suggest a Classic",
@@ -285,8 +285,32 @@ const sections=[
       [
         "Movie nights and events",
         "/events",
-        "Plan shared viewing sessions with friends.",
-        "Enter the event name, date and time, optional location or viewing link and message. Create the event, send invitations and manage responses. Invitees can RSVP; hosts can cancel events."
+        "Plan shared viewing sessions with friends, family and guests who do not yet have an account.",
+        "Choose a film in Movie Catalog and select Plan a movie night, or open Movie Nights and choose a film. Enter the title, local date and time, optional location or viewing link and host message. Optionally select one of your family groups to include activity counts in its summaries; this does not invite group members automatically. Create the event. Expand Manage event & invitations to invite friends or group members, or enter email addresses under Invite by Email. The owner can appoint invited members as co-hosts; owners and co-hosts can edit details and manage invitations. The owner can cancel the event. Upcoming events appear first, with planning and past events below. Only the host, co-hosts and invited guests can see the private details."
+      ],
+      [
+        "Attend a movie night",
+        "/events",
+        "See the event details, RSVP and coordinate with other invited guests.",
+        "Open the invitation from Notifications, your email, or Movie Nights. Review the time, location and host message, then choose Going, Maybe or Can't Go. Everyone invited can see the guest list and RSVP status, including those who have not answered. Email-only guests have numbered labels rather than exposed email addresses. A guest invited by email can open their private invitation link and RSVP without registering; do not forward that link. Hosts and co-hosts can resend eligible invitations, subject to cooldowns and delivery preferences."
+      ],
+      [
+        "Movie night discussion",
+        "/events",
+        "Talk with fellow guests about food, rides, plans and the movie itself.",
+        "Open Event Discussion below the guest list. Write up to 2,000 characters and choose Post Comment. Invited members and valid email-only guests share the same thread. Refresh the page to see new comments; this is not real-time chat. The 50 most recent comments are displayed. You can remove your own comments, and hosts or co-hosts can moderate. Cancelled event discussions are read-only for posting. Do not share sensitive information in the thread; all invitees can read it."
+      ],
+      [
+        "Add movie nights to your calendar",
+        "/events",
+        "Save a single movie night or subscribe to your personal movie night calendar.",
+        "Use Add to Calendar on an upcoming event to create a Google or Outlook calendar entry or download an Apple-compatible .ics file. Those copies do not update automatically. Members can expand Subscribe to my movie night calendar, confirm consent and generate a private link. Copy it into Google Calendar on the web (Other calendars → From URL), Apple Calendar (Add Subscription Calendar), or Outlook on the web (Add calendar → Subscribe from web). The feed shows hosted and invited events, except declined invitations unless you host or co-host; recent events remain for up to 30 days. It reflects changed titles, dates and cancellations on the calendar provider's refresh schedule, not instantly. This is one-way and excludes private locations, links, guest lists and comments. Keep the link private. Generating a replacement or revoking a link disables the old one; previously cached entries may remain. Email-only guests can add an individual calendar copy."
+      ],
+      [
+        "Family group announcements and email summaries",
+        "/families",
+        "Stay informed about shared group activities and announcements from group leaders.",
+        "Open your family group. Choose Announcements to read updates; owners and administrators can post and remove announcements. Open Notification Settings to choose categories such as new members, shared ratings, library or watchlist additions, recommendations, movie nights and announcements. Select immediate (when eligible activity is processed), daily, weekly or no emails and save. Preferences apply separately to each group. Summaries show activity counts, not private event details or individual rating scores. Rating and library sharing still require appropriate consent. Scheduled processing and delivery retries can delay emails."
       ],
       [
         "Movie recommendations",
@@ -328,7 +352,13 @@ const sections=[
         "Notifications and email",
         "/notifications",
         "Keep track of friend requests, invitations, recommendations and monthly ballot phases.",
-        "Open Notifications, follow View Details, and mark messages as read. Use Movie of the Month email preferences to opt in or out of email alerts for nominations opening, voting opening and voting closing."
+        "Open Notifications, follow View Details, and mark messages as read. Use Movie of the Month email preferences to control monthly ballot alerts. Open Email Preferences to manage direct event and social notification categories."
+      ],
+      [
+        "Email preferences",
+        "/notifications/email",
+        "Choose which optional email notifications you receive, independently from in-site notifications.",
+        "Open Email Preferences. Select movie night invitations, updates and cancellations (including eligible reminders), family invitations, friend requests and guest RSVP responses. Save your choices. To control group summaries, open the relevant family group's Notification Settings. Monthly voting emails have separate settings under Notifications. Many direct emails are queued for immediate delivery, with scheduled retries; reminders and summaries are processed on the scheduled job. Delivery depends on your preferences and a verified address. An email accepted by the sending provider is not proof it arrived in your inbox. Turning email off does not disable in-site notices or essential account security emails."
       ],
       [
         "Report a catalog issue",
@@ -412,7 +442,7 @@ const sections=[
         "Mobile navigation",
         "/",
         "Use the same account and data on your phone, tablet or computer.",
-        "On phones, use Home, Movies, Collection, Watchlist and More. Use the Site view selector to choose Automatic (follows your screen width), Mobile (keeps the compact page layout as you browse), or Desktop (restores the desktop navigation and regular page layout). Your choice stays selected as you move between pages. Your feature preferences follow your account; the screen layout selector is device-specific."
+        "On phones, use Home, Catalog, Library, Watchlist and More. Use the Site view selector to choose Automatic (follows your screen width), Mobile (keeps the compact page layout as you browse), or Desktop (restores the desktop navigation and regular page layout). Your choice stays selected as you move between pages. Your feature preferences follow your account; the screen layout selector is device-specific."
       ],
       [
         "About and sources",
