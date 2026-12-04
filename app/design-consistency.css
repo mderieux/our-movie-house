@@ -131,3 +131,50 @@
 .omh-film-page .omh-rating-precise{border:1px solid var(--control-border);border-radius:var(--control-radius);font-variant-numeric:tabular-nums}
 .omh-film-page .personal-rating-summary strong{font-variant-numeric:tabular-nums}
 @media(max-width:420px){.omh-catalog-reference-scores{font-size:11px;gap:2px 6px}.omh-poster-indicator{width:22px;height:22px;font-size:14px}.omh-movies-page .movie-card-content{gap:4px}.omh-catalog-personal-score{padding:8px 5px}.omh-film-rating-summary>div{padding:12px}.omh-film-rating-summary strong{font-size:20px}}
+
+/* Personal movie tools: consistent ownership states and collection navigation. */
+#omh-page-content :is(.omh-member-dashboard,.omh-ownership-page,.omh-personal-library-page,.omh-watchlist-page,.omh-portability-page,.omh-personal-extra-page) .omh-stat{border-radius:var(--card-radius);min-width:0}
+.omh-stat strong,.omh-cover-rating,.omh-member-dashboard .omh-score{font-variant-numeric:tabular-nums}
+.omh-member-dashboard .omh-stat strong{overflow-wrap:anywhere}
+#omh-page-content .omh-member-dashboard .omh-section-heading{align-items:center;gap:10px 16px}
+.omh-member-dashboard .omh-dashboard-section{padding:clamp(18px,3vw,28px) 0;margin-top:14px}
+.omh-member-dashboard .omh-member-dashboard-links a{min-height:44px;display:flex;align-items:center;border-radius:var(--control-radius);line-height:1.4}
+.omh-member-dashboard .omh-shelf-card{border-radius:var(--card-radius)}
+.omh-personal-empty{color:var(--muted);background:var(--surface);border:1px dashed var(--control-border);padding:14px 16px;border-radius:var(--card-radius);margin:12px 0}
+#omh-page-content .omh-ownership-page .omh-library-tabs{gap:8px}
+#omh-page-content .omh-ownership-page .omh-library-tabs a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border:1px solid var(--border);border-radius:var(--control-radius);background:var(--surface);color:var(--burgundy);font-weight:600;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+#omh-page-content .omh-ownership-page .omh-library-tabs a[aria-current=page]{background:var(--burgundy);color:var(--surface);border-color:var(--burgundy)}
+#omh-page-content .omh-ownership-page .omh-ownership-search{padding:clamp(14px,3vw,22px);border:1px solid var(--border);border-radius:var(--card-radius);background:var(--surface);margin-block:16px}
+.omh-ownership-search button{min-height:44px}
+#omh-page-content .omh-ownership-page :is(.omh-ownership-stats-details,.omh-copy-card,.omh-ownership-add) summary{color:var(--burgundy);font-weight:600;cursor:pointer;padding-block:8px}
+#omh-page-content .omh-ownership-page .omh-collection-row{border-radius:var(--card-radius)}
+.omh-ownership-page .omh-owned-status{display:inline-block;max-width:100%;width:fit-content;font-size:.85rem;line-height:1.45;padding:3px 8px;border:1px solid currentColor;border-radius:var(--control-radius);overflow-wrap:anywhere}
+.omh-ownership-page .omh-owned-status.is-owned{color:#236440;background:#edf5ef}
+.omh-ownership-page .omh-owned-status.not-owned{color:var(--muted);background:var(--background)}
+.omh-ownership-page .omh-format-tags span{background:var(--background);color:var(--foreground);border-radius:var(--control-radius);font-size:.8rem}
+.omh-ownership-page .omh-collection-poster-grid .account-card{gap:8px}
+.omh-ownership-page .omh-collection-poster-grid .account-card h3{font-size:clamp(16px,2vw,20px);overflow-wrap:anywhere}
+.omh-ownership-page .omh-collection-poster-grid .account-card>p,.omh-ownership-page .omh-cover-info p{margin:4px 0}
+#omh-page-content .omh-view-options button,#omh-page-content .omh-cover-controls button{border-color:var(--control-border);border-radius:var(--control-radius);font-weight:600}
+#omh-page-content .omh-view-options button[aria-pressed=true]{border-color:var(--burgundy)}
+.omh-ownership-page .omh-cover-info .omh-owned-status{margin-inline:auto}
+.omh-ownership-page .omh-cover-controls>span{font-variant-numeric:tabular-nums}
+.omh-ownership-page #family-ownership{margin-block:16px}
+.omh-ownership-page #family-ownership .account-form{margin-bottom:16px}
+.omh-ownership-page .omh-copy-card{padding:14px 0;overflow-wrap:anywhere}
+.omh-ownership-page .omh-copy-card>strong{color:var(--burgundy)}
+.omh-ownership-page .omh-copy-card>p{margin:5px 0}
+.omh-watchlist-page .watchlist-card-content{gap:8px;min-width:0;overflow-wrap:anywhere}
+.omh-watchlist-page .watchlist-card-content h2{font-size:clamp(17px,2vw,21px)}
+.omh-watchlist-page .watchlist-card-content>p:has(a){width:100%}
+.omh-watchlist-page .watchlist-card-content>p>a{display:flex;align-items:center;justify-content:center;min-height:44px}
+.omh-watchlist-page .omh-film-next-details{width:100%;border-top:1px solid var(--border);padding-top:4px}
+.omh-watchlist-page .omh-film-next-details .omh-link-grid{grid-template-columns:minmax(0,1fr);gap:6px}
+.omh-watchlist-page .omh-film-next-details .omh-link-grid a{font-size:.85rem;min-height:44px}
+.omh-personal-library-page .account-card.omh-personal-record{border-left:3px solid var(--gold)}
+.omh-personal-library-page .omh-personal-record>p{margin:8px 0 12px}
+.omh-personal-library-page .omh-personal-record .detail-prose{color:var(--foreground);white-space:pre-wrap;overflow-wrap:anywhere}
+.omh-personal-library-page .omh-personal-record form+form{border-top:1px solid var(--border);margin-top:16px;padding-top:12px}
+.omh-member-dashboard .omh-secondary-section,.omh-ownership-page .omh-secondary-section{margin-block:12px}
+.omh-portability-page #library-import{margin-top:20px}
+@media(max-width:420px){#omh-page-content .omh-ownership-page .omh-library-tabs a{padding:8px 10px;font-size:.85rem}.omh-ownership-page .omh-collection-search button{padding-inline:12px}.omh-ownership-page .omh-collection-poster-grid .account-card{padding:10px}.omh-ownership-page .omh-collection-poster-grid .omh-owned-status{font-size:.75rem}.omh-watchlist-page .watchlist-card-content{padding:12px}}

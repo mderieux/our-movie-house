@@ -45,7 +45,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
       <div className="account-shell">
         <Link href="/" className="back-link">← Back to Our Movie House</Link>
         <div className="eyebrow">Your personal collection</div>
-        <h1>My Watchlist</h1>
+        <h1 className="omh-page-title">My Watchlist</h1>
         <p className="account-intro">
           Keep track of the movies you want to watch. Only you can see and manage this list.
         </p>
@@ -67,7 +67,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
             <Link href="/movies" className="button-primary">Explore the Movie Catalog</Link>
           </section>
         ) : (
-          <div className="watchlist-grid">
+          <div className="watchlist-grid" aria-label="Saved movies">
             {items.map((item) => {
               const movie = item.movie;
               if (!movie) return null;

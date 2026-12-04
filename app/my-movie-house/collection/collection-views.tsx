@@ -11,7 +11,7 @@ const viewNames:Record<View,string>={carousel:"Carousel",grid:"Poster grid",list
 const stored=(key:string)=>{try{return localStorage.getItem(key)}catch{return null}};
 const save=(key:string,value:string)=>{try{localStorage.setItem(key,value)}catch{}};
 function FilmInfo({item}:{item:Item}){
- return <><h3>{item.title}{item.year?" ("+item.year+")":""}</h3><p className="omh-owned-status">{item.copies>0?"Owned · "+item.copies+" "+(item.copies===1?"copy":"copies"):"No ownership recorded"}</p><div className="omh-format-tags">{item.formats.map(f=><span key={f}>{f}</span>)}</div>{item.rating!==null&&<p className="omh-cover-rating">Your rating: {item.rating.toFixed(3)} / 10</p>}</>;
+ return <><h3>{item.title}{item.year?" ("+item.year+")":""}</h3><p className={"omh-owned-status "+(item.copies>0?"is-owned":"not-owned")}>{item.copies>0?"Owned · "+item.copies+" "+(item.copies===1?"copy":"copies"):"No ownership recorded"}</p><div className="omh-format-tags">{item.formats.map(f=><span key={f}>{f}</span>)}</div>{item.rating!==null&&<p className="omh-cover-rating">Your rating: {item.rating.toFixed(3)} / 10</p>}</>;
 }
 export default function CollectionViews({mode,detail,items,children}:Props){
  const [view,setView]=useState<View>(mode==="check"?"list":"carousel");
