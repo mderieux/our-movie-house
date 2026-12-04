@@ -28,9 +28,10 @@ export async function openNotification(form:FormData){
  if(!uuid.test(id))redirect("/notifications?error=Invalid%20notification");
  const {data:row,error}=await s.from("member_notifications").select("id,kind,source_key,read_at").eq("user_id",user.id).eq("id",id).maybeSingle();
  if(error||!row)redirect("/notifications?error=Notification%20unavailable");
- const destinations:Record<string,string>={classic_suggestion_added:"/movies/suggest?mine=1",monthly_nominations:"/movie-of-the-month",monthly_voting:"/movie-of-the-month",monthly_closed:"/movie-of-the-month",friend_request:"/friends",friend_accepted:"/friends",recommendation:"/recommendations",movie_night:"/events",event_cancelled:"/events",event_rsvp:"/events",family_invitation:"/families"};
+ const destinations:Record<string,string>={classic_suggestion_added:"/movies/suggest?mine=1",monthly_nominations:"/movie-of-the-month",monthly_voting:"/movie-of-the-month",monthly_closed:"/movie-of-the-month",friend_request:"/friends",friend_accepted:"/friends",recommendation:"/recommendations",movie_night:"/events",event_cancelled:"/events",event_changed:"/events",event_rsvp:"/events",family_invitation:"/families"};
  let target=destinations[row.kind]??"/profile";
  if(target==="/movie-of-the-month"&&typeof row.source_key==="string"&&uuid.test(row.source_key))target+="?ballot="+row.source_key;
+ if(target==="/events"&&typeof row.source_key==="string"){const eventId=row.source_key.split(":")[0];if(uuid.test(eventId))target+="#event-"+eventId;}
  if(!row.read_at){const update=await s.from("member_notifications").update({read_at:new Date().toISOString()}).eq("user_id",user.id).eq("id",id).is("read_at",null);if(update.error)redirect("/notifications?error=Unable%20to%20open%20notification");}
  revalidatePath("/","layout");redirect(target);
 }
