@@ -1,6 +1,8 @@
 
 "use server";
 
+import {after} from "next/server";
+import {sendGroupEmails} from "../../lib/group-email";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
@@ -83,6 +85,7 @@ export async function saveRating(formData: FormData): Promise<void> {
     throw new Error("Unable to save your rating. Please try again.");
   }
 
+  after(async()=>{try{await sendGroupEmails(user.id);}catch{console.error("Rating group email processing failed");}});
   revalidatePath(`/movies/${movieId}`);
   revalidatePath("/profile");
   revalidatePath("/movies");
