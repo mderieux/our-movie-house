@@ -2,6 +2,7 @@ import Link from "next/link";
 import {redirect} from "next/navigation";
 import {resolveGuest} from "../../../lib/external-guest";
 import {EventTime} from "../../EventTime";
+import GuestRoster,{type GuestRow} from "../../GuestRoster";
 import {imageUrl} from "../../../lib/seo";
 export const dynamic="force-dynamic";
 export const metadata={title:"Movie Night Invitation | Our Movie House",robots:{index:false,follow:false},referrer:"no-referrer" as const};
@@ -28,6 +29,7 @@ export default async function GuestInvitation({params,searchParams}:{params:Prom
  if(!r)return <main className="account-page"><div className="account-shell account-shell-narrow"><h1>Invitation unavailable</h1><p>This invitation is invalid, expired or has been revoked. Ask your host for a new invitation.</p><Link href="/">Visit Our Movie House</Link></div></main>;
  const {s,guest,event}=r;
  const [film,host,suppression]=await Promise.all([s.from("movies").select("title,poster_url,runtime_minutes").eq("id",event.movie_id).maybeSingle(),s.from("profiles").select("display_name").eq("id",event.host_id).maybeSingle(),s.from("omh_external_invitation_suppressions").select("email").eq("email",guest.email).maybeSingle()]);
+ const roster=await s.rpc("omh_external_movie_night_roster",{p_guest:guest.id});
  const poster=imageUrl(film.data?.poster_url);
  const active=!event.cancelled&&Date.parse(event.starts_at)>Date.now();
  const start=new Date(event.starts_at),runtime=Number(film.data?.runtime_minutes)||120,end=new Date(start.getTime()+Math.min(600,Math.max(1,runtime))*60000);
@@ -39,6 +41,7 @@ export default async function GuestInvitation({params,searchParams}:{params:Prom
  {q.saved&&<p role="status" className="account-alert account-success">Your RSVP has been saved.</p>}{q.error&&<p role="alert" className="account-alert account-error">Unable to save your request. Please try again.</p>}
  <section className="account-card"><div style={{display:"flex",gap:16,alignItems:"center",flexWrap:"wrap"}}>{poster&&<img src={poster} alt={(film.data?.title??"Movie")+" poster"} referrerPolicy="no-referrer" style={{width:110,height:"auto",borderRadius:6}}/>}<div><h2>{event.title}</h2><p>{film.data?.title??"Movie night"}</p><p><EventTime value={event.starts_at}/></p><p>Hosted by {host.data?.display_name??"Our Movie House member"}</p></div></div>
  {event.cancelled?<p role="status">This movie night has been cancelled.</p>:<>{event.location&&<p style={{overflowWrap:"anywhere"}}><strong>Location:</strong> {event.location}</p>}{event.notes&&<p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{event.notes}</p>}{guest.message&&<p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{guest.message}</p>}</>}
+ <GuestRoster rows={(roster.data??[]) as GuestRow[]} error={Boolean(roster.error)}/>
  <p><strong>Your RSVP:</strong> {guest.response}</p>
  {active&&<><form action={respond} style={{display:"flex",gap:8,flexWrap:"wrap"}}><input type="hidden" name="token" value={token}/>{[["going","Going"],["maybe","Maybe"],["declined","Can't Go"]].map(([value,label])=><button key={value} name="response" value={value} className={guest.response===value?"button-primary":"button-secondary"}>{label}</button>)}</form><h3 style={{marginTop:20}}>Add to Calendar</h3><div className="omh-link-grid"><a href={google} target="_blank" rel="noopener noreferrer">Google Calendar</a><a href={outlook} target="_blank" rel="noopener noreferrer">Outlook Calendar</a><a href={"/events/guest/"+token+"/calendar"} download="our-movie-house-event.ics">Apple / other calendar (.ics)</a></div><p className="detail-muted">Calendar copies do not update automatically.</p></>}
  </section>
