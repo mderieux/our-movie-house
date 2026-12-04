@@ -59,3 +59,13 @@ export async function cancelMovieNight(form: FormData) {
   if (error || !data) finish("Unable to cancel this event.",true);
   finish("Movie night cancelled.");
 }
+
+export async function resendMovieNight(form:FormData){
+ const {supabase}=await requireUser();
+ const event=String(form.get("eventId")??"");
+ const guest=String(form.get("guestId")??"");
+ if(!uuid.test(event)||(guest&&!uuid.test(guest)))finish("Invalid invitation.",true);
+ const {data,error}=await supabase.rpc("omh_resend_movie_night",{p_event:event,p_guest:guest||null});
+ if(error)finish("Unable to resend invitations.",true);
+ finish(Number(data)>0?Number(data)+" pending invitation reminder(s) created.":"No eligible pending invitations. Reminders can be sent once every 24 hours.");
+}
