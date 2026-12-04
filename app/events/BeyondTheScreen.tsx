@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PrintDiscussionGuide from "./PrintDiscussionGuide";
+import {catalogDiscussionGuide} from "./catalog-discussion-guide";
 import {biblicalGuide,type BiblicalGuide} from "./biblical-guide";
 import {saveMovieNightBiblical} from "./actions";
 type Film={title?:string|null;genre_1?:string|null;genre_2?:string|null;major_themes?:string|null;central_message?:string|null};
@@ -13,6 +14,7 @@ const curated:Record<string,Questions>={
 function defaultQuestions(film:Film|null|undefined):Questions{
  const title=film?.title?.trim()||"this film";
  const specific=curated[title.toLowerCase()];if(specific)return specific;
+ const catalog=catalogDiscussionGuide(title);if(catalog)return {before:catalog.before,after:catalog.after};
  const genre=film?.genre_1?.trim()||film?.genre_2?.trim();
  const theme=film?.major_themes?.trim();const message=film?.central_message?.trim();
  return {before:["Have you seen "+title+" before? What are you expecting from it?",genre?"What do you enjoy about "+genre.toLowerCase()+" films?":"What do you enjoy about films from this era?","What do you notice about the poster, title or cast?","What makes a movie worth discussing with friends?","What will you pay attention to as you watch?"],after:["Which character or moment stayed with you, and why?","How did the performances, dialogue or visual choices shape your experience?",theme&&theme.length<=280?"How did the film explore these themes: "+theme+"?":"What themes did you notice? Did anyone interpret them differently?",message&&message.length<=280?"How well does the story communicate this central message: "+message:"What central message did you take away from "+title+"?","How does the film relate to your life or the world today?","Would you watch it again or recommend it to someone?"]};

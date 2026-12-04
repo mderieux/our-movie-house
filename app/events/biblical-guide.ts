@@ -1,3 +1,4 @@
+import {catalogDiscussionGuide} from "./catalog-discussion-guide";
 export type BiblicalGuide={scripture:string[];before:string[];after:string[]};
 type Film={title?:string|null;genre_1?:string|null;genre_2?:string|null;major_themes?:string|null;central_message?:string|null};
 const curated:Record<string,BiblicalGuide>={
@@ -22,6 +23,7 @@ const themes:{match:RegExp;scripture:string[];question:string}[]=[
 export function biblicalGuide(film:Film|null|undefined):BiblicalGuide{
  const title=film?.title?.trim()||"the film";
  const exact=curated[title.toLowerCase().replace(/[’]/g,"'")];if(exact)return exact;
+ const catalog=catalogDiscussionGuide(title);if(catalog)return catalog.biblical;
  const context=[film?.genre_1,film?.genre_2,film?.major_themes,film?.central_message].join(" ");
  const theme=themes.find(t=>t.match.test(context));
  return {scripture:theme?.scripture??["Romans 12:2 — discerning what is good","Philippians 4:8 — attending to what is true and honorable","James 1:19 — listening with patience"],before:["What biblical principles can help us watch a story thoughtfully?","How can we discuss differing interpretations with humility and grace?"],after:[theme?.question??"What choices in "+title+" invite comparison with Scripture?","Where do the film's assumptions about human nature or morality agree with or differ from Scripture?","How might we put a biblical principle from this discussion into practice?"]};
