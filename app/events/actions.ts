@@ -41,8 +41,11 @@ export async function inviteToMovieNight(form: FormData) {
   const event = String(form.get("eventId") ?? "");
   const ids = [...new Set(form.getAll("friendId").map(String))];
   if (!uuid.test(event) || !ids.length || ids.length > 100 || ids.some(id => !uuid.test(id) || id === user.id)) finish("Choose at least one valid guest.", true);
-  const { error } = await supabase.from("movie_night_invitations").insert(ids.map(id => ({event_id:event,host_id:user.id,invitee_id:id})));
-  if (error) finish(error.code === "23505" ? "One of these guests has already been invited. Refresh and try again." : error.code === "42501" ? "Only the host can invite current friends or family group members to an upcoming movie night." : "Unable to invite guests to this event. Please try again.", true);
+  const {data:current,error:lookupError}=await supabase.from("movie_nights").select("host_id").eq("id",event).eq("cancelled",false).gt("starts_at",new Date().toISOString()).maybeSingle();
+  if(lookupError||!current)finish("This movie night is unavailable.",true);
+  if(ids.includes(current.host_id))finish("The event owner does not need an invitation.",true);
+  const { error } = await supabase.from("movie_night_invitations").insert(ids.map(id => ({event_id:event,host_id:current.host_id,invitee_id:id})));
+  if (error) finish(error.code === "23505" ? "One of these guests has already been invited. Refresh and try again." : error.code === "42501" ? "Only the owner or an assigned co-host can invite their current friends or family group members to an upcoming movie night." : "Unable to invite guests to this event. Please try again.", true);
   deliverEvent(event,"movie_night");
   finish("Invitations created! Email delivery follows each guest’s preferences.");
 }
@@ -88,7 +91,7 @@ export async function inviteExternalGuests(form:FormData){
  const {data,error}=await supabase.rpc("omh_invite_external_guests",{p_event:event,p_emails:emails,p_message:message});
  if(error){
  const reason=error.message??"";
- finish(reason.includes("limit reached")?"Invitation limit reached. Please try again later.":reason.includes("Verified email required")?"Please verify your account email first.":"Unable to create external invitations. Only the host of an upcoming event can invite guests.",true);
+ finish(reason.includes("limit reached")?"Invitation limit reached. Please try again later.":reason.includes("Verified email required")?"Please verify your account email first.":"Unable to create external invitations. Only the owner or an assigned co-host of an upcoming event can invite guests.",true);
  }
  finish(Number(data)>0?Number(data)+" external invitation(s) queued. Email delivery is not yet active.":"No new invitations were created. Duplicate or unavailable addresses are skipped.");
 }
