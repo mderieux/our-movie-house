@@ -11,6 +11,7 @@ import {featureVisible} from "../../lib/feature-preferences";
 import {getHiddenFeatures} from "../../lib/feature-preferences-server";
 import CatalogImage from "../../components/catalog-image";
 import FamilyRatings, {type FamilyFilm} from "../FamilyRatings";
+import FamilyTraditions from "./FamilyTraditions";
 
 const validId=(id:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 async function familyNightAction(groupId:string,form:FormData){
@@ -50,7 +51,7 @@ async function familyNightAction(groupId:string,form:FormData){
 
 type FamilyPageProps = {
   params: Promise<{ groupId: string }>;
-  searchParams: Promise<{ error?: string; message?: string; inviteUrl?: string; familyNight?: string; nomination?: string }>;
+  searchParams: Promise<{ error?: string; message?: string; inviteUrl?: string; familyNight?: string; nomination?: string; tradition?: string }>;
 };
 
 type Movie = {
@@ -189,6 +190,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
           <p><Link href={"/families/"+groupId+"/notifications"}>Manage nomination email preferences</Link></p><form action={familyNightAction.bind(null,groupId)} className="account-form"><input type="hidden" name="operation" value="nominate"/><label htmlFor="family-night-film">Nominate a movie</label><select id="family-night-film" name="movie" required defaultValue=""><option value="" disabled>Choose a movie</option>{(nightCatalog.data??[]).map(m=><option key={m.id} value={m.id}>{m.title} ({m.release_year??"?"})</option>)}</select><label htmlFor="family-night-note">Why this film? (optional)</label><textarea id="family-night-note" name="note" maxLength={500} rows={2}/><button type="submit" className="button-primary" disabled={Boolean(nightCatalog.error)}>Nominate</button></form>
           <h3>Current nominations</h3>
           {nominations.error||nightVotes.error?<p role="alert">Unable to load nominations or votes.</p>:!(nominations.data??[]).some(n=>!n.closed)?<p className="detail-muted">No open nominations yet.</p>:(nominations.data??[]).filter(n=>!n.closed).map(n=>{const film=Array.isArray(n.movie)?n.movie[0]:n.movie;const votes=(nightVotes.data??[]).filter(v=>v.nomination_id===n.id&&memberIds.includes(v.voter_id));const voted=votes.some(v=>v.voter_id===user.id);return <article id={"nomination-"+n.id} key={n.id} className="omh-social-record"><div className="omh-social-film"><CatalogImage src={film?.poster_url} alt="" width={54} height={81} loading="lazy"/><div><h4><Link href={"/movies/"+n.movie_id}>{film?.title??"Movie"} {film?.release_year?"("+film.release_year+")":""}</Link></h4><p>Nominated by {n.nominated_by===user.id?"you":n.nominated_by?memberNames.get(n.nominated_by)??"Member":"Former member"} · {votes.length} {votes.length===1?"vote":"votes"}</p>{n.note&&<p>{n.note}</p>}</div></div><form action={familyNightAction.bind(null,groupId)}><input type="hidden" name="nomination" value={n.id}/><button className="button-secondary" name="operation" value={voted?"withdraw":"vote"}>{voted?"Withdraw vote":"Vote for this movie"}</button></form><p><Link href={"/events?movie="+n.movie_id+"&group="+groupId+"#event-plan"}>Plan Movie Night →</Link></p>{canManageInvites&&<form action={familyNightAction.bind(null,groupId)}><input type="hidden" name="nomination" value={n.id}/><button name="operation" value="close" className="button-secondary">Close voting</button></form>}</article>;})}
+          <FamilyTraditions groupId={groupId} userId={user.id} canManage={canManageInvites} members={members} catalog={nightCatalog.data??[]} focus={query.tradition}/>
           <h3>Your group-linked Movie Nights</h3>{groupNights.error?<p>Unable to load events.</p>:!(groupNights.data??[]).length?<p className="detail-muted">No group-linked events you can access yet.</p>:(groupNights.data??[]).map(e=><p key={e.id}><Link href={"/events?event="+e.id+"#event-"+e.id}>{e.title}</Link> · <time dateTime={e.starts_at}>{new Date(e.starts_at).toISOString().slice(0,10)} (UTC date)</time></p>)}<p className="detail-muted">Only events you host or are authorized to view appear here. The group label does not invite members automatically.</p>
           <details><summary>Closed nominations</summary>{(nominations.data??[]).filter(n=>n.closed).map(n=>{const film=Array.isArray(n.movie)?n.movie[0]:n.movie;return <p key={n.id}>{film?.title??"Movie"}</p>;})}{!(nominations.data??[]).some(n=>n.closed)&&<p>No closed nominations yet.</p>}</details>
         </details>}
