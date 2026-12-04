@@ -1,4 +1,6 @@
 "use server";
+import {after} from "next/server";
+import {sendGroupEmails} from "../../lib/group-email";
 import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import {createClient} from "../../lib/supabase/server";
@@ -15,7 +17,7 @@ export async function saveEdition(f:FormData){
  const {s,user}=await session();const values=readFields(f),film=field(f,"film"),kind=field(f,"kind"),id=field(f,"edition_id");
  if(!values||!uuidPattern.test(film)||!["catalog","personal"].includes(kind))back(f,"invalid");
  if(id){if(!uuidPattern.test(id))back(f,"invalid");const {data,error}=await s.from("omh_owned_editions").update(values).eq("id",id).eq("user_id",user.id).eq(kind==="catalog"?"movie_id":"personal_film_id",film).select("id").maybeSingle();back(f,!error&&data?"saved":"error");}
- const {error}=await s.from("omh_owned_editions").insert({...values,movie_id:kind==="catalog"?film:null,personal_film_id:kind==="personal"?film:null});back(f,error?"error":"saved");
+ const {error}=await s.from("omh_owned_editions").insert({...values,movie_id:kind==="catalog"?film:null,personal_film_id:kind==="personal"?film:null});if(!error&&kind==="catalog")after(async()=>{try{await sendGroupEmails(user.id);}catch{console.error("Library group email processing failed");}});back(f,error?"error":"saved");
 }
 export async function updateLegacyEdition(f:FormData){
  const {s,user}=await session();const film=field(f,"film"),format=field(f,"old_format"),edition=field(f,"edition"),date=field(f,"date");
