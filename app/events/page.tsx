@@ -7,6 +7,7 @@ import { createClient } from "../lib/supabase/server";
 import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight, resendMovieNight, inviteExternalGuests, editMovieNight, setMovieNightCohost, retryMovieNightEmail, resendExternalMovieNight } from "./actions";
 import { EventTime, EventTimeInput, EditEventTimeInput } from "./EventTime";
 import CalendarOptions from "./CalendarOptions";
+import LinkCalendarSubscription from "./LinkCalendarSubscription";
 import GuestRoster,{type GuestRow} from "./GuestRoster";
 import EventDiscussion,{type EventComment} from "./EventDiscussion";
 import {postEventComment,removeEventComment} from "./actions";
@@ -18,6 +19,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   const hidden=await getHiddenFeatures(user);
+  const subscription=await supabase.rpc("omh_calendar_subscription_status");
   const movieId = typeof query.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.movie) ? query.movie : null;
   const [events, invites, friendships, selected, ownGroups, externalGuests, cohosts, catalog] = await Promise.all([
     supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,family_group_id,movie:movies!movie_nights_movie_id_fkey(title,runtime_minutes,poster_url),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
@@ -64,7 +66,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}
     <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#event-upcoming">Upcoming</a><a href="#event-plan">Plan a night</a><a href="#event-past">Past events</a></nav>
     {events.error || invites.error ? <p role="alert">Unable to load events. Please refresh.</p> : <>
-      {[{id:"event-upcoming",title:"Upcoming Movie Nights",items:upcoming},{id:"event-past",title:"Past or Cancelled Events",items:past}].map(section=><div key={section.id}>{section.id==="event-past"&&<section id="event-plan" className="account-card" style={{marginBottom:28}}>
+      {[{id:"event-upcoming",title:"Upcoming Movie Nights",items:upcoming},{id:"event-past",title:"Past or Cancelled Events",items:past}].map(section=><div key={section.id}>{section.id==="event-past"&&<><LinkCalendarSubscription initialActive={subscription.data===true}/><section id="event-plan" className="account-card" style={{marginBottom:28}}>
       <h2>Plan a Movie Night</h2>
       {selected.error ? <p>Unable to load the movie.</p> : selected.data ? <form action={createMovieNight} className="account-form">
         <input type="hidden" name="movieId" value={selected.data.id}/>
@@ -77,7 +79,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <label htmlFor="eventNotes">Message to guests (optional)</label><textarea id="eventNotes" name="notes" rows={3} maxLength={1000}/>
         <button type="submit" className="button-primary account-submit">Create Movie Night</button>
       </form> : <><p>Choose a movie from the catalog to plan your next gathering.</p><Link href="/movies" className="button-primary">Choose a Movie</Link></>}
-    </section>}<section id={section.id} style={{marginBottom:32}}>
+    </section></>}<section id={section.id} style={{marginBottom:32}}>
         <h2 style={{marginBottom:16}}>{section.title}</h2>
         {!section.items.length && <p className="detail-muted">No events here yet.</p>}
         {section.items.map(event=>{
