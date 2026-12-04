@@ -1,7 +1,7 @@
 import "server-only";
 import {guestAdmin} from "./external-guest";
 import {SITE_ORIGIN} from "./seo";
-const labels:Record<string,string>={member_joined:"New group members",rating:"Movie rating activity",library_added:"Shared library additions",watchlist_added:"Group watchlist additions",recommendation:"Movie recommendations",announcement:"Group announcements"};
+const labels:Record<string,string>={member_joined:"New group members",rating:"Movie rating activity",library_added:"Shared library additions",watchlist_added:"Group watchlist additions",recommendation:"Movie recommendations",announcement:"Group announcements",movie_night_scheduled:"Movie nights scheduled",movie_night_changed:"Movie nights updated or cancelled"};
 const esc=(v:string)=>v.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]??c));
 type Batch={batch_id:string;recipient_id:string;group_id:string};
 type Count={kind:string;total:number|string};
