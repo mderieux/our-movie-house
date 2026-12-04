@@ -1,5 +1,5 @@
 import "server-only";
-import {createClient} from "@supabase/supabase-js";
+import {createClient,type SupabaseClient} from "@supabase/supabase-js";
 import {SITE_ORIGIN} from "./seo";
 const categories={
  movie_night:["movie_night_email","Movie night invitation","You have a new movie night invitation. Sign in to view details and RSVP.","/events"],
@@ -17,7 +17,7 @@ const safePoster=(value:unknown,origin:string)=>{if(typeof value!=="string"||!va
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function directEmailConfigured(){return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY&&process.env.NEXT_PUBLIC_SUPABASE_URL&&process.env.RESEND_API_KEY);}
 
-async function sendNominationEmail(s:ReturnType<typeof createClient>,job:Job){
+async function sendNominationEmail(s:SupabaseClient,job:Job){
  if(!uuid.test(job.source_key))return false;
  const nomination=await s.from("omh_family_nominations").select("id,group_id,movie_id,nominated_by,closed").eq("id",job.source_key).maybeSingle();
  if(nomination.error)throw Error("Nomination lookup failed");
@@ -35,7 +35,7 @@ async function sendNominationEmail(s:ReturnType<typeof createClient>,job:Job){
  const user=account.data.user,f=film.data;
  if(!member.data||!pref.data?.nomination_email||!user?.email||!user.email_confirmed_at||!group.data||!f)return false;
  const origin=new URL(SITE_ORIGIN).origin;
- const url=origin+"/families/"+n.group_id+"?familyNight=1#nomination-"+n.id;
+ const url=origin+"/families/"+n.group_id+"?familyNight=1&nomination="+n.id+"#nomination-"+n.id;
  const settings=origin+"/families/"+n.group_id+"/notifications";
  const title=String(f.title)+(f.release_year?" ("+f.release_year+")":"");
  const nominatedBy=nominator.data?.display_name||"A family member";
@@ -44,7 +44,7 @@ async function sendNominationEmail(s:ReturnType<typeof createClient>,job:Job){
  const firstSentence=intro.match(/^.{1,360}?[.!?](?=\s|$)/)?.[0]??"";
  const preview=firstSentence.length>=35?firstSentence:"";
  const credit=f.commons_image_credit;
- const poster=credit?.checked_at&&/^public domain|^cc0/i.test(String(credit?.license??""))?safePoster(credit.url,origin):"";
+ const poster=credit?.checked_at&&/^(public domain|cc0)/i.test(String(credit?.license??""))?safePoster(credit.url,origin):"";
  const posterCredit=poster&&safePoster(credit?.source,origin)?'<p style="font-size:11px;color:#665"><a href="'+escapeHtml(safePoster(credit.source,origin))+'">Poster source and rights information</a></p>':"";
  const html='<div style="background:#f6f1e7;padding:20px;font-family:Arial,sans-serif;color:#282321"><div style="max-width:560px;margin:auto;background:#fffdf8;padding:24px"><div style="background:#282321;color:#b69a65;text-align:center;padding:18px;font:26px Georgia,serif">Our Movie House</div><h1 style="color:#792f3b">A movie has been nominated!</h1><p>'+escapeHtml(nominatedBy)+' nominated a film for '+escapeHtml(String(group.data.name))+'.</p>'+(poster?'<img src="'+escapeHtml(poster)+'" alt="'+escapeHtml(title)+' poster" width="180" style="display:block;max-width:100%;height:auto;margin:16px auto">'+posterCredit:"")+'<h2 style="color:#792f3b">'+escapeHtml(title)+'</h2><p>'+escapeHtml(details)+'</p>'+(preview?'<p>'+escapeHtml(preview)+'</p>':"")+'<p>Join the conversation and vote for films you would enjoy watching together.</p><p><a style="display:inline-block;background:#792f3b;color:#fff;padding:14px 20px;text-decoration:none" href="'+escapeHtml(url)+'">View Nomination &amp; Vote</a></p><p>Sign in to vote. No vote is cast by opening this email.</p><hr><p style="font-size:12px"><a href="'+escapeHtml(settings)+'">Manage or turn off nomination emails for this group</a></p></div></div>';
  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+process.env.RESEND_API_KEY,"Content-Type":"application/json","Idempotency-Key":"omh-direct-"+job.id},body:JSON.stringify({from:process.env.MONTHLY_EMAIL_FROM||"Our Movie House <no-reply@auth.ourmoviehouse.com>",to:[user.email],subject:"Our Movie House — New family movie nomination",html,text:nominatedBy+" nominated "+title+" for "+group.data.name+".\n"+details+"\n"+preview+"\n\nView Nomination & Vote: "+url+"\n\nManage group nomination emails: "+settings}),signal:AbortSignal.timeout(8000)});
