@@ -14,6 +14,7 @@ const descriptions: Record<string,{title:string;body:string;href:string;icon:str
  friend_accepted:{title:"Friend request accepted",body:"You have a new movie-loving friend.",href:"/friends",icon:"🤝"},
  recommendation:{title:"New movie recommendation",body:"A friend shared a movie with you.",href:"/recommendations",icon:"🎬"},
  movie_night:{title:"Movie night invitation",body:"A friend invited you to an event. View details and RSVP.",href:"/events",icon:"📅"},
+ event_changed:{title:"Movie Night Updated",body:"The movie night details have changed. Review the updated event and your RSVP.",href:"/events",icon:"📅"},
  event_cancelled:{title:"Movie night cancelled",body:"The host cancelled an event you were invited to.",href:"/events",icon:"📅"},
  event_rsvp:{title:"Movie night RSVP",body:"A guest updated their response to your event.",href:"/events",icon:"📅"},
  family_invitation:{title:"Family group invitation",body:"You were invited to a family group. Review any pending invitation above or in My Family Groups.",href:"/families",icon:"👪"},
