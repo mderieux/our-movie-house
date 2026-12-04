@@ -34,6 +34,7 @@ export default async function NotificationsPage({searchParams}:{searchParams:Pro
    <p className="account-intro">Your private updates from friends, family groups, movie nights and community activities.</p>
    {params.message&&<p role="status" className="account-alert account-success">{params.message}</p>}
    <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#notification-inbox">Inbox</a><a href="#notification-email">Email settings</a></nav><details id="notification-email" className="account-card"><summary>Movie of the Month email preferences</summary>{pref.error?<p role="alert">Email preferences are unavailable.</p>:<form action={saveMonthlyEmailPreference} className="account-form"><label><input type="checkbox" name="monthly_ballot_email" defaultChecked={Boolean(pref.data?.monthly_ballot_email)}/> Email me when nominations open, voting opens and voting ends.</label><button type="submit" className="button-secondary">Save email preference</button></form>}<p>Website alerts are always enabled for these phases.</p></details>
+   <section className="account-card" style={{marginTop:12,marginBottom:16}}><h2>Email notification preferences</h2><p>Choose which invitations and activity emails you receive.</p><Link href="/notifications/email" className="button-secondary">Manage email preferences</Link></section>
    <PendingInvitations from="notifications"/>
    {params.error && <p role="alert" className="account-alert account-error">{params.error}</p>}
    {error ? <p role="alert">Unable to load notifications. Please refresh.</p> : <>
