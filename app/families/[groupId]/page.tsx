@@ -50,7 +50,7 @@ async function familyNightAction(groupId:string,form:FormData){
 
 type FamilyPageProps = {
   params: Promise<{ groupId: string }>;
-  searchParams: Promise<{ error?: string; message?: string; inviteUrl?: string; familyNight?: string }>;
+  searchParams: Promise<{ error?: string; message?: string; inviteUrl?: string; familyNight?: string; nomination?: string }>;
 };
 
 type Movie = {
@@ -72,7 +72,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!validId(groupId)) notFound();
-  if (!user) redirect("/login?next="+encodeURIComponent("/families/"+groupId+(query.familyNight==="1"?"?familyNight=1#family-movie-nights":"")));
+  if (!user) redirect("/login?next="+encodeURIComponent("/families/"+groupId+(query.familyNight==="1"?"?familyNight=1"+(typeof query.nomination==="string"&&validId(query.nomination)?"&nomination="+query.nomination+"#nomination-"+query.nomination:"#family-movie-nights"):"")));
 
   const { data: group, error: groupError } = await supabase
     .from("family_groups")
