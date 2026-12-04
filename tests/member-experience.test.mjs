@@ -80,3 +80,11 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  assert.ok(dash.indexOf("My everyday tools")<dash.indexOf("My highest-rated movies")&&dash.indexOf("My highest-rated movies")<dash.indexOf("Annual cinema recap"));
  assert.ok(community.indexOf('title:"Friends"')<community.indexOf('title:"Community Polls"'));
 });
+
+ test("public catalog query selects valid public movie fields and landing includes weekly feature",()=>{
+ const cache=read("app/lib/public-catalog-cache.ts"), home=read("app/page.tsx");
+ const selected=cache.match(/\.from\("movies"\)\.select\("([^"]+)"\)/)?.[1];
+ assert.ok(selected,"Public catalog select is present");
+ assert.deepEqual(selected.split(","),["id","title","release_year","poster_url","genre_1","genre_2","runtime_minutes","created_at"]);
+ assert.ok(home.includes("getMovies()")&&home.includes("Movie of the Week")&&home.includes("featured&&<Link")&&home.includes('Date.now()/604800000')&&home.includes("pinned??"));
+ });

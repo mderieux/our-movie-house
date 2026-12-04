@@ -43,7 +43,7 @@ export default async function Home(){
      <div className="omh-landing-actions"><Link href={join} className="button-primary omh-landing-join">Join free</Link><Link href="/movies" className="omh-outline-button">Explore movies</Link></div>
      <p className="omh-landing-reassurance">Free membership · No subscription · Browse without an account</p>
     </div>
-    {featured&&<Link className="omh-landing-feature" href={"/movies/"+featured.id}><Poster film={featured} featured/><div><div className="eyebrow">{pinned?"Editor's selection":"Featured classic"}</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}
+    {featured&&<Link className="omh-landing-feature" href={"/movies/"+featured.id}><Poster film={featured} featured/><div><div className="eyebrow">{pinned?"Editor’s selection":"Movie of the Week"}</div><h2>{featured.title}</h2><p>{featured.release_year} · {[featured.genre_1,featured.genre_2].filter(Boolean).join(" / ")}</p><span>Discover the film →</span></div></Link>}
    </div>
   </section>
   <section className="omh-landing-section" aria-labelledby="landing-benefits"><div className="container">

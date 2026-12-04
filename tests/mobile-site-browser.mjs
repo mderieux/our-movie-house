@@ -31,7 +31,7 @@ const mock=createServer((req,res)=>{
  if(url.pathname.startsWith("/auth/v1/"))return reply(401,{code:"session_not_found",message:"Guest fixture only"});
  if(!url.pathname.startsWith("/rest/v1/")||!["GET","HEAD"].includes(req.method))return reply(405,{message:"Fixture is read-only"});
  requestCount++;
- const table=url.pathname.split("/").at(-1);let result=[...(rows[table]??[])];
+ const table=url.pathname.split("/").at(-1);const projection=url.searchParams.get("select")??"";if(table==="movies"&&projection.includes("/"))return reply(400,{code:"PGRST100",message:"Malformed movie field selection"});let result=[...(rows[table]??[])];
  for(const [key,value] of url.searchParams)if(value.startsWith("eq."))result=result.filter(r=>String(r[key])===value.slice(3));
  const count=result.length;res.setHeader("Content-Range",count?"0-"+(count-1)+"/"+count:"*/0");
  if(req.method==="HEAD"){res.writeHead(200);return res.end();}
@@ -137,6 +137,7 @@ try{
     assert.ok(await landing.getByRole("link",{name:"Join free",exact:true}).isVisible());
     assert.equal(await landing.getByRole("link",{name:"Join free",exact:true}).getAttribute("href"),"/login?next=%2F#auth-register");
     assert.equal(await landing.locator(".omh-landing-benefit").count(),4);
+    const weekly=landing.locator(".omh-landing-feature");assert.equal(await weekly.count(),1,"Weekly featured movie must be present");assert.ok(await weekly.isVisible());assert.match(await weekly.innerText(),/Movie of the Week/);const weeklyHref=await weekly.getAttribute("href");assert.ok(films.some(f=>"/movies/"+f.id===weeklyHref));
     assert.equal(await landing.locator(".omh-landing-poster-card").count(),3);
     assert.equal(await landing.getByRole("heading",{name:"Community Top 10",exact:true}).count(),0);
     assert.equal(await tabs.getByRole("link",{name:"Library",exact:true}).count(),0);
