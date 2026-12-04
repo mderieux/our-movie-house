@@ -1,0 +1,49 @@
+/* Shared design primitives, after legacy page-specific styles. Keep the established cinema palette. */
+#omh-page-content :is(.account-shell,.container)>.eyebrow,
+#omh-page-content .account-card>.eyebrow {color:var(--gold-ink);letter-spacing:1.5px;margin-bottom:8px}
+#omh-page-content :is(.account-shell>h1,.omh-page-title){line-height:1.15;overflow-wrap:anywhere}
+#omh-page-content :is(.account-card,.movie-card,.watchlist-card,.credit-card){border-radius:var(--card-radius)}
+#omh-page-content .account-intro {line-height:1.65}
+#omh-page-content .account-form :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),textarea,select){border:1px solid var(--control-border);border-radius:var(--control-radius);max-width:100%;min-width:0}
+#omh-page-content .account-form :is(input[type=checkbox],input[type=radio]){flex:none}
+#omh-page-content .account-form textarea{resize:vertical}
+#omh-page-content :is(.button-primary,.button-secondary){border-radius:var(--control-radius);font-family:inherit;text-align:center;line-height:1.35;overflow-wrap:anywhere}
+#omh-page-content button.button-primary {border:1px solid transparent}
+#omh-page-content :is(button,a,input,select,textarea,summary):focus-visible {outline:2px solid var(--burgundy);outline-offset:3px}
+.site-header :is(a,button,summary):focus-visible,.omh-landing :is(a,button):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#omh-page-content button:disabled{cursor:not-allowed}
+#omh-page-content :is(.button-primary,.button-secondary):disabled{opacity:.6;box-shadow:none}
+#omh-page-content .account-alert{border-radius:var(--control-radius);overflow-wrap:anywhere}
+#omh-page-content .omh-film-next-details>summary{color:var(--burgundy);font-weight:600;overflow-wrap:anywhere}
+#omh-page-content .omh-event-card{margin-bottom:18px;overflow-wrap:anywhere}
+.omh-event-status{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold-ink);margin-bottom:10px}
+.omh-event-hero{display:flex;align-items:flex-start;gap:clamp(12px,3vw,24px);margin:0 0 18px}
+.omh-event-poster-link,.omh-event-hero>.omh-event-poster{flex:0 0 auto}
+.omh-event-poster{width:clamp(76px,18vw,124px);aspect-ratio:2/3;object-fit:cover;border:1px solid var(--border);border-radius:var(--card-radius)}
+.omh-event-heading{min-width:0;flex:1}
+#omh-page-content .omh-event-heading :is(h2,h3){font-size:clamp(22px,4vw,30px);margin:0 0 8px}
+.omh-event-heading p{margin:4px 0}
+.omh-event-card>.omh-event-info,.omh-event-card>.omh-event-notes,.omh-event-card>.omh-event-response{font-size:1rem;color:var(--foreground);margin:12px 0}
+.omh-event-notes,.omh-comment-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.omh-event-notes{padding:12px 14px;background:var(--background);border-left:3px solid var(--gold);border-radius:var(--control-radius)}
+.omh-event-response{padding-top:12px;border-top:1px solid var(--border)}
+.omh-event-rsvp{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.omh-event-rsvp button{flex:1 1 92px;min-height:44px}
+.omh-event-section{margin-top:24px;padding-top:20px;border-top:1px solid var(--border);min-width:0}
+.omh-event-section h3{font-size:clamp(20px,3vw,24px);margin-bottom:8px}
+.omh-event-section>p{margin:8px 0}
+.omh-event-empty{padding:12px;background:var(--background);border:1px dashed var(--control-border);border-radius:var(--control-radius)}
+.omh-guest-list{list-style:none;padding:0;margin:12px 0}
+.omh-guest-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.omh-guest-row>span:first-child{min-width:0;overflow-wrap:anywhere}
+.omh-guest-response{font-size:.82rem;font-weight:600;text-align:right;flex:0 1 auto}
+.omh-guest-response[data-response=going]{color:#285c3b}
+.omh-guest-response[data-response=declined]{color:#792f3b}
+.omh-guest-response[data-response=pending],.omh-guest-response[data-response=maybe]{color:var(--gold-ink)}
+.omh-comment-list{display:grid;gap:12px;margin:12px 0}
+.omh-comment{padding:14px;background:var(--background);border:1px solid var(--border);border-radius:var(--card-radius);min-width:0}
+.omh-comment-meta{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.omh-comment-body{margin:8px 0;font-size:1rem}
+.omh-comment-management>summary{font-size:.85rem;color:var(--muted);cursor:pointer;padding:6px 0}
+.omh-event-card>.omh-film-next-details{border-top:1px solid var(--border);margin-top:18px;padding-top:8px}
+@media(max-width:420px){.omh-event-hero{gap:12px}.omh-comment{padding:12px}.omh-guest-row{gap:8px}.omh-guest-response{max-width:44%}}

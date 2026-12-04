@@ -94,16 +94,16 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           const available = ids.filter(id=>id!==event.host_id&&!eventInvites.some(i=>i.invitee_id===id));
           const movie = Array.isArray(event.movie)?event.movie[0]:event.movie;
           const host = Array.isArray(event.host)?event.host[0]:event.host;
-          return <article id={"event-"+event.id} key={event.id} className="account-card omh-event-card" style={{marginBottom:16}}>
-            <div className="eyebrow">{event.cancelled?"Cancelled":hosted?"You're hosting":cohost?"You're co-hosting":"You're invited"}</div>
-            <div style={{display:"flex",gap:16,alignItems:"center",margin:"12px 0"}}>{movie?.poster_url&&<Link href={"/movies/"+event.movie_id} style={{flexShrink:0}}><img src={movie.poster_url} alt={(movie.title??"Movie")+" poster"} loading="lazy" style={{width:"clamp(72px,18vw,112px)",aspectRatio:"2/3",objectFit:"cover",borderRadius:6,border:"1px solid var(--border)"}}/></Link>}<div style={{minWidth:0}}><h3 style={{fontSize:24}}>{event.title}</h3><p><Link href={"/movies/"+event.movie_id} style={{color:"var(--burgundy)",textDecoration:"underline"}}>{movie?.title??"Movie"}</Link></p><p><EventTime value={event.starts_at}/></p><p>Hosted by {hosted?"you":host?.display_name??"Member"}</p>{manager&&event.family_group_id&&<p className="detail-muted">Group activity: {(groupOptions.data??[]).find(g=>g.id===event.family_group_id)?.name??"Selected family group"}</p>}</div></div>
+          return <article id={"event-"+event.id} key={event.id} className="account-card omh-event-card">
+            <div className="omh-event-status">{event.cancelled?"Cancelled":hosted?"You're hosting":cohost?"You're co-hosting":"You're invited"}</div>
+            <div className="omh-event-hero">{movie?.poster_url&&<Link href={"/movies/"+event.movie_id} className="omh-event-poster-link"><img src={movie.poster_url} alt={(movie.title??"Movie")+" poster"} loading="lazy" className="omh-event-poster"/></Link>}<div className="omh-event-heading"><h3>{event.title}</h3><p><Link href={"/movies/"+event.movie_id} style={{color:"var(--burgundy)",textDecoration:"underline"}}>{movie?.title??"Movie"}</Link></p><p><EventTime value={event.starts_at}/></p><p>Hosted by {hosted?"you":host?.display_name??"Member"}</p>{manager&&event.family_group_id&&<p className="detail-muted">Group activity: {(groupOptions.data??[]).find(g=>g.id===event.family_group_id)?.name??"Selected family group"}</p>}</div></div>
 
 
-            {event.location && <p style={{overflowWrap:"anywhere"}}><strong>Location / viewing link:</strong> {event.location}</p>}
-            {event.notes && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{event.notes}</p>}
-            {!hosted&&mine && <><p><strong>Your RSVP:</strong> {mine.response}</p>{active && <form className="omh-event-rsvp" action={respondToMovieNight} style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
+            {event.location && <p className="omh-event-info"><strong>Location / viewing link:</strong> {event.location}</p>}
+            {event.notes && <p className="omh-event-notes">{event.notes}</p>}
+            {!hosted&&mine && <><p className="omh-event-response"><strong>Your RSVP:</strong> {mine.response==="pending"?"Awaiting response":mine.response==="declined"?"Can’t go":mine.response==="going"?"Going":"Maybe"}</p>{active && <form className="omh-event-rsvp" action={respondToMovieNight}>
               <input type="hidden" name="eventId" value={event.id}/>
-              {[["going","Going"],["maybe","Maybe"],["declined","Can't Go"]].map(([value,label])=><button key={value} name="response" value={value} type="submit" className={mine.response===value?"button-primary":"button-secondary"}>{label}</button>)}
+              {[["going","Going"],["maybe","Maybe"],["declined","Can't Go"]].map(([value,label])=><button key={value} name="response" value={value} type="submit" aria-pressed={mine.response===value} className={mine.response===value?"button-primary":"button-secondary"}>{label}</button>)}
             </form>}</>}
             <GuestRoster rows={rosterRows.filter(r=>r.event_id===event.id)} error={Boolean(roster.error)}/>
             <EventDiscussion eventId={event.id} comments={discussionByEvent.get(event.id)??[]} error={Boolean(threads.error)} closed={event.cancelled} post={postEventComment} remove={removeEventComment}/>
