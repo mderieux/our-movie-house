@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { sendDirectEmails } from "../lib/direct-email";
-function deliverEvent(event:string,kind:"movie_night"|"event_cancelled"|"event_rsvp"){
+function deliverEvent(event:string,kind:"movie_night"|"event_cancelled"|"event_rsvp"|"event_changed"){
  after(async()=>{try{await sendDirectEmails({event,kind});}catch{console.error("Movie night notification processing failed");}});
 }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -102,6 +102,7 @@ export async function editMovieNight(form:FormData){
  if(!uuid.test(event)||!uuid.test(movie)||!title||title.length>120||!Number.isFinite(Date.parse(starts))||Date.parse(starts)<=Date.now()||location.length>500||notes.length>1000)finish("Please check the movie, title, future date and field lengths.",true);
  const {error}=await supabase.rpc("omh_edit_movie_night",{p_event:event,p_movie:movie,p_title:title,p_starts:starts,p_location:location,p_notes:notes});
  if(error)finish("Unable to update this movie night. Only the owner and assigned co-hosts can edit upcoming events.",true);
+ deliverEvent(event,"event_changed");
  finish("Movie night updated. Existing invitations and RSVPs are preserved.");
 }
 export async function setMovieNightCohost(form:FormData){
