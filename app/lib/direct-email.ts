@@ -3,6 +3,7 @@ import {createClient} from "@supabase/supabase-js";
 import {SITE_ORIGIN} from "./seo";
 const categories={
  movie_night:["movie_night_email","Movie night invitation","You have a new movie night invitation. Sign in to view details and RSVP.","/events"],
+ event_reminder:["movie_night_email","Upcoming movie night","Your movie night is coming up soon. Sign in to review the details and your RSVP.","/events"],
  event_changed:["movie_night_email","Movie night updated","The details of your movie night have changed. Sign in to review the updated information and RSVP.","/events"],
  event_cancelled:["movie_night_email","Movie night cancelled","A movie night you were invited to has been cancelled. Sign in for details.","/events"],
  family_invitation:["family_invitation_email","Family group invitation","You have a new family group invitation. Sign in to review it.","/families"],
@@ -40,11 +41,11 @@ export async function sendDirectEmails(scope?:{event:string;kind:"movie_night"|"
  if(!uuid.test(parts[0])){await finish("skipped");return;}
  let eligible=false;
  let eventInfo:{title:string;starts_at:string;movie_id:string}|null=null;
- if(job.kind==="movie_night"||job.kind==="event_cancelled"||job.kind==="event_changed"){
+ if(job.kind==="movie_night"||job.kind==="event_cancelled"||job.kind==="event_changed"||job.kind==="event_reminder"){
  const [event,invite]=await Promise.all([s.from("movie_nights").select("cancelled,starts_at,title,movie_id,host_id").eq("id",parts[0]).maybeSingle(),s.from("movie_night_invitations").select("response").eq("event_id",parts[0]).eq("invitee_id",job.user_id).maybeSingle()]);
  if(event.error||invite.error)throw Error("Event lookup failed");
  if(event.data)eventInfo=event.data;
- eligible=Boolean(event.data&&(invite.data||(job.kind==="event_changed"&&event.data.host_id===job.user_id))&&(job.kind==="event_cancelled"?event.data.cancelled:!event.data.cancelled&&Date.parse(event.data.starts_at)>Date.now()&&(job.kind==="event_changed"||invite.data?.response==="pending")));
+ eligible=Boolean(event.data&&(invite.data||(job.kind==="event_changed"&&event.data.host_id===job.user_id))&&(job.kind==="event_cancelled"?event.data.cancelled:!event.data.cancelled&&Date.parse(event.data.starts_at)>Date.now()&&(job.kind==="event_changed"||(job.kind==="event_reminder"?["going","maybe","pending"].includes(invite.data?.response??""):invite.data?.response==="pending"))));
  }else if(job.kind==="family_invitation"){
  const r=await s.from("family_group_invitations").select("invited_email,expires_at,accepted_at,revoked_at,declined_at").eq("id",parts[0]).maybeSingle();
  if(r.error)throw Error("Invitation lookup failed");
@@ -66,12 +67,12 @@ export async function sendDirectEmails(scope?:{event:string;kind:"movie_night"|"
  const settings=origin+"/notifications/email";
  const unsubscribe=settings+"?category="+key;
  let html:string|undefined;
- if((job.kind==="movie_night"||job.kind==="event_changed")&&eventInfo){
+ if((job.kind==="movie_night"||job.kind==="event_changed"||job.kind==="event_reminder")&&eventInfo){
  const film=await s.from("movies").select("title,poster_url").eq("id",eventInfo.movie_id).maybeSingle();
  const poster=safePoster(film.data?.poster_url,origin);
  const eventUrl=origin+"/events#event-"+parts[0];
  const when=new Date(eventInfo.starts_at).toUTCString();
- html='<div style="background:#f6f1e7;padding:24px;font-family:Arial,sans-serif;color:#282321"><div style="max-width:560px;margin:auto;background:#fffdf8;padding:24px"><div style="background:#282321;color:#b69a65;text-align:center;padding:20px;font-family:Georgia,serif;font-size:26px">Our Movie House</div><h1 style="color:#792f3b;font-family:Georgia,serif">'+ (job.kind==="event_changed"?"Movie Night Updated":"You’re invited!") +'</h1>'+(poster?'<img src="'+escapeHtml(poster)+'" alt="'+escapeHtml(film.data?.title??"Movie")+' poster" width="180" style="display:block;max-width:100%;height:auto;margin:16px auto;border-radius:5px">':"")+'<h2 style="color:#792f3b">'+escapeHtml(eventInfo.title)+'</h2><p>'+escapeHtml(film.data?.title??"Movie night")+'</p><p>'+escapeHtml(when)+' (UTC — view your local time on the site)</p><p>'+escapeHtml(body)+'</p><p><a style="display:inline-block;background:#792f3b;color:#fff;padding:14px 20px;text-decoration:none" href="'+escapeHtml(eventUrl)+'">'+ (job.kind==="event_changed"?"Review Updated Event":"View Invitation &amp; RSVP") +'</a></p><p>Calendar options and private event details are available on the event page.</p><hr style="border:0;border-top:1px solid #b69a65"><p style="font-size:12px"><a href="'+escapeHtml(unsubscribe)+'">Turn off this type of email</a> · <a href="'+escapeHtml(settings)+'">Manage email preferences</a></p></div></div>';
+ html='<div style="background:#f6f1e7;padding:24px;font-family:Arial,sans-serif;color:#282321"><div style="max-width:560px;margin:auto;background:#fffdf8;padding:24px"><div style="background:#282321;color:#b69a65;text-align:center;padding:20px;font-family:Georgia,serif;font-size:26px">Our Movie House</div><h1 style="color:#792f3b;font-family:Georgia,serif">'+ (job.kind==="event_changed"?"Movie Night Updated":job.kind==="event_reminder"?"Movie Night Coming Up":"You’re invited!") +'</h1>'+(poster?'<img src="'+escapeHtml(poster)+'" alt="'+escapeHtml(film.data?.title??"Movie")+' poster" width="180" style="display:block;max-width:100%;height:auto;margin:16px auto;border-radius:5px">':"")+'<h2 style="color:#792f3b">'+escapeHtml(eventInfo.title)+'</h2><p>'+escapeHtml(film.data?.title??"Movie night")+'</p><p>'+escapeHtml(when)+' (UTC — view your local time on the site)</p><p>'+escapeHtml(body)+'</p><p><a style="display:inline-block;background:#792f3b;color:#fff;padding:14px 20px;text-decoration:none" href="'+escapeHtml(eventUrl)+'">'+ (job.kind==="event_changed"?"Review Updated Event":job.kind==="event_reminder"?"Review Event &amp; RSVP":"View Invitation &amp; RSVP") +'</a></p><p>Calendar options and private event details are available on the event page.</p><hr style="border:0;border-top:1px solid #b69a65"><p style="font-size:12px"><a href="'+escapeHtml(unsubscribe)+'">Turn off this type of email</a> · <a href="'+escapeHtml(settings)+'">Manage email preferences</a></p></div></div>';
  }
  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+process.env.RESEND_API_KEY,"Content-Type":"application/json","Idempotency-Key":"omh-direct-"+job.id},body:JSON.stringify({from:process.env.MONTHLY_EMAIL_FROM||"Our Movie House <no-reply@auth.ourmoviehouse.com>",to:[user.email],subject:"Our Movie House — "+title,...(html?{html}:{}),text:body+"\n\nView details: "+origin+target+(target==="/events"?"#event-"+parts[0]:"")+"\n\nTurn off this type of email: "+unsubscribe+"\nManage email preferences: "+settings+"\n\nSign in to confirm your preferences. Website notifications remain available."}),signal:AbortSignal.timeout(8000)});
  if(!response.ok)throw Error("Mail provider rejected request");
