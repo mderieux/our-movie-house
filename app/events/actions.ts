@@ -78,3 +78,17 @@ export async function resendMovieNight(form:FormData){
  if(Number(data)>0)deliverEvent(event,"movie_night");
  finish(Number(data)>0?Number(data)+" pending invitation reminder(s) created.":"No eligible pending invitations. Reminders can be sent once every 24 hours.");
 }
+
+export async function inviteExternalGuests(form:FormData){
+ const {supabase}=await requireUser();
+ const event=String(form.get("eventId")??"");
+ const emails=[...new Set(String(form.get("emails")??"").split(/[\s,;]+/).map(s=>s.trim().toLowerCase()).filter(Boolean))];
+ const message=String(form.get("message")??"").trim();
+ if(!uuid.test(event)||emails.length<1||emails.length>10||emails.some(email=>email.length>254||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))||message.length>500)finish("Enter between one and ten valid email addresses and a message of up to 500 characters.",true);
+ const {data,error}=await supabase.rpc("omh_invite_external_guests",{p_event:event,p_emails:emails,p_message:message});
+ if(error){
+ const reason=error.message??"";
+ finish(reason.includes("limit reached")?"Invitation limit reached. Please try again later.":reason.includes("Verified email required")?"Please verify your account email first.":"Unable to create external invitations. Only the host of an upcoming event can invite guests.",true);
+ }
+ finish(Number(data)>0?Number(data)+" external invitation(s) queued. Email delivery is not yet active.":"No new invitations were created. Duplicate or unavailable addresses are skipped.");
+}
