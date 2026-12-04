@@ -1,0 +1,7 @@
+export type GuestRow={event_id:string;guest_name:string;response:string;guest_role:string;is_you:boolean};
+const labels:Record<string,string>={going:"Going",maybe:"Maybe",pending:"Awaiting response",declined:"Can't go",hosting:"Hosting"};
+export default function GuestRoster({rows,error=false}:{rows:GuestRow[];error?:boolean}){
+ const order=["hosting","going","maybe","pending","declined"];
+ const sorted=[...rows].sort((a,b)=>order.indexOf(a.response)-order.indexOf(b.response)||a.guest_name.localeCompare(b.guest_name));
+ return <section style={{marginTop:20}} aria-label="Event guest list"><h3>Who's invited</h3>{error?<p role="alert">Unable to load the guest list.</p>:!rows.length?<p>No guests to display.</p>:<><p className="detail-muted">{rows.filter(r=>r.response==="going").length} going · {rows.filter(r=>r.response==="maybe").length} maybe · {rows.filter(r=>r.response==="pending").length} awaiting response · {rows.filter(r=>r.response==="declined").length} can't go</p><ul style={{listStyle:"none",padding:0,margin:"12px 0"}}>{sorted.map((r,i)=><li key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,padding:"8px 0",borderBottom:"1px solid var(--border)"}}><span><strong>{r.guest_name}{r.is_you?" (you)":""}</strong>{r.guest_role==="co-host"&&<small> · Co-host</small>}</span><span>{labels[r.response]??"Invited"}</span></li>)}</ul><p className="detail-muted">Guest names and RSVP responses are shared with invited attendees. Email-only guests are numbered to protect their email addresses.</p></>}</section>;
+}
