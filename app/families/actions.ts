@@ -1,5 +1,7 @@
 "use server";
 
+import {after} from "next/server";
+import {sendDirectEmails} from "../lib/direct-email";
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
@@ -201,9 +203,10 @@ export async function sendDirectFamilyInvitation(form:FormData){
  const back="/families/"+groupId;
  if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))redirect(back+"?error=Enter%20a%20valid%20email%20address.");
  const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login");
- const {error}=await s.rpc("omh_send_family_invite",{g:groupId,email});
+ const {data:invitationId,error}=await s.rpc("omh_send_family_invite",{g:groupId,email});
  if(error)redirect(back+"?error="+encodeURIComponent(error.message));
- revalidatePath("/","layout");redirect(back+"?message="+encodeURIComponent("Invitation sent to their Our Movie House notifications."));
+ if(typeof invitationId==="string"&&UUID_PATTERN.test(invitationId))after(async()=>{try{await sendDirectEmails({source:invitationId,kind:"family_invitation"});}catch{console.error("Family invitation email processing failed");}});
+ revalidatePath("/","layout");redirect(back+"?message="+encodeURIComponent("Invitation sent to their Our Movie House notifications. Email delivery follows their preferences."));
 }
 export async function respondDirectFamilyInvitation(form:FormData){
  const id=String(form.get("invite")??""),response=String(form.get("response")??"");
