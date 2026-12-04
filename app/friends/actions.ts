@@ -1,4 +1,6 @@
 "use server";
+import {after} from "next/server";
+import {sendDirectEmails} from "../lib/direct-email";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
@@ -19,9 +21,10 @@ export async function sendFriendRequest(formData: FormData) {
   if (alreadyFriends) redirect("/friends?message=You%20are%20already%20friends.");
   const { data: incoming } = await supabase.from("friend_requests").select("id").eq("from_user_id", targetUserId).eq("to_user_id", user.id).eq("status", "pending").maybeSingle();
   if (incoming) redirect("/friends?message=This%20member%20has%20already%20sent%20you%20a%20request.%20Accept%20it%20below.");
-  const { error } = await supabase.from("friend_requests").insert({ from_user_id: user.id, to_user_id: targetUserId, status: "pending" });
+  const {data:request,error} = await supabase.from("friend_requests").insert({ from_user_id: user.id, to_user_id: targetUserId, status: "pending" }).select("id").single();
   if (error) redirect(`/friends?error=${encodeURIComponent(error.code === "23505" ? "A friend request is already pending between these members." : error.message)}`);
   revalidatePath("/friends");
+  if(request?.id)after(async()=>{try{await sendDirectEmails({source:request.id,kind:"friend_request"});}catch{console.error("Friend request email processing failed");}});
   redirect("/friends?message=Friend%20request%20sent.");
 }
 export async function respondToFriendRequest(formData: FormData) {
