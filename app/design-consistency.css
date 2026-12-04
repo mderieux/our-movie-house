@@ -239,3 +239,47 @@
 .omh-shared-profile-heading>div:last-child{min-width:0;overflow-wrap:anywhere}
 .omh-shared-profile-heading h1{font-size:clamp(28px,5vw,46px)}
 @media(max-width:600px){.omh-community-page .omh-friend-tools{justify-content:flex-start;flex-basis:100%}.omh-community-page .omh-friend-tools>a{flex:1 1 135px}.omh-community-page .omh-friend-tools details{flex:1 1 100%}.omh-community-page .friend-row-action{padding-left:0}.omh-family-rating-table table{min-width:360px}.omh-social-film>img{width:50px;height:75px}.omh-social-film .omh-link-grid a{min-height:44px;font-size:.85rem}}
+
+
+/* Accounts, customization and notification inbox: keep existing consent and actions unchanged. */
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-auth-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-shell>h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin-bottom:12px}
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-auth-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-card{padding:clamp(16px,3vw,26px);overflow-wrap:anywhere}
+#omh-page-content :is(.omh-profile-page,.omh-notifications-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-shell>.account-card{margin-block:16px}
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-auth-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-card h2{font-size:clamp(21px,3vw,26px);line-height:1.25;margin-bottom:10px}
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-auth-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-card>p{line-height:1.65;margin-bottom:16px}
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-auth-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-form{gap:10px}
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-auth-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-form label{font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-auth-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-form :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select){min-height:44px;font:inherit}
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-form label:has(input[type=checkbox]){min-height:44px;display:flex;align-items:flex-start;gap:10px;padding-block:6px}
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-form input[type=checkbox]{flex:none;margin-top:.22em}
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-auth-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-form .detail-muted{font-size:.875rem;line-height:1.6;margin:0 0 6px}
+#omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-auth-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-form :is(.button-primary,.button-secondary){min-height:44px;margin-top:6px}
+.omh-profile-page .account-card[id],.omh-notifications-page [id]{scroll-margin-top:20px}
+.omh-profile-page .omh-profile-rating-link{min-height:44px;align-items:center;overflow-wrap:anywhere}
+.omh-profile-page .omh-profile-rating-link>span{min-width:0}
+.omh-profile-page .omh-profile-rating-link>strong{flex:none;font-variant-numeric:tabular-nums}
+.omh-profile-page .account-card summary,.omh-notifications-page .account-card summary{color:var(--burgundy);font-weight:600;min-height:44px;padding-block:10px;cursor:pointer}
+.omh-feature-settings-page .account-shell>p{line-height:1.65;margin:0 0 16px}
+.omh-feature-settings-page .account-form{padding:clamp(16px,3vw,26px);border:1px solid var(--border);border-radius:var(--card-radius);background:var(--surface);min-width:0}
+.omh-feature-settings-page fieldset{min-width:0}
+.omh-feature-settings-page legend{font-size:1rem;color:var(--foreground);padding-bottom:8px}
+.omh-feature-settings-page .omh-feature-choice>span{min-width:0}
+.omh-feature-settings-page .omh-feature-choice small{font-size:.85rem;line-height:1.5;margin-top:4px}
+.omh-feature-settings-page .omh-feature-choice:hover{background:var(--background)}
+#omh-page-content .omh-notifications-page .omh-library-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#omh-page-content .omh-notifications-page .omh-library-tabs a{flex:1 1 130px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--border);border-radius:var(--control-radius);background:var(--surface);color:var(--burgundy);font-weight:600;text-align:center;text-decoration:none;padding:8px 12px}
+#omh-page-content .omh-notifications-page .omh-library-tabs a[aria-current=page]{background:var(--burgundy);border-color:var(--burgundy);color:white}
+#omh-page-content .omh-notification-card h2{font-size:clamp(18px,3vw,23px);overflow-wrap:anywhere}
+.omh-notification-card h2 small{display:inline-block;white-space:nowrap;font-weight:700}
+.omh-notification-card .detail-muted{line-height:1.5;font-variant-numeric:tabular-nums}
+.omh-notification-card .omh-notification-actions button{min-height:44px}
+.omh-notifications-page .omh-admin-actions{margin-top:16px}
+.omh-notifications-page .omh-admin-actions a{display:inline-flex;align-items:center;min-height:44px}
+.omh-community-page:has(> .account-shell > .back-link[href="/notifications"]) fieldset{min-width:0}
+.omh-community-page:has(> .account-shell > .back-link[href="/notifications"]) legend{font-weight:700;margin-bottom:8px}
+@media(max-width:600px){
+ #omh-page-content :is(.omh-profile-page,.omh-feature-settings-page,.omh-notifications-page,.omh-auth-page,.omh-community-page:has(> .account-shell > .back-link[href="/notifications"])) .account-form :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}
+ .omh-notification-actions form{flex:1 1 120px}
+ .omh-notification-actions button{width:100%}
+ .omh-feature-settings-page .account-form>button{width:100%}
+}
