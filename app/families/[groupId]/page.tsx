@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Users, Star, Library, Bookmark, Film, CalendarDays, Clapperboard, UserPlus } from "lucide-react";
+import { Users, Star, Library, Bookmark, Film, CalendarDays, Clapperboard, UserPlus, Bell } from "lucide-react";
 import styles from "./group-dashboard.module.css";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
@@ -125,6 +125,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
           <Link href="/movies" className={styles.tile}><Film aria-hidden="true"/><strong>Discover Movies</strong><span>Find films to share</span></Link>
           {featureVisible("/events",hidden)&&<Link href="/events#event-plan" className={styles.tile}><CalendarDays aria-hidden="true"/><strong>Movie Nights</strong><span>Plan a viewing with friends</span></Link>}
           <Link href="/my-movie-house/collection" className={styles.tile}><Clapperboard aria-hidden="true"/><strong>My Movie Library</strong><span>Manage your personal collection</span></Link>
+          <Link href={`/families/${groupId}/notifications`} className={styles.tile}><Bell aria-hidden="true"/><strong>Notification Settings</strong><span>Choose group email preferences</span></Link>
           {canManageInvites&&<a href="#family-invite" className={styles.tile}><UserPlus aria-hidden="true"/><strong>Invite Members</strong><span>Grow your movie community</span></a>}
         </nav>
         {query.error && <p className="account-alert account-error" role="alert">{query.error}</p>}
