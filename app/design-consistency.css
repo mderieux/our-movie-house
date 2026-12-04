@@ -47,3 +47,39 @@
 .omh-comment-management>summary{font-size:.85rem;color:var(--muted);cursor:pointer;padding:6px 0}
 .omh-event-card>.omh-film-next-details{border-top:1px solid var(--border);margin-top:18px;padding-top:8px}
 @media(max-width:420px){.omh-event-hero{gap:12px}.omh-comment{padding:12px}.omh-guest-row{gap:8px}.omh-guest-response{max-width:44%}}
+
+/* Home and navigation: one visual language, preserving desktop/mobile view settings. */
+.site-header :is(.omh-account-nav,.omh-main-nav,.omh-guest-nav)>a,.site-header :is(.omh-account-nav,.omh-main-nav)>details>summary,.site-header .header-signout-button{min-height:44px;display:inline-flex;align-items:center;line-height:1.35;font-weight:600}
+.site-header :is(.omh-account-nav,.omh-main-nav)>details>summary:hover,.site-header :is(.omh-account-nav,.omh-main-nav)>details[open]>summary{color:#f4d392}
+.site-header :is(.omh-account-nav,.omh-main-nav)>details>div{border-radius:var(--card-radius);padding:6px}
+.site-header :is(.omh-account-nav,.omh-main-nav)>details>div>a{min-height:42px;display:flex;align-items:center;padding:10px 12px;border-radius:var(--control-radius);line-height:1.35;white-space:normal}
+.site-header :is(.omh-account-nav,.omh-main-nav)>details>div>a:hover,.site-header :is(.omh-account-nav,.omh-main-nav)>details>div>a:focus-visible{background:#ffffff12;color:#f4d392}
+.site-header .omh-notice{display:inline-flex;align-items:center;justify-content:center;min-width:20px;min-height:20px;font-size:11px;line-height:1}
+.site-header .omh-mobile-brand>span{overflow-wrap:anywhere}
+.site-header .omh-mobile-menu-disclosure{margin:8px 0;padding:0 0 10px;border-bottom:1px solid #ffffff26}
+.site-header .omh-mobile-menu-disclosure>summary{color:#f4d392;font-size:15px;font-weight:700}
+.site-header .omh-mobile-menu-disclosure>summary:focus-visible{outline-color:var(--gold)}
+.site-header .omh-mobile-menu-grid a{line-height:1.35}
+.site-header .omh-mobile-menu-grid a:hover,.site-header .omh-mobile-menu-grid a[aria-current=page]{background:#ffffff18;border-color:#b69a65;color:#f4d392}
+#omh-page-content .omh-member-home-banner .eyebrow{color:#e8c689;letter-spacing:1.5px;margin-bottom:8px}
+#omh-page-content .omh-member-home-banner :is(a,button):focus-visible,#omh-page-content .omh-landing-hero :is(a,button):focus-visible,#omh-page-content .omh-landing-close :is(a,button):focus-visible{outline-color:var(--gold)}
+.omh-member-home-banner .omh-hero-actions>a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:var(--control-radius);text-align:center}
+.omh-member-home-banner .omh-hero-actions>.button-primary{background:#e8c689;color:#291b20;border:1px solid #e8c689}
+.omh-member-home-banner .omh-hero-actions>.button-primary:hover{background:#f4dbaa}
+.omh-home-content{padding-top:clamp(20px,3vw,32px)}
+#omh-page-content .omh-home-content .omh-section-heading{align-items:center;gap:8px 16px}
+#omh-page-content .omh-home-content .omh-section-heading h2{margin:0}
+.omh-home-content .omh-dashboard-section{padding:clamp(18px,3vw,28px) 0;margin-top:12px}
+.omh-home-content .omh-home-action,.omh-home-content .omh-stat,.omh-home-content .omh-shelf-card,.omh-landing .omh-landing-poster-card{border-radius:var(--card-radius)}
+.omh-home-content .omh-home-action{line-height:1.35;min-height:80px}
+.omh-home-content .omh-home-action>div{min-width:0}
+.omh-home-content .omh-home-action small{font-size:.82rem;line-height:1.5}
+.omh-home-content :is(.omh-home-action,.omh-stat,.omh-shelf-card):hover{border-color:var(--burgundy)}
+.omh-home-content .omh-home-links{align-items:center}
+.omh-home-content .omh-home-links>a:not(.button-primary){display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.omh-home-content .omh-home-start .omh-home-links>a.button-primary{color:white;padding:11px 18px;text-decoration:none;min-height:44px}
+.omh-home-content .omh-home-start .omh-home-links button{min-height:44px}
+.omh-home-content .omh-home-empty{padding:16px;background:var(--surface);border:1px dashed var(--control-border);border-radius:var(--card-radius);color:var(--muted)}
+.omh-home-content .omh-secondary-section{margin:12px 0;padding-block:10px}
+.omh-home-content .omh-secondary-section>summary{color:var(--burgundy)}
+@media(max-width:420px){.omh-home-content .omh-home-action{padding:12px;gap:10px}.omh-home-content .omh-home-action>span{width:32px;height:32px;flex-basis:32px;font-size:17px}.omh-home-content .omh-section-heading>a{min-height:44px}.omh-member-home-banner .omh-hero-actions>a{flex:1 1 135px;padding:10px}.site-header .omh-mobile-menu-grid a{padding:9px 8px}}
