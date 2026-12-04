@@ -3,7 +3,7 @@ import {redirect} from "next/navigation";
 import {createClient} from "../../lib/supabase/server";
 
 const options=[
- ["movie_night_email","Movie night invitations and cancellations"],
+ ["movie_night_email","Movie night invitations, updates and cancellations"],
  ["family_invitation_email","Family group invitations"],
  ["friend_request_email","Friend requests"],
  ["event_rsvp_email","Guest RSVP responses"]
