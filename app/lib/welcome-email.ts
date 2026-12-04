@@ -3,7 +3,8 @@ import type { User } from "@supabase/supabase-js";
 import { guestAdmin } from "./external-guest";
 
 const base = "https://ourmoviehouse.com";
-const escapeHtml = (value: string) => value.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c] ?? c));
+const entities: Record<string,string> = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, c => entities[c] ?? c);
 
 /** Called only after successful server-side authentication. One durable claim per member. */
 export async function sendWelcomeEmail(user: User) {
