@@ -17,7 +17,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const hidden=await getHiddenFeatures(user);
   const movieId = typeof query.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.movie) ? query.movie : null;
   const [events, invites, friendships, selected, ownGroups, externalGuests, cohosts, catalog] = await Promise.all([
-    supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,movie:movies!movie_nights_movie_id_fkey(title,runtime_minutes,poster_url),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
+    supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,family_group_id,movie:movies!movie_nights_movie_id_fkey(title,runtime_minutes,poster_url),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
     supabase.from("movie_night_invitations").select("event_id,invitee_id,response,last_invited_at"),
     supabase.from("friendships").select("user_low_id,user_high_id").or(`user_low_id.eq.${user.id},user_high_id.eq.${user.id}`),
     movieId ? supabase.from("movies").select("id,title").eq("id",movieId).maybeSingle() : Promise.resolve({data:null,error:null}),
@@ -28,6 +28,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   ]);
   const friendIds = (friendships.data ?? []).map(f => f.user_low_id === user.id ? f.user_high_id : f.user_low_id);
   const groupIds=(ownGroups.data??[]).map(g=>g.group_id);
+  const groupOptions=groupIds.length?await supabase.from("family_groups").select("id,name").in("id",groupIds).order("name"):{data:[],error:null};
   const groupMembers=groupIds.length?await supabase.from("family_group_members").select("user_id").in("group_id",groupIds).neq("user_id",user.id):{data:[],error:null};
   const familyIds=new Set((groupMembers.data??[]).map(m=>m.user_id));
   const ids=[...new Set([...friendIds,...familyIds])].filter(id=>id!==user.id);
@@ -61,6 +62,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <p>Selected film: <strong><Link href={"/movies/"+selected.data.id}>{selected.data.title}</Link></strong> · <Link href="/movies">Choose a different film</Link></p>
         {selectedFriend&&<><input type="hidden" name="friend" value={selectedFriend}/><p>Planning with {nameById.get(selectedFriend)??"your friend"}. You can review and send their invitation after creating the event.</p></>}
         <label htmlFor="eventTitle">Event name</label><input id="eventTitle" name="title" defaultValue={selected.data.title.slice(0,108) + " Movie Night"} maxLength={120} required/>
+        <label htmlFor="eventFamilyGroup">Family group activity (optional)</label><select id="eventFamilyGroup" name="familyGroupId" defaultValue=""><option value="">Private event — no group activity emails</option>{(groupOptions.data??[]).map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select><p className="detail-muted">Selecting a group shares only activity counts with that group. Invite guests separately. Private event details remain restricted to the host, co-hosts and invited guests.</p>
         <EventTimeInput/>
         <label htmlFor="eventLocation">Location or viewing link (optional)</label><input id="eventLocation" name="location" maxLength={500} placeholder="Address, theater, or online viewing link"/>
         <label htmlFor="eventNotes">Message to guests (optional)</label><textarea id="eventNotes" name="notes" rows={3} maxLength={1000}/>
@@ -85,7 +87,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           const host = Array.isArray(event.host)?event.host[0]:event.host;
           return <article id={"event-"+event.id} key={event.id} className="account-card omh-event-card" style={{marginBottom:16}}>
             <div className="eyebrow">{event.cancelled?"Cancelled":hosted?"You're hosting":cohost?"You're co-hosting":"You're invited"}</div>
-            <div style={{display:"flex",gap:16,alignItems:"center",margin:"12px 0"}}>{movie?.poster_url&&<Link href={"/movies/"+event.movie_id} style={{flexShrink:0}}><img src={movie.poster_url} alt={(movie.title??"Movie")+" poster"} loading="lazy" style={{width:"clamp(72px,18vw,112px)",aspectRatio:"2/3",objectFit:"cover",borderRadius:6,border:"1px solid var(--border)"}}/></Link>}<div style={{minWidth:0}}><h3 style={{fontSize:24}}>{event.title}</h3><p><Link href={"/movies/"+event.movie_id} style={{color:"var(--burgundy)",textDecoration:"underline"}}>{movie?.title??"Movie"}</Link></p><p><EventTime value={event.starts_at}/></p><p>Hosted by {hosted?"you":host?.display_name??"Member"}</p></div></div>
+            <div style={{display:"flex",gap:16,alignItems:"center",margin:"12px 0"}}>{movie?.poster_url&&<Link href={"/movies/"+event.movie_id} style={{flexShrink:0}}><img src={movie.poster_url} alt={(movie.title??"Movie")+" poster"} loading="lazy" style={{width:"clamp(72px,18vw,112px)",aspectRatio:"2/3",objectFit:"cover",borderRadius:6,border:"1px solid var(--border)"}}/></Link>}<div style={{minWidth:0}}><h3 style={{fontSize:24}}>{event.title}</h3><p><Link href={"/movies/"+event.movie_id} style={{color:"var(--burgundy)",textDecoration:"underline"}}>{movie?.title??"Movie"}</Link></p><p><EventTime value={event.starts_at}/></p><p>Hosted by {hosted?"you":host?.display_name??"Member"}</p>{manager&&event.family_group_id&&<p className="detail-muted">Group activity: {(groupOptions.data??[]).find(g=>g.id===event.family_group_id)?.name??"Selected family group"}</p>}</div></div>
             <details className="omh-film-next-details"><summary>Movie tools</summary><div className="omh-link-grid"><Link href={"/movies/"+event.movie_id+"#personal-rating"}>Rate this movie →</Link><Link href={"/my-movie-house/collection?mode=check&film="+event.movie_id+"#ownership-results"}>Check ownership →</Link>{featureVisible("/my-movie-house/library",hidden)&&!active&&!event.cancelled&&<Link href={"/my-movie-house/library?movie="+event.movie_id+"#diary"}>Log a viewing →</Link>}</div></details>
             {active&&<CalendarOptions id={event.id} title={event.title} startsAt={event.starts_at} runtime={movie?.runtime_minutes??null}/>}
             {event.location && <p style={{overflowWrap:"anywhere"}}><strong>Location / viewing link:</strong> {event.location}</p>}
