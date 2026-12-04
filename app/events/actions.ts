@@ -3,6 +3,8 @@ import { createClient } from "../lib/supabase/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import {sendGroupEmails} from "../lib/group-email";
+function deliverGroupEvent(actor:string){after(async()=>{try{await sendGroupEmails(actor);}catch{console.error("Group event email processing failed");}});}
 import { sendDirectEmails } from "../lib/direct-email";
 import { sendExternalEmails,externalEmailConfigured } from "../lib/external-email";
 function deliverExternal(event:string){after(async()=>{try{await sendExternalEmails(event);}catch{console.error("External guest email processing failed");}});}
@@ -28,9 +30,13 @@ export async function createMovieNight(form: FormData) {
   const location = String(form.get("location") ?? "").trim();
   const notes = String(form.get("notes") ?? "").trim();
   if (!uuid.test(movie) || !title || title.length > 120 || !Number.isFinite(Date.parse(starts)) || Date.parse(starts) <= Date.now() || location.length > 500 || notes.length > 1000) finish("Please choose a movie, event title and future date, and check the field lengths.", true);
+  const group=String(form.get("familyGroupId")??"");
+  if(group&&!uuid.test(group))finish("Choose a valid family group.",true);
+  if(group){const {data,error}=await supabase.from("family_group_members").select("id").eq("group_id",group).eq("user_id",user.id).maybeSingle();if(error||!data)finish("Choose one of your current family groups.",true);}
   const friend = String(form.get("friend") ?? "");
-  const { data: created, error } = await supabase.from("movie_nights").insert({host_id:user.id,movie_id:movie,title,starts_at:starts,location,notes}).select("id").single();
+  const { data: created, error } = await supabase.from("movie_nights").insert({host_id:user.id,movie_id:movie,title,starts_at:starts,location,notes,family_group_id:group||null}).select("id").single();
   if (error) finish("Unable to create movie night.", true);
+  if(created?.id&&group)deliverGroupEvent(user.id);
   if (created?.id && uuid.test(friend) && friend!==user.id) {
     revalidatePath("/events");
     redirect("/events?"+new URLSearchParams({message:"Movie night created! Review and send your invitation below.",event:created.id,friend})+"#event-"+created.id);
@@ -67,8 +73,9 @@ export async function cancelMovieNight(form: FormData) {
   const { supabase, user } = await requireUser();
   const event = String(form.get("eventId") ?? "");
   if (!uuid.test(event)) finish("Invalid event.",true);
-  const { data, error } = await supabase.from("movie_nights").update({cancelled:true}).eq("id",event).eq("host_id",user.id).select("id").maybeSingle();
+  const { data, error } = await supabase.from("movie_nights").update({cancelled:true}).eq("id",event).eq("host_id",user.id).select("id,family_group_id").maybeSingle();
   if (error || !data) finish("Unable to cancel this event.",true);
+  if(data.family_group_id)deliverGroupEvent(user.id);
   deliverEvent(event,"event_cancelled");
  if(externalEmailConfigured())deliverExternal(event);
   finish("Movie night cancelled.");
@@ -106,6 +113,8 @@ export async function editMovieNight(form:FormData){
  if(!uuid.test(event)||!uuid.test(movie)||!title||title.length>120||!Number.isFinite(Date.parse(starts))||Date.parse(starts)<=Date.now()||location.length>500||notes.length>1000)finish("Please check the movie, title, future date and field lengths.",true);
  const {error}=await supabase.rpc("omh_edit_movie_night",{p_event:event,p_movie:movie,p_title:title,p_starts:starts,p_location:location,p_notes:notes});
  if(error)finish("Unable to update this movie night. Only the owner and assigned co-hosts can edit upcoming events.",true);
+ const {data:groupEvent}=await supabase.from("movie_nights").select("host_id,family_group_id").eq("id",event).maybeSingle();
+ if(groupEvent?.family_group_id)deliverGroupEvent(groupEvent.host_id);
  deliverEvent(event,"event_changed");
  if(externalEmailConfigured())deliverExternal(event);
  finish("Movie night updated. Existing invitations and RSVPs are preserved.");
