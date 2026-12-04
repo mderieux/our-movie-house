@@ -1,7 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
-export function EventTimeInput() {
+export function EventTimeInput({suggestedDate=""}:{suggestedDate?:string}={}) {
   const [iso,setIso] = useState("");
+  const [date,setDate]=useState(suggestedDate);
+  const [time,setTime]=useState("");
+  function update(d:string,t:string){const local=d&&t?new Date(d+"T"+t):null;setIso(local&&Number.isFinite(local.getTime())?local.toISOString():"");}
+  if(suggestedDate)return <><label htmlFor="localDate">Date (family suggestion; change if needed)</label><input id="localDate" type="date" value={date} required onChange={e=>{setDate(e.target.value);update(e.target.value,time);}}/><label htmlFor="localTime">Start time (your local time)</label><input id="localTime" type="time" value={time} required onChange={e=>{setTime(e.target.value);update(date,e.target.value);}}/><input type="hidden" name="startsAt" value={iso}/></>;
   return <>
     <label htmlFor="localStarts">Date and time (your local time)</label>
     <input id="localStarts" type="datetime-local" required onChange={e => { const date = new Date(e.target.value); setIso(Number.isFinite(date.getTime()) ? date.toISOString() : ""); }} />
