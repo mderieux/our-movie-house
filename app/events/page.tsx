@@ -16,7 +16,7 @@ import EventDiscussion,{type EventComment} from "./EventDiscussion";
 import {postEventComment,removeEventComment} from "./actions";
 import {externalEmailConfigured} from "../lib/external-email";
 
-export default async function EventsPage({ searchParams }: { searchParams: Promise<{ movie?: string; friend?: string; event?: string; group?: string; error?: string; message?: string }> }) {
+export default async function EventsPage({ searchParams }: { searchParams: Promise<{ movie?: string; friend?: string; event?: string; group?: string; suggestedDate?: string; error?: string; message?: string }> }) {
   const query = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -36,6 +36,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   ]);
   const friendIds = (friendships.data ?? []).map(f => f.user_low_id === user.id ? f.user_high_id : f.user_low_id);
   const groupIds=(ownGroups.data??[]).map(g=>g.group_id);
+  const suggestedDate=typeof query.group==="string"&&groupIds.includes(query.group)&&typeof query.suggestedDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(query.suggestedDate)&&Number.isFinite(Date.parse(query.suggestedDate+"T00:00:00Z"))&&new Date(query.suggestedDate+"T00:00:00Z").toISOString().slice(0,10)===query.suggestedDate?query.suggestedDate:"";
   const groupOptions=groupIds.length?await supabase.from("family_groups").select("id,name").in("id",groupIds).order("name"):{data:[],error:null};
   const groupMembers=groupIds.length?await supabase.from("family_group_members").select("user_id").in("group_id",groupIds).neq("user_id",user.id):{data:[],error:null};
   const familyIds=new Set((groupMembers.data??[]).map(m=>m.user_id));
@@ -91,7 +92,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         {selectedFriend&&<><input type="hidden" name="friend" value={selectedFriend}/><p>Planning with {nameById.get(selectedFriend)??"your friend"}. You can review and send their invitation after creating the event.</p></>}
         <label htmlFor="eventTitle">Event name</label><input id="eventTitle" name="title" defaultValue={selected.data.title.slice(0,108) + " Movie Night"} maxLength={120} required/>
         <label htmlFor="eventFamilyGroup">Family group activity (optional)</label><select id="eventFamilyGroup" name="familyGroupId" defaultValue={typeof query.group==="string"&&groupIds.includes(query.group)?query.group:""}><option value="">Private event — no group activity emails</option>{(groupOptions.data??[]).map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select><p className="detail-muted">Selecting a group shares only activity counts with that group. Invite guests separately. Private event details remain restricted to the host, co-hosts and invited guests.</p>
-        <EventTimeInput/>
+        <EventTimeInput suggestedDate={suggestedDate}/>
         <label htmlFor="eventLocation">Location or viewing link (optional)</label><input id="eventLocation" name="location" maxLength={500} placeholder="Address, theater, or online viewing link"/>
         <label htmlFor="eventNotes">Message to guests (optional)</label><textarea id="eventNotes" name="notes" rows={3} maxLength={1000}/>
         <button type="submit" className="button-primary account-submit">Create Movie Night</button>
