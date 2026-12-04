@@ -269,41 +269,17 @@ export default function MovieCollection({
     setSortBy(defaultSort);
   }
 
-  const fieldStyle = {
-    width: "100%",
-    minWidth: 0,
-    padding: "12px 14px",
-    border: "1px solid var(--border)",
-    borderRadius: "4px",
-    background: "var(--surface)",
-    color: "var(--foreground)",
-    font: "inherit",
-  };
-
-  const labelStyle = {
-    display: "block",
-    fontSize: "12px",
-    fontWeight: 700,
-    color: "var(--muted)",
-    marginBottom: "6px",
-  } as const;
 
   return (
     <>
       <section
         className="omh-catalog-filter-panel"
         aria-label="Movie search and filters"
-        style={{
-          padding: "24px",
-          marginBottom: "28px",
-          background: "var(--surface)",
-          border: "1px solid var(--border)",
-          borderRadius: "4px",
-        }}
+        
       >
         <label
           htmlFor="movie-search"
-          style={labelStyle}
+          className="omh-filter-label"
         >
           SEARCH THE COLLECTION
         </label>
@@ -314,18 +290,14 @@ export default function MovieCollection({
           placeholder="Search by movie title, year, or genre..."
           value={search}
           onChange={(event) => {setPage(1); setSearch(event.target.value);}}
-          style={{
-            ...fieldStyle,
-            fontSize: "16px",
-            marginBottom: "20px",
-          }}
+          className="omh-filter-control omh-filter-search"
         />
 
         {!personalRanking&&<div className="omh-catalog-primary-sort">
           <div>
             <label
               htmlFor="movie-sort"
-              style={labelStyle}
+              className="omh-filter-label"
             >
               SORT BY
             </label>
@@ -335,7 +307,7 @@ export default function MovieCollection({
               value={sortBy}
                 disabled={personalRanking}
               onChange={(event) => {setPage(1); setSortBy(event.target.value);}}
-              style={fieldStyle}
+              className="omh-filter-control"
             >
               {isSignedIn && (
                 <optgroup label="My Ratings">
@@ -364,11 +336,11 @@ export default function MovieCollection({
         </div>}
         <details className="omh-catalog-advanced">
           <summary>Filter movies{[genre,decade,ratingFilter,imdbFilter,awardFilter,awardYear].filter(v=>v!=="all").length>0?" ("+[genre,decade,ratingFilter,imdbFilter,awardFilter,awardYear].filter(v=>v!=="all").length+" active)":""}</summary>
-          <div className="omh-catalog-filter-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))",gap:16,marginTop:12}}>
+          <div className="omh-catalog-filter-grid">
           <div>
             <label
               htmlFor="movie-genre"
-              style={labelStyle}
+              className="omh-filter-label"
             >
               GENRE
             </label>
@@ -377,7 +349,7 @@ export default function MovieCollection({
               id="movie-genre"
               value={genre}
               onChange={(event) => {setPage(1); setGenre(event.target.value);}}
-              style={fieldStyle}
+              className="omh-filter-control"
             >
               <option value="all">All Genres</option>
 
@@ -392,7 +364,7 @@ export default function MovieCollection({
           <div>
             <label
               htmlFor="movie-decade"
-              style={labelStyle}
+              className="omh-filter-label"
             >
               DECADE
             </label>
@@ -401,7 +373,7 @@ export default function MovieCollection({
               id="movie-decade"
               value={decade}
               onChange={(event) => {setPage(1); setDecade(event.target.value);}}
-              style={fieldStyle}
+              className="omh-filter-control"
             >
               <option value="all">All Decades</option>
 
@@ -417,7 +389,7 @@ export default function MovieCollection({
             <div>
               <label
                 htmlFor="personal-rating"
-                style={labelStyle}
+                className="omh-filter-label"
               >
                 MY RATINGS
               </label>
@@ -426,7 +398,7 @@ export default function MovieCollection({
                 id="personal-rating"
                 value={ratingFilter}
                 onChange={(event) => {setPage(1); setRatingFilter(event.target.value);}}
-                style={fieldStyle}
+                className="omh-filter-control"
               >
                 <option value="all">All Ratings</option>
                 <option value="rated">Rated Movies</option>
@@ -453,7 +425,7 @@ export default function MovieCollection({
           <div>
             <label
               htmlFor="imdb-filter"
-              style={labelStyle}
+              className="omh-filter-label"
             >
               IMDb RATING
             </label>
@@ -462,7 +434,7 @@ export default function MovieCollection({
               id="imdb-filter"
               value={imdbFilter}
               onChange={(event) => {setPage(1); setImdbFilter(event.target.value);}}
-              style={fieldStyle}
+              className="omh-filter-control"
             >
               <option value="all">All IMDb Ratings</option>
               <option value="rated">Has IMDb Rating</option>
@@ -476,21 +448,12 @@ export default function MovieCollection({
             </select>
           </div>
 
-          {awardsByMovie&&<><div><label htmlFor="award-filter" style={labelStyle}>RECORDED AWARDS</label><select id="award-filter" style={fieldStyle} value={awardFilter} onChange={e=>{setPage(1);setAwardFilter(e.target.value);}}><option value="all">All films</option><option value="any">Any award winner</option><option value="picture">Oscar Best Picture winners</option><option value="AMPAS">Oscar winners</option><option value="HFPA">Golden Globe winners</option><option value="BAFTA">BAFTA winners</option>{[...new Set(Object.values(awardsByMovie).flat().map(a=>a.organization))].filter(o=>!["AMPAS","HFPA","BAFTA"].includes(o)).sort().map(o=><option key={o} value={o}>{o} winners</option>)}</select></div><div><label htmlFor="award-year" style={labelStyle}>CEREMONY YEAR</label><select id="award-year" style={fieldStyle} value={awardYear} onChange={e=>{setPage(1);setAwardYear(e.target.value);}}><option value="all">All years</option>{awardYears.map(y=><option key={y} value={y}>{y}</option>)}</select></div></>}
+          {awardsByMovie&&<><div><label htmlFor="award-filter" className="omh-filter-label">RECORDED AWARDS</label><select id="award-filter" className="omh-filter-control" value={awardFilter} onChange={e=>{setPage(1);setAwardFilter(e.target.value);}}><option value="all">All films</option><option value="any">Any award winner</option><option value="picture">Oscar Best Picture winners</option><option value="AMPAS">Oscar winners</option><option value="HFPA">Golden Globe winners</option><option value="BAFTA">BAFTA winners</option>{[...new Set(Object.values(awardsByMovie).flat().map(a=>a.organization))].filter(o=>!["AMPAS","HFPA","BAFTA"].includes(o)).sort().map(o=><option key={o} value={o}>{o} winners</option>)}</select></div><div><label htmlFor="award-year" className="omh-filter-label">CEREMONY YEAR</label><select id="award-year" className="omh-filter-control" value={awardYear} onChange={e=>{setPage(1);setAwardYear(e.target.value);}}><option value="all">All years</option>{awardYears.map(y=><option key={y} value={y}>{y}</option>)}</select></div></>}
 
           </div>
         </details>
 
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "12px",
-            marginTop: "20px",
-          }}
-        >
+        <div className="omh-filter-footer">
           <p
             className="collection-count"
             aria-live="polite"
@@ -510,8 +473,8 @@ export default function MovieCollection({
         </div>
       </section>
 
-      {showPersonalStatuses && <details style={{margin:"12px 0"}}><summary>Poster icons — legend &amp; display options</summary><div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:8}}>{indicators.map(item=><span key={item.key} style={{display:"inline-flex",alignItems:"center",gap:5}}><strong aria-hidden="true">{item.symbol}</strong>{item.label}{hiddenIndicators.includes(item.key)?" (hidden)":""}</span>)}</div><p><Link href="/profile/features">Customize and save poster icons to my account</Link></p></details>}
-      <h2 id="movie-results" tabIndex={-1} style={{scrollMarginTop:24}}>{personalRanking?"Your ranked movie gallery":"Movie results"}</h2>
+      {showPersonalStatuses && <details className="omh-catalog-legend"><summary>Poster icons — legend &amp; display options</summary><div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:8}}>{indicators.map(item=><span key={item.key} style={{display:"inline-flex",alignItems:"center",gap:5}}><strong aria-hidden="true">{item.symbol}</strong>{item.label}{hiddenIndicators.includes(item.key)?" (hidden)":""}</span>)}</div><p><Link href="/profile/features">Customize and save poster icons to my account</Link></p></details>}
+      <h2 id="movie-results" tabIndex={-1} className="omh-catalog-results-title">{personalRanking?"Your ranked movie gallery":"Movie results"}</h2>
       {personalRanking&&<p className="detail-muted">{personalRanks.size} ranked · {movies.length-personalRanks.size} unrated. Ranking numbers reflect your entire catalog, even when filtered.</p>}
       {filteredMovies.length === 0 ? (
         <div className="collection-message">
@@ -538,7 +501,7 @@ export default function MovieCollection({
                 className="movie-card"
                 key={movie.id}
               >
-                <div className="movie-poster" style={{position:"relative"}}>
+                <div className="movie-poster omh-catalog-poster">
                   {movie.poster_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <CatalogImage
@@ -562,7 +525,7 @@ export default function MovieCollection({
                     </div>
                   )}
                   {personalRanking&&personalRanks.has(movie.id)&&<span className="omh-personal-rank" aria-label={"Personal rank "+personalRanks.get(movie.id)} title={"Personal rank "+personalRanks.get(movie.id)}>#{personalRanks.get(movie.id)}</span>}
-                  {showPersonalStatuses && <div style={{position:"absolute",top:6,right:6,display:"flex",flexDirection:"column",gap:4,zIndex:1}}>{indicators.filter(item=>statuses[movie.id]?.includes(item.key)&&!hiddenIndicators.includes(item.key)).map(item=><span key={item.key} title={item.label} role="img" aria-label={item.label} style={{display:"grid",placeItems:"center",width:25,height:25,borderRadius:"50%",background:"#242321",color:"#fff",border:"1px solid #fff",fontSize:16,fontWeight:700,lineHeight:1,boxShadow:"0 1px 4px #0008"}}>{item.symbol}</span>)}</div>}
+                  {showPersonalStatuses && <div className="omh-poster-indicators">{indicators.filter(item=>statuses[movie.id]?.includes(item.key)&&!hiddenIndicators.includes(item.key)).map(item=><span key={item.key} title={item.label} role="img" aria-label={item.label} className="omh-poster-indicator">{item.symbol}</span>)}</div>}
                 </div>
 
                 <div className="movie-card-content">
@@ -575,46 +538,12 @@ export default function MovieCollection({
                   {movieGenres && <p>{movieGenres}</p>}
 
                   {isSignedIn && (
-                    <div
-                      style={{
-                        marginTop: "12px",
-                        marginBottom: "8px",
-                        padding: "10px",
-                        background:
-                          personalRating != null
-                            ? "var(--burgundy)"
-                            : "var(--background)",
-                        color:
-                          personalRating != null
-                            ? "#fffdf8"
-                            : "var(--muted)",
-                        borderRadius: "4px",
-                        textAlign: "center",
-                      }}
-                    >
-                      <span
-                        style={{
-                          display: "block",
-                          fontSize: "10px",
-                          fontWeight: 700,
-                          letterSpacing: "1px",
-                          textTransform: "uppercase",
-                        }}
-                      >
+                    <div className="omh-catalog-personal-score" data-rated={personalRating!=null}>
+                      <span className="omh-score-label">
                         My Rating
                       </span>
 
-                      <strong
-                        style={{
-                          display: "block",
-                          fontSize:
-                            personalRating != null
-                              ? "21px"
-                              : "13px",
-                          fontVariantNumeric:
-                            "tabular-nums",
-                        }}
-                      >
+                      <strong>
                         {personalRating != null
                           ? `★ ${Number(
                               personalRating
@@ -624,7 +553,7 @@ export default function MovieCollection({
                     </div>
                   )}
 
-                  <div style={{display:"flex",flexWrap:"wrap",justifyContent:"space-between",gap:6,fontSize:12}}>
+                  <div className="omh-catalog-reference-scores">
                     <span><strong>Community</strong> {communityRatings[movie.id]!=null?communityRatings[movie.id].toFixed(2):"—"}</span>
                     <span><strong>IMDb</strong> {movie.imdb_rating??"—"}</span>
                   </div>

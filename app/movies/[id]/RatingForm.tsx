@@ -139,10 +139,10 @@ export default function RatingForm({
                   <span> ({category.weight}%)</span>
                 </label>
 
-                <details style={{margin:"8px 0 12px"}}>
+                <details className="omh-rating-lens-help">
                   <summary>What should I look for?</summary>
                   <p>{category.watchFor}</p>
-                  <ul style={{paddingLeft:24}}>{category.questions.map(question => <li key={question}>{question}</li>)}</ul>
+                  <ul className="omh-rating-questions">{category.questions.map(question => <li key={question}>{question}</li>)}</ul>
                   <Link href={"/education#"+category.id} target="_blank" rel="noopener noreferrer">Study this lens (new tab)</Link>
                 </details>
 

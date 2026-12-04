@@ -140,7 +140,7 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
                 {personalRanking?"Your personal cinema journey":"Discover, rate and explore"}
               </div>
 
-              <h1>{personalRanking?"My Movie Rankings":"Movie Catalog"}</h1>
+              <h1 className="omh-page-title">{personalRanking?"My Movie Rankings":"Movie Catalog"}</h1>
 
               <p>
                 {personalRanking?"Your complete movie catalog, ranked from your highest personal score to your lowest. Unrated films follow without a rank. Equal scores are ordered by title, year, then catalog ID. Filters keep your overall ranking numbers.":"Explore the shared film catalog and discover your next movie."}
@@ -160,7 +160,7 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
             </div>
 
             {user && <nav aria-label="Personal movie tools" className="omh-link-grid" style={{margin:"0 0 18px"}}>{personalRanking?<Link href="/movies">Movie Catalog →</Link>:<Link href="/my-movie-house/rankings">My Movie Rankings →</Link>}{!hidden.includes("discover")&&<Link href="/rankings">Community Rankings →</Link>}<Link href="/profile#profile-ratings">My Ratings →</Link><Link href="/my-movie-house/collection">My Movie Library →</Link><Link href="/watchlist">Watchlist →</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It? →</Link></nav>}
-            <p className="detail-muted">Community scores include all member ratings (excluding test accounts) once at least three different members have rated a movie. Individual rating visibility is unchanged. A dash means no qualifying average is available.</p>
+            <p className="omh-catalog-rating-note detail-muted">Community scores include all member ratings (excluding test accounts) once at least three different members have rated a movie. Individual rating visibility is unchanged. A dash means no qualifying average is available.</p>
             {personalRatingLoadError && (
               <p
                 className="account-alert account-error"

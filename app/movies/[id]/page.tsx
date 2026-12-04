@@ -157,7 +157,7 @@ export default async function MoviePage({
                 : ""}
 
               {movie["film_type_color_b&w"]
-                ? ` · ${movie.film_type_color_b_w}`
+                ? ` · ${movie["film_type_color_b&w"]}`
                 : ""}
             </p>
 
@@ -172,7 +172,7 @@ export default async function MoviePage({
             {movie.tmdb_id&&<p className="detail-muted">Selected metadata from <a href={"https://www.themoviedb.org/movie/"+movie.tmdb_id} target="_blank" rel="noopener noreferrer">TMDB</a> · <Link href="/about">Data credits</Link></p>}
             {/* IMDb and community ratings */}
 
-            <div className="movie-detail-rating">
+            <div className="movie-detail-rating omh-film-rating-summary">
               <div>
                 <span className="detail-label">
                   IMDb

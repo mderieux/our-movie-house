@@ -83,3 +83,51 @@
 .omh-home-content .omh-secondary-section{margin:12px 0;padding-block:10px}
 .omh-home-content .omh-secondary-section>summary{color:var(--burgundy)}
 @media(max-width:420px){.omh-home-content .omh-home-action{padding:12px;gap:10px}.omh-home-content .omh-home-action>span{width:32px;height:32px;flex-basis:32px;font-size:17px}.omh-home-content .omh-section-heading>a{min-height:44px}.omh-member-home-banner .omh-hero-actions>a{flex:1 1 135px;padding:10px}.site-header .omh-mobile-menu-grid a{padding:9px 8px}}
+
+/* Catalog, personal rankings and film detail pages. */
+.omh-movies-page .section-heading>.eyebrow,.omh-film-page .eyebrow{color:var(--gold-ink);letter-spacing:1.5px;margin-bottom:8px}
+.omh-movies-page .section-heading>p{max-width:78ch}
+.omh-catalog-rating-note{font-size:.875rem;line-height:1.6;margin:0 0 16px;max-width:85ch}
+#omh-page-content .omh-catalog-filter-panel{padding:clamp(14px,3vw,24px);margin-bottom:24px;border:1px solid var(--border);border-radius:var(--card-radius);background:var(--surface)}
+.omh-filter-label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:6px;letter-spacing:.025em}
+#omh-page-content .omh-filter-control{width:100%;min-width:0;max-width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--control-border);border-radius:var(--control-radius);color:var(--foreground);background:var(--surface);font:inherit}
+.omh-filter-search{margin-bottom:16px}
+.omh-catalog-advanced{border-top:1px solid var(--border)}
+.omh-catalog-advanced>summary,.omh-catalog-legend>summary{color:var(--burgundy);font-weight:600;cursor:pointer;padding-block:10px}
+.omh-catalog-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px;margin-top:10px}
+.omh-filter-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px}
+.omh-filter-footer>button{min-height:44px}
+.omh-catalog-legend{margin:12px 0;padding:8px 14px;border:1px solid var(--border);border-radius:var(--card-radius);background:var(--surface)}
+.omh-catalog-legend p{margin:8px 0}.omh-catalog-legend p a{color:var(--burgundy);text-decoration:underline;text-underline-offset:3px}
+.omh-catalog-results-title{scroll-margin-top:24px;font-size:clamp(24px,4vw,34px);margin:18px 0 12px}
+.omh-movies-page .movie-card{display:flex;flex-direction:column}
+.omh-movies-page .movie-card-content{display:flex;flex-direction:column;flex:1;gap:3px}
+.omh-catalog-poster{position:relative;flex-shrink:0}
+.omh-poster-indicators{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;gap:4px;z-index:1}
+.omh-poster-indicator{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--charcoal);color:white;border:1px solid white;font-size:16px;font-weight:700;line-height:1;box-shadow:0 1px 4px #0008}
+.omh-catalog-personal-score{margin-top:auto;padding:10px 8px;border-radius:var(--control-radius);text-align:center;background:var(--background);color:var(--muted)}
+.omh-catalog-personal-score[data-rated=true]{background:var(--burgundy);color:var(--surface)}
+.omh-catalog-personal-score .omh-score-label{display:block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.omh-catalog-personal-score strong{display:block;font-size:13px;font-variant-numeric:tabular-nums}
+.omh-catalog-personal-score[data-rated=true] strong{font-size:clamp(16px,2vw,21px)}
+.omh-catalog-reference-scores{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.omh-catalog-reference-scores strong{color:var(--foreground);font-size:inherit}
+#omh-page-content .omh-detail-hero .movie-detail-poster{border-radius:var(--card-radius)}
+.omh-film-page .movie-detail-info h1{overflow-wrap:anywhere}
+.omh-film-rating-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:12px;padding:0;border:0}
+.omh-film-rating-summary>div{padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);min-width:0}
+.omh-film-rating-summary strong{color:var(--burgundy);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.omh-film-page .omh-film-message{margin:16px 0;padding:12px 16px;border-left:3px solid var(--gold);background:var(--surface);border-radius:var(--control-radius)}
+.omh-film-page .omh-editorial .detail-section+.detail-section{border-top:1px solid var(--border);padding-top:18px}
+.omh-film-page .detail-section h2{font-size:clamp(21px,3vw,26px);margin-bottom:10px}
+.omh-film-page .detail-prose{line-height:1.75}
+.omh-film-page .family-movie-control,.omh-film-page .rating-total,.omh-film-page .personal-rating-editor{border-radius:var(--card-radius)}
+.omh-film-page .rating-form .rating-category{padding:14px 0;border-bottom:1px solid var(--border)}
+.omh-film-page .omh-rating-lens-help{margin:0;color:var(--muted);font-size:.875rem}
+.omh-rating-lens-help>summary{cursor:pointer;color:var(--burgundy);font-weight:600;padding:6px 0}
+.omh-rating-lens-help p,.omh-rating-lens-help ul{margin:8px 0}
+.omh-rating-lens-help a{color:var(--burgundy);text-decoration:underline;text-underline-offset:3px}
+.omh-rating-questions{padding-left:22px}
+.omh-film-page .omh-rating-precise{border:1px solid var(--control-border);border-radius:var(--control-radius);font-variant-numeric:tabular-nums}
+.omh-film-page .personal-rating-summary strong{font-variant-numeric:tabular-nums}
+@media(max-width:420px){.omh-catalog-reference-scores{font-size:11px;gap:2px 6px}.omh-poster-indicator{width:22px;height:22px;font-size:14px}.omh-movies-page .movie-card-content{gap:4px}.omh-catalog-personal-score{padding:8px 5px}.omh-film-rating-summary>div{padding:12px}.omh-film-rating-summary strong{font-size:20px}}
