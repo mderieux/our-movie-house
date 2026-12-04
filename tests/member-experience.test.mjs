@@ -73,9 +73,10 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  test("member navigation prioritizes daily actions over occasional tools",()=>{
  const header=read("app/components/site-header.tsx"),mobile=read("app/components/mobile-navigation.tsx"),home=read("app/components/member-home.tsx"),dash=read("app/my-movie-house/page.tsx"),community=read("app/community/page.tsx");
  const nav=header.split('aria-label="Main navigation"').at(-1);
- assert.ok(nav.indexOf("My Ratings")<nav.indexOf('label="Discover"')&&nav.indexOf("Watchlist")<nav.indexOf('label="More"'));
- assert.ok(mobile.indexOf('title:"My Movie House"')<mobile.indexOf('title:"Discover & explore"')&&mobile.indexOf('title:"Friends & family"')<mobile.indexOf('title:"Account & help"'));
- assert.ok(home.indexOf("Your everyday movie tools")<home.indexOf("From your watchlist")&&home.indexOf("From your watchlist")<home.indexOf("Community Top 10")&&home.indexOf("More to enjoy")<home.indexOf("Account &amp; help"));
+ const ordered=(source,...labels)=>{const positions=labels.map(label=>source.indexOf(label));assert.ok(positions.every((p,i)=>p>=0&&(i===0||p>positions[i-1])), "Expected order: "+labels.join(" → "));};
+ ordered(nav,"My Ratings","Watchlist",'label="My Movie House"','label="Friends & Family"','label="Explore Cinema"','label="Fun & Activities"');
+ ordered(mobile,'title:"My Movie House"','title:"Friends & Family"','title:"Explore Cinema"','title:"Fun & Activities"','title:"Account & Settings"');
+ ordered(home,"Your everyday movie tools","From your watchlist","Community Top 10","Recently added movies",'title:"Explore Cinema"','<summary>Account &amp; Settings</summary>');
  assert.ok(dash.indexOf("My everyday tools")<dash.indexOf("My highest-rated movies")&&dash.indexOf("My highest-rated movies")<dash.indexOf("Annual cinema recap"));
  assert.ok(community.indexOf('title:"Friends"')<community.indexOf('title:"Community Polls"'));
 });
