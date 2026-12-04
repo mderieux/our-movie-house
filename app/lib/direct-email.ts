@@ -12,10 +12,10 @@ type Kind=keyof typeof categories;
 type Job={id:string;user_id:string;kind:Kind;source_key:string;attempts:number};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function directEmailConfigured(){return Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY&&process.env.NEXT_PUBLIC_SUPABASE_URL&&process.env.RESEND_API_KEY);}
-export async function sendDirectEmails(){
+export async function sendDirectEmails(scope?:{event:string;kind:"movie_night"|"event_cancelled"|"event_rsvp"}){
  if(!directEmailConfigured())return {configured:false,sent:0,failed:0,skipped:0};
  const s=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{autoRefreshToken:false,persistSession:false}});
- const {data,error}=await s.rpc("omh_claim_direct_emails",{p_limit:12});
+ const {data,error}=await (scope?s.rpc("omh_claim_event_emails",{p_event:scope.event,p_kind:scope.kind,p_limit:12}):s.rpc("omh_claim_direct_emails",{p_limit:12}));
  if(error)return {configured:true,sent:0,failed:1,skipped:0};
  let sent=0,failed=0,skipped=0;
  for(let offset=0;offset<(data??[]).length;offset+=3){
