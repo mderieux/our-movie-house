@@ -7,6 +7,7 @@ import { createClient } from "../lib/supabase/server";
 import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight, resendMovieNight, inviteExternalGuests, editMovieNight, setMovieNightCohost, retryMovieNightEmail, resendExternalMovieNight } from "./actions";
 import { EventTime, EventTimeInput, EditEventTimeInput } from "./EventTime";
 import CalendarOptions from "./CalendarOptions";
+import GuestRoster,{type GuestRow} from "./GuestRoster";
 import {externalEmailConfigured} from "../lib/external-email";
 
 export default async function EventsPage({ searchParams }: { searchParams: Promise<{ movie?: string; friend?: string; event?: string; error?: string; message?: string }> }) {
@@ -39,6 +40,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const nameById = new Map((profiles.data ?? []).map(p=>[p.id,p.display_name]));
   const now = Date.now();
   const rows = events.data ?? [];
+  const roster=rows.length?await supabase.rpc("omh_member_movie_night_rosters",{p_events:rows.map(e=>e.id)}):{data:[],error:null};
+  const rosterRows=(roster.data??[]) as GuestRow[];
   const managedEvents=rows.filter(e=>e.host_id===user.id||(cohosts.data??[]).some(c=>c.event_id===e.id&&c.user_id===user.id));
   const statusByEvent=new Map<string,Map<string,{delivery_status:string;can_retry:boolean}>>();
   await Promise.all(managedEvents.map(async e=>{
@@ -113,6 +116,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                 {hosted&&<form action={cancelMovieNight} style={{marginTop:16}}><input type="hidden" name="eventId" value={event.id}/><button type="submit" className="button-secondary">Cancel Event</button></form>}
               </>}
             </> : null}
+            <GuestRoster rows={rosterRows.filter(r=>r.event_id===event.id)} error={Boolean(roster.error)}/>
             {!hosted&&mine && <><p><strong>Your RSVP:</strong> {mine.response}</p>{active && <form className="omh-event-rsvp" action={respondToMovieNight} style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
               <input type="hidden" name="eventId" value={event.id}/>
               {[["going","Going"],["maybe","Maybe"],["declined","Can't Go"]].map(([value,label])=><button key={value} name="response" value={value} type="submit" className={mine.response===value?"button-primary":"button-secondary"}>{label}</button>)}
