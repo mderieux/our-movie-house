@@ -122,7 +122,7 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
           <a href="#family-ratings" className={styles.tile}><Star aria-hidden="true"/><strong>Group Ratings</strong><span>Compare movie scores</span></a>
           <Link href={`/families/${groupId}/library`} className={styles.tile}><Library aria-hidden="true"/><strong>Shared Library</strong><span>Discover what your group owns</span></Link>
           <a href="#family-watchlist" className={styles.tile}><Bookmark aria-hidden="true"/><strong>Group Watchlist</strong><span>Choose what to watch together</span></a>
-          <Link href={`/families/${groupId}/recommendations`} className={styles.tile}><Film aria-hidden="true"/><strong>Recommend a Movie</strong><span>Share a favorite with your group</span></Link>
+          <Link href={`/families/${groupId}/announcements`} className={styles.tile}><Bell aria-hidden="true"/><strong>Announcements</strong><span>Updates from group leaders</span></Link><Link href={`/families/${groupId}/recommendations`} className={styles.tile}><Film aria-hidden="true"/><strong>Recommend a Movie</strong><span>Share a favorite with your group</span></Link>
           <Link href="/movies" className={styles.tile}><Film aria-hidden="true"/><strong>Discover Movies</strong><span>Find films to share</span></Link>
           {featureVisible("/events",hidden)&&<Link href="/events#event-plan" className={styles.tile}><CalendarDays aria-hidden="true"/><strong>Movie Nights</strong><span>Plan a viewing with friends</span></Link>}
           <Link href="/my-movie-house/collection" className={styles.tile}><Clapperboard aria-hidden="true"/><strong>My Movie Library</strong><span>Manage your personal collection</span></Link>
