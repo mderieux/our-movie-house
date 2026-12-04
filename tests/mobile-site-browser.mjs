@@ -54,7 +54,7 @@ try{
    const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:"reduce"});
    // Leave loopback fetches native: only intercept external requests.
    await context.route(url=>url.origin!==base&&url.origin!==api&&url.protocol!=="data:",route=>route.abort());
-   const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[];page.on("pageerror",err=>errors.push(String(err)));page.on("requestfailed",req=>{const url=new URL(req.url());if(url.origin===base)console.log(name+" loopback request failed: "+url.pathname+" "+(req.failure()?.errorText??""));});
+   const page=await context.newPage();page.setDefaultTimeout(10000);const errors=[],cancelledPrefetches=new Set();page.on("pageerror",err=>errors.push(String(err)));page.on("requestfailed",req=>{const url=new URL(req.url()),reason=req.failure()?.errorText??"",headers=req.headers();if(url.origin===base){const prefetch=headers["next-router-prefetch"]==="1"||headers["purpose"]==="prefetch"||headers["sec-purpose"]==="prefetch";if(prefetch&&/cancelled|aborted/i.test(reason)&&url.searchParams.has("_rsc"))cancelledPrefetches.add(url.href);console.log(name+" loopback request failed: "+url.pathname+" "+reason+" prefetch="+prefetch);}});
    const tabs=page.getByRole("navigation",{name:"Mobile main navigation",exact:true}),view=page.getByLabel("Switch website view"),more=tabs.getByRole("button",{name:"More",exact:true}),menu=page.getByRole("navigation",{name:"More navigation",exact:true});
    async function open(path){const r=await page.goto(base+path,{waitUntil:"domcontentloaded"});assert.ok(r?.ok(),"HTTP "+r?.status()+" "+path);await page.waitForFunction(()=>document.documentElement.dataset.omhView!==undefined);await page.waitForLoadState("networkidle");}
    async function layout(label,width){
@@ -81,7 +81,7 @@ try{
     assert.ok(v.headings>0,label+" missing visible main heading");assert.ok(Math.max(v.document,v.body)<=v.viewport+2,label+" overflow "+JSON.stringify(v));
    }
    for(const path of routes){
-    try{await page.setViewportSize({width:320,height:844});await open(path);assert.ok(await tabs.isVisible(),"mobile tabs not visible");await layout(path,320);await layout(path,430);if(path.startsWith("/compare?")){await page.getByLabel("First film",{exact:true}).selectOption(films[2].id);assert.equal(await page.getByLabel("First film",{exact:true}).inputValue(),films[2].id);await page.getByRole("button",{name:"Compare films",exact:true}).click();await page.waitForURL(url=>url.searchParams.get("a")===films[2].id);await page.waitForLoadState("networkidle");await layout("changed comparison selection",320);}console.log(name+" public mobile route passed: "+path);}
+    try{await page.setViewportSize({width:320,height:844});await open(path);assert.ok(await tabs.isVisible(),"mobile tabs not visible");await layout(path,320);await layout(path,430);await layout(path+" desktop",1280);await page.setViewportSize({width:320,height:844});if(path.startsWith("/compare?")){await page.getByLabel("First film",{exact:true}).selectOption(films[2].id);assert.equal(await page.getByLabel("First film",{exact:true}).inputValue(),films[2].id);await page.getByRole("button",{name:"Compare films",exact:true}).click();await page.waitForURL(url=>url.searchParams.get("a")===films[2].id);await page.waitForLoadState("networkidle");await layout("changed comparison selection",320);}console.log(name+" public mobile route passed: "+path);}
     catch(e){failures.push(name+" "+path+": "+e.message);}
    }
    try{
@@ -145,7 +145,7 @@ try{
     await tabs.getByRole("link",{name:"Catalog",exact:true}).click();await page.waitForURL("**/movies");await page.waitForLoadState("networkidle");
     assert.equal(await tabs.getByRole("link",{name:"Catalog",exact:true}).getAttribute("aria-current"),"page");
     const cards=page.locator(".movie-grid .movie-card"),pager=page.getByRole("navigation",{name:"Movie catalog pages"});
-    assert.equal(await cards.count(),40);await pager.getByRole("button",{name:/Next/}).click();await page.getByText("Page 2 of 2",{exact:true}).waitFor();assert.equal(await cards.count(),5);
+    try{await page.waitForFunction(()=>document.querySelectorAll(".movie-grid .movie-card").length===40,{},{timeout:10000});}catch(e){throw Error("Catalog after tab navigation: "+(await page.locator("main").innerText()).slice(0,1800)+"; cards="+await cards.count()+"; "+e.message)}assert.equal(await cards.count(),40);await pager.getByRole("button",{name:/Next/}).click();await page.getByText("Page 2 of 2",{exact:true}).waitFor();assert.equal(await cards.count(),5);
     await pager.getByRole("button",{name:/Previous/}).click();await page.getByText("Page 1 of 2",{exact:true}).waitFor();assert.equal(await cards.count(),40);
     await page.getByLabel("SEARCH THE COLLECTION",{exact:true}).fill("A Sample Film");await page.getByText(/Showing 1–1 of 1 matching films/).waitFor();assert.equal(await cards.count(),1);
     await cards.first().click();await page.waitForURL("**/movies/"+films[0].id);await page.waitForLoadState("networkidle");await layout("catalog search result detail",320);
@@ -164,7 +164,7 @@ try{
     console.log(name+" focused guest landing, menu, keyboard, view persistence, desktop and registration passed");
    }catch(e){failures.push(name+" navigation: "+e.message);}
    for(const path of protectedRoutes){try{await open(path);assert.equal(new URL(page.url()).pathname,"/login","guest access did not redirect");}catch(e){failures.push(name+" guest "+path+": "+e.message);}}
-   if(errors.length)failures.push(name+" browser exceptions: "+errors.join(" | "));
+   const unexpected=errors.filter(error=>{if(name!=="webkit")return true;const m=error.match(/^Fetch API cannot load (http:\s*\/{1,2}[^ ]+) due to access control checks\.$/);if(!m)return true;const normalized=m[1].replace(/^http:\s*\/{1,2}/,"http://");if(!cancelledPrefetches.has(normalized))return true;console.log("Confirmed cancelled speculative prefetch: "+normalized);return false;});if(unexpected.length)failures.push(name+" browser exceptions: "+unexpected.join(" | "));
   }finally{await browser.close();}
  }
  assert.ok(requestCount>0,"Compiled website did not use the local mock API");
