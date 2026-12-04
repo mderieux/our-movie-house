@@ -342,3 +342,52 @@
  .omh-compare-grid{gap:8px}
  .omh-compare-grid .account-card{padding:12px}
 }
+
+
+/* Administration: scoped presentation only, without changing permissions or workflows. */
+#omh-page-content .omh-admin-area :is(.container,.account-shell){min-width:0}
+#omh-page-content .omh-admin-area :is(.omh-page-title,.account-shell>h1){font-size:clamp(30px,5vw,46px);line-height:1.15;margin-bottom:12px;overflow-wrap:anywhere}
+.omh-admin-area .account-intro{max-width:84ch;line-height:1.65}
+#omh-page-content .omh-admin-area .omh-dashboard-section{padding-block:clamp(18px,3vw,26px);margin-block:16px;min-width:0;scroll-margin-top:24px}
+.omh-admin-area .omh-dashboard-section>h2,.omh-admin-area .omh-section-heading>h2{font-size:clamp(23px,3vw,30px);line-height:1.25;margin-bottom:10px}
+.omh-admin-area .omh-section-heading{align-items:center;gap:12px;flex-wrap:wrap}
+.omh-admin-area .omh-stat{border-radius:var(--card-radius);min-width:0}
+.omh-admin-area .omh-stat strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#omh-page-content .omh-admin-area .omh-link-grid a{border-radius:var(--control-radius);min-height:44px;display:flex;align-items:center;line-height:1.45;overflow-wrap:anywhere}
+.omh-admin-area .omh-link-grid a:hover{border-color:var(--burgundy)}
+#omh-page-content .omh-admin-area .account-card{padding:clamp(16px,3vw,26px);min-width:0;overflow-wrap:anywhere;margin-block:14px}
+.omh-admin-area .account-card :is(h2,h3){line-height:1.3}
+.omh-admin-area .account-card p{line-height:1.65}
+.omh-admin-area .account-card :is(ul,ol){padding-inline-start:22px;line-height:1.65}
+.omh-admin-area .account-card li+li{margin-top:5px}
+.omh-admin-area .account-form{gap:10px;min-width:0;margin-block:16px}
+.omh-admin-area .account-form label,.omh-admin-area .omh-admin-form-grid label{font-size:.9rem;line-height:1.5;overflow-wrap:anywhere}
+#omh-page-content .omh-admin-area :is(.account-form,.omh-admin-form-grid) :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){min-width:0;max-width:100%;border-color:var(--control-border);border-radius:var(--control-radius);font:inherit}
+#omh-page-content .omh-admin-area :is(.account-form,.omh-admin-form-grid) :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]),select){min-height:44px}
+.omh-admin-area fieldset{min-width:0;max-width:100%}
+.omh-admin-area :is(.button-primary,.button-secondary){min-height:44px;max-width:100%}
+.omh-admin-area .omh-admin-actions{gap:8px 12px;min-width:0}
+.omh-admin-area .omh-admin-actions>*{min-width:0;overflow-wrap:anywhere}
+.omh-admin-area .omh-admin-actions>a{display:inline-flex;align-items:center;min-height:44px}
+.omh-admin-area .omh-list-row{padding:14px 0;gap:12px;overflow-wrap:anywhere;min-width:0}
+.omh-admin-area .omh-list-row>div:first-child{flex:1 1 160px;min-width:0}
+.omh-admin-area .omh-list-row p{margin:5px 0;line-height:1.5}
+.omh-admin-area .omh-list-row .detail-muted{font-size:.85rem}
+.omh-admin-area details>summary{color:var(--burgundy);font-weight:600;line-height:1.5;min-height:44px;padding-block:10px;cursor:pointer;overflow-wrap:anywhere}
+.omh-admin-area details.account-card[open]>summary{border-bottom:1px solid var(--border);margin-bottom:14px}
+.omh-admin-area details.account-card time{font-variant-numeric:tabular-nums}
+.omh-admin-area .omh-admin-scroll-table{max-width:100%;overflow-x:auto;border:1px solid var(--border);border-radius:var(--card-radius);margin-block:12px}
+.omh-admin-area .omh-admin-table{font-variant-numeric:tabular-nums}
+.omh-admin-area .omh-admin-table :is(th,td){padding:12px;vertical-align:top;line-height:1.5;overflow-wrap:anywhere}
+.omh-admin-area .omh-admin-table th{background:var(--background)}
+.omh-admin-area :is(pre,code){overflow-wrap:anywhere}
+.omh-admin-area pre{max-width:100%;overflow-x:auto}
+.omh-admin-area .detail-muted{line-height:1.6}
+@media(max-width:600px){
+ #omh-page-content .omh-admin-area :is(.account-form,.omh-admin-form-grid) :is(input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px}
+ .omh-admin-area .omh-list-row{align-items:flex-start}
+ .omh-admin-area .omh-list-row>.omh-admin-actions{flex:1 1 100%}
+ .omh-admin-area .omh-admin-scroll-table .omh-admin-table{min-width:540px}
+ .omh-admin-area .omh-admin-table :is(th,td){padding:9px}
+ .omh-admin-area .omh-admin-form-grid{grid-template-columns:minmax(0,1fr)}
+}
