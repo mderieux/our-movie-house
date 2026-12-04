@@ -11,7 +11,6 @@ export type Movie = {
   poster_url: string | null;
   genre_1: string | null;
   genre_2: string | null;
-  imdb_rating: number | null;
   runtime_minutes: number | null;
 };
 
@@ -30,7 +29,6 @@ export default function MovieCollection({
   const [genre, setGenre] = useState("all");
   const [decade, setDecade] = useState("all");
   const [ratingFilter, setRatingFilter] = useState("all");
-  const [imdbFilter, setImdbFilter] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
 
   const genres = useMemo(
@@ -146,15 +144,6 @@ export default function MovieCollection({
         }
       }
 
-      if (imdbFilter !== "all") {
-        if (
-          movie.imdb_rating == null ||
-          Number(movie.imdb_rating) < Number(imdbFilter)
-        ) {
-          return false;
-        }
-      }
-
       return true;
     });
 
@@ -172,11 +161,6 @@ export default function MovieCollection({
             (b.release_year ?? Infinity)
           ) || a.title.localeCompare(b.title);
 
-        case "imdb-high":
-          return (
-            Number(b.imdb_rating ?? -1) -
-            Number(a.imdb_rating ?? -1)
-          );
 
         case "personal-high":
           return (
@@ -206,7 +190,6 @@ export default function MovieCollection({
     genre,
     decade,
     ratingFilter,
-    imdbFilter,
     sortBy,
     isSignedIn,
   ]);
@@ -216,7 +199,6 @@ export default function MovieCollection({
     setGenre("all");
     setDecade("all");
     setRatingFilter("all");
-    setImdbFilter("all");
     setSortBy("newest");
   }
 
@@ -372,30 +354,7 @@ export default function MovieCollection({
             </div>
           )}
 
-          <div>
-            <label
-              htmlFor="imdb-filter"
-              style={labelStyle}
-            >
-              IMDb RATING
-            </label>
 
-            <select
-              id="imdb-filter"
-              value={imdbFilter}
-              onChange={(event) =>
-                setImdbFilter(event.target.value)
-              }
-              style={fieldStyle}
-            >
-              <option value="all">All IMDb Ratings</option>
-              {[9, 8, 7, 6, 5].map((score) => (
-                <option key={score} value={score}>
-                  {score}.0 and above
-                </option>
-              ))}
-            </select>
-          </div>
 
           <div>
             <label
@@ -417,9 +376,6 @@ export default function MovieCollection({
               <option value="oldest">Oldest First</option>
               <option value="title-az">Title A–Z</option>
               <option value="title-za">Title Z–A</option>
-              <option value="imdb-high">
-                Highest IMDb Rating
-              </option>
 
               {isSignedIn && (
                 <>
@@ -569,11 +525,7 @@ export default function MovieCollection({
                     </div>
                   )}
 
-                  {movie.imdb_rating != null && (
-                    <p className="movie-rating">
-                      IMDb {movie.imdb_rating}
-                    </p>
-                  )}
+                  <p className="movie-rating">TMDB: Coming soon</p>
                 </div>
               </Link>
             );

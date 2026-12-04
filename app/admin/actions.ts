@@ -17,7 +17,7 @@ export async function saveMovie(form:FormData){
   if(value.length>max||(key==="title"&&!value))redirect(destination+"?error=validation");
   payload[key]=value||null;
  }
- for(const [key,min,max,integer] of [["release_year",1880,new Date().getFullYear()+10,true],["runtime_minutes",1,10000,true],["imdb_rating",0,10,false]] as const){
+ for(const [key,min,max,integer] of [["release_year",1880,new Date().getFullYear()+10,true],["runtime_minutes",1,10000,true]] as const){
   const raw=String(form.get(key)??"").trim(),value=Number(raw);
   if(raw&&(!Number.isFinite(value)||value<min||value>max||(integer&&!Number.isInteger(value))))redirect(destination+"?error=validation");
   payload[key]=raw?value:null;

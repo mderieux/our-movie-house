@@ -170,7 +170,7 @@ export default async function MoviePage({
             {awards.length>0&&<p><a href="#awards" style={{color:"var(--burgundy)",fontWeight:700}}>🏆 {awards.filter(a=>a.result==="Won").length} recorded wins · {awards.filter(a=>a.result==="Nominated").length} other nominations</a></p>}
             {movie.wikidata_id&&<p className="detail-muted">Selected metadata: <a href={"https://www.wikidata.org/wiki/"+movie.wikidata_id} target="_blank" rel="noopener noreferrer">Wikidata ({movie.wikidata_id}) ↗</a></p>}
             {movie.tmdb_id&&<p className="detail-muted">Selected metadata from <a href={"https://www.themoviedb.org/movie/"+movie.tmdb_id} target="_blank" rel="noopener noreferrer">TMDB</a> · <Link href="/about">Data credits</Link></p>}
-            {/* IMDb and community ratings */}
+            {/* Community and external ratings */}
 
             <div className="movie-detail-rating omh-film-rating-summary">
               <div>
@@ -191,11 +191,11 @@ export default async function MoviePage({
 
               <div>
                 <span className="detail-label">
-                  IMDb
+                  TMDB
                 </span>
 
                 <strong>
-                  {movie.imdb_rating ?? "Not listed"}
+                  Coming soon
                 </strong>
               </div>
             </div>

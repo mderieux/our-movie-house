@@ -13,7 +13,6 @@ export type Movie = {
   poster_url: string | null;
   genre_1: string | null;
   genre_2: string | null;
-  imdb_rating: number | null;
   runtime_minutes: number | null;
 };
 
@@ -51,8 +50,7 @@ export default function MovieCollection({
   const [genre, setGenre] = useState("all");
   const [decade, setDecade] = useState("all");
   const [ratingFilter, setRatingFilter] = useState("all");
-  const [imdbFilter, setImdbFilter] = useState("all");
-  const defaultSort = isSignedIn ? "personal-high" : "imdb-high";
+  const defaultSort = isSignedIn ? "personal-high" : "community-high";
   const [sortBy, setSortBy] = useState(defaultSort);
   const personalRanks = useMemo(()=>personalRanking&&isSignedIn?personalRankMap(movies,personalRatings):new Map<string,number>(),[personalRanking,isSignedIn,movies,personalRatings]);
 
@@ -172,19 +170,6 @@ export default function MovieCollection({
         }
       }
 
-      if (imdbFilter === "unrated") {
-        if (movie.imdb_rating != null) return false;
-      } else if (imdbFilter === "rated") {
-        if (movie.imdb_rating == null) return false;
-      } else if (imdbFilter !== "all") {
-        if (
-          movie.imdb_rating == null ||
-          Number(movie.imdb_rating) < Number(imdbFilter)
-        ) {
-          return false;
-        }
-      }
-
       return true;
     });
 
@@ -202,9 +187,6 @@ export default function MovieCollection({
             (b.release_year ?? Infinity)
           ) || a.title.localeCompare(b.title);
 
-        case "imdb-high":
-        case "imdb-low":
-        case "imdb-unrated":
         case "community-high":
         case "community-low":
         case "personal-high":
@@ -212,8 +194,8 @@ export default function MovieCollection({
         case "personal-unrated": {
           const personal = sortBy.startsWith("personal-") && isSignedIn;
           const community = sortBy.startsWith("community-");
-          const aScore = personal ? personalRatings[a.id] : community ? communityRatings[a.id] : a.imdb_rating;
-          const bScore = personal ? personalRatings[b.id] : community ? communityRatings[b.id] : b.imdb_rating;
+          const aScore = personal ? personalRatings[a.id] : community ? communityRatings[a.id] : undefined;
+          const bScore = personal ? personalRatings[b.id] : community ? communityRatings[b.id] : undefined;
           const aRated = aScore != null && Number.isFinite(Number(aScore));
           const bRated = bScore != null && Number.isFinite(Number(bScore));
           const unratedFirst = sortBy.endsWith("-unrated");
@@ -244,7 +226,6 @@ export default function MovieCollection({
     genre,
     decade,
     ratingFilter,
-    imdbFilter,
     awardFilter,awardYear,awardsByMovie,
     sortBy,
     isSignedIn,
@@ -265,7 +246,6 @@ export default function MovieCollection({
     setGenre("all");
     setDecade("all");
     setRatingFilter("all");
-    setImdbFilter("all");
     setSortBy(defaultSort);
   }
 
@@ -320,11 +300,6 @@ export default function MovieCollection({
                 <option value="community-high">Highest Community Score First</option>
                 <option value="community-low">Lowest Community Score First</option>
               </optgroup>
-              <optgroup label="IMDb Ratings">
-                <option value="imdb-high">Highest IMDb Score First</option>
-                <option value="imdb-low">Lowest IMDb Score First</option>
-                <option value="imdb-unrated">No IMDb Score First</option>
-              </optgroup>
               <optgroup label="Release Date and Title">
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
@@ -335,7 +310,7 @@ export default function MovieCollection({
           </div>
         </div>}
         <details className="omh-catalog-advanced">
-          <summary>Filter movies{[genre,decade,ratingFilter,imdbFilter,awardFilter,awardYear].filter(v=>v!=="all").length>0?" ("+[genre,decade,ratingFilter,imdbFilter,awardFilter,awardYear].filter(v=>v!=="all").length+" active)":""}</summary>
+          <summary>Filter movies{[genre,decade,ratingFilter,awardFilter,awardYear].filter(v=>v!=="all").length>0?" ("+[genre,decade,ratingFilter,awardFilter,awardYear].filter(v=>v!=="all").length+" active)":""}</summary>
           <div className="omh-catalog-filter-grid">
           <div>
             <label
@@ -422,31 +397,7 @@ export default function MovieCollection({
             </div>
           )}
 
-          <div>
-            <label
-              htmlFor="imdb-filter"
-              className="omh-filter-label"
-            >
-              IMDb RATING
-            </label>
 
-            <select
-              id="imdb-filter"
-              value={imdbFilter}
-              onChange={(event) => {setPage(1); setImdbFilter(event.target.value);}}
-              className="omh-filter-control"
-            >
-              <option value="all">All IMDb Ratings</option>
-              <option value="rated">Has IMDb Rating</option>
-              <option value="unrated">No IMDb Rating</option>
-
-              {[9, 8, 7, 6, 5].map((score) => (
-                <option key={score} value={score}>
-                  {score}.0 and above
-                </option>
-              ))}
-            </select>
-          </div>
 
           {awardsByMovie&&<><div><label htmlFor="award-filter" className="omh-filter-label">RECORDED AWARDS</label><select id="award-filter" className="omh-filter-control" value={awardFilter} onChange={e=>{setPage(1);setAwardFilter(e.target.value);}}><option value="all">All films</option><option value="any">Any award winner</option><option value="picture">Oscar Best Picture winners</option><option value="AMPAS">Oscar winners</option><option value="HFPA">Golden Globe winners</option><option value="BAFTA">BAFTA winners</option>{[...new Set(Object.values(awardsByMovie).flat().map(a=>a.organization))].filter(o=>!["AMPAS","HFPA","BAFTA"].includes(o)).sort().map(o=><option key={o} value={o}>{o} winners</option>)}</select></div><div><label htmlFor="award-year" className="omh-filter-label">CEREMONY YEAR</label><select id="award-year" className="omh-filter-control" value={awardYear} onChange={e=>{setPage(1);setAwardYear(e.target.value);}}><option value="all">All years</option>{awardYears.map(y=><option key={y} value={y}>{y}</option>)}</select></div></>}
 
@@ -555,7 +506,7 @@ export default function MovieCollection({
 
                   <div className="omh-catalog-reference-scores">
                     <span><strong>Community</strong> {communityRatings[movie.id]!=null?communityRatings[movie.id].toFixed(2):"—"}</span>
-                    <span><strong>IMDb</strong> {movie.imdb_rating??"—"}</span>
+                    <span><strong>TMDB</strong> Coming soon</span>
                   </div>
                 </div>
               </Link>
