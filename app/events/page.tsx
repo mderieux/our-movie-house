@@ -46,6 +46,15 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const nameById = new Map((profiles.data ?? []).map(p=>[p.id,p.display_name]));
   const now = Date.now();
   const rows = events.data ?? [];
+  // Only request trivia for films whose scheduled screening has ended.
+  const screeningEnded=(event:typeof rows[number])=>{
+    const film=Array.isArray(event.movie)?event.movie[0]:event.movie;
+    const runtime=film?.runtime_minutes;
+    return !event.cancelled&&Date.parse(event.starts_at)+((typeof runtime==="number"&&runtime>0?runtime:120)*60000)<=now;
+  };
+  const triviaMovieIds=[...new Set(rows.filter(screeningEnded).map(e=>e.movie_id))];
+  const trivia=triviaMovieIds.length?await supabase.from("omh_film_trivia").select("id,movie_id,category,prompt,answer,explanation,difficulty,source_url").in("movie_id",triviaMovieIds).order("id").limit(1000):{data:[],error:null};
+
   const roster=rows.length?await supabase.rpc("omh_member_movie_night_rosters",{p_events:rows.map(e=>e.id)}):{data:[],error:null};
   const rosterRows=(roster.data??[]) as GuestRow[];
   const threads=rows.length?await supabase.rpc("omh_member_event_threads",{p_events:rows.map(e=>e.id)}):{data:[],error:null};
@@ -110,6 +119,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             <GuestRoster rows={rosterRows.filter(r=>r.event_id===event.id)} error={Boolean(roster.error)}/>
             <EventDiscussion eventId={event.id} comments={discussionByEvent.get(event.id)??[]} error={Boolean(threads.error)} closed={event.cancelled} post={postEventComment} remove={removeEventComment}/>
             <BeyondTheScreen eventId={event.id} movieId={event.movie_id} film={movie} saved={event.discussion_questions} biblical={event.biblical_perspective} canEdit={manager&&!event.cancelled} save={saveMovieNightQuestions}/>
+            {!event.cancelled&&<details className="omh-event-section omh-beyond-screen"><summary>Post-Movie Trivia <small className="detail-muted">Optional · Spoilers</small></summary>
+              {!screeningEnded(event)?<p className="detail-muted">Questions become available after the scheduled screening ends.</p>:trivia.error?<p role="status">Trivia is temporarily unavailable. Please try again later.</p>:(trivia.data??[]).filter(q=>q.movie_id===event.movie_id).length?<><p className="detail-muted">Play casually or in teams. Read each question aloud and reveal the answer when everyone is ready. Award one point per correct answer.</p><ol>{(trivia.data??[]).filter(q=>q.movie_id===event.movie_id).slice(0,10).map(q=><li key={q.id} style={{marginBottom:12}}><strong>{q.prompt}</strong><details><summary>Reveal answer</summary><p>{q.answer}</p>{q.explanation&&<p className="detail-muted">{q.explanation}</p>}{typeof q.source_url==="string"&&q.source_url.startsWith("https://")&&<a href={q.source_url} target="_blank" rel="noopener noreferrer">Source</a>}</details></li>)}</ol></>:<p className="detail-muted">Film-specific trivia is not available for this movie yet.</p>}
+            </details>}
             {active&&<CalendarOptions id={event.id} title={event.title} startsAt={event.starts_at} runtime={movie?.runtime_minutes??null}/>}
             {manager&&<details className="omh-film-next-details" style={{marginTop:24}} open={selectedEvent===event.id&&Boolean(selectedFriend||query.message?.startsWith("Movie night created"))}><summary>Manage event &amp; invitations</summary>
             {manager&&active&&<details className="omh-film-next-details" style={{marginTop:16}}><summary>Edit Event</summary><form action={editMovieNight} className="account-form"><input type="hidden" name="eventId" value={event.id}/><label htmlFor={"edit-title-"+event.id}>Event name</label><input id={"edit-title-"+event.id} name="title" defaultValue={event.title} maxLength={120} required/><label htmlFor={"edit-movie-"+event.id}>Movie</label><select id={"edit-movie-"+event.id} name="movieId" defaultValue={event.movie_id} required>{!(catalog.data??[]).some(m=>m.id===event.movie_id)&&<option value={event.movie_id}>{movie?.title??"Current movie"}</option>}{(catalog.data??[]).map(m=><option key={m.id} value={m.id}>{m.title}{m.release_year?" ("+m.release_year+")":""}</option>)}</select><EditEventTimeInput value={event.starts_at} id={"edit-time-"+event.id}/><label htmlFor={"edit-location-"+event.id}>Location or viewing link</label><input id={"edit-location-"+event.id} name="location" defaultValue={event.location??""} maxLength={500}/><label htmlFor={"edit-notes-"+event.id}>Message to guests</label><textarea id={"edit-notes-"+event.id} name="notes" defaultValue={event.notes??""} maxLength={1000} rows={3}/><button className="button-primary">Save Event Changes</button></form></details>}
