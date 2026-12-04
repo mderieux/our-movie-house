@@ -2,6 +2,8 @@
 
 import {after} from "next/server";
 import {sendDirectEmails} from "../lib/direct-email";
+import {sendGroupEmails} from "../lib/group-email";
+function deliverGroupActivity(actor:string){after(async()=>{try{await sendGroupEmails(actor);}catch{console.error("Group activity email processing failed");}});}
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
@@ -68,6 +70,7 @@ export async function joinPublicFamilyGroup(formData: FormData) {
   }
 
   revalidatePath("/families");
+  deliverGroupActivity(user.id);
   redirect(`/families/${groupId}`);
 }
 
@@ -142,6 +145,7 @@ export async function acceptFamilyInvitation(formData: FormData) {
   }
 
   revalidatePath("/families");
+  deliverGroupActivity(user.id);
   redirect(`/families/${groupId}?message=You%20joined%20the%20family%20group.`);
 }
 
@@ -168,6 +172,7 @@ export async function addToFamilyWatchlist(formData: FormData) {
 
   revalidatePath("/families");
   revalidatePath(`/families/${groupId}`);
+  if(!error)deliverGroupActivity(user.id);
   revalidatePath(`/movies/${movieId}`);
 }
 
@@ -216,6 +221,7 @@ export async function respondDirectFamilyInvitation(form:FormData){
  const {data,error}=await s.rpc("omh_respond_family_invite",{invite:id,response});
  if(error||typeof data!=="string"||!UUID_PATTERN.test(data))redirect(back+"?error=Invitation%20unavailable%20or%20expired.");
  revalidatePath("/","layout");
+ if(response==="accept")deliverGroupActivity(user.id);
  redirect(response==="accept"?"/families/"+data+"?message=You%20joined%20the%20family%20group.":back+"?message=Invitation%20declined.");
 }
 export async function changeFamilyMemberRole(form:FormData){
