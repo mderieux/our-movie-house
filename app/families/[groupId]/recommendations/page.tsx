@@ -1,4 +1,6 @@
 import Link from "next/link";
+import {after} from "next/server";
+import {sendGroupEmails} from "../../../lib/group-email";
 import {redirect,notFound} from "next/navigation";
 import {createClient} from "../../../lib/supabase/server";
 import CatalogImage from "../../../components/catalog-image";
@@ -20,6 +22,7 @@ async function recommend(groupId:string,form:FormData){
  const movie=String(form.get("movie")??""),message=String(form.get("message")??"").trim();
  if(!uuid.test(movie)||message.length>500)redirect(back+"?error=invalid");
  const {error}=await s.from("omh_group_recommendations").insert({group_id:groupId,user_id:user.id,movie_id:movie,message});
+ if(!error)after(async()=>{try{await sendGroupEmails(user.id);}catch{console.error("Group recommendation email processing failed");}});
  redirect(back+(error?error.code==="23505"?"?error=duplicate":"?error=save":"?saved=1"));
 }
 async function remove(groupId:string,form:FormData){
@@ -57,5 +60,5 @@ export default async function GroupRecommendations({params,searchParams}:{params
  </section><section className="account-card" style={{marginTop:24}}><h2>Recent recommendations</h2>
  {rows.error?<p role="alert">Unable to load recommendations.</p>:!(rows.data??[]).length?<p>No recommendations yet.</p>:(rows.data??[]).map(r=>{const movie=(Array.isArray(r.movie)?r.movie[0]:r.movie) as Movie|null;return <article key={r.id} className="omh-list-row"><div style={{display:"flex",gap:12,alignItems:"start",minWidth:0}}><CatalogImage src={movie?.poster_url} alt="" width={54} height={81} loading="lazy" style={{width:54,height:81,objectFit:"contain",flexShrink:0}}/><div style={{minWidth:0}}><h3><Link href={"/movies/"+r.movie_id}>{movie?.title??"Movie"} {movie?.release_year?"("+movie.release_year+")":""}</Link></h3><p className="detail-muted">Recommended by {r.user_id===user.id?"you":labels.get(r.user_id)??"Member"}</p>{r.message&&<p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{r.message}</p>}</div></div>
  {(r.user_id===user.id||canModerate)&&<details><summary>Manage recommendation</summary><form action={remove.bind(null,groupId)} className="account-form"><input type="hidden" name="id" value={r.id}/><label><input type="checkbox" name="confirm" value="yes" required style={{width:"auto"}}/> Confirm removal</label><button className="button-secondary">Remove</button></form></details>}</article>;})}
- <p className="detail-muted">Showing up to 100 recent recommendations. Group email delivery is not yet active.</p></section></div></main>;
+ <p className="detail-muted">Showing up to 100 recent recommendations. Email summaries follow each member’s group notification preferences.</p></section></div></main>;
 }
