@@ -4,7 +4,7 @@ import {featureVisible} from "../lib/feature-preferences";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
-import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight, resendMovieNight, inviteExternalGuests, editMovieNight, setMovieNightCohost } from "./actions";
+import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight, resendMovieNight, inviteExternalGuests, editMovieNight, setMovieNightCohost, retryMovieNightEmail } from "./actions";
 import { EventTime, EventTimeInput, EditEventTimeInput } from "./EventTime";
 import CalendarOptions from "./CalendarOptions";
 
@@ -37,6 +37,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const nameById = new Map((profiles.data ?? []).map(p=>[p.id,p.display_name]));
   const now = Date.now();
   const rows = events.data ?? [];
+  const managedEvents=rows.filter(e=>e.host_id===user.id||(cohosts.data??[]).some(c=>c.event_id===e.id&&c.user_id===user.id));
+  const statusByEvent=new Map<string,Map<string,{delivery_status:string;can_retry:boolean}>>();
+  await Promise.all(managedEvents.map(async e=>{
+    const {data,error}=await supabase.rpc("omh_movie_night_email_status",{p_event:e.id});
+    if(!error)statusByEvent.set(e.id,new Map((data??[]).map((r:{guest_id:string;delivery_status:string;can_retry:boolean})=>[r.guest_id,r])));
+  }));
+  const deliveryLabels:Record<string,string>={sent:"Accepted by email provider",queued:"Email queued",processing:"Email processing",retry_pending:"Email retry pending",exhausted:"Email attempts exhausted",disabled:"Email notifications disabled",unavailable:"No email delivery record",skipped:"Email skipped"};
   const upcoming = rows.filter(e=>!e.cancelled && Date.parse(e.starts_at)>now);
   const past = rows.filter(e=>e.cancelled || Date.parse(e.starts_at)<=now);
   return <main className="account-page omh-community-page omh-events-page"><div className="account-shell">
@@ -87,7 +94,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             {manager ? <>
               <h4 style={{marginTop:16}}>Guest responses</h4>
               {!eventInvites.length&&!external.length && <p>No invitations yet.</p>}
-              {eventInvites.map(i=><div key={i.invitee_id} style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,marginBottom:8}}><span>{nameById.get(i.invitee_id)??"Member"} — {i.response}</span>{i.response==="pending"&&<small>Last invitation: <EventTime value={i.last_invited_at}/></small>}{manager&&active&&i.response==="pending"&&<form action={resendMovieNight}><input type="hidden" name="eventId" value={event.id}/><input type="hidden" name="guestId" value={i.invitee_id}/><button type="submit" className="button-secondary" disabled={Date.parse(i.last_invited_at)>now-86400000}>Resend Invite</button>{Date.parse(i.last_invited_at)>now-86400000&&<small className="detail-muted" style={{display:"block",marginTop:4}}>Available again: <EventTime value={new Date(Date.parse(i.last_invited_at)+86400000).toISOString()}/></small>}</form>}</div>)}
+              {eventInvites.map(i=>{const delivery=statusByEvent.get(event.id)?.get(i.invitee_id);return <div key={i.invitee_id} style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,marginBottom:8}}><span>{nameById.get(i.invitee_id)??"Member"} — {i.response}</span><small className="detail-muted">{delivery?deliveryLabels[delivery.delivery_status]??"Email status unavailable":"Email status unavailable"}</small>{active&&delivery?.can_retry&&<form action={retryMovieNightEmail}><input type="hidden" name="eventId" value={event.id}/><input type="hidden" name="guestId" value={i.invitee_id}/><button type="submit" className="button-primary">Retry Email</button></form>}{i.response==="pending"&&<small>Last invitation: <EventTime value={i.last_invited_at}/></small>}{manager&&active&&i.response==="pending"&&<form action={resendMovieNight}><input type="hidden" name="eventId" value={event.id}/><input type="hidden" name="guestId" value={i.invitee_id}/><button type="submit" className="button-secondary" disabled={Date.parse(i.last_invited_at)>now-86400000}>Resend Invite</button>{Date.parse(i.last_invited_at)>now-86400000&&<small className="detail-muted" style={{display:"block",marginTop:4}}>Available again: <EventTime value={new Date(Date.parse(i.last_invited_at)+86400000).toISOString()}/></small>}</form>}</div>})}
               {manager&&active&&eventInvites.some(i=>i.response==="pending")&&<form action={resendMovieNight} style={{marginTop:12}}><input type="hidden" name="eventId" value={event.id}/><button type="submit" className="button-secondary" disabled={!eventInvites.some(i=>i.response==="pending"&&Date.parse(i.last_invited_at)<=now-86400000)}>Resend All Pending Invitations</button><p className="detail-muted">Reminders are limited to once every 24 hours per guest. A disabled button means the cooldown has not ended; the invitation timestamp is not proof of email delivery.</p></form>}
               <h4 style={{marginTop:16}}>Guests invited by email</h4>
               {externalGuests.error?<p role="alert">Unable to load external guests.</p>:external.length?external.map(g=><div key={g.id} style={{padding:"8px 0",overflowWrap:"anywhere"}}><strong>{g.email}</strong> — {g.revoked_at?"Revoked":g.response}<div className="detail-muted">{g.last_invited_at?<><span>Last email: </span><EventTime value={g.last_invited_at}/></>: "Email not yet delivered"}</div></div>):<p className="detail-muted">No external guests yet.</p>}
