@@ -175,16 +175,6 @@ export default async function MoviePage({
             <div className="movie-detail-rating omh-film-rating-summary">
               <div>
                 <span className="detail-label">
-                  IMDb
-                </span>
-
-                <strong>
-                  {movie.imdb_rating ?? "Not listed"}
-                </strong>
-              </div>
-
-              <div>
-                <span className="detail-label">
                   Community rating
                 </span>
 
@@ -197,6 +187,16 @@ export default async function MoviePage({
                 <small>
                   {ratingSummary.failed ? "Please try again." : ratingSummary.average===null ? "Requires ratings from 3 different members." : `${ratingSummary.count} member ratings`}
                 </small>
+              </div>
+
+              <div>
+                <span className="detail-label">
+                  IMDb
+                </span>
+
+                <strong>
+                  {movie.imdb_rating ?? "Not listed"}
+                </strong>
               </div>
             </div>
 
