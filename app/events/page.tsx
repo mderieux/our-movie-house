@@ -9,6 +9,7 @@ import { EventTime, EventTimeInput, EditEventTimeInput } from "./EventTime";
 import CalendarOptions from "./CalendarOptions";
 import LinkCalendarSubscription from "./LinkCalendarSubscription";
 import BeyondTheScreen from "./BeyondTheScreen";
+import HollywoodExperience from "./HollywoodExperience";
 import {saveMovieNightQuestions} from "./actions";
 import GuestRoster,{type GuestRow} from "./GuestRoster";
 import EventDiscussion,{type EventComment} from "./EventDiscussion";
@@ -24,7 +25,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const subscription=await supabase.rpc("omh_calendar_subscription_status");
   const movieId = typeof query.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.movie) ? query.movie : null;
   const [events, invites, friendships, selected, ownGroups, externalGuests, cohosts, catalog] = await Promise.all([
-    supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,family_group_id,discussion_questions,biblical_perspective,movie:movies!movie_nights_movie_id_fkey(title,runtime_minutes,poster_url,genre_1,genre_2,major_themes,central_message),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
+    supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,family_group_id,discussion_questions,biblical_perspective,movie:movies!movie_nights_movie_id_fkey(title,release_year,runtime_minutes,poster_url,genre_1,genre_2,major_themes,central_message,mpaa_rating,production_studio),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
     supabase.from("movie_night_invitations").select("event_id,invitee_id,response,last_invited_at"),
     supabase.from("friendships").select("user_low_id,user_high_id").or(`user_low_id.eq.${user.id},user_high_id.eq.${user.id}`),
     movieId ? supabase.from("movies").select("id,title").eq("id",movieId).maybeSingle() : Promise.resolve({data:null,error:null}),
@@ -46,6 +47,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const nameById = new Map((profiles.data ?? []).map(p=>[p.id,p.display_name]));
   const now = Date.now();
   const rows = events.data ?? [];
+  const eventMovieIds=[...new Set(rows.map(e=>e.movie_id).filter(Boolean))];
+  const movieCredits=eventMovieIds.length?await supabase.from("movie_credits").select("movie_id,credit_type,billing_order,person:people(name)").in("movie_id",eventMovieIds).order("billing_order",{ascending:true,nullsFirst:false}).limit(1000):{data:[],error:null};
   // Only request trivia for films whose scheduled screening has ended.
   const screeningEnded=(event:typeof rows[number])=>{
     const film=Array.isArray(event.movie)?event.movie[0]:event.movie;
@@ -122,6 +125,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             {!event.cancelled&&<details className="omh-event-section omh-beyond-screen"><summary>Post-Movie Trivia <small className="detail-muted">Optional · Spoilers</small></summary>
               {!screeningEnded(event)?<p className="detail-muted">Questions become available after the scheduled screening ends.</p>:trivia.error?<p role="status">Trivia is temporarily unavailable. Please try again later.</p>:(trivia.data??[]).filter(q=>q.movie_id===event.movie_id).length?<><p className="detail-muted">Play casually or in teams. Read each question aloud and reveal the answer when everyone is ready. Award one point per correct answer.</p><ol>{(trivia.data??[]).filter(q=>q.movie_id===event.movie_id).slice(0,10).map(q=><li key={q.id} style={{marginBottom:12}}><strong>{q.prompt}</strong><details><summary>Reveal answer</summary><p>{q.answer}</p>{q.explanation&&<p className="detail-muted">{q.explanation}</p>}{typeof q.source_url==="string"&&q.source_url.startsWith("https://")&&<a href={q.source_url} target="_blank" rel="noopener noreferrer">Source</a>}</details></li>)}</ol></>:<p className="detail-muted">Film-specific trivia is not available for this movie yet.</p>}
             </details>}
+            {!event.cancelled&&<HollywoodExperience film={movie} eventTitle={event.title} startsAt={event.starts_at} cast={[...new Set((movieCredits.data??[]).filter(c=>c.movie_id===event.movie_id&&/actor|actress|cast/i.test(c.credit_type??"")).map(c=>{const p=Array.isArray(c.person)?c.person[0]:c.person;return p?.name;}).filter((name):name is string=>typeof name==="string"&&name.length>0))].slice(0,6)}/>}
             {active&&<CalendarOptions id={event.id} title={event.title} startsAt={event.starts_at} runtime={movie?.runtime_minutes??null}/>}
             {manager&&<details className="omh-film-next-details" style={{marginTop:24}} open={selectedEvent===event.id&&Boolean(selectedFriend||query.message?.startsWith("Movie night created"))}><summary>Manage event &amp; invitations</summary>
             {manager&&active&&<details className="omh-film-next-details" style={{marginTop:16}}><summary>Edit Event</summary><form action={editMovieNight} className="account-form"><input type="hidden" name="eventId" value={event.id}/><label htmlFor={"edit-title-"+event.id}>Event name</label><input id={"edit-title-"+event.id} name="title" defaultValue={event.title} maxLength={120} required/><label htmlFor={"edit-movie-"+event.id}>Movie</label><select id={"edit-movie-"+event.id} name="movieId" defaultValue={event.movie_id} required>{!(catalog.data??[]).some(m=>m.id===event.movie_id)&&<option value={event.movie_id}>{movie?.title??"Current movie"}</option>}{(catalog.data??[]).map(m=><option key={m.id} value={m.id}>{m.title}{m.release_year?" ("+m.release_year+")":""}</option>)}</select><EditEventTimeInput value={event.starts_at} id={"edit-time-"+event.id}/><label htmlFor={"edit-location-"+event.id}>Location or viewing link</label><input id={"edit-location-"+event.id} name="location" defaultValue={event.location??""} maxLength={500}/><label htmlFor={"edit-notes-"+event.id}>Message to guests</label><textarea id={"edit-notes-"+event.id} name="notes" defaultValue={event.notes??""} maxLength={1000} rows={3}/><button className="button-primary">Save Event Changes</button></form></details>}
