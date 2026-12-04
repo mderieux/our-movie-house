@@ -2,6 +2,11 @@
 import { createClient } from "../lib/supabase/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { sendDirectEmails } from "../lib/direct-email";
+function deliverEvent(event:string,kind:"movie_night"|"event_cancelled"|"event_rsvp"){
+ after(async()=>{try{await sendDirectEmails({event,kind});}catch{console.error("Movie night notification processing failed");}});
+}
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function requireUser() {
   const supabase = await createClient();
@@ -38,7 +43,8 @@ export async function inviteToMovieNight(form: FormData) {
   if (!uuid.test(event) || !ids.length || ids.length > 100 || ids.some(id => !uuid.test(id) || id === user.id)) finish("Choose at least one valid guest.", true);
   const { error } = await supabase.from("movie_night_invitations").insert(ids.map(id => ({event_id:event,host_id:user.id,invitee_id:id})));
   if (error) finish(error.code === "23505" ? "One of these guests has already been invited. Refresh and try again." : error.code === "42501" ? "Only the host can invite current friends or family group members to an upcoming movie night." : "Unable to invite guests to this event. Please try again.", true);
-  finish("Invitations sent!");
+  deliverEvent(event,"movie_night");
+  finish("Invitations created! Email delivery follows each guest’s preferences.");
 }
 export async function respondToMovieNight(form: FormData) {
   const { supabase, user } = await requireUser();
@@ -49,6 +55,7 @@ export async function respondToMovieNight(form: FormData) {
   if (!active) finish("This event is no longer accepting RSVPs.", true);
   const { data, error } = await supabase.from("movie_night_invitations").update({response}).eq("event_id",event).eq("invitee_id",user.id).select("event_id").maybeSingle();
   if (error || !data) finish("Unable to save your RSVP.",true);
+  deliverEvent(event,"event_rsvp");
   finish("Your RSVP has been saved.");
 }
 export async function cancelMovieNight(form: FormData) {
@@ -57,6 +64,7 @@ export async function cancelMovieNight(form: FormData) {
   if (!uuid.test(event)) finish("Invalid event.",true);
   const { data, error } = await supabase.from("movie_nights").update({cancelled:true}).eq("id",event).eq("host_id",user.id).select("id").maybeSingle();
   if (error || !data) finish("Unable to cancel this event.",true);
+  deliverEvent(event,"event_cancelled");
   finish("Movie night cancelled.");
 }
 
@@ -67,5 +75,6 @@ export async function resendMovieNight(form:FormData){
  if(!uuid.test(event)||(guest&&!uuid.test(guest)))finish("Invalid invitation.",true);
  const {data,error}=await supabase.rpc("omh_resend_movie_night",{p_event:event,p_guest:guest||null});
  if(error)finish("Unable to resend invitations.",true);
+ if(Number(data)>0)deliverEvent(event,"movie_night");
  finish(Number(data)>0?Number(data)+" pending invitation reminder(s) created.":"No eligible pending invitations. Reminders can be sent once every 24 hours.");
 }
