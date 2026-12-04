@@ -4,7 +4,7 @@ import {featureVisible} from "../lib/feature-preferences";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
-import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight, resendMovieNight } from "./actions";
+import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight, resendMovieNight, inviteExternalGuests } from "./actions";
 import { EventTime, EventTimeInput } from "./EventTime";
 import CalendarOptions from "./CalendarOptions";
 
@@ -15,12 +15,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   if (!user) redirect("/login");
   const hidden=await getHiddenFeatures(user);
   const movieId = typeof query.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.movie) ? query.movie : null;
-  const [events, invites, friendships, selected, ownGroups] = await Promise.all([
+  const [events, invites, friendships, selected, ownGroups, externalGuests] = await Promise.all([
     supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,movie:movies!movie_nights_movie_id_fkey(title,runtime_minutes),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
     supabase.from("movie_night_invitations").select("event_id,invitee_id,response,last_invited_at"),
     supabase.from("friendships").select("user_low_id,user_high_id").or(`user_low_id.eq.${user.id},user_high_id.eq.${user.id}`),
     movieId ? supabase.from("movies").select("id,title").eq("id",movieId).maybeSingle() : Promise.resolve({data:null,error:null}),
     supabase.from("family_group_members").select("group_id").eq("user_id",user.id),
+    supabase.from("omh_external_movie_night_guests").select("id,event_id,email,response,last_invited_at,revoked_at").eq("host_id",user.id).limit(1000),
   ]);
   const friendIds = (friendships.data ?? []).map(f => f.user_low_id === user.id ? f.user_high_id : f.user_low_id);
   const groupIds=(ownGroups.data??[]).map(g=>g.group_id);
@@ -64,6 +65,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           const hosted = event.host_id===user.id;
           const active = !event.cancelled && Date.parse(event.starts_at)>now;
           const eventInvites = (invites.data ?? []).filter(i=>i.event_id===event.id);
+          const external = (externalGuests.data??[]).filter(g=>g.event_id===event.id);
           const mine = eventInvites.find(i=>i.invitee_id===user.id);
           const available = ids.filter(id=>!eventInvites.some(i=>i.invitee_id===id));
           const movie = Array.isArray(event.movie)?event.movie[0]:event.movie;
@@ -80,9 +82,11 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             {event.notes && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{event.notes}</p>}
             {hosted ? <>
               <h4 style={{marginTop:16}}>Guest responses</h4>
-              {!eventInvites.length && <p>No invitations yet.</p>}
+              {!eventInvites.length&&!external.length && <p>No invitations yet.</p>}
               {eventInvites.map(i=><div key={i.invitee_id} style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:10,marginBottom:8}}><span>{nameById.get(i.invitee_id)??"Member"} — {i.response}</span>{i.response==="pending"&&<small>Last invitation: <EventTime value={i.last_invited_at}/></small>}{active&&i.response==="pending"&&<form action={resendMovieNight}><input type="hidden" name="eventId" value={event.id}/><input type="hidden" name="guestId" value={i.invitee_id}/><button type="submit" className="button-secondary" disabled={Date.parse(i.last_invited_at)>now-86400000}>Resend Invite</button></form>}</div>)}
               {active&&eventInvites.some(i=>i.response==="pending")&&<form action={resendMovieNight} style={{marginTop:12}}><input type="hidden" name="eventId" value={event.id}/><button type="submit" className="button-secondary" disabled={!eventInvites.some(i=>i.response==="pending"&&Date.parse(i.last_invited_at)<=now-86400000)}>Resend All Pending Invitations</button><p className="detail-muted">Reminders are limited to once every 24 hours per guest.</p></form>}
+              <h4 style={{marginTop:16}}>Guests invited by email</h4>
+              {externalGuests.error?<p role="alert">Unable to load external guests.</p>:external.length?external.map(g=><div key={g.id} style={{padding:"8px 0",overflowWrap:"anywhere"}}><strong>{g.email}</strong> — {g.revoked_at?"Revoked":g.response}<div className="detail-muted">{g.last_invited_at?<><span>Last email: </span><EventTime value={g.last_invited_at}/></>: "Email not yet delivered"}</div></div>):<p className="detail-muted">No external guests yet.</p>}
               {active && <>
                 {friendships.error || ownGroups.error || groupMembers.error || profiles.error ? <p>Unable to load eligible guests. Please refresh.</p> : available.length ? <form action={inviteToMovieNight} style={{marginTop:16}}>
                   <input type="hidden" name="eventId" value={event.id}/>
@@ -90,6 +94,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                   {available.map(id=><label key={id} style={{display:"flex",alignItems:"center",gap:8,padding:5}}><input type="checkbox" name="friendId" value={id} defaultChecked={event.id===selectedEvent&&id===selectedFriend}/>{nameById.get(id)??"Member"}{familyIds.has(id)?" (Family group)":""}</label>)}
                   </fieldset><button type="submit" className="button-primary">Send Invitations</button>
                 </form> : <p style={{marginTop:12}}>No additional friends or family group members to invite. <Link href="/friends">Manage friends</Link>.</p>}
+                <details className="omh-film-next-details" style={{marginTop:16}}><summary>Invite by Email</summary><form action={inviteExternalGuests} className="account-form" style={{marginTop:12}}><input type="hidden" name="eventId" value={event.id}/><p>Invite guests who are not yet members. Enter up to 10 addresses, separated by commas or new lines.</p><label htmlFor={"guest-emails-"+event.id}>Guest email addresses</label><textarea id={"guest-emails-"+event.id} name="emails" rows={3} maxLength={2600} required placeholder="guest@example.com"/><label htmlFor={"guest-message-"+event.id}>Personal message (optional)</label><textarea id={"guest-message-"+event.id} name="message" rows={3} maxLength={500}/><p className="detail-muted">External email delivery is being prepared. Invitations created here are queued, not yet sent.</p><button type="submit" className="button-primary">Queue Email Invitations</button></form></details>
                 <form action={cancelMovieNight} style={{marginTop:16}}><input type="hidden" name="eventId" value={event.id}/><button type="submit" className="button-secondary">Cancel Event</button></form>
               </>}
             </> : mine && <><p><strong>Your RSVP:</strong> {mine.response}</p>{active && <form className="omh-event-rsvp" action={respondToMovieNight} style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
