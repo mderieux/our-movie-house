@@ -45,7 +45,7 @@ export async function sendDirectEmails(scope?:{event:string;kind:"movie_night"|"
  const [event,invite]=await Promise.all([s.from("movie_nights").select("cancelled,starts_at,title,movie_id,host_id").eq("id",parts[0]).maybeSingle(),s.from("movie_night_invitations").select("response").eq("event_id",parts[0]).eq("invitee_id",job.user_id).maybeSingle()]);
  if(event.error||invite.error)throw Error("Event lookup failed");
  if(event.data)eventInfo=event.data;
- eligible=Boolean(event.data&&(invite.data||(job.kind==="event_changed"&&event.data.host_id===job.user_id))&&(job.kind==="event_cancelled"?event.data.cancelled:!event.data.cancelled&&Date.parse(event.data.starts_at)>Date.now()&&(job.kind==="event_changed"||(job.kind==="event_reminder"?["going","maybe","pending"].includes(invite.data?.response??""):invite.data?.response==="pending"))));
+ eligible=Boolean(event.data&&(invite.data||(job.kind==="event_changed"&&event.data.host_id===job.user_id))&&(job.kind==="event_cancelled"?event.data.cancelled:!event.data.cancelled&&Date.parse(event.data.starts_at)>Date.now()&&(job.kind==="event_changed"||(job.kind==="event_reminder"?(["going","maybe","pending"].includes(invite.data?.response??"")&&parts.length===3&&parts[1]==="reminder"&&Number.isFinite(Number(parts[2]))&&Math.abs(Number(parts[2])*1000-Date.parse(event.data.starts_at))<1&&Date.parse(event.data.starts_at)<=Date.now()+86400000):invite.data?.response==="pending"))));
  }else if(job.kind==="family_invitation"){
  const r=await s.from("family_group_invitations").select("invited_email,expires_at,accepted_at,revoked_at,declined_at").eq("id",parts[0]).maybeSingle();
  if(r.error)throw Error("Invitation lookup failed");
