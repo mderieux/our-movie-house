@@ -28,16 +28,16 @@ export async function createMovieNight(form: FormData) {
     revalidatePath("/events");
     redirect("/events?"+new URLSearchParams({message:"Movie night created! Review and send your invitation below.",event:created.id,friend})+"#event-"+created.id);
   }
-  if(created?.id){revalidatePath("/events");redirect("/events?"+new URLSearchParams({message:"Movie night created! Invite your friends below.",event:created.id})+"#event-"+created.id);}
-  finish("Movie night created! Invite your friends below.");
+  if(created?.id){revalidatePath("/events");redirect("/events?"+new URLSearchParams({message:"Movie night created! Invite friends or family group members below.",event:created.id})+"#event-"+created.id);}
+  finish("Movie night created! Invite friends or family group members below.");
 }
 export async function inviteToMovieNight(form: FormData) {
   const { supabase, user } = await requireUser();
   const event = String(form.get("eventId") ?? "");
   const ids = [...new Set(form.getAll("friendId").map(String))];
-  if (!uuid.test(event) || !ids.length || ids.length > 100 || ids.some(id => !uuid.test(id) || id === user.id)) finish("Choose at least one valid friend.", true);
+  if (!uuid.test(event) || !ids.length || ids.length > 100 || ids.some(id => !uuid.test(id) || id === user.id)) finish("Choose at least one valid guest.", true);
   const { error } = await supabase.from("movie_night_invitations").insert(ids.map(id => ({event_id:event,host_id:user.id,invitee_id:id})));
-  if (error) finish(error.code === "23505" ? "One of these friends has already been invited. Refresh and try again." : "Unable to invite friends to this event.", true);
+  if (error) finish(error.code === "23505" ? "One of these guests has already been invited. Refresh and try again." : error.code === "42501" ? "Only the host can invite current friends or family group members to an upcoming movie night." : "Unable to invite guests to this event. Please try again.", true);
   finish("Invitations sent!");
 }
 export async function respondToMovieNight(form: FormData) {
