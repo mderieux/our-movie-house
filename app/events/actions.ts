@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { sendDirectEmails } from "../lib/direct-email";
+import { sendExternalEmails,externalEmailConfigured } from "../lib/external-email";
+function deliverExternal(event:string){after(async()=>{try{await sendExternalEmails(event);}catch{console.error("External guest email processing failed");}});}
 function deliverEvent(event:string,kind:"movie_night"|"event_cancelled"|"event_rsvp"|"event_changed"){
  after(async()=>{try{await sendDirectEmails({event,kind});}catch{console.error("Movie night notification processing failed");}});
 }
@@ -68,6 +70,7 @@ export async function cancelMovieNight(form: FormData) {
   const { data, error } = await supabase.from("movie_nights").update({cancelled:true}).eq("id",event).eq("host_id",user.id).select("id").maybeSingle();
   if (error || !data) finish("Unable to cancel this event.",true);
   deliverEvent(event,"event_cancelled");
+ if(externalEmailConfigured())deliverExternal(event);
   finish("Movie night cancelled.");
 }
 
@@ -93,7 +96,8 @@ export async function inviteExternalGuests(form:FormData){
  const reason=error.message??"";
  finish(reason.includes("limit reached")?"Invitation limit reached. Please try again later.":reason.includes("Verified email required")?"Please verify your account email first.":"Unable to create external invitations. Only the owner or an assigned co-host of an upcoming event can invite guests.",true);
  }
- finish(Number(data)>0?Number(data)+" external invitation(s) queued. Email delivery is not yet active.":"No new invitations were created. Duplicate or unavailable addresses are skipped.");
+ if(Number(data)>0&&externalEmailConfigured())deliverExternal(event);
+ finish(Number(data)>0?Number(data)+(externalEmailConfigured()?" external invitation(s) queued for email delivery.":" external invitation(s) queued. Email delivery is not yet active."):"No new invitations were created. Duplicate or unavailable addresses are skipped.");
 }
 
 export async function editMovieNight(form:FormData){
@@ -103,6 +107,7 @@ export async function editMovieNight(form:FormData){
  const {error}=await supabase.rpc("omh_edit_movie_night",{p_event:event,p_movie:movie,p_title:title,p_starts:starts,p_location:location,p_notes:notes});
  if(error)finish("Unable to update this movie night. Only the owner and assigned co-hosts can edit upcoming events.",true);
  deliverEvent(event,"event_changed");
+ if(externalEmailConfigured())deliverExternal(event);
  finish("Movie night updated. Existing invitations and RSVPs are preserved.");
 }
 export async function setMovieNightCohost(form:FormData){
