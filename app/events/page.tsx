@@ -16,7 +16,7 @@ import EventDiscussion,{type EventComment} from "./EventDiscussion";
 import {postEventComment,removeEventComment} from "./actions";
 import {externalEmailConfigured} from "../lib/external-email";
 
-export default async function EventsPage({ searchParams }: { searchParams: Promise<{ movie?: string; friend?: string; event?: string; error?: string; message?: string }> }) {
+export default async function EventsPage({ searchParams }: { searchParams: Promise<{ movie?: string; friend?: string; event?: string; group?: string; error?: string; message?: string }> }) {
   const query = await searchParams;
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -90,7 +90,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <p>Selected film: <strong><Link href={"/movies/"+selected.data.id}>{selected.data.title}</Link></strong> · <Link href="/movies">Choose a different film</Link></p>
         {selectedFriend&&<><input type="hidden" name="friend" value={selectedFriend}/><p>Planning with {nameById.get(selectedFriend)??"your friend"}. You can review and send their invitation after creating the event.</p></>}
         <label htmlFor="eventTitle">Event name</label><input id="eventTitle" name="title" defaultValue={selected.data.title.slice(0,108) + " Movie Night"} maxLength={120} required/>
-        <label htmlFor="eventFamilyGroup">Family group activity (optional)</label><select id="eventFamilyGroup" name="familyGroupId" defaultValue=""><option value="">Private event — no group activity emails</option>{(groupOptions.data??[]).map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select><p className="detail-muted">Selecting a group shares only activity counts with that group. Invite guests separately. Private event details remain restricted to the host, co-hosts and invited guests.</p>
+        <label htmlFor="eventFamilyGroup">Family group activity (optional)</label><select id="eventFamilyGroup" name="familyGroupId" defaultValue={typeof query.group==="string"&&groupIds.includes(query.group)?query.group:""}><option value="">Private event — no group activity emails</option>{(groupOptions.data??[]).map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select><p className="detail-muted">Selecting a group shares only activity counts with that group. Invite guests separately. Private event details remain restricted to the host, co-hosts and invited guests.</p>
         <EventTimeInput/>
         <label htmlFor="eventLocation">Location or viewing link (optional)</label><input id="eventLocation" name="location" maxLength={500} placeholder="Address, theater, or online viewing link"/>
         <label htmlFor="eventNotes">Message to guests (optional)</label><textarea id="eventNotes" name="notes" rows={3} maxLength={1000}/>
