@@ -53,8 +53,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     if(!error)statusByEvent.set(e.id,new Map((data??[]).map((r:{guest_id:string;delivery_status:string;can_retry:boolean})=>[r.guest_id,r])));
   }));
   const deliveryLabels:Record<string,string>={sent:"Accepted by email provider",queued:"Email queued",processing:"Email processing",retry_pending:"Email retry pending",exhausted:"Email attempts exhausted",disabled:"Email notifications disabled",unavailable:"No email delivery record",skipped:"Email skipped"};
-  const upcoming = rows.filter(e=>!e.cancelled && Date.parse(e.starts_at)>now);
-  const past = rows.filter(e=>e.cancelled || Date.parse(e.starts_at)<=now);
+  const upcoming = rows.filter(e=>!e.cancelled && Date.parse(e.starts_at)>now).sort((a,b)=>a.id===selectedEvent?-1:b.id===selectedEvent?1:Date.parse(a.starts_at)-Date.parse(b.starts_at));
+  const past = rows.filter(e=>e.cancelled || Date.parse(e.starts_at)<=now).sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at));
   return <main className="account-page omh-community-page omh-events-page"><div className="account-shell">
     <Link href="/community" className="back-link">← Community</Link>
     <div className="eyebrow">Enjoy cinema together</div><h1 className="omh-page-title">Movie Nights &amp; Events</h1>
@@ -64,7 +64,20 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}
     <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#event-upcoming">Upcoming</a><a href="#event-plan">Plan a night</a><a href="#event-past">Past events</a></nav>
     {events.error || invites.error ? <p role="alert">Unable to load events. Please refresh.</p> : <>
-      {[{id:"event-upcoming",title:"Upcoming Movie Nights",items:upcoming},{id:"event-past",title:"Past or Cancelled Events",items:past}].map(section=><section id={section.id} key={section.title} style={{marginBottom:32}}>
+      {[{id:"event-upcoming",title:"Upcoming Movie Nights",items:upcoming},{id:"event-past",title:"Past or Cancelled Events",items:past}].map(section=><div key={section.id}>{section.id==="event-past"&&<section id="event-plan" className="account-card" style={{marginBottom:28}}>
+      <h2>Plan a Movie Night</h2>
+      {selected.error ? <p>Unable to load the movie.</p> : selected.data ? <form action={createMovieNight} className="account-form">
+        <input type="hidden" name="movieId" value={selected.data.id}/>
+        <p>Selected film: <strong><Link href={"/movies/"+selected.data.id}>{selected.data.title}</Link></strong> · <Link href="/movies">Choose a different film</Link></p>
+        {selectedFriend&&<><input type="hidden" name="friend" value={selectedFriend}/><p>Planning with {nameById.get(selectedFriend)??"your friend"}. You can review and send their invitation after creating the event.</p></>}
+        <label htmlFor="eventTitle">Event name</label><input id="eventTitle" name="title" defaultValue={selected.data.title.slice(0,108) + " Movie Night"} maxLength={120} required/>
+        <label htmlFor="eventFamilyGroup">Family group activity (optional)</label><select id="eventFamilyGroup" name="familyGroupId" defaultValue=""><option value="">Private event — no group activity emails</option>{(groupOptions.data??[]).map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select><p className="detail-muted">Selecting a group shares only activity counts with that group. Invite guests separately. Private event details remain restricted to the host, co-hosts and invited guests.</p>
+        <EventTimeInput/>
+        <label htmlFor="eventLocation">Location or viewing link (optional)</label><input id="eventLocation" name="location" maxLength={500} placeholder="Address, theater, or online viewing link"/>
+        <label htmlFor="eventNotes">Message to guests (optional)</label><textarea id="eventNotes" name="notes" rows={3} maxLength={1000}/>
+        <button type="submit" className="button-primary account-submit">Create Movie Night</button>
+      </form> : <><p>Choose a movie from the catalog to plan your next gathering.</p><Link href="/movies" className="button-primary">Choose a Movie</Link></>}
+    </section>}<section id={section.id} style={{marginBottom:32}}>
         <h2 style={{marginBottom:16}}>{section.title}</h2>
         {!section.items.length && <p className="detail-muted">No events here yet.</p>}
         {section.items.map(event=>{
@@ -93,7 +106,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             <GuestRoster rows={rosterRows.filter(r=>r.event_id===event.id)} error={Boolean(roster.error)}/>
             <EventDiscussion eventId={event.id} comments={discussionByEvent.get(event.id)??[]} error={Boolean(threads.error)} closed={event.cancelled} post={postEventComment} remove={removeEventComment}/>
             {active&&<CalendarOptions id={event.id} title={event.title} startsAt={event.starts_at} runtime={movie?.runtime_minutes??null}/>}
-            {manager&&<details className="omh-film-next-details" style={{marginTop:24}} open={selectedEvent===event.id&&Boolean(selectedFriend)}><summary>Manage event &amp; invitations</summary>
+            {manager&&<details className="omh-film-next-details" style={{marginTop:24}} open={selectedEvent===event.id&&Boolean(selectedFriend||query.message?.startsWith("Movie night created"))}><summary>Manage event &amp; invitations</summary>
             {manager&&active&&<details className="omh-film-next-details" style={{marginTop:16}}><summary>Edit Event</summary><form action={editMovieNight} className="account-form"><input type="hidden" name="eventId" value={event.id}/><label htmlFor={"edit-title-"+event.id}>Event name</label><input id={"edit-title-"+event.id} name="title" defaultValue={event.title} maxLength={120} required/><label htmlFor={"edit-movie-"+event.id}>Movie</label><select id={"edit-movie-"+event.id} name="movieId" defaultValue={event.movie_id} required>{!(catalog.data??[]).some(m=>m.id===event.movie_id)&&<option value={event.movie_id}>{movie?.title??"Current movie"}</option>}{(catalog.data??[]).map(m=><option key={m.id} value={m.id}>{m.title}{m.release_year?" ("+m.release_year+")":""}</option>)}</select><EditEventTimeInput value={event.starts_at} id={"edit-time-"+event.id}/><label htmlFor={"edit-location-"+event.id}>Location or viewing link</label><input id={"edit-location-"+event.id} name="location" defaultValue={event.location??""} maxLength={500}/><label htmlFor={"edit-notes-"+event.id}>Message to guests</label><textarea id={"edit-notes-"+event.id} name="notes" defaultValue={event.notes??""} maxLength={1000} rows={3}/><button className="button-primary">Save Event Changes</button></form></details>}
             {hosted&&active&&<details className="omh-film-next-details" style={{marginTop:16}}><summary>Manage Co-hosts ({assigned.length})</summary>{cohosts.error?<p>Unable to load co-hosts.</p>:<><p>Co-hosts can edit this movie night, invite guests, resend pending member invitations and see guest responses. Only you can appoint or remove co-hosts.</p>{assigned.map(c=><form key={c.user_id} action={setMovieNightCohost} style={{display:"flex",gap:12,alignItems:"center",marginBottom:8}}><input type="hidden" name="eventId" value={event.id}/><input type="hidden" name="memberId" value={c.user_id}/><input type="hidden" name="operation" value="remove"/><span>{nameById.get(c.user_id)??"Member"}</span><button className="button-secondary">Remove</button></form>)}{eventInvites.some(i=>!assigned.some(c=>c.user_id===i.invitee_id))?<form action={setMovieNightCohost} className="account-form"><input type="hidden" name="eventId" value={event.id}/><input type="hidden" name="operation" value="add"/><label htmlFor={"cohost-"+event.id}>Choose an invited member</label><select id={"cohost-"+event.id} name="memberId" required defaultValue=""><option value="" disabled>Select member</option>{eventInvites.filter(i=>!assigned.some(c=>c.user_id===i.invitee_id)).map(i=><option key={i.invitee_id} value={i.invitee_id}>{nameById.get(i.invitee_id)??"Member"}</option>)}</select><button className="button-primary">Assign Co-host</button></form>:<p>Invite a member first to appoint them as a co-host.</p>}</>}</details>}
             {manager ? <>
@@ -119,21 +132,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             <details className="omh-film-next-details"><summary>Movie tools</summary><div className="omh-link-grid"><Link href={"/movies/"+event.movie_id+"#personal-rating"}>Rate this movie →</Link><Link href={"/my-movie-house/collection?mode=check&film="+event.movie_id+"#ownership-results"}>Check ownership →</Link>{featureVisible("/my-movie-house/library",hidden)&&!active&&!event.cancelled&&<Link href={"/my-movie-house/library?movie="+event.movie_id+"#diary"}>Log a viewing →</Link>}</div></details>
           </article>;
         })}
-      </section>)}
-      <section id="event-plan" className="account-card" style={{marginBottom:28}}>
-      <h2>Plan a Movie Night</h2>
-      {selected.error ? <p>Unable to load the movie.</p> : selected.data ? <form action={createMovieNight} className="account-form">
-        <input type="hidden" name="movieId" value={selected.data.id}/>
-        <p>Selected film: <strong><Link href={"/movies/"+selected.data.id}>{selected.data.title}</Link></strong> · <Link href="/movies">Choose a different film</Link></p>
-        {selectedFriend&&<><input type="hidden" name="friend" value={selectedFriend}/><p>Planning with {nameById.get(selectedFriend)??"your friend"}. You can review and send their invitation after creating the event.</p></>}
-        <label htmlFor="eventTitle">Event name</label><input id="eventTitle" name="title" defaultValue={selected.data.title.slice(0,108) + " Movie Night"} maxLength={120} required/>
-        <label htmlFor="eventFamilyGroup">Family group activity (optional)</label><select id="eventFamilyGroup" name="familyGroupId" defaultValue=""><option value="">Private event — no group activity emails</option>{(groupOptions.data??[]).map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select><p className="detail-muted">Selecting a group shares only activity counts with that group. Invite guests separately. Private event details remain restricted to the host, co-hosts and invited guests.</p>
-        <EventTimeInput/>
-        <label htmlFor="eventLocation">Location or viewing link (optional)</label><input id="eventLocation" name="location" maxLength={500} placeholder="Address, theater, or online viewing link"/>
-        <label htmlFor="eventNotes">Message to guests (optional)</label><textarea id="eventNotes" name="notes" rows={3} maxLength={1000}/>
-        <button type="submit" className="button-primary account-submit">Create Movie Night</button>
-      </form> : <><p>Choose a movie from the catalog to plan your next gathering.</p><Link href="/movies" className="button-primary">Choose a Movie</Link></>}
-    </section>
+      </section></div>)}
+      
       <p className="detail-muted">Showing up to 100 events. Times are displayed in your device's local timezone.</p>
     </>}
   </div></main>;
