@@ -2,6 +2,7 @@ import {sendMonthlyEmails,monthlyEmailConfigured} from "../../../lib/monthly-ema
 import {sendDirectEmails,directEmailConfigured} from "../../../lib/direct-email";
 import {sendExternalEmails,externalEmailConfigured} from "../../../lib/external-email";
 import {guestAdmin} from "../../../lib/external-guest";
+import {sendGroupEmails} from "../../../lib/group-email";
 export const dynamic="force-dynamic";
 export const maxDuration=60;
 export async function GET(request:Request){
@@ -10,7 +11,7 @@ export async function GET(request:Request){
  if(!monthlyEmailConfigured()&&!directEmailConfigured()&&!externalEmailConfigured())return Response.json({configured:false});
  const admin=guestAdmin();
  const reminders=admin?await admin.rpc("omh_queue_movie_night_reminders"):null;
- const [monthly,direct,external]=await Promise.allSettled([sendMonthlyEmails(),sendDirectEmails(),sendExternalEmails()]);
- const failed=Boolean(reminders?.error)||external.status==="rejected"||(external.status==="fulfilled"&&external.value.failed>0)||monthly.status==="rejected"||direct.status==="rejected"||(monthly.status==="fulfilled"&&monthly.value.failed>0)||(direct.status==="fulfilled"&&direct.value.failed>0);
- return Response.json({reminders:reminders?.error?{failed:true}:{queued:reminders?.data??0},external:external.status==="fulfilled"?external.value:{failed:true},monthly:monthly.status==="fulfilled"?monthly.value:{failed:true},direct:direct.status==="fulfilled"?direct.value:{failed:true}},{status:failed?503:200});
+ const [monthly,direct,external,group]=await Promise.allSettled([sendMonthlyEmails(),sendDirectEmails(),sendExternalEmails(),sendGroupEmails()]);
+ const failed=group.status==="rejected"||(group.status==="fulfilled"&&group.value.failed>0)||Boolean(reminders?.error)||external.status==="rejected"||(external.status==="fulfilled"&&external.value.failed>0)||monthly.status==="rejected"||direct.status==="rejected"||(monthly.status==="fulfilled"&&monthly.value.failed>0)||(direct.status==="fulfilled"&&direct.value.failed>0);
+ return Response.json({group:group.status==="fulfilled"?group.value:{failed:true},reminders:reminders?.error?{failed:true}:{queued:reminders?.data??0},external:external.status==="fulfilled"?external.value:{failed:true},monthly:monthly.status==="fulfilled"?monthly.value:{failed:true},direct:direct.status==="fulfilled"?direct.value:{failed:true}},{status:failed?503:200});
 }
