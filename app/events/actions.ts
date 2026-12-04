@@ -113,3 +113,13 @@ export async function setMovieNightCohost(form:FormData){
  if(error)finish("Unable to change co-host access. Only the event owner can appoint invited members, up to ten co-hosts.",true);
  finish(operation==="add"?"Co-host assigned.":"Co-host access removed.");
 }
+
+export async function retryMovieNightEmail(form:FormData){
+ const {supabase}=await requireUser();
+ const event=String(form.get("eventId")??""),guest=String(form.get("guestId")??"");
+ if(!uuid.test(event)||!uuid.test(guest))finish("Invalid invitation.",true);
+ const {data,error}=await supabase.rpc("omh_retry_movie_night_email",{p_event:event,p_guest:guest});
+ if(error)finish("Unable to retry this invitation email.",true);
+ if(Number(data)>0){deliverEvent(event,"movie_night");finish("Email retry requested. Check the delivery status shortly.");}
+ finish("No eligible failed delivery to retry. The email may already be queued or the recipient may have opted out.");
+}
