@@ -147,3 +147,17 @@ export async function resendExternalMovieNight(form:FormData){
  if(Number(data)>0&&externalEmailConfigured())deliverExternal(event);
  finish(Number(data)>0?Number(data)+" external invitation(s) queued for processing.":"No eligible invitations. Existing queued emails, opt-outs and 24-hour cooldowns are respected.");
 }
+
+function discussionResult(event:string,error:boolean):never{revalidatePath("/events");redirect("/events?"+new URLSearchParams(error?{error:"Unable to complete the comment request.",event}:{message:"Discussion updated.",event})+"#discussion-"+event);}
+export async function postEventComment(form:FormData){
+ const {supabase}=await requireUser();const event=String(form.get("eventId")??""),body=String(form.get("body")??"").trim();
+ if(!uuid.test(event)||!body||body.length>2000)finish("Enter a comment of up to 2,000 characters.",true);
+ const {error}=await supabase.rpc("omh_post_member_event_comment",{p_event:event,p_body:body});
+ discussionResult(event,Boolean(error));
+}
+export async function removeEventComment(form:FormData){
+ const {supabase}=await requireUser();const event=String(form.get("eventId")??""),comment=String(form.get("commentId")??"");
+ if(!uuid.test(event)||!uuid.test(comment)||form.get("confirm")!=="yes")finish("Invalid comment removal.",true);
+ const {data,error}=await supabase.rpc("omh_remove_member_event_comment",{p_event:event,p_comment:comment});
+ discussionResult(event,Boolean(error)||data!==true);
+}
