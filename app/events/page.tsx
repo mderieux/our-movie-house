@@ -14,13 +14,18 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   if (!user) redirect("/login");
   const hidden=await getHiddenFeatures(user);
   const movieId = typeof query.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.movie) ? query.movie : null;
-  const [events, invites, friendships, selected] = await Promise.all([
+  const [events, invites, friendships, selected, ownGroups] = await Promise.all([
     supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,movie:movies!movie_nights_movie_id_fkey(title),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
     supabase.from("movie_night_invitations").select("event_id,invitee_id,response"),
     supabase.from("friendships").select("user_low_id,user_high_id").or(`user_low_id.eq.${user.id},user_high_id.eq.${user.id}`),
     movieId ? supabase.from("movies").select("id,title").eq("id",movieId).maybeSingle() : Promise.resolve({data:null,error:null}),
+    supabase.from("family_group_members").select("group_id").eq("user_id",user.id),
   ]);
-  const ids = (friendships.data ?? []).map(f => f.user_low_id === user.id ? f.user_high_id : f.user_low_id);
+  const friendIds = (friendships.data ?? []).map(f => f.user_low_id === user.id ? f.user_high_id : f.user_low_id);
+  const groupIds=(ownGroups.data??[]).map(g=>g.group_id);
+  const groupMembers=groupIds.length?await supabase.from("family_group_members").select("user_id").in("group_id",groupIds).neq("user_id",user.id):{data:[],error:null};
+  const familyIds=new Set((groupMembers.data??[]).map(m=>m.user_id));
+  const ids=[...new Set([...friendIds,...familyIds])].filter(id=>id!==user.id);
   const selectedFriend = typeof query.friend === "string" && ids.includes(query.friend) ? query.friend : "";
   const selectedEvent = typeof query.event === "string" ? query.event : "";
   const names = [...new Set([...ids,...(invites.data ?? []).map(i=>i.invitee_id)])];
@@ -33,7 +38,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   return <main className="account-page omh-community-page omh-events-page"><div className="account-shell">
     <Link href="/community" className="back-link">← Community</Link>
     <div className="eyebrow">Enjoy cinema together</div><h1 className="omh-page-title">Movie Nights &amp; Events</h1>
-    <p className="account-intro">Host a movie night, invite friends, and see who is coming. Only hosts and invited members can see event details.</p>
+    <p className="account-intro">Host a movie night, invite friends and family group members, and see who is coming. Only hosts and invited members can see event details.</p>
     <SocialNav current="/events"/>
     {query.error && <p className="account-alert account-error" role="alert">{query.error}</p>}
     {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}
@@ -76,12 +81,12 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
               {!eventInvites.length && <p>No invitations yet.</p>}
               {eventInvites.map(i=><p key={i.invitee_id}>{nameById.get(i.invitee_id)??"Member"} — {i.response}</p>)}
               {active && <>
-                {friendships.error || profiles.error ? <p>Unable to load friends.</p> : available.length ? <form action={inviteToMovieNight} style={{marginTop:16}}>
+                {friendships.error || ownGroups.error || groupMembers.error || profiles.error ? <p>Unable to load eligible guests. Please refresh.</p> : available.length ? <form action={inviteToMovieNight} style={{marginTop:16}}>
                   <input type="hidden" name="eventId" value={event.id}/>
-                  <fieldset className="omh-event-invite-options" style={{border:"1px solid var(--border)",padding:12,marginBottom:12}}><legend>Invite friends</legend>
-                  {available.map(id=><label key={id} style={{display:"flex",alignItems:"center",gap:8,padding:5}}><input type="checkbox" name="friendId" value={id} defaultChecked={event.id===selectedEvent&&id===selectedFriend}/>{nameById.get(id)??"Member"}</label>)}
+                  <fieldset className="omh-event-invite-options" style={{border:"1px solid var(--border)",padding:12,marginBottom:12}}><legend>Invite friends and family group members</legend>
+                  {available.map(id=><label key={id} style={{display:"flex",alignItems:"center",gap:8,padding:5}}><input type="checkbox" name="friendId" value={id} defaultChecked={event.id===selectedEvent&&id===selectedFriend}/>{nameById.get(id)??"Member"}{familyIds.has(id)?" (Family group)":""}</label>)}
                   </fieldset><button type="submit" className="button-primary">Send Invitations</button>
-                </form> : <p style={{marginTop:12}}>No additional friends to invite. <Link href="/friends">Manage friends</Link>.</p>}
+                </form> : <p style={{marginTop:12}}>No additional friends or family group members to invite. <Link href="/friends">Manage friends</Link>.</p>}
                 <form action={cancelMovieNight} style={{marginTop:16}}><input type="hidden" name="eventId" value={event.id}/><button type="submit" className="button-secondary">Cancel Event</button></form>
               </>}
             </> : mine && <><p><strong>Your RSVP:</strong> {mine.response}</p>{active && <form className="omh-event-rsvp" action={respondToMovieNight} style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
