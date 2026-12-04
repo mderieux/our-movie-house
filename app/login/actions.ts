@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import {safeNextPath,trustedAuthOrigin} from "../lib/auth-redirect";
 import {readCaptchaToken,captchaConfigured} from "../lib/auth-captcha";
+import {sendWelcomeEmail} from "../lib/welcome-email";
 
 const validEmail=(email:string)=>email.length<=254&&/^\S+@\S+\.\S+$/.test(email);
 
@@ -54,12 +55,13 @@ export async function signIn(formData: FormData) {
 
   if(!validEmail(email)||!password||password.length>128)loginNotice(next,"error","Unable to sign in. Check your email and password or try again later.");
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password, options:{captchaToken} });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password, options:{captchaToken} });
 
   if(error?.code==="captcha_failed")loginNotice(next,"error","Security verification failed. Please try again.");
   if(error?.status===429)loginNotice(next,"error","Too many requests. Please try again later.");
   if (error) loginNotice(next,"error",error.code==="email_not_confirmed"?"Please confirm your email before signing in.":"Unable to sign in. Check your email and password or try again later.");
 
+  if (data.user) await sendWelcomeEmail(data.user);
   revalidatePath("/", "layout");
   redirect(next);
 }
