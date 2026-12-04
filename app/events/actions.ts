@@ -161,3 +161,15 @@ export async function removeEventComment(form:FormData){
  const {data,error}=await supabase.rpc("omh_remove_member_event_comment",{p_event:event,p_comment:comment});
  discussionResult(event,Boolean(error)||data!==true);
 }
+
+export async function saveMovieNightQuestions(form:FormData){
+ const {supabase}=await requireUser();
+ const event=String(form.get("eventId")??""),movie=String(form.get("movieId")??""),reset=form.get("operation")==="reset";
+ if(!uuid.test(event)||!uuid.test(movie))finish("Invalid movie night.",true);
+ const parse=(key:string)=>String(form.get(key)??"").split(/\r?\n/).map(q=>q.trim()).filter(Boolean);
+ const before=reset?[]:parse("before"),after=reset?[]:parse("after");
+ if(before.length>10||after.length>10||[...before,...after].some(q=>q.length>400))finish("Use up to ten questions per section, each at most 400 characters.",true);
+ const {data,error}=await supabase.rpc("omh_save_movie_night_questions",{p_event:event,p_movie:movie,p_before:before,p_after:after,p_reset:reset});
+ revalidatePath("/events");
+ redirect("/events?"+new URLSearchParams(error||data!==true?{error:"Unable to save questions. Only hosts and co-hosts can edit the current film's guide.",event}:{message:reset?"Default discussion questions restored.":"Discussion questions saved.",event})+"#beyond-"+event);
+}

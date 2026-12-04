@@ -2,6 +2,7 @@ import Link from "next/link";
 import {redirect} from "next/navigation";
 import {resolveGuest} from "../../../lib/external-guest";
 import {EventTime} from "../../EventTime";
+import BeyondTheScreen from "../../BeyondTheScreen";
 import GuestRoster,{type GuestRow} from "../../GuestRoster";
 import EventDiscussion,{type EventComment} from "../../EventDiscussion";
 import {imageUrl} from "../../../lib/seo";
@@ -45,7 +46,7 @@ export default async function GuestInvitation({params,searchParams}:{params:Prom
  const r=await resolveGuest(token);
  if(!r)return <main className="account-page"><div className="account-shell account-shell-narrow"><h1>Invitation unavailable</h1><p>This invitation is invalid, expired or has been revoked. Ask your host for a new invitation.</p><Link href="/">Visit Our Movie House</Link></div></main>;
  const {s,guest,event}=r;
- const [film,host,suppression]=await Promise.all([s.from("movies").select("title,poster_url,runtime_minutes").eq("id",event.movie_id).maybeSingle(),s.from("profiles").select("display_name").eq("id",event.host_id).maybeSingle(),s.from("omh_external_invitation_suppressions").select("email").eq("email",guest.email).maybeSingle()]);
+ const [film,host,suppression]=await Promise.all([s.from("movies").select("title,poster_url,runtime_minutes,genre_1,genre_2,major_themes,central_message").eq("id",event.movie_id).maybeSingle(),s.from("profiles").select("display_name").eq("id",event.host_id).maybeSingle(),s.from("omh_external_invitation_suppressions").select("email").eq("email",guest.email).maybeSingle()]);
  const roster=await s.rpc("omh_external_movie_night_roster",{p_guest:guest.id});
  const thread=await s.rpc("omh_guest_event_thread",{p_event:event.id,p_guest:guest.id});
  const poster=imageUrl(film.data?.poster_url);
@@ -63,6 +64,7 @@ export default async function GuestInvitation({params,searchParams}:{params:Prom
  {active&&<><form action={respond} className="omh-event-rsvp"><input type="hidden" name="token" value={token}/>{[["going","Going"],["maybe","Maybe"],["declined","Can't Go"]].map(([value,label])=><button key={value} name="response" value={value} aria-pressed={guest.response===value} className={guest.response===value?"button-primary":"button-secondary"}>{label}</button>)}</form></>}
  <GuestRoster rows={(roster.data??[]) as GuestRow[]} error={Boolean(roster.error)}/>
  <EventDiscussion eventId={event.id} comments={(thread.data??[]) as EventComment[]} error={Boolean(thread.error)} closed={event.cancelled} post={postGuestComment} remove={removeGuestComment} token={token}/>
+ <BeyondTheScreen eventId={event.id} movieId={event.movie_id} film={film.data} saved={event.discussion_questions}/>
  {active&&<><h3 style={{marginTop:20}}>Add to Calendar</h3><div className="omh-link-grid"><a href={google} target="_blank" rel="noopener noreferrer">Google Calendar</a><a href={outlook} target="_blank" rel="noopener noreferrer">Outlook Calendar</a><a href={"/events/guest/"+token+"/calendar"} download="our-movie-house-event.ics">Apple / other calendar (.ics)</a></div><p className="detail-muted">Calendar copies do not update automatically.</p></>}
  </section>
  <section className="account-card" style={{marginTop:16}}><h2>Join Our Movie House</h2><p>Discover movies, connect with friends and family, and build your own movie collection. Joining is free and not required to RSVP.</p><Link href="/login#auth-register" prefetch={false} className="button-primary">Create a free account</Link></section>

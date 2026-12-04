@@ -391,3 +391,14 @@
  .omh-admin-area .omh-admin-table :is(th,td){padding:9px}
  .omh-admin-area .omh-admin-form-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Movie night: compact, accessible guest disclosure and spoiler-safe discussion guide. */
+.omh-event-disclosure>summary,.omh-beyond-screen details>summary{cursor:pointer;min-height:44px;padding:12px 0;color:var(--burgundy);line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.omh-event-disclosure>summary small,.omh-beyond-screen details>summary small{display:block;margin-left:18px;font-weight:400;font-size:.85rem;line-height:1.5}
+.omh-beyond-screen details{border:1px solid var(--border);border-radius:var(--card-radius);padding:0 14px;margin:10px 0;background:var(--surface)}
+.omh-beyond-screen ol{padding-inline-start:22px;margin:4px 0 14px;line-height:1.65}
+.omh-beyond-screen li+li{margin-top:8px}
+.omh-beyond-screen .omh-guide-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.omh-beyond-screen button,.omh-beyond-screen .button-secondary{min-height:44px}
+.omh-beyond-screen textarea{white-space:pre-wrap;min-height:120px}
+.omh-beyond-screen .omh-guide-edit{margin-top:14px}
