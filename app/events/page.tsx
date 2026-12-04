@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { createMovieNight, inviteToMovieNight, respondToMovieNight, cancelMovieNight } from "./actions";
 import { EventTime, EventTimeInput } from "./EventTime";
+import CalendarOptions from "./CalendarOptions";
 
 export default async function EventsPage({ searchParams }: { searchParams: Promise<{ movie?: string; friend?: string; event?: string; error?: string; message?: string }> }) {
   const query = await searchParams;
@@ -15,7 +16,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const hidden=await getHiddenFeatures(user);
   const movieId = typeof query.movie === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.movie) ? query.movie : null;
   const [events, invites, friendships, selected, ownGroups] = await Promise.all([
-    supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,movie:movies!movie_nights_movie_id_fkey(title),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
+    supabase.from("movie_nights").select("id,host_id,movie_id,title,starts_at,location,notes,cancelled,movie:movies!movie_nights_movie_id_fkey(title,runtime_minutes),host:profiles!movie_nights_host_id_fkey(display_name)").order("starts_at",{ascending:true}).limit(100),
     supabase.from("movie_night_invitations").select("event_id,invitee_id,response"),
     supabase.from("friendships").select("user_low_id,user_high_id").or(`user_low_id.eq.${user.id},user_high_id.eq.${user.id}`),
     movieId ? supabase.from("movies").select("id,title").eq("id",movieId).maybeSingle() : Promise.resolve({data:null,error:null}),
@@ -73,6 +74,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             <p><Link href={"/movies/"+event.movie_id} style={{color:"var(--burgundy)",textDecoration:"underline"}}>{movie?.title??"Movie"}</Link></p>
             <details className="omh-film-next-details"><summary>Movie tools</summary><div className="omh-link-grid"><Link href={"/movies/"+event.movie_id+"#personal-rating"}>Rate this movie →</Link><Link href={"/my-movie-house/collection?mode=check&film="+event.movie_id+"#ownership-results"}>Check ownership →</Link>{featureVisible("/my-movie-house/library",hidden)&&!active&&!event.cancelled&&<Link href={"/my-movie-house/library?movie="+event.movie_id+"#diary"}>Log a viewing →</Link>}</div></details>
             <p><EventTime value={event.starts_at}/></p>
+            {active&&<CalendarOptions id={event.id} title={event.title} startsAt={event.starts_at} runtime={movie?.runtime_minutes??null}/>}
             <p>Hosted by {hosted?"you":host?.display_name??"Member"}</p>
             {event.location && <p style={{overflowWrap:"anywhere"}}><strong>Location / viewing link:</strong> {event.location}</p>}
             {event.notes && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{event.notes}</p>}
