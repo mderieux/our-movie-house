@@ -128,3 +128,13 @@ export async function retryMovieNightEmail(form:FormData){
  if(Number(data)>0){deliverEvent(event,"movie_night");finish("Email retry requested. Check the delivery status shortly.");}
  finish("No eligible failed delivery to retry. The email may already be queued or the recipient may have opted out.");
 }
+
+export async function resendExternalMovieNight(form:FormData){
+ const {supabase}=await requireUser();
+ const event=String(form.get("eventId")??""),guest=String(form.get("guestId")??"");
+ if(!uuid.test(event)||(guest&&!uuid.test(guest)))finish("Invalid invitation.",true);
+ const {data,error}=await supabase.rpc("omh_resend_external_movie_night",{p_event:event,p_guest:guest||null});
+ if(error)finish("Unable to resend external invitations.",true);
+ if(Number(data)>0&&externalEmailConfigured())deliverExternal(event);
+ finish(Number(data)>0?Number(data)+" external invitation(s) queued for processing.":"No eligible invitations. Existing queued emails, opt-outs and 24-hour cooldowns are respected.");
+}
