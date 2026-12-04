@@ -10,9 +10,44 @@ import {getHiddenFeatures} from "../../lib/feature-preferences-server";
 import CatalogImage from "../../components/catalog-image";
 import FamilyRatings, {type FamilyFilm} from "../FamilyRatings";
 
+const validId=(id:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+async function familyNightAction(groupId:string,form:FormData){
+  "use server";
+  if(!validId(groupId))redirect("/families");
+  const s=await createClient();
+  const {data:{user}}=await s.auth.getUser();
+  if(!user)redirect("/login");
+  const {data:member}=await s.from("family_group_members").select("role").eq("group_id",groupId).eq("user_id",user.id).maybeSingle();
+  if(!member)redirect("/families");
+  const base="/families/"+groupId;
+  const finish=(key:string,value:string)=>redirect(base+"?familyNight=1&"+key+"="+encodeURIComponent(value)+"#family-movie-nights");
+  const operation=String(form.get("operation")??"");
+  if(operation==="nominate"){
+    const movie=String(form.get("movie")??""),note=String(form.get("note")??"").trim();
+    if(!validId(movie)||note.length>500)finish("error","Choose a movie and a note of up to 500 characters.");
+    const {error}=await s.from("omh_family_nominations").insert({group_id:groupId,movie_id:movie,nominated_by:user.id,note});
+    finish(error?"error":"message",error?(error.code==="23505"?"This film is already nominated.":"Unable to save nomination."):"Movie nominated.");
+  }
+  const id=String(form.get("nomination")??"");
+  if(!validId(id))finish("error","Invalid nomination.");
+  if(operation==="vote"){
+    const {error}=await s.from("omh_family_nomination_votes").insert({group_id:groupId,nomination_id:id,voter_id:user.id});
+    finish(error&&error.code!=="23505"?"error":"message",error&&error.code!=="23505"?"Unable to vote. The nomination may be closed.":"Vote saved.");
+  }
+  if(operation==="withdraw"){
+    const {data,error}=await s.from("omh_family_nomination_votes").delete().eq("group_id",groupId).eq("nomination_id",id).eq("voter_id",user.id).select("nomination_id").maybeSingle();
+    finish(error||!data?"error":"message",error||!data?"Unable to withdraw vote.":"Vote withdrawn.");
+  }
+  if(operation==="close"&&["owner","admin"].includes(member.role)){
+    const {data,error}=await s.from("omh_family_nominations").update({closed:true}).eq("group_id",groupId).eq("id",id).eq("closed",false).select("id").maybeSingle();
+    finish(error||!data?"error":"message",error||!data?"Unable to close nomination.":"Nomination closed.");
+  }
+  finish("error","Action unavailable.");
+}
+
 type FamilyPageProps = {
   params: Promise<{ groupId: string }>;
-  searchParams: Promise<{ error?: string; message?: string; inviteUrl?: string }>;
+  searchParams: Promise<{ error?: string; message?: string; inviteUrl?: string; familyNight?: string }>;
 };
 
 type Movie = {
@@ -95,6 +130,12 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
 
   const items = (data ?? []) as unknown as Item[];
   const canManageInvites = ["owner", "admin"].includes(membership.role);
+  const [nominations,nightVotes,nightCatalog,groupNights]=await Promise.all([
+    supabase.from("omh_family_nominations").select("id,movie_id,nominated_by,note,closed,created_at,movie:movies(title,release_year,poster_url)").eq("group_id",groupId).order("created_at",{ascending:false}).limit(100),
+    supabase.from("omh_family_nomination_votes").select("nomination_id,voter_id").eq("group_id",groupId).limit(1000),
+    supabase.from("movies").select("id,title,release_year").order("title").limit(1000),
+    supabase.from("movie_nights").select("id,title,starts_at,cancelled").eq("family_group_id",groupId).eq("cancelled",false).order("starts_at",{ascending:false}).limit(50)
+  ]);
   let invitations: any[] = [];
 
   if (canManageInvites) {
@@ -138,6 +179,15 @@ export default async function FamilyWatchlistPage({ params, searchParams }: Fami
             <p className="invite-link-value"><a href={query.inviteUrl}>{query.inviteUrl}</a></p>
           </section>
         )}
+
+        {featureVisible("/events",hidden)&&<details id="family-movie-nights" className="account-card omh-secondary-section" open={query.familyNight==="1"?true:undefined}><summary style={{cursor:"pointer",fontWeight:700}}>Family Movie Nights <small className="detail-muted">Optional</small></summary>
+          <p>Choose a film together, then plan your gathering using Movie Nights. Each member can support any number of films, once per film. Voting is group-visible; participation is optional.</p>
+          <form action={familyNightAction.bind(null,groupId)} className="account-form"><input type="hidden" name="operation" value="nominate"/><label htmlFor="family-night-film">Nominate a movie</label><select id="family-night-film" name="movie" required defaultValue=""><option value="" disabled>Choose a movie</option>{(nightCatalog.data??[]).map(m=><option key={m.id} value={m.id}>{m.title} ({m.release_year??"?"})</option>)}</select><label htmlFor="family-night-note">Why this film? (optional)</label><textarea id="family-night-note" name="note" maxLength={500} rows={2}/><button type="submit" className="button-primary" disabled={Boolean(nightCatalog.error)}>Nominate</button></form>
+          <h3>Current nominations</h3>
+          {nominations.error||nightVotes.error?<p role="alert">Unable to load nominations or votes.</p>:!(nominations.data??[]).some(n=>!n.closed)?<p className="detail-muted">No open nominations yet.</p>:(nominations.data??[]).filter(n=>!n.closed).map(n=>{const film=Array.isArray(n.movie)?n.movie[0]:n.movie;const votes=(nightVotes.data??[]).filter(v=>v.nomination_id===n.id&&memberIds.includes(v.voter_id));const voted=votes.some(v=>v.voter_id===user.id);return <article key={n.id} className="omh-social-record"><div className="omh-social-film"><CatalogImage src={film?.poster_url} alt="" width={54} height={81} loading="lazy"/><div><h4><Link href={"/movies/"+n.movie_id}>{film?.title??"Movie"} {film?.release_year?"("+film.release_year+")":""}</Link></h4><p>Nominated by {n.nominated_by===user.id?"you":n.nominated_by?memberNames.get(n.nominated_by)??"Member":"Former member"} · {votes.length} {votes.length===1?"vote":"votes"}</p>{n.note&&<p>{n.note}</p>}</div></div><form action={familyNightAction.bind(null,groupId)}><input type="hidden" name="nomination" value={n.id}/><button className="button-secondary" name="operation" value={voted?"withdraw":"vote"}>{voted?"Withdraw vote":"Vote for this movie"}</button></form><p><Link href={"/events?movie="+n.movie_id+"&group="+groupId+"#event-plan"}>Plan Movie Night →</Link></p>{canManageInvites&&<form action={familyNightAction.bind(null,groupId)}><input type="hidden" name="nomination" value={n.id}/><button name="operation" value="close" className="button-secondary">Close voting</button></form>}</article>;})}
+          <h3>Your group-linked Movie Nights</h3>{groupNights.error?<p>Unable to load events.</p>:!(groupNights.data??[]).length?<p className="detail-muted">No group-linked events you can access yet.</p>:(groupNights.data??[]).map(e=><p key={e.id}><Link href={"/events?event="+e.id+"#event-"+e.id}>{e.title}</Link> · <time dateTime={e.starts_at}>{new Date(e.starts_at).toISOString().slice(0,10)} (UTC date)</time></p>)}<p className="detail-muted">Only events you host or are authorized to view appear here. The group label does not invite members automatically.</p>
+          <details><summary>Closed nominations</summary>{(nominations.data??[]).filter(n=>n.closed).map(n=>{const film=Array.isArray(n.movie)?n.movie[0]:n.movie;return <p key={n.id}>{film?.title??"Movie"}</p>;})}{!(nominations.data??[]).some(n=>n.closed)&&<p>No closed nominations yet.</p>}</details>
+        </details>}
 
         <h2 id="family-watchlist" style={{ marginBottom: 18 }}>Shared Watchlist</h2>
 
