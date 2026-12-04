@@ -5,10 +5,10 @@ const labels:Record<string,string>={member_joined:"New group members",rating:"Mo
 const esc=(v:string)=>v.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]??c));
 type Batch={batch_id:string;recipient_id:string;group_id:string};
 type Count={kind:string;total:number|string};
-export async function sendGroupEmails(){
+export async function sendGroupEmails(actor?:string){
  const s=guestAdmin();
  if(!s||!process.env.RESEND_API_KEY)return {configured:false,sent:0,failed:0,skipped:0};
- const {data,error}=await s.rpc("omh_claim_group_summaries",{p_limit:10});
+ const {data,error}=await (actor?s.rpc("omh_claim_instant_group_summaries",{p_actor:actor,p_limit:10}):s.rpc("omh_claim_group_summaries",{p_limit:10}));
  if(error)return {configured:true,sent:0,failed:1,skipped:0};
  let sent=0,failed=0,skipped=0;
  const jobs=(data??[]) as Batch[];
