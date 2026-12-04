@@ -14,7 +14,7 @@ export async function resolveGuest(token:string){
  if(error||!credential||Date.parse(credential.expires_at)<=Date.now())return null;
  const {data:guest,error:guestError}=await s.from("omh_external_movie_night_guests").select("id,event_id,email,response,message,revoked_at").eq("id",credential.guest_id).maybeSingle();
  if(guestError||!guest||guest.revoked_at)return null;
- const {data:event,error:eventError}=await s.from("movie_nights").select("id,title,starts_at,location,notes,cancelled,movie_id,host_id,discussion_questions").eq("id",guest.event_id).maybeSingle();
+ const {data:event,error:eventError}=await s.from("movie_nights").select("id,title,starts_at,location,notes,cancelled,movie_id,host_id,discussion_questions,biblical_perspective").eq("id",guest.event_id).maybeSingle();
  if(eventError||!event)return null;
  return {s,guest,event};
 }

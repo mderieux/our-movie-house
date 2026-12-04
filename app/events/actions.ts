@@ -173,3 +173,14 @@ export async function saveMovieNightQuestions(form:FormData){
  revalidatePath("/events");
  redirect("/events?"+new URLSearchParams(error||data!==true?{error:"Unable to save questions. Only hosts and co-hosts can edit the current film's guide.",event}:{message:reset?"Default discussion questions restored.":"Discussion questions saved.",event})+"#beyond-"+event);
 }
+
+export async function saveMovieNightBiblical(form:FormData){
+ const {supabase}=await requireUser();
+ const event=String(form.get("eventId")??""),movie=String(form.get("movieId")??""),reset=form.get("operation")==="reset",enabled=form.get("enabled")==="yes";
+ if(!uuid.test(event)||!uuid.test(movie))finish("Invalid movie night.",true);
+ const parse=(key:string)=>reset?[]:String(form.get(key)??"").split(/\r?\n/).map(q=>q.trim()).filter(Boolean);
+ const scripture=parse("scripture"),before=parse("before"),after=parse("after");
+ if([scripture,before,after].some(list=>list.length>10||list.some(q=>q.length>400)))finish("Use up to ten entries per section, each at most 400 characters.",true);
+ const {data,error}=await supabase.rpc("omh_save_movie_night_biblical",{p_event:event,p_movie:movie,p_enabled:enabled,p_scripture:scripture,p_before:before,p_after:after,p_reset:reset});
+ revalidatePath("/events");redirect("/events?"+new URLSearchParams(error||data!==true?{error:"Unable to save Biblical Perspective. Only hosts and co-hosts can edit the current film's guide.",event}:{message:enabled?"Biblical Perspective enabled.":"Biblical Perspective hidden from guests.",event})+"#beyond-"+event);
+}
