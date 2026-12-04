@@ -11,20 +11,20 @@
  flex-direction:column;
  align-items:center;
  justify-content:center;
- gap:9px;
+ gap:8px;
  padding:clamp(12px,3vw,24px);
  text-align:center;
  background:var(--surface);
  border:1px solid var(--border);
  border-top:3px solid var(--gold);
- border-radius:8px;
+ border-radius:var(--card-radius);
  color:var(--burgundy);
  text-decoration:none;
  transition:border-color .15s,box-shadow .15s;
 }
 .tile svg {width:30px;height:30px;stroke-width:1.6;flex-shrink:0;}
 .tile strong {font-family:'Playfair Display',Georgia,serif;font-size:clamp(16px,2.3vw,23px);line-height:1.25;overflow-wrap:anywhere;}
-.tile span {color:var(--muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere;}
+.tile span {color:var(--muted);font-size:14px;line-height:1.45;overflow-wrap:anywhere;}
 .tile:hover {border-color:var(--burgundy);box-shadow:0 3px 12px #0000000d;}
 .tile:focus-visible {outline:3px solid var(--burgundy);outline-offset:3px;}
 @media(max-width:480px){.tile{min-height:120px;gap:7px;}.tile svg{width:26px;height:26px;}.tile span{font-size:12px;}}

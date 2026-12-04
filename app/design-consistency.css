@@ -178,3 +178,64 @@
 .omh-member-dashboard .omh-secondary-section,.omh-ownership-page .omh-secondary-section{margin-block:12px}
 .omh-portability-page #library-import{margin-top:20px}
 @media(max-width:420px){#omh-page-content .omh-ownership-page .omh-library-tabs a{padding:8px 10px;font-size:.85rem}.omh-ownership-page .omh-collection-search button{padding-inline:12px}.omh-ownership-page .omh-collection-poster-grid .account-card{padding:10px}.omh-ownership-page .omh-collection-poster-grid .omh-owned-status{font-size:.75rem}.omh-watchlist-page .watchlist-card-content{padding:12px}}
+
+/* Community and family pages: consistent shared tools, readable records and comparisons. */
+#omh-page-content .omh-social-nav a,#omh-page-content .omh-social-status a{border-radius:var(--control-radius);line-height:1.35;min-height:44px}
+#omh-page-content .omh-social-nav a:not([aria-current=page]):hover,#omh-page-content .omh-social-status a:hover{border-color:var(--burgundy);text-decoration:underline;text-underline-offset:3px}
+.omh-social-status a strong{font-variant-numeric:tabular-nums}
+.omh-community-page :is(.friends-section,.family-groups-section){margin-block:24px}
+.omh-community-page :is(.friends-section,.family-groups-section)>h2{font-size:clamp(23px,3vw,30px);margin-bottom:14px}
+.omh-community-page .friends-list{display:grid;gap:10px;border-top:0;margin-top:12px}
+#omh-page-content .omh-community-page .friend-row{padding:14px;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);overflow-wrap:anywhere;gap:12px}
+.omh-community-page .friend-person{min-width:0;flex:1 1 150px}
+.omh-community-page .friend-avatar{flex-shrink:0}
+.omh-community-page .omh-friend-tools{flex:1 1 260px;justify-content:flex-end}
+.omh-community-page .omh-friend-tools :is(a,button){min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;font-size:.85rem}
+.omh-community-page .omh-friend-tools details{flex:0 1 auto}
+.omh-community-page .friends-outgoing{padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius)}
+.omh-social-empty{padding:14px 16px;background:var(--surface);border:1px dashed var(--control-border);border-radius:var(--card-radius);color:var(--muted);margin:10px 0}
+.omh-community-page .family-create-card{margin-block:24px}
+.omh-community-page .family-group-card{gap:12px}
+.omh-community-page .family-group-card>h3{overflow-wrap:anywhere}
+.omh-community-page .family-group-card>.eyebrow{margin-bottom:0}
+.omh-community-page .family-group-card>a.button-primary{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.omh-community-page .family-group-card>p{margin:0}
+.omh-community-page .family-group-card>p>a{color:var(--burgundy);text-decoration:underline;text-underline-offset:3px}
+.omh-community-hub>.container>section.account-card{margin-block:16px}
+.omh-family-detail #family-members,.omh-family-detail #family-invite,.omh-family-detail .omh-family-ratings{margin-block:24px}
+.omh-family-detail .watchlist-card-content{min-width:0;overflow-wrap:anywhere;gap:8px}
+.omh-family-detail .watchlist-card-content .omh-film-next-details{width:100%;border-top:1px solid var(--border);padding-top:4px}
+.omh-family-detail .watchlist-card-content .omh-link-grid{grid-template-columns:minmax(0,1fr);gap:6px}
+.omh-family-detail :is(#family-members,#family-invite) summary,.omh-social-record summary,.omh-shared-profile-page summary{color:var(--burgundy);font-weight:600;cursor:pointer;padding-block:8px}
+.omh-family-detail .family-invitation-row{overflow-wrap:anywhere;flex-wrap:wrap}
+.omh-family-detail .family-invitation-row>div{min-width:0}
+.omh-family-rating-controls{margin:12px 0 16px;max-width:420px}
+.omh-family-rating-controls label{font-size:.875rem;font-weight:600}
+.omh-family-rating-table,.omh-member-comparison{border:1px solid var(--border);border-radius:var(--card-radius);margin:12px 0;max-width:100%}
+.omh-family-rating-table table,.omh-member-comparison table{font-size:.9rem;font-variant-numeric:tabular-nums}
+.omh-family-rating-table th,.omh-member-comparison th{background:var(--background);color:var(--burgundy);font-weight:700}
+.omh-family-rating-table td small{color:var(--muted);line-height:1.4}
+.omh-family-rating-table td a,.omh-member-comparison td a{color:var(--burgundy);text-decoration:underline;text-underline-offset:2px}
+.omh-family-rating-table td strong{color:var(--burgundy)}
+.omh-family-ratings>button{min-height:44px}
+.omh-family-library .account-card{margin-block:16px}
+.omh-family-library .omh-library-record h2{font-size:clamp(19px,3vw,23px);overflow-wrap:anywhere}
+.omh-family-library .omh-library-record>p{margin:6px 0 10px}
+.omh-family-library .omh-library-record summary{color:var(--burgundy);font-weight:600}
+.omh-family-library .omh-format-tags{margin:8px 0}
+.omh-family-library .omh-format-tags span{background:var(--background);color:var(--foreground);border-radius:var(--control-radius)}
+.omh-social-record{padding:16px 0;border-top:1px solid var(--border);min-width:0;overflow-wrap:anywhere}
+.omh-social-record>h3{font-size:clamp(19px,3vw,24px);margin-bottom:6px}
+.omh-social-record>.detail-muted{font-size:.85rem;margin:4px 0 10px}
+.omh-social-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:8px 0 12px}
+.omh-social-film{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.omh-social-film>img{width:60px;height:90px;aspect-ratio:2/3;object-fit:contain;background:var(--charcoal);border-radius:var(--control-radius);flex-shrink:0}
+.omh-social-film>div{min-width:0;flex:1}
+.omh-social-film h3{font-size:clamp(18px,2.5vw,22px);overflow-wrap:anywhere}
+.omh-social-film h3 a{color:var(--burgundy)}
+.omh-social-film .detail-muted{font-size:.85rem;margin:4px 0}
+.omh-social-film .omh-link-grid{grid-template-columns:minmax(0,1fr)}
+.omh-social-record details{margin-top:8px}
+.omh-shared-profile-heading>div:last-child{min-width:0;overflow-wrap:anywhere}
+.omh-shared-profile-heading h1{font-size:clamp(28px,5vw,46px)}
+@media(max-width:600px){.omh-community-page .omh-friend-tools{justify-content:flex-start;flex-basis:100%}.omh-community-page .omh-friend-tools>a{flex:1 1 135px}.omh-community-page .omh-friend-tools details{flex:1 1 100%}.omh-community-page .friend-row-action{padding-left:0}.omh-family-rating-table table{min-width:360px}.omh-social-film>img{width:50px;height:75px}.omh-social-film .omh-link-grid a{min-height:44px;font-size:.85rem}}

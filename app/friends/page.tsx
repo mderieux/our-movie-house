@@ -71,7 +71,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
       {(requestsError||friendsError)&&<p role="alert" className="account-alert account-error">Some connection details are unavailable. Please refresh.</p>}
       <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#friend-search">Find friends</a><a href="#friend-requests">Requests</a><a href="#my-friends">My friends</a></nav>{query&&searchSection}
 <section id="friend-requests" className="friends-section"><h2>Friend requests {incoming.length > 0 && <span className="friends-count">{incoming.length}</span>}</h2>
-        {requestsError ? <p>Incoming requests unavailable.</p> : incoming.length === 0 ? <p className="detail-muted">You don't have any incoming friend requests.</p> : <div className="friends-list">{incoming.map((request) => {
+        {requestsError ? <p>Incoming requests unavailable.</p> : incoming.length === 0 ? <p className="omh-social-empty">You don't have any incoming friend requests.</p> : <div className="friends-list">{incoming.map((request) => {
           const profile = profiles.get(request.from_user_id);
           return <article className="friend-row" key={request.id}>
             <div className="friend-avatar"><MemberAvatar src={profile?.avatar_url} name={profile?.display_name}/></div>
@@ -85,7 +85,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
         {outgoing.length > 0 && <div className="friends-outgoing"><h3>Sent requests</h3>{outgoing.map((request) => <p key={request.id}>{profiles.get(request.to_user_id)?.display_name ?? "Member"} <span>· Pending</span></p>)}</div>}
       </section>
       <section id="my-friends" className="friends-section"><h2>Your friends ({friendRows.length})</h2>
-        {friendsError ? <p>Friends unavailable.</p> : friendRows.length === 0 ? <p className="detail-muted">Your friends will appear here after a request is accepted.</p> : <div className="friends-list">{friendRows.map((friend: any) => {
+        {friendsError ? <p>Friends unavailable.</p> : friendRows.length === 0 ? <p className="omh-social-empty">Your friends will appear here after a request is accepted.</p> : <div className="friends-list">{friendRows.map((friend: any) => {
           const friendId = friend.user_low_id === user.id ? friend.user_high_id : friend.user_low_id;
           const profile = profiles.get(friendId);
           return <article className="friend-row" key={friend.id}>

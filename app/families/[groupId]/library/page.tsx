@@ -40,7 +40,7 @@ export default async function FamilyLibrary({params,searchParams}:Props){
  return <main className="account-page omh-community-page omh-family-library"><div className="account-shell">
   <Link href={"/families/"+groupId} className="back-link">← Back to family group</Link>
   <div className="eyebrow">{group.data.name}</div><h1 className="omh-page-title">Family Movie Library</h1>
-  <p>Find movies your family members have chosen to share, including their formats, editions and quantities. This is separate from your shared watchlist and ratings.</p>
+  <p className="account-intro">Find movies your family members have chosen to share, including their formats, editions and quantities. This is separate from your shared watchlist and ratings.</p>
   <nav className="omh-link-grid" aria-label="Related family tools"><Link href={"/families/"+groupId+"#family-watchlist"}>Shared watchlist →</Link><Link href={"/families/"+groupId+"#family-ratings"}>Family ratings →</Link><Link href="/my-movie-house/collection">My movie library →</Link></nav><section className="account-card"><h2>My library sharing</h2>
    {!available?<p role="alert">Sharing settings are unavailable. Your library sharing status could not be verified.</p>:<>
     <p><strong>{sharing.data?"Sharing with this group":"Not sharing with this group"}</strong></p>
@@ -66,13 +66,13 @@ export default async function FamilyLibrary({params,searchParams}:Props){
   <section id="family-library-results" aria-label="Shared ownership results">
    {!available||inventory.error?<p role="alert">Shared inventory is unavailable. Ownership cannot be confirmed.</p>:<>
     <p className="collection-count">Page {page}{rows.length?` · ${rows[0].total_titles} matching title records`:""}</p>
-    {!rows.length&&<p>No matching shared copies found on this page. Unshared libraries are not included.</p>}
+    {!rows.length&&<p className="omh-social-empty">No matching shared copies found on this page. Unshared libraries are not included.</p>}
     <div className="account-card"><h2>Download family inventory</h2><a className="button-secondary" href={path+"/download?"+new URLSearchParams({q,format,owner,genre,decade})}>Download matching CSV</a> <a href={path+"/download"}>Download all shared editions</a><p className="detail-muted">Open the CSV in Excel or Google Sheets. Each row represents an edition record, including its owner and quantity. Downloads include all matching pages, up to 5,000 records; narrow the filters for larger inventories. Keep shared files private and download a fresh copy before shopping. Revoking sharing cannot recall a file already downloaded.</p></div>
     <p className="detail-muted">Counts and editions reflect your current filters and only libraries shared with this group. Private title records are kept separate rather than merged by name.</p>
-    {rows.slice(0,size).map(r=><article className="account-card" key={r.kind+":"+r.film_id}>
-      <h2 style={{fontSize:"1.2rem"}}>{r.kind==="catalog"?<Link href={"/movies/"+r.film_id}>{r.title}</Link>:r.title} {r.release_year!=null&&<small>({r.release_year})</small>}</h2>
+    {rows.slice(0,size).map(r=><article className="account-card omh-library-record" key={r.kind+":"+r.film_id}>
+      <h2>{r.kind==="catalog"?<Link href={"/movies/"+r.film_id}>{r.title}</Link>:r.title} {r.release_year!=null&&<small>({r.release_year})</small>}</h2>
       <p><strong>{r.copy_count} {Number(r.copy_count)===1?"copy":"copies"}</strong> · {r.owner_count} {Number(r.owner_count)===1?"owner":"owners"} · {r.edition_count} edition records</p>
-      <p>{r.formats.join(" · ")}</p>
+      <div className="omh-format-tags">{r.formats.map(format=><span key={format}>{format}</span>)}</div>
       <p className="detail-muted">Owned by {[...new Map(r.holdings.map(h=>[h.owner_id,h.owner_name+(h.owner_id===user.id?" (you)":"")])).values()].join(", ")}</p>
       <details><summary style={{cursor:"pointer",minHeight:44,paddingBlock:10}}>View owners and editions</summary>
        {r.holdings.map((h,i)=><div key={h.owner_id+":"+i} style={{borderTop:"1px solid var(--border)",paddingBlock:10,overflowWrap:"anywhere"}}>

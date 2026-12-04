@@ -37,7 +37,7 @@ export default async function RecommendationsPage({ searchParams }: { searchPara
     <main className="account-page omh-recommendations-page"><div className="account-shell">
       <Link href="/community" className="back-link">← Community</Link>
       <div className="eyebrow">Share your love of cinema</div>
-      <h1>Movie Recommendations</h1>
+      <h1 className="omh-page-title">Movie Recommendations</h1>
       <p className="account-intro">Discover films recommended by your friends and share your own favorites.</p>
       <SocialNav current="/recommendations"/>
       {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
@@ -60,15 +60,15 @@ export default async function RecommendationsPage({ searchParams }: { searchPara
         {[{ id:"recommend-received", title: "Received", items: received }, { id:"recommend-sent", title: "Sent", items: sent }].map(section => (
           <section id={section.id} key={section.title} className="account-card">
             <h2>{section.title}</h2>
-            {section.items.length === 0 && <p>No recommendations yet.</p>}
+            {section.items.length === 0 && <p className="omh-social-empty">No recommendations yet.</p>}
             {section.items.map(row => {
               const movie = one<Movie>(row.movie);
               const incoming = row.recipient_id === user.id;
               const person = one<Person>(incoming ? row.sender : row.recipient);
-              return <article key={row.id} style={{ borderTop: "1px solid var(--border)", padding: "16px 0" }}>
-                <div style={{display:"flex",gap:12,alignItems:"start"}}><CatalogImage src={movie?.poster_url} alt="" width={54} height={81} loading="lazy" style={{width:54,height:81,objectFit:"contain",flexShrink:0}}/><div style={{minWidth:0}}><h3><Link href={"/movies/" + row.movie_id}>{movie?.title ?? "Movie"} {movie?.release_year ? "(" + movie.release_year + ")" : ""}</Link></h3>
+              return <article key={row.id} className="omh-social-record">
+                <div className="omh-social-film"><CatalogImage src={movie?.poster_url} alt="" width={54} height={81} loading="lazy"/><div style={{minWidth:0}}><h3><Link href={"/movies/" + row.movie_id}>{movie?.title ?? "Movie"} {movie?.release_year ? "(" + movie.release_year + ")" : ""}</Link></h3>
                 <p className="detail-muted">{incoming ? "From" : "To"} {person?.display_name ?? "Member"}</p>
-                {row.message && <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", margin: "8px 0" }}>{row.message}</p>}
+                {row.message && <p className="omh-social-message">{row.message}</p>}
                 {incoming&&<div className="omh-link-grid"><Link href={"/movies/"+row.movie_id+"#personal-rating"}>Rate this film →</Link>{featureVisible("/events",hidden)&&<Link href={"/events?movie="+row.movie_id+"#event-plan"}>Plan a movie night →</Link>}</div>}
                 {incoming && (savedMovies.has(row.movie_id)?<p><Link href="/watchlist">Already on your watchlist ✓</Link></p>:<form action={saveRecommendedMovie} style={{ marginTop: 12 }}>
                   <input type="hidden" name="recommendationId" value={row.id} />

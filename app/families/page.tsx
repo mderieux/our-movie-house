@@ -64,7 +64,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
         <section id="your-family-groups" className="family-groups-section">
           <h2>Your groups</h2>
           {error ? <p>Group list unavailable.</p> : groups.length === 0 ? (
-            <p className="detail-muted">You haven't joined a family group yet. Create your first group or join a public one below.</p>
+            <p className="omh-social-empty">You haven't joined a family group yet. Create your first group or join a public one below.</p>
           ) : (
             <div className="family-group-grid">
               {groups.map((group: any) => (
@@ -98,7 +98,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
           <h2>Discover public groups</h2>
           <p className="account-intro">Public groups can be joined without an invitation. Private groups require an invitation from an owner or administrator.</p>
           {publicGroupsError ? <p role="alert">Public groups temporarily unavailable.</p> : discoverableGroups.length === 0 ? (
-            <p className="detail-muted">There are no other public groups available right now.</p>
+            <p className="omh-social-empty">There are no other public groups available right now.</p>
           ) : (
             <div className="family-group-grid">
               {discoverableGroups.map((group: any) => (
