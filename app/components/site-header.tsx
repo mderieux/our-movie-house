@@ -7,6 +7,14 @@ import MobileNavigation from "./mobile-navigation";
 import ViewSwitch from "./view-switch";
 import {createClient,getRenderUser} from "../lib/supabase/server";
 import { signOut } from "../profile/actions";
+import {validProfileAvatar} from "../lib/profile-avatar";
+
+function SignedInIdentity({name,avatar,initial,compact=false}:{name:string;avatar:string|null;initial:string;compact?:boolean}){
+  return <Link href="/profile" aria-label={`Signed in as ${name}. Open your profile and settings`} title={`Signed in as ${name}`} style={{display:"inline-flex",alignItems:"center",gap:compact?6:9,minHeight:44,minWidth:0,flexShrink:0,color:"#fff7e7",textDecoration:"none"}}>
+    <span className="friend-avatar" aria-hidden="true" style={{position:"relative",width:compact?32:38,height:compact?32:38,flexBasis:compact?32:38,fontSize:compact?15:18}}>{initial}{avatar&&<img src={avatar} alt="" referrerPolicy="no-referrer" style={{position:"absolute",inset:0}}/>}</span>
+    <span style={{display:"flex",flexDirection:"column",minWidth:0,maxWidth:compact?90:160,lineHeight:1.2,textAlign:"left"}}><strong style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:compact?12:14}}>{name}</strong><small style={{display:"flex",alignItems:"center",gap:4,fontSize:11,color:"#e8c689",whiteSpace:"nowrap"}}><span aria-hidden="true" style={{width:7,height:7,borderRadius:"50%",background:"#92d9a0",flexShrink:0}}/>Signed in</small></span>
+  </Link>;
+}
 
 export default async function SiteHeader() {
   const supabase = await createClient();
@@ -25,13 +33,22 @@ export default async function SiteHeader() {
     </div>
     <MobileNavigation signedIn={false} admin={false}/>
   </header>;
-  const hidden=await getHiddenFeatures(user);
+  const [hidden,{data:profile},{data:discovery}]=await Promise.all([
+    getHiddenFeatures(user),
+    supabase.rpc("get_shared_profile",{p_target:user.id}).maybeSingle().overrideTypes<{display_name:string;avatar_url:string|null},{merge:false}>(),
+    supabase.rpc("get_my_discovery_settings").maybeSingle().overrideTypes<{username:string|null},{merge:false}>()
+  ]);
+  const displayName=profile?.display_name?.trim()||(typeof user.user_metadata?.display_name==="string"?user.user_metadata.display_name.trim():"");
+  const username=discovery?.username?.trim();
+  const identityName=username?`@${username}`:displayName.split(/\s+/)[0]||"Member";
+  const initial=Array.from(displayName||username||"Member")[0]?.toUpperCase()||"M";
+  const avatar=profile?.avatar_url&&validProfileAvatar(profile.avatar_url)?profile.avatar_url:null;
   const show=(id:typeof hidden[number])=>!hidden.includes(id);
   return (
     <header className="site-header omh-header">
       <div className="omh-view-toolbar"><ViewSwitch/></div>
       {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
-      <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link>{user?<><Link href="/notifications" aria-label={`Notifications${unreadCount?`, ${unreadCount} unread`:""}`}>🔔{Boolean(unreadCount)&&<span className="omh-notice">{unreadCount}</span>}</Link><Link href="/profile" aria-label="Account & settings">Account</Link></>:<Link href="/login">Sign in</Link>}</div>
+      <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link>{user?<><Link href="/notifications" aria-label={`Notifications${unreadCount?`, ${unreadCount} unread`:""}`}>🔔{Boolean(unreadCount)&&<span className="omh-notice">{unreadCount}</span>}</Link><SignedInIdentity name={identityName} avatar={avatar} initial={initial} compact/></>:<Link href="/login">Sign in</Link>}</div>
       <div className="omh-header-top">
         <Link href="/" prefetch={false} className="omh-brand-link" aria-label="Our Movie House home"><BrandLogo variant="wordmark"/></Link>
         <div className="omh-account-nav">
@@ -41,6 +58,7 @@ export default async function SiteHeader() {
             {adminMembership&&<Link href="/admin">Admin</Link>}
             <NavDropdown label="Account & Settings"><Link href="/profile">Account &amp; privacy</Link><Link href="/profile/features">Customize Features</Link><Link href="/guide">Feature Guide</Link><Link href="/install">Add to Home Screen</Link><Link href="/about">About</Link></NavDropdown>
             <form action={signOut} className="header-signout-form"><button type="submit" className="header-signout-button">Sign Out</button></form>
+            <SignedInIdentity name={identityName} avatar={avatar} initial={initial}/>
           </> : <Link href="/login" className="omh-member-link">Sign In / Join</Link>}
         </div>
       </div>
