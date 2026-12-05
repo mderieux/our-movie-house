@@ -259,8 +259,10 @@ export default function MovieCollection({
   }
   function updateActive(){
     const el=track.current;if(!el||el.children.length<2){setActive(0);return;}
-    const step=(el.children[1] as HTMLElement).offsetLeft-(el.children[0] as HTMLElement).offsetLeft;
-    if(step>0)setActive(Math.max(0,Math.min(displayedMovies.length-1,Math.round(el.scrollLeft/step))));
+    const first=el.children[0] as HTMLElement,second=el.children[1] as HTMLElement;
+    const step=second.offsetLeft-first.offsetLeft;
+    const offset=el.scrollLeft+el.clientWidth/2-first.offsetLeft-first.offsetWidth/2;
+    if(step>0)setActive(Math.max(0,Math.min(displayedMovies.length-1,Math.round(offset/step))));
   }
   function goToPage(next:number) {
     setPage(Math.max(1,Math.min(next,totalPages)));
@@ -463,7 +465,7 @@ export default function MovieCollection({
         .omh-catalog-view-switch button[aria-pressed=true]{background:var(--burgundy);color:white;border-color:var(--burgundy)}
         .omh-catalog-carousel-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
         .omh-catalog-carousel-controls button{min-width:44px;min-height:44px;font-size:1.2rem}
-        #omh-page-content .omh-catalog-carousel{--slide-width:min(72%,230px);display:flex;position:relative;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:8px max(0px,calc((100% - var(--slide-width))/2)) 18px;scrollbar-width:thin}
+        #omh-page-content .omh-catalog-carousel{--slide-width:clamp(140px,60vw,230px);display:flex;position:relative;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:8px max(0px,calc((100% - var(--slide-width))/2)) 18px;scrollbar-width:thin}
         #omh-page-content .omh-catalog-carousel>.movie-card{flex:0 0 var(--slide-width);min-width:0;scroll-snap-align:center}
         #omh-page-content .omh-catalog-continuous-grid>.movie-card{content-visibility:auto;contain-intrinsic-size:auto 400px}
         @media(max-width:600px){.omh-catalog-view-switch{justify-content:flex-start}}
