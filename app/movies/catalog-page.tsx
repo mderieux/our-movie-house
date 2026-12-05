@@ -24,6 +24,18 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
     return [];
   });
   const awardRequest = loadAwards();
+  const castRequest = (async()=>{
+    const names:Record<string,string[]>={};
+    for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("movie_cast").select("movie_id,people!movie_cast_person_id_fkey(name)").order("movie_id").order("person_id").order("credit_type").range(offset,offset+499);
+      if(error){console.error("Unable to load catalog cast search:",error.message);return {names,failed:true};}
+      for(const row of data??[]){
+        const person=Array.isArray(row.people)?row.people[0]:row.people;
+        if(person?.name){const list=names[row.movie_id]??=[];if(!list.includes(person.name))list.push(person.name);}
+      }
+      if((data??[]).length<500)return {names,failed:false};
+    }
+  })().catch(()=>({names:{} as Record<string,string[]>,failed:true}));
   const {
     data: { user },
   } = await getRenderUser();
@@ -125,14 +137,15 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
     }
   }
 
-  const [movieData,{awards,failed:awardError}]=await Promise.all([movieRequest,awardRequest]);
+  const [movieData,{awards,failed:awardError},cast]=await Promise.all([movieRequest,awardRequest,castRequest]);
   await Promise.all([communityRequest,statusRequest,familyRequest]);
   movies=movieData as Movie[];
   const awardsByMovie:Record<string,Pick<Award,"organization"|"event_year"|"category"|"result">[]>={};
   for(const a of awards)(awardsByMovie[a.movie_id]??=[]).push({organization:a.organization,event_year:a.event_year,category:a.category,result:a.result});
   return (
-    <main className="omh-movies-page">
-      <div className="container" style={{paddingTop:24}}><Link href={personalRanking?"/my-movie-house":"/"}>{personalRanking?"← My Movie House":"← Home"}</Link></div>
+    <main className={"omh-movies-page"+(!personalRanking?" omh-browse-catalog":"")}>
+      <style>{catalogStyles}</style>
+      <div className="container omh-catalog-back" style={{paddingTop:personalRanking?24:8}}><Link href={personalRanking?"/my-movie-house":"/"}>{personalRanking?"← My Movie House":"← Home"}</Link></div>
         <section className="section" id="movies">
           <div className="container">
             <div className="section-heading">
@@ -159,7 +172,7 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
             </div>
 
             {personalRanking && user && <nav aria-label="Personal movie tools" className="omh-link-grid" style={{margin:"0 0 18px"}}>{personalRanking?<Link href="/movies">Movie Catalog →</Link>:<Link href="/my-movie-house/rankings">My Movie Rankings →</Link>}{!hidden.includes("discover")&&<Link href="/rankings">Community Rankings →</Link>}<Link href="/my-movie-house/ratings">My Ratings →</Link><Link href="/my-movie-house/collection">My Movie Library →</Link>{!personalRanking&&!hidden.includes("discover")&&!hidden.includes("recommendations")&&<Link href="/discover">Personalized Movie Discovery →</Link>}<Link href="/watchlist">Watchlist →</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It? →</Link></nav>}
-            <p className="omh-catalog-rating-note detail-muted">Community scores include all member ratings (excluding test accounts) once at least three different members have rated a movie. Individual rating visibility is unchanged. A dash means no qualifying average is available.</p>
+            {cast.failed&&<p role="status" className="detail-muted">Cast and crew search may be incomplete. Other search options remain available.</p>}
             {personalRatingLoadError && (
               <p
                 className="account-alert account-error"
@@ -200,6 +213,7 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
             ) : (
               <MovieCollection
                 movies={movies}
+                castByMovie={cast.names}
                 personalRanking={personalRanking}
                 awardsByMovie={awardError?undefined:awardsByMovie}
                 personalRatings={personalRatings}
@@ -213,9 +227,34 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
                 }
               />
             )}
+            <details className="omh-catalog-rating-note detail-muted"><summary>About community scores</summary><p>Community scores include all member ratings (excluding test accounts) once at least three different members have rated a movie. Individual rating visibility is unchanged. A dash means no qualifying average is available.</p></details>
           </div>
         </section>
 
     </main>
   );
 }
+
+const catalogStyles=`
+.omh-browse-catalog #movies.section{padding-top:14px}
+.omh-browse-catalog .section-heading{margin-bottom:12px}
+.omh-browse-catalog .section-heading>.eyebrow{display:none}
+.omh-browse-catalog .section-heading>.omh-page-title{font-size:clamp(30px,4vw,42px);margin:0 0 4px}
+.omh-browse-catalog .section-heading>p{margin:4px auto;line-height:1.4;font-size:14px}
+#omh-page-content .omh-browse-catalog .omh-catalog-filter-panel{padding:12px 14px;margin-bottom:8px}
+.omh-browse-catalog .omh-catalog-search-sort{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end}
+.omh-browse-catalog .omh-catalog-primary-sort{max-width:none;margin:0}
+.omh-browse-catalog .omh-filter-search{margin-bottom:0}
+.omh-browse-catalog .omh-catalog-advanced{border:0;margin-top:4px}
+.omh-browse-catalog .omh-catalog-advanced>summary{padding:9px 0;min-height:44px}
+.omh-browse-catalog .omh-filter-footer{margin-top:0;gap:8px}
+.omh-browse-catalog .omh-filter-footer .collection-count{font-size:13px}
+.omh-browse-catalog .omh-catalog-result-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.omh-browse-catalog .omh-catalog-results-title{font-size:clamp(22px,3vw,30px);margin:0}
+.omh-browse-catalog .omh-catalog-legend{margin:0;padding:0;border:0;background:none;max-width:100%;font-size:12px}
+.omh-browse-catalog .omh-catalog-legend[open]{flex-basis:100%}
+.omh-browse-catalog .omh-catalog-legend>summary{padding:8px 0;min-height:44px;display:list-item}
+.omh-catalog-rating-note{margin-top:20px}
+.omh-catalog-rating-note>summary{cursor:pointer}
+@media(max-width:650px){.omh-browse-catalog .omh-catalog-search-sort{grid-template-columns:1fr;gap:8px}.omh-browse-catalog .omh-catalog-filter-panel{margin-bottom:6px}.omh-browse-catalog .omh-catalog-result-heading{gap:4px}.omh-browse-catalog .omh-catalog-legend>summary{font-size:11px}.omh-browse-catalog .section-heading>p{font-size:13px}}
+`;
