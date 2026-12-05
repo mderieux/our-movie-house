@@ -21,6 +21,7 @@ export default async function MyConnections(){
   ["My Movie Clubs","Open clubs you own or have joined.","/clubs?view=mine","▣"],
   ["Recommendations from Friends","Send and receive personal film suggestions.","/recommendations","★"],
   ["My Movie Nights","Host screenings and respond to invitations.","/events","◷"],
+  ["My Messages","Chat privately with accepted friends.","/messages","✉"],
   ["Notifications & Inbox","Read, archive and restore your private member updates.","/notifications","!"],
   ["Invite Friends","Welcome someone new to Our Movie House.","/friends#invite-friends","+"],
  ] as const;
