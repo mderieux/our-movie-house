@@ -147,7 +147,6 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
                 {!personalRanking && user && " Your ratings and personal poster icons appear here when available."}
               </p>
 
-              {!personalRanking&&user&&<p><Link className="button-secondary" href="/movies/suggest">Suggest a Classic</Link></p>}
               {!movieLoadError && (
                 <p className="collection-count">
                   {movies.length}{" "}
@@ -159,7 +158,7 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
               )}
             </div>
 
-            {user && <nav aria-label="Personal movie tools" className="omh-link-grid" style={{margin:"0 0 18px"}}>{personalRanking?<Link href="/movies">Movie Catalog →</Link>:<Link href="/my-movie-house/rankings">My Movie Rankings →</Link>}{!hidden.includes("discover")&&<Link href="/rankings">Community Rankings →</Link>}<Link href="/my-movie-house/ratings">My Ratings →</Link><Link href="/my-movie-house/collection">My Movie Library →</Link>{!personalRanking&&!hidden.includes("discover")&&!hidden.includes("recommendations")&&<Link href="/discover">Personalized Movie Discovery →</Link>}<Link href="/watchlist">Watchlist →</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It? →</Link></nav>}
+            {personalRanking && user && <nav aria-label="Personal movie tools" className="omh-link-grid" style={{margin:"0 0 18px"}}>{personalRanking?<Link href="/movies">Movie Catalog →</Link>:<Link href="/my-movie-house/rankings">My Movie Rankings →</Link>}{!hidden.includes("discover")&&<Link href="/rankings">Community Rankings →</Link>}<Link href="/my-movie-house/ratings">My Ratings →</Link><Link href="/my-movie-house/collection">My Movie Library →</Link>{!personalRanking&&!hidden.includes("discover")&&!hidden.includes("recommendations")&&<Link href="/discover">Personalized Movie Discovery →</Link>}<Link href="/watchlist">Watchlist →</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It? →</Link></nav>}
             <p className="omh-catalog-rating-note detail-muted">Community scores include all member ratings (excluding test accounts) once at least three different members have rated a movie. Individual rating visibility is unchanged. A dash means no qualifying average is available.</p>
             {personalRatingLoadError && (
               <p
