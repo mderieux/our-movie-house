@@ -101,14 +101,26 @@ export default async function SiteHeader() {
       </div>
       <nav className="omh-main-nav" aria-label="Main navigation">
         <Link href="/" prefetch={false}>Our Movie House</Link>
-        <Link href="/my-movie-house">My Movie House</Link>
-        <Link href="/movies">Movie Catalog</Link>
-        <Link href="/my-movie-house/ratings">My Ratings</Link>
-        <Link href="/watchlist">Watchlist</Link>
-        <NavDropdown label="My Movie Tools"><Link href="/my-movie-house/rankings">My Movie Rankings</Link>{featureVisible("/discover",hidden)&&<Link href="/discover">My Movie Discovery</Link>}<Link href="/my-movie-house/collection">My Movie Library</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It?</Link>{show("extras")&&<><Link href="/my-movie-house/library#diary">Movie Diary</Link><Link href="/my-movie-house/library#lists">My Lists</Link><Link href="/my-movie-house/following">People I Follow</Link></>}<Link href="/my-movie-house/personal-titles">Private Movie Titles</Link>{show("extras")&&<><Link href="/my-movie-house/achievements">Achievements</Link><Link href="/my-movie-house/recap">Annual Recap</Link></>}</NavDropdown>
-        {show("community")&&<NavDropdown label="Friends & Family"><Link href="/my-movie-house/connections">My Connections</Link><Link href="/friends">My Friends</Link><Link href="/families">Family Groups</Link><Link href="/community">Community Home</Link>{featureVisible("/movie-of-the-month",hidden)&&<Link href="/movie-of-the-month">Movie of the Month</Link>}<Link href="/recommendations">Recommendations from Friends</Link>{featureVisible("/events",hidden)&&<Link href="/events">Movie Nights</Link>}<Link href="/clubs">Movie Clubs</Link><Link href="/lists">Community Lists</Link><Link href="/polls">Community Polls</Link><Link href="/friends#invite-friends">Invite Friends</Link></NavDropdown>}
-        {(show("discover")||show("history"))&&<NavDropdown label="Explore Cinema"><Link href="/explore">Explore Cinema Home</Link>{show("discover")&&<><Link href="/rankings">Movie Rankings</Link><Link href="/random">Pick My Movie</Link><Link href="/collections">Seasonal Collections</Link><Link href="/compare">Compare Movies</Link></>}{show("history")&&<><Link href="/people">People of Cinema</Link><Link href="/timeline">Cinema Timeline</Link><Link href="/awards">Awards &amp; Recognition</Link></>}{show("discover")&&<Link href="/rankings/people">Actor &amp; Director Rankings</Link>}</NavDropdown>}
-        {featureVisible("/learn",hidden)&&<Link href="/learn">Learn &amp; Play</Link>}
+        <NavDropdown label="My Movie House">
+          <Link href="/my-movie-house">Personal Homepage</Link>
+          <Link href="/my-movie-house/ratings">My Ratings</Link>
+          <Link href="/my-movie-house/rankings">My Movie Rankings</Link>
+          <Link href="/watchlist">My Watchlist</Link>
+          <Link href="/my-movie-house/collection">My Movie Library</Link>
+          <Link href="/my-movie-house/collection?mode=check">Do I Own It?</Link>
+          {show("extras")&&<><Link href="/my-movie-house/library#diary">My Movie Diary</Link><Link href="/my-movie-house/library#lists">My Lists</Link></>}
+          {featureVisible("/discover",hidden)&&<Link href="/discover">My Movie Discovery</Link>}
+          {show("extras")&&<><Link href="/my-movie-house/following">People I Follow</Link><Link href="/my-movie-house/achievements">My Achievements</Link><Link href="/my-movie-house/recap">Annual Cinema Recap</Link></>}
+          <Link href="/my-movie-house/personal-titles">Private Movie Titles</Link>
+        </NavDropdown>
+        <NavDropdown label="Movies">
+          <Link href="/movies">Movie Catalog</Link>
+          {show("discover")&&<><Link href="/rankings">Community Movie Rankings</Link><Link href="/compare">Compare Movies</Link><Link href="/random">Pick My Movie</Link><Link href="/collections">Seasonal Collections</Link></>}
+          <Link href="/movies/suggest">Suggest a Classic</Link>
+        </NavDropdown>
+        {show("community")&&<NavDropdown label="Friends & Family"><Link href="/my-movie-house/connections">My Connections</Link><Link href="/friends">My Friends</Link><Link href="/families">Family Groups</Link>{featureVisible("/events",hidden)&&<Link href="/events">Movie Nights</Link>}{featureVisible("/movie-of-the-month",hidden)&&<Link href="/movie-of-the-month">Movie of the Month</Link>}<Link href="/community">Community Home</Link><Link href="/recommendations">Recommendations from Friends</Link><Link href="/clubs">Movie Clubs</Link><Link href="/lists">Community Lists</Link><Link href="/polls">Community Polls</Link><Link href="/friends#invite-friends">Invite Friends</Link></NavDropdown>}
+        {(show("discover")||show("history"))&&<NavDropdown label="Explore Cinema"><Link href="/explore">Explore Cinema Home</Link>{show("history")&&<><Link href="/people">People of Cinema</Link><Link href="/timeline">Cinema Timeline</Link><Link href="/awards">Awards &amp; Recognition</Link></>}{show("discover")&&<Link href="/rankings/people">Actor &amp; Director Rankings</Link>}</NavDropdown>}
+        {featureVisible("/learn",hidden)&&<NavDropdown label="Learn & Play"><Link href="/learn">Learn &amp; Play Hub</Link>{featureVisible("/trivia",hidden)&&<><Link href="/trivia">Trivia Battle</Link><Link href="/trivia/awards">Awards Trivia</Link></>}{featureVisible("/education",hidden)&&<><Link href="/education">Movie Rating Education</Link><Link href="/classrooms">Classrooms</Link><Link href="/my-movie-house/challenges">Viewing Challenges</Link></>}</NavDropdown>}
       </nav>
       <MobileNavigation signedIn={Boolean(user)} admin={Boolean(adminMembership)} hidden={hidden}/>
     </header>
