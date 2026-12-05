@@ -118,3 +118,10 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  assert.ok(actions.includes('else update=update.is("archived_at",null)'));
  for(const path of ["app/components/site-header.tsx","app/components/member-home.tsx"])assert.ok(read(path).includes('.is("archived_at",null)'));
  });
+
+ test("member discovery and request controls are explicit and pending requests can be cancelled by sender",()=>{
+ const profile=read("app/profile/page.tsx"),actions=read("app/profile/actions.ts"),friends=read("app/friends/page.tsx"),send=read("app/friends/actions.ts");
+ assert.ok(profile.includes('name="memberDiscoverable"')&&profile.includes('name="acceptsFriendRequests"')&&profile.includes("omh_get_my_contact_settings"));
+ assert.ok(actions.includes("member_discoverable:memberDiscoverable")&&actions.includes("accepts_friend_requests:acceptsFriendRequests"));
+ assert.ok(friends.includes("Cancel request")&&send.includes('.delete().eq("id",id).eq("from_user_id",user.id).eq("status","pending")'));
+ });

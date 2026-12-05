@@ -4,7 +4,7 @@ import SocialNav from "../components/social-nav";
 import InviteFriends from "../components/invite-friends";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
-import { removeFriendship, respondToFriendRequest, sendFriendRequest } from "./actions";
+import { removeFriendship, respondToFriendRequest, sendFriendRequest, cancelFriendRequest } from "./actions";
 type FriendsPageProps = { searchParams: Promise<{ q?: string; mode?: string; error?: string; message?: string }> };
 type Profile = { id: string; display_name: string; avatar_url: string | null; bio: string | null; username?: string | null };
 type FriendRequest = { id: string; from_user_id: string; to_user_id: string; created_at: string };
@@ -82,7 +82,7 @@ export default async function FriendsPage({ searchParams }: FriendsPageProps) {
             </div>
           </article>;
         })}</div>}
-        {outgoing.length > 0 && <div className="friends-outgoing"><h3>Sent requests</h3>{outgoing.map((request) => <p key={request.id}>{profiles.get(request.to_user_id)?.display_name ?? "Member"} <span>· Pending</span></p>)}</div>}
+        {outgoing.length > 0 && <div className="friends-outgoing"><h3>Sent requests</h3>{outgoing.map((request) => <div key={request.id} className="friend-row"><p>{profiles.get(request.to_user_id)?.display_name ?? "Member"} <span>· Pending</span></p><form action={cancelFriendRequest}><input type="hidden" name="requestId" value={request.id}/><button className="button-secondary" type="submit">Cancel request</button></form></div>)}</div>}
       </section>
       <section id="my-friends" className="friends-section"><h2>Your friends ({friendRows.length})</h2>
         {friendsError ? <p>Friends unavailable.</p> : friendRows.length === 0 ? <p className="omh-social-empty">Your friends will appear here after a request is accepted.</p> : <div className="friends-list">{friendRows.map((friend: any) => {

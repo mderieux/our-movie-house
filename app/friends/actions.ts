@@ -22,7 +22,7 @@ export async function sendFriendRequest(formData: FormData) {
   const { data: incoming } = await supabase.from("friend_requests").select("id").eq("from_user_id", targetUserId).eq("to_user_id", user.id).eq("status", "pending").maybeSingle();
   if (incoming) redirect("/friends?message=This%20member%20has%20already%20sent%20you%20a%20request.%20Accept%20it%20below.");
   const {data:request,error} = await supabase.from("friend_requests").insert({ from_user_id: user.id, to_user_id: targetUserId, status: "pending" }).select("id").single();
-  if (error) redirect(`/friends?error=${encodeURIComponent(error.code === "23505" ? "A friend request is already pending between these members." : error.message)}`);
+  if (error) redirect(`/friends?error=${encodeURIComponent(error.code === "23505" ? "A friend request is already pending between these members." : error.code==="42501"?"This member is not accepting new friend requests.":"Unable to send the request.")}`);
   revalidatePath("/friends");
   if(request?.id)after(async()=>{try{await sendDirectEmails({source:request.id,kind:"friend_request"});}catch{console.error("Friend request email processing failed");}});
   redirect("/friends?message=Friend%20request%20sent.");
@@ -46,4 +46,11 @@ export async function removeFriendship(formData: FormData) {
   if (error) redirect(`/friends?error=${encodeURIComponent(error.message)}`);
   revalidatePath("/friends");
   redirect("/friends?message=Friendship%20removed.");
+}
+export async function cancelFriendRequest(formData:FormData){
+ const id=String(formData.get("requestId")??"");if(!UUID_PATTERN.test(id))redirect("/friends?error=Invalid%20friend%20request.");
+ const {supabase,user}=await requireUser();
+ const {data,error}=await supabase.from("friend_requests").delete().eq("id",id).eq("from_user_id",user.id).eq("status","pending").select("id").maybeSingle();
+ if(error||!data)redirect("/friends?error=That%20request%20is%20no%20longer%20pending.");
+ revalidatePath("/friends");redirect("/friends?message=Friend%20request%20cancelled.");
 }

@@ -25,11 +25,12 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     movie: { title: string; release_year: number | null; genre_1: string | null; genre_2: string | null } | null;
   };
 
-  const [hidden,{data:testAccount},{data:profile},{data:discovery,error:discoveryError},{data:ratingSharing,error:ratingSharingError},{data:activitySharing,error:activityError},{ratings,ratingsError},{count:watchlistCount,error:watchlistError}]=await Promise.all([
+  const [hidden,{data:testAccount},{data:profile},{data:discovery,error:discoveryError},{data:contact,error:contactError},{data:ratingSharing,error:ratingSharingError},{data:activitySharing,error:activityError},{ratings,ratingsError},{count:watchlistCount,error:watchlistError}]=await Promise.all([
     getHiddenFeatures(user),
     process.env.OMH_TEST_ACCOUNT_ENABLED==="true"?supabase.rpc("omh_is_test_account"):Promise.resolve({data:false}),
     supabase.rpc("get_shared_profile",{p_target:userId}).maybeSingle().overrideTypes<{ id: string; display_name: string; avatar_url: string | null; bio: string | null; profile_visibility: string }, { merge: false }>(),
     supabase.rpc("get_my_discovery_settings").maybeSingle().overrideTypes<{ username: string | null; email_discoverable: boolean }, { merge: false }>(),
+    supabase.rpc("omh_get_my_contact_settings").maybeSingle().overrideTypes<{member_discoverable:boolean;accepts_friend_requests:boolean},{merge:false}>(),
     supabase.from("omh_rating_sharing_preferences").select("visibility").eq("user_id",userId).maybeSingle(),
     supabase.rpc("omh_activity_preference"),
     (async()=>{
@@ -177,11 +178,14 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
         <section id="discovery" className="account-card" style={{marginTop:24}}>
           <h2>How Others Can Find Me</h2>
-          <p>Your display name remains searchable by signed-in members. Set an optional unique username to make it easier for friends to find you.</p>
-          {discoveryError?<p role="alert">Discovery settings could not be loaded.</p>:<form action={updateDiscoverySettings} className="account-form">
+          <p>Choose whether other signed-in members can find you and send friend requests. Existing friendships, group memberships and pending requests are not removed when discovery is turned off.</p>
+          {discoveryError||contactError?<p role="alert">Discovery settings could not be loaded.</p>:<form action={updateDiscoverySettings} className="account-form">
+            <label style={{display:"flex",alignItems:"center",gap:10}}><input style={{width:"auto"}} type="checkbox" name="memberDiscoverable" defaultChecked={contact?.member_discoverable===true}/> Allow members to find my profile</label>
+            <label style={{display:"flex",alignItems:"center",gap:10}}><input style={{width:"auto"}} type="checkbox" name="acceptsFriendRequests" defaultChecked={contact?.accepts_friend_requests===true}/> Allow new friend requests</label>
+            <p className="detail-muted">Both are on by default for new members. Discovery off hides your name, username and email from member search; existing connections can still recognize you. Turning off requests prevents new requests, but you may still accept or decline existing ones.</p>
             <label htmlFor="memberUsername">Username (optional)</label>
             <input id="memberUsername" name="username" defaultValue={discovery?.username??""} minLength={3} maxLength={30} pattern="[A-Za-z0-9_]{3,30}" placeholder="classic_movie_fan" autoComplete="off"/>
-            <p className="detail-muted">3–30 letters, numbers or underscores. Usernames are searchable and displayed to signed-in members. Leave blank to remove yours.</p>
+            <p className="detail-muted">3–30 letters, numbers or underscores. Usernames are searchable when member discovery is enabled. Leave blank to remove yours.</p>
             <label style={{display:"flex",alignItems:"center",gap:10}}><input style={{width:"auto"}} type="checkbox" name="emailDiscoverable" defaultChecked={Boolean(discovery?.email_discoverable)}/> Allow members to find me using my exact email address</label>
             <p className="detail-muted">On by default for new accounts. Your email address is never returned in search results. This lets signed-in members who already know your exact email find you. Turn it off at any time.</p>
             <button className="button-primary account-submit" type="submit">Save Discovery Settings</button>
@@ -198,7 +202,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
               <option value="connections">Friends and family groups</option>
               <option value="members">All signed-in members</option>
             </select>
-            <p className="detail-muted">Your display name remains discoverable to signed-in members for friend requests. {ratingSharingError?"If independent rating sharing has not been activated, the previous profile-based sharing rules still apply.":"Changing profile visibility does not change your rating-sharing preference."} Your email, password and personal watchlist are never shared by this setting.</p>
+            <p className="detail-muted">Your discovery settings above control whether unrelated members can find your identity. {ratingSharingError?"If independent rating sharing has not been activated, the previous profile-based sharing rules still apply.":"Changing profile visibility does not change your rating-sharing preference."} Your email, password and personal watchlist are never shared by this setting.</p>
             <button className="button-primary account-submit" type="submit">Save Privacy Settings</button>
           </form>
         </section>
