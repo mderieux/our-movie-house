@@ -7,6 +7,7 @@ import {normalizeWelcome,welcomeKey} from "./lib/welcome";
 import {getCachedPublicMovies as getMovies} from "./lib/public-catalog-cache";
 import {createClient,getRenderUser} from "./lib/supabase/server";
 import type {Movie} from "./MovieCollection";
+import {selectWeeklyFilm} from "./lib/weekly-film";
 
 export const metadata=publicMetadata("Discover Great Movies","Discover classic cinema, build your movie collection and share the experience with a free membership.","/");
 const join="/login?next=%2F#auth-register";
@@ -26,12 +27,12 @@ export default async function Home(){
  const hidden=await getHiddenFeatures(user);
  if(user)return <MemberHome userId={user.id} hidden={hidden} welcome={normalizeWelcome(user.user_metadata?.[welcomeKey])}/>;
  const [movies,{data:featureSetting}]=await Promise.all([
-  getMovies().catch(error=>{console.error("Unable to load landing film preview:",error);return [];}) as Promise<Movie[]>,
+  getMovies().catch(error=>{console.error("Unable to load landing film preview:",error);return [];}),
   supabase.from("omh_featured_film").select("movie_id").eq("singleton",true).maybeSingle(),
  ]);
  const pool=[...movies].sort((a,b)=>a.id.localeCompare(b.id));
  const pinned=pool.find(m=>m.id===featureSetting?.movie_id);
- const featured=pinned??(pool.length?pool[Math.floor(Date.now()/604800000)%pool.length]:null);
+ const featured=pinned??selectWeeklyFilm(pool);
  const chosen=sampleTitles.flatMap(title=>{const film=pool.find(m=>m.title.toLowerCase()===title.toLowerCase());return film?[film]:[]});
  const preview=[...new Map([...chosen,...pool.filter(m=>m.poster_url),...pool].filter(m=>m.id!==featured?.id).map(m=>[m.id,m] as const)).values()].slice(0,3);
  return <main className="omh-home-page omh-landing" data-home-audience="guest">
