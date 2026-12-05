@@ -7,8 +7,9 @@ import {loadCinemaCredits,cinemaRole} from "../lib/person-credits";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import {featureVisible} from "../lib/feature-preferences";
 import {uuidPattern} from "../lib/seo";
+import {personalizedFilms} from "../lib/discovery";
 
-export const metadata={title:"Movie Discovery | Our Movie House",robots:{index:false,follow:false}};
+export const metadata={title:"My Movie Discovery | Our Movie House",robots:{index:false,follow:false}};
 type Pick={film:LibraryMovie;reason:string};
 const genres=(m:LibraryMovie)=>[...new Set([m.genre_1,m.genre_2].filter((g):g is string=>typeof g==="string"&&g.trim().length>0))];
 const decade=(m:LibraryMovie):number|null=>typeof m.release_year==="number"?Math.floor(m.release_year/10)*10:null;
@@ -30,19 +31,14 @@ export default async function Discovery({searchParams}:{searchParams:Promise<{de
   }
  }
  const [library,own,watched,saved]=await Promise.all([loadLibrary().catch(()=>null),loadOwnRatings().catch(()=>null),ids("omh_diary_entries").catch(()=>null),ids("watchlist_items").catch(()=>null)]);
- if(!library||!own||!watched)return <main className="section omh-member-dashboard"><div className="container"><Link href="/">← Home</Link><h1 className="omh-page-title">Movie Discovery</h1><p role="alert">Your catalog, ratings or viewing history could not be loaded. Please refresh to try again.</p><Link href="/movies">Browse Movie Catalog →</Link></div></main>;
+ if(!library||!own||!watched)return <main className="section omh-member-dashboard"><div className="container"><Link href="/my-movie-house">← My Movie House</Link><h1 className="omh-page-title">My Movie Discovery</h1><p role="alert">Your catalog, ratings or viewing history could not be loaded. Please refresh to try again.</p><Link href="/movies">Browse Movie Catalog →</Link></div></main>;
  const films:LibraryMovie[]=library;
  const hidden=await getHiddenFeatures(user);
  const ratings:Record<string,number>=own.ratings;
  const rated=films.filter(m=>ratings[m.id]!=null).sort((a,b)=>ratings[b.id]-ratings[a.id]||compare(a,b));
- const unseen=films.filter(m=>ratings[m.id]==null&&!watched.has(m.id));
- const stats=new Map<string,{sum:number;count:number}>();
- for(const m of rated)for(const g of genres(m)){const v=stats.get(g)??{sum:0,count:0};v.sum+=ratings[m.id];v.count++;stats.set(g,v);}
- const favoriteGenres=[...stats].filter(([,v])=>v.sum/v.count>=7).sort((a,b)=>b[1].sum/b[1].count-a[1].sum/a[1].count||b[1].count-a[1].count);
- const preferred=new Set(favoriteGenres.map(([g])=>g));
- const matches=(m:LibraryMovie)=>genres(m).filter(g=>preferred.has(g));
- const affinity=(m:LibraryMovie)=>{const gs=matches(m);return gs.length?gs.reduce((sum,g)=>{const v=stats.get(g)!;return sum+v.sum/v.count;},0)/gs.length:0;};
- const recommended=unseen.filter(m=>matches(m).length).sort((a,b)=>affinity(b)-affinity(a)||(b.communityScore??0)-(a.communityScore??0)||compare(a,b)).slice(0,6).map(film=>({film,reason:"Matches your highly rated "+matches(film).join(" / ")+" films"}));
+ const personalized=personalizedFilms(films,ratings,watched,saved??new Set<string>());
+ const {unseen,starter}=personalized;
+ const recommended=personalized.recommended.map(film=>({film,reason:"Matches your highly rated "+personalized.matches(film).join(" / ")+" films"}));
  const gems=unseen.filter(m=>m.communityCount>=3&&m.communityScore!==null&&m.communityScore>=8).sort((a,b)=>b.communityScore!-a.communityScore!||a.communityCount-b.communityCount||compare(a,b)).slice(0,6).map(film=>({film,reason:film.communityScore!.toFixed(2)+" / 10 · "+film.communityCount+" community ratings"}));
  const selectedMovie=typeof q.movie==="string"&&uuidPattern.test(q.movie)?films.find(m=>m.id===q.movie):undefined;
  const anchor=selectedMovie??rated.find(m=>ratings[m.id]>=8&&genres(m).some(g=>unseen.some(n=>genres(n).includes(g))));
@@ -152,17 +148,15 @@ export default async function Discovery({searchParams}:{searchParams:Promise<{de
    }
    actorPicks=byRole("performer");directorPicks=byRole("director");
  }catch{peopleFailed=true;}
- const watchlist=unseen.filter(m=>saved?.has(m.id)).sort(compare);
- const candidates=watchlist.length?watchlist:recommended.length?recommended.map(p=>p.film):unseen.slice().sort(compare);
- const pick=candidates.length?candidates[Math.floor(Date.now()/86400000)%candidates.length]:null;
+ const pick=personalized.dailyPick;
  return <main className="section omh-member-dashboard"><div className="container">
- <Link href="/">← Home</Link><div className="eyebrow">Discover your next favorite film</div><h1 className="omh-page-title">Movie Discovery</h1><p className="account-intro">Explore the catalog through your own tastes. These suggestions exclude titles you have rated or logged in your movie diary; an unlogged viewing may still appear.</p>
- <nav className="omh-link-grid" aria-label="Movie tools"><Link href="/movies">Movie Catalog →</Link><Link href="/watchlist">Watchlist →</Link>{peopleVisible&&<Link href="/people">People of Cinema →</Link>}{featureVisible("/timeline",hidden)&&<Link href="/timeline">Cinema Timeline →</Link>}</nav>
+ <Link href="/my-movie-house">← My Movie House</Link><div className="eyebrow">Discover your next favorite film</div><h1 className="omh-page-title">My Movie Discovery</h1><p className="account-intro">Explore the catalog through your own tastes. These suggestions exclude titles you have rated or logged in your movie diary; an unlogged viewing may still appear.</p>
+ <nav className="omh-link-grid" aria-label="Movie tools"><Link href="/movies">Movie Catalog →</Link><Link href="/watchlist">Watchlist →</Link>{featureVisible("/explore",hidden)&&<Link href="/explore">Explore Cinema →</Link>}{peopleVisible&&<Link href="/people">People of Cinema →</Link>}{featureVisible("/timeline",hidden)&&<Link href="/timeline">Cinema Timeline →</Link>}</nav>
  {saved===null&&<p role="status">Watchlist unavailable; the daily pick uses other eligible titles.</p>}
  {selectedMovie&&<Shelf id="related-movies" title={"More Movies Like "+selectedMovie.title} description="Unrated and unlogged catalog films sharing genres with your selected movie." picks={related} empty="No other eligible films with matching genres yet."/>}
  {peopleVisible&&personId&&(peopleFailed?<p id="person-discoveries" role="status">Film credits are temporarily unavailable.</p>:focusedPersonName?<Shelf id="person-discoveries" title={"Discover More Films with "+focusedPersonName} description="Unrated and unlogged catalog films with a performer or director credit for this person." picks={focusedPersonPicks} empty="No other eligible films for this person in the catalog."/>:<p id="person-discoveries">No linked person was found.</p>)}
- <Shelf id="tonights-pick" title="Tonight’s Movie Pick" description="A daily suggestion, prioritizing unlogged films on your watchlist." picks={pick?[{film:pick,reason:watchlist.length?"From your watchlist":recommended.length?"Matches your tastes":"Explore a new-to-your-log film"}]:[]} empty="You have rated or logged every available title."/>
- <Shelf id="recommended-for-you" title="Recommended for You" description="Unrated, unlogged films matching genres you have rated 7 or above on average." picks={recommended} empty="Rate more films to build recommendations, or explore a decade below."/>
+ <Shelf id="tonights-pick" title="Tonight’s Movie Pick" description="A daily suggestion, prioritizing unlogged films on your watchlist." picks={pick?[{film:pick,reason:personalized.reason}]:[]} empty="You have rated or logged every available title."/>
+ {recommended.length?<Shelf id="recommended-for-you" title="Recommended for You" description="Unrated, unlogged films matching genres you have rated 7 or above on average." picks={recommended} empty="Rate more films to build recommendations."/>:<Shelf id="recommended-for-you" title="Start Exploring" description="A varied selection of genres and decades, prioritizing qualifying community scores when available. These are general starting points, not yet personalized to your taste." picks={starter.map(film=>({film,reason:film.communityCount>=3&&film.communityScore!=null?"Community rating "+film.communityScore.toFixed(2)+" / 10":genres(film).join(" / ")||"Explore the catalog"}))} empty="You have rated or logged every available title."/>}
  <Shelf id="hidden-gems" title="Hidden Gems" description="Films with community averages of at least 8.00 from three or more members, not yet in your ratings or viewing log." picks={gems} empty="No qualifying community-rated films yet. Check back as more members rate movies."/>
  {!selectedMovie&&<Shelf id="related-movies" title={anchor?"Because You Enjoyed "+anchor.title:"Because You Enjoyed…"} description="Genre and era connections to a film you rated at least 8.00." picks={related} empty="Rate a favorite film to discover similar titles."/>}
  {familyVisible&&<section className="omh-dashboard-section" id="family-favorites"><h2>Family Favorites</h2><p className="omh-section-note">Discover films rated highly by members of one family group. Only ratings already shared with you are used; groups are never combined.</p>{familyFailed?<p role="status">Family favorites are temporarily unavailable.</p>:groups.length&&familyGroup?<><form action="/discover#family-favorites" method="get" className="account-form"><label htmlFor="discover-group">Choose your family group</label><select id="discover-group" name="group" defaultValue={familyGroup.id}>{groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select>{chosen!=null&&<input type="hidden" name="decade" value={chosen}/>}<button type="submit" className="button-secondary">Show group favorites</button></form><Shelf title={"Discoveries from "+familyGroup.name} description="Unrated, unlogged films with shared group scores averaging at least 8.00. Single-member scores are not displayed." picks={familyPicks} empty="No qualifying shared ratings for films you have not rated or logged yet."/><Link href={"/families/"+familyGroup.id+"#family-ratings"}>View group ratings →</Link></>:<p>Join a <Link href="/families">family group</Link> to discover shared favorites.</p>}</section>}

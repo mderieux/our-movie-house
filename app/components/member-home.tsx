@@ -15,7 +15,7 @@ const shortcuts=[
  ["Trivia Battle","Test your cinema knowledge","/trivia","?"],
  ["People of Cinema","Meet the people behind the films","/people","◎"],
  ["Cinema Timeline","Explore film history by era","/timeline","◷"],
- ["Explore Cinema","Discover seasonal movie collections","/collections","▤"],
+ ["Explore Cinema","Discover collections, rankings and film history","/explore","▤"],
 ] as const;
 export default async function MemberHome({userId,hidden,welcome}:{userId:string;hidden:HiddenFeatures;welcome:ReturnType<typeof normalizeWelcome>}){
  const s=await createClient();
@@ -41,7 +41,6 @@ export default async function MemberHome({userId,hidden,welcome}:{userId:string;
    {rankingsVisible&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Community Top 10</h2><Link href="/rankings" className="button-secondary">All rankings →</Link></div><p className="omh-section-note">Community averages include at least three distinct members; test accounts are excluded.</p>{libraryResult?<RankedFilms films={topCommunity(films,10)} ranked/>:<p role="status">Rankings temporarily unavailable.</p>}</section>}
    {recentVisible&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Recently added movies</h2><Link href="/movies" className="button-secondary">Movie Catalog →</Link></div>{libraryResult?<RankedFilms films={recent}/>:<p role="status">Catalog preview temporarily unavailable.</p>}</section>}
    {[
-    {title:"Explore Cinema",links:[["Movie Rankings","/rankings"],["Pick a Movie","/random"],["Seasonal Collections","/collections"],["Compare Movies","/compare"],["Awards & Recognition","/awards"],["Actor & Director Rankings","/rankings/people"]]},
     {title:"More community activities",links:[["Movie Clubs","/clubs"],["Community Lists","/lists"],["Community Polls","/polls"],["Film Education","/education"],["Classrooms","/classrooms"]]}
    ].map(({title,links})=>{const visible=links.filter(([,href])=>featureVisible(href,hidden));return visible.length?<details key={title} className="account-card omh-secondary-section"><summary>{title}</summary><div className="omh-link-grid">{visible.map(([label,href])=><Link href={href} key={href}>{label} →</Link>)}</div></details>:null;})}
    <section className="account-card omh-secondary-section"><h2>My Movie House</h2><p>Your ratings, rankings, collection, watchlist, personal discoveries and upcoming activities all live in your personal movie house.</p><Link href="/my-movie-house" className="button-primary">Open My Movie House →</Link></section>
