@@ -1,13 +1,21 @@
 import {createClient} from "../../../lib/supabase/server";
 import type {OwnedTitle} from "../../../lib/ownership";
+import {makeCollectionWorkbook} from "../../../lib/collection-xlsx";
 export const dynamic="force-dynamic";
+export const runtime="nodejs";
 const headers={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff"};
 export async function GET(){
  const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)return new Response("Sign in required",{status:401,headers});
  const rows:OwnedTitle[]=[];
- for(let offset=0;;offset+=500){const {data,error}=await s.from("omh_collection_titles").select("kind,film_id,title,release_year,edition_count,copy_count,formats").gt("copy_count",0).order("title").order("release_year").order("kind").order("film_id").range(offset,offset+499);if(error)return new Response("Collection unavailable",{status:503,headers});rows.push(...((data??[]) as OwnedTitle[]));if((data??[]).length<500)break;}
- const esc=(v:unknown)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
- const cards=rows.map(r=>'<article><h2>'+esc(r.title)+(r.release_year?' ('+esc(r.release_year)+')':'')+'</h2><p>'+esc(r.formats.join(" · "))+' · '+esc(r.copy_count)+' owned '+(r.copy_count===1?'copy':'copies')+'</p></article>').join("");
- const html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Our Movie House — Offline library</title><style>body{font:16px system-ui,sans-serif;background:#f4efe6;color:#291b20;margin:0;padding:20px;max-width:800px;margin-inline:auto}h1{font-size:26px}input{box-sizing:border-box;width:100%;font:inherit;padding:14px;border:1px solid #795c61;border-radius:8px}article{background:white;border-radius:8px;padding:12px;margin:10px 0}h2{font-size:18px;margin:0}p{margin:8px 0}small{display:block;margin:12px 0}article[hidden]{display:none}</style><h1>Our Movie House — Offline library</h1><p>Saved '+esc(new Date().toISOString().slice(0,10))+' · '+rows.length+' owned titles</p><small>Private snapshot. Not automatically updated. No match means no match in this saved list, not proof of non-ownership. Delete this file from shared devices.</small><label for="q">Search title, year or format</label><input id="q" type="search" placeholder="Casablanca 1942" autocomplete="off"><p id="count" role="status"></p><noscript>Use your browser’s Find in Page feature to search.</noscript><main>'+cards+'</main><script>const q=document.getElementById("q"),cards=Array.from(document.querySelectorAll("article")),count=document.getElementById("count");function search(){const words=q.value.toLowerCase().trim().split(/\\s+/).filter(Boolean);let n=0;for(const card of cards){card.hidden=!words.every(w=>card.textContent.toLowerCase().includes(w));if(!card.hidden)n++}count.textContent=n+" matching owned titles"}q.addEventListener("input",search);search();</script></html>';
- return new Response(html,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Disposition":'attachment; filename="our-movie-house-offline.html"',"Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"}});
+ try{
+  for(let offset=0;offset<100000;offset+=500){
+   const {data,error}=await s.from("omh_collection_titles").select("kind,film_id,title,release_year,edition_count,copy_count,formats").gt("copy_count",0).order("title").order("release_year").order("kind").order("film_id").range(offset,offset+499);
+   if(error)throw Error("Collection unavailable");
+   rows.push(...((data??[]) as OwnedTitle[]));if((data??[]).length<500)break;
+   if(offset===99500)throw Error("Collection exceeds download limit");
+  }
+  const snapshot=new Date().toISOString().slice(0,10);
+  const workbook=makeCollectionWorkbook([{name:"My owned movies",rows:[["Title","Release year","Owned formats","Total copies","Catalog status"],...rows.map(r=>[r.title,r.release_year,r.formats.join(", "),Number(r.copy_count),r.kind==="personal"?"Private title":"Public catalog"])]},{name:"About this list",rows:[["Our Movie House — Private shopping checklist"],["Snapshot date",snapshot],["Owned titles",rows.length],["Open in Google Sheets or Excel. Make available offline before leaving home."],["This is a personal inventory snapshot, not a live connection. No match does not prove non-ownership."],["Family shared inventory is downloaded separately. Keep this file private."]]}]);
+  return new Response(new Uint8Array(workbook),{headers:{...headers,"Content-Type":"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","Content-Disposition":'attachment; filename="our-movie-house-shopping-'+snapshot+'.xlsx"'}});
+ }catch{return new Response("Collection download unavailable",{status:503,headers});}
 }
