@@ -1,5 +1,5 @@
 import Link from "next/link";
-import SocialNav from "../components/social-nav";
+
 import {featureVisible} from "../lib/feature-preferences";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
@@ -78,13 +78,10 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const upcoming = rows.filter(e=>!e.cancelled && Date.parse(e.starts_at)>now).sort((a,b)=>a.id===selectedEvent?-1:b.id===selectedEvent?1:Date.parse(a.starts_at)-Date.parse(b.starts_at));
   const past = rows.filter(e=>e.cancelled || Date.parse(e.starts_at)<=now).sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at));
   return <main className="account-page omh-community-page omh-events-page"><div className="account-shell">
-    <Link href="/community" className="back-link">← Community</Link>
-    <div className="eyebrow">Enjoy cinema together</div><h1 className="omh-page-title">Movie Nights &amp; Events</h1>
-    <p className="account-intro">Host a movie night, invite friends and family group members, and see who is coming. Only hosts and invited members can see event details.</p>
-    <details className="omh-film-next-details"><summary>Community navigation</summary><SocialNav current="/events"/></details>
+    <header className="omh-editorial-page-head"><div><div className="eyebrow">Enjoy cinema together</div><h1 className="omh-page-title">Movie Nights</h1><p className="account-intro">Make a movie night a tradition with friends and family.</p></div><a className="button-primary" href="#event-plan">Plan a movie night</a></header>
     {query.error && <p className="account-alert account-error" role="alert">{query.error}</p>}
     {query.message && <p className="account-alert account-success" role="status">{query.message}</p>}
-    <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#event-upcoming">Upcoming</a><a href="#event-plan">Plan a night</a><a href="#event-past">Past events</a></nav>
+
     {events.error || invites.error ? <p role="alert">Unable to load events. Please refresh.</p> : <>
       {[{id:"event-upcoming",title:"Upcoming Movie Nights",items:upcoming},{id:"event-past",title:"Past or Cancelled Events",items:past}].map(section=><div key={section.id}>{section.id==="event-past"&&<><LinkCalendarSubscription initialActive={subscription.data===true}/><section id="event-plan" className="account-card" style={{marginBottom:28}}>
       <h2>Plan a Movie Night</h2>
