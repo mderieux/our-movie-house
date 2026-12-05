@@ -7,7 +7,8 @@ import { createClient } from "../../lib/supabase/server";
 
 type Film = { title: string; release_year: number | null; genre_1: string | null; genre_2: string | null };
 type Rated = { movie_id: string; score: number; movie: Film | null };
-export default async function MemberPage({params}:{params:Promise<{id:string}>}) {
+type SharedTitle={kind:string;film_id:string;title:string;release_year:number|null;formats:string[]};
+export default async function MemberPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{watchPage?:string;collectionPage?:string}>}) {
   const {id}=await params;
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) notFound();
   const supabase=await createClient();
@@ -21,6 +22,12 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
   ]);
   if(!identity.data) notFound();
   const friend=Boolean(friendship.data);
+  const query=await searchParams;
+  const pageNumber=(value:string|undefined)=>Math.max(1,Math.min(10000,Math.floor(Number(value)||1)));
+  const watchPage=pageNumber(query.watchPage),collectionPage=pageNumber(query.collectionPage),size=50;
+  const sharing=friend?await supabase.rpc("omh_friend_library_preferences",{p_target:id}).maybeSingle().overrideTypes<{share_watchlist:boolean;share_collection:boolean},{merge:false}>():null;
+  const [sharedWatchlist,sharedCollection]=await Promise.all([sharing?.data?.share_watchlist?supabase.rpc("omh_friend_library_titles",{p_target:id,p_kind:"watchlist",p_offset:(watchPage-1)*size,p_limit:size+1}):Promise.resolve({data:[],error:null}),sharing?.data?.share_collection?supabase.rpc("omh_friend_library_titles",{p_target:id,p_kind:"collection",p_offset:(collectionPage-1)*size,p_limit:size+1}):Promise.resolve({data:[],error:null})]);
+  const libraryLink=(kind:"watchlist"|"collection",page:number)=>"/members/"+id+"?"+new URLSearchParams({watchPage:String(kind==="watchlist"?page:watchPage),collectionPage:String(kind==="collection"?page:collectionPage)})+"#shared-"+kind;
   const hidden=await getHiddenFeatures(user);
   const recommendVisible=featureVisible("/recommendations",hidden),eventsVisible=featureVisible("/events",hidden),together=friend&&(recommendVisible||eventsVisible);
   const profile=details.data;
@@ -93,6 +100,12 @@ export default async function MemberPage({params}:{params:Promise<{id:string}>})
           {ranked.length>0&&<details style={{marginTop:16}}><summary style={{cursor:"pointer",fontWeight:700}}>View all {ranked.length} movie ratings</summary>{ranked.map(r=><Link key={r.movie_id} href={"/movies/"+r.movie_id} style={{display:"flex",justifyContent:"space-between",gap:12,padding:"10px 0",borderBottom:"1px solid var(--border)"}}><span>{r.movie?.title??"Movie"} {r.movie?.release_year??""}</span><strong>{r.score.toFixed(3)}</strong></Link>)}</details>}
         </>}
       </section>
+      {friend&&sharing?.error&&<p role="status">Shared libraries are temporarily unavailable.</p>}
+      {friend&&([["watchlist",sharing?.data?.share_watchlist,sharedWatchlist,watchPage,"Shared Watchlist"],["collection",sharing?.data?.share_collection,sharedCollection,collectionPage,"Shared Movie Collection"]] as const).map(([kind,enabled,result,page,label])=>{
+        if(!enabled)return null;
+        const rows=(result.data??[]) as SharedTitle[];
+        return <section key={kind} id={"shared-"+kind} className="account-card" style={{marginBottom:24}}><h2>{label}</h2><p className="detail-muted">This member has chosen to share with accepted friends.</p>{result.error?<p role="alert">Unable to load shared titles.</p>:!rows.length?<p>No titles on this page.</p>:<div>{rows.slice(0,size).map(row=><div className="omh-list-row" key={row.kind+row.film_id}><span>{row.kind==="catalog"?<Link href={"/movies/"+row.film_id}>{row.title}</Link>:row.title} {row.release_year?"("+row.release_year+")":""}</span>{kind==="collection"&&row.formats?.length>0&&<span className="detail-muted">{row.formats.join(", ")}</span>}</div>)}</div>}<nav className="omh-admin-actions" aria-label={label+" pages"}>{page>1&&<Link href={libraryLink(kind,page-1)}>Previous</Link>}<span>Page {page}</span>{rows.length>size&&<Link href={libraryLink(kind,page+1)}>Next</Link>}</nav></section>;
+      })}
       <section id="member-compare" className="account-card" style={{marginBottom:24}}>
         <h2>Compare Your Movie Ratings</h2>
         {!their.error&&!mine.error&&<div className="omh-taste-panel"><div className="detail-label">Movie taste compatibility</div>{compatibility===null?<p>At least five comparable ratings are needed for a compatibility score. You currently have {comparisons.length}.</p>:<><strong className="omh-taste-score">{compatibility}%</strong><meter min={0} max={100} value={compatibility} aria-label="Rating agreement"/><p>Based on {comparisons.length} films you both rated. Average score difference: {meanGap!.toFixed(3)} points.</p><p className="detail-muted">Agreement is calculated as 100 × (1 − average absolute rating difference ÷ 9). This is rating agreement, not a prediction of your relationship.</p></>}

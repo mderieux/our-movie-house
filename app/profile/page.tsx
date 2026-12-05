@@ -4,7 +4,7 @@ import AuthSubmit from "../components/auth-submit";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import { redirect } from "next/navigation";
 import {createClient,getRenderUser} from "../lib/supabase/server";
-import { signOut, updateProfile, changePassword, updateProfilePrivacy, updateDiscoverySettings, updateRatingSharing, updateActivitySharing } from "./actions";
+import { signOut, updateProfile, changePassword, updateProfilePrivacy, updateDiscoverySettings, updateRatingSharing, updateActivitySharing, updateFriendLibrarySharing } from "./actions";
 
 type ProfilePageProps = {
   searchParams: Promise<{ error?: string; message?: string }>;
@@ -25,12 +25,13 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     movie: { title: string; release_year: number | null; genre_1: string | null; genre_2: string | null } | null;
   };
 
-  const [hidden,{data:testAccount},{data:profile},{data:discovery,error:discoveryError},{data:contact,error:contactError},{data:ratingSharing,error:ratingSharingError},{data:activitySharing,error:activityError},{ratings,ratingsError},{count:watchlistCount,error:watchlistError}]=await Promise.all([
+  const [hidden,{data:testAccount},{data:profile},{data:discovery,error:discoveryError},{data:contact,error:contactError},{data:librarySharing,error:librarySharingError},{data:ratingSharing,error:ratingSharingError},{data:activitySharing,error:activityError},{ratings,ratingsError},{count:watchlistCount,error:watchlistError}]=await Promise.all([
     getHiddenFeatures(user),
     process.env.OMH_TEST_ACCOUNT_ENABLED==="true"?supabase.rpc("omh_is_test_account"):Promise.resolve({data:false}),
     supabase.rpc("get_shared_profile",{p_target:userId}).maybeSingle().overrideTypes<{ id: string; display_name: string; avatar_url: string | null; bio: string | null; profile_visibility: string }, { merge: false }>(),
     supabase.rpc("get_my_discovery_settings").maybeSingle().overrideTypes<{ username: string | null; email_discoverable: boolean }, { merge: false }>(),
     supabase.rpc("omh_get_my_contact_settings").maybeSingle().overrideTypes<{member_discoverable:boolean;accepts_friend_requests:boolean},{merge:false}>(),
+    supabase.rpc("omh_friend_library_preferences",{p_target:userId}).maybeSingle().overrideTypes<{share_watchlist:boolean;share_collection:boolean},{merge:false}>(),
     supabase.from("omh_rating_sharing_preferences").select("visibility").eq("user_id",userId).maybeSingle(),
     supabase.rpc("omh_activity_preference"),
     (async()=>{
@@ -225,6 +226,8 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
             <button className="button-primary account-submit" type="submit">Save Rating Privacy</button>
           </form>}
         </section>
+
+        <section id="friend-library-privacy" className="account-card" style={{marginTop:24}}><h2>Watchlist and Collection Privacy</h2><p>Choose whether accepted friends can see the movies you want to watch and the films you own. Both are off by default. Family library sharing remains a separate choice for each group.</p>{librarySharingError?<p role="alert">Sharing preferences could not be loaded.</p>:testAccount===true?<p>Test accounts cannot share their libraries.</p>:<form action={updateFriendLibrarySharing} className="account-form"><label style={{display:"flex",alignItems:"center",gap:10}}><input style={{width:"auto"}} type="checkbox" name="shareWatchlist" defaultChecked={librarySharing?.share_watchlist===true}/> Share my watchlist with accepted friends</label><label style={{display:"flex",alignItems:"center",gap:10}}><input style={{width:"auto"}} type="checkbox" name="shareCollection" defaultChecked={librarySharing?.share_collection===true}/> Share my movie collection with accepted friends</label><p className="detail-muted">Sharing includes existing and future film titles, including personally added titles, and formats in your collection. Private storage locations, barcodes, notes and acquisition details are never included. Turning sharing off or ending a friendship immediately removes that access.</p><button className="button-primary" type="submit">Save Library Privacy</button></form>}</section>
 
         <section id="activity-privacy" className="account-card" style={{marginTop:24}}><h2>Connection Activity Privacy</h2><p>Choose whether your new or edited ratings can appear in the recent activity feed of your accepted friends and current family groups. Your existing rating audience also applies. Private ratings are never shared through the feed.</p><p>Only ratings updated after you enable sharing, within the last 30 days, can appear. Turning sharing off removes your entries from future feed requests. No watchlists, private messages or reviews are included.</p>{activityError?<p role="status">Activity sharing is not available at the moment.</p>:testAccount===true?<p>Test accounts cannot share activity.</p>:<form action={updateActivitySharing} className="account-form"><p><strong>Sharing is {activitySharing===true?"on":"off"}.</strong></p>{activitySharing===true?<button name="enabled" value="no" className="button-secondary" type="submit">Turn activity sharing off</button>:<><label style={{display:"flex",gap:10,alignItems:"center"}}><input style={{width:"auto"}} type="checkbox" name="confirm" value="yes" required/> I agree to share eligible future rating activity with my current friends and family connections.</label><button name="enabled" value="yes" className="button-primary" type="submit">Turn activity sharing on</button></>}</form>}</section>
 

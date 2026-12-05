@@ -125,3 +125,10 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  assert.ok(actions.includes("member_discoverable:memberDiscoverable")&&actions.includes("accepts_friend_requests:acceptsFriendRequests"));
  assert.ok(friends.includes("Cancel request")&&send.includes('.delete().eq("id",id).eq("from_user_id",user.id).eq("status","pending")'));
  });
+
+ test("friend watchlist and collection sharing is opt-in and scoped to accepted friendships",()=>{
+ const profile=read("app/profile/page.tsx"),actions=read("app/profile/actions.ts"),member=read("app/members/[id]/page.tsx");
+ assert.ok(profile.includes('name="shareWatchlist"')&&profile.includes('name="shareCollection"')&&profile.includes("Both are off by default"));
+ assert.ok(actions.includes('share_watchlist_with_friends:formData.get("shareWatchlist")==="on"'));
+ assert.ok(member.includes('const sharing=friend?await supabase.rpc("omh_friend_library_preferences"')&&member.includes('p_kind:"watchlist"')&&member.includes('p_kind:"collection"'));
+ });

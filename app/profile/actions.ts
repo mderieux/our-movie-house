@@ -129,3 +129,10 @@ export async function updateActivitySharing(formData:FormData){
  revalidatePath("/","layout");
  redirect("/profile?message="+encodeURIComponent(enabled==="yes"?"Activity sharing enabled.":"Activity sharing disabled.")+"#activity-privacy");
 }
+
+export async function updateFriendLibrarySharing(formData:FormData){
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login?next=%2Fprofile");
+ const {data,error}=await s.from("profiles").update({share_watchlist_with_friends:formData.get("shareWatchlist")==="on",share_collection_with_friends:formData.get("shareCollection")==="on"}).eq("id",user.id).select("id").maybeSingle();
+ if(error||!data)redirect("/profile?error=Unable%20to%20save%20library%20privacy.#friend-library-privacy");
+ revalidatePath("/","layout");redirect("/profile?message=Library%20privacy%20saved.#friend-library-privacy");
+}
