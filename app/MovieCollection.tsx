@@ -3,7 +3,7 @@
 
 import CatalogImage from "./components/catalog-image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {personalRankMap} from "./lib/personal-rankings";
 
 export type Movie = {
@@ -48,6 +48,11 @@ export default function MovieCollection({
   const awardYears=[...new Set(Object.values(awardsByMovie??{}).flat().map(a=>a.event_year))].sort((a,b)=>a-b);
   const [search, setSearch] = useState("");
   const [page,setPage]=useState(1);
+  const [view,setView]=useState<"grid"|"carousel">("grid");
+  const [active,setActive]=useState(0);
+  const track=useRef<HTMLDivElement>(null);
+  useEffect(()=>{if(!personalRanking){try{if(localStorage.getItem("omh-catalog-view")==="carousel")setView("carousel");}catch{}}},[personalRanking]);
+  function changeView(next:"grid"|"carousel"){setView(next);setActive(0);try{localStorage.setItem("omh-catalog-view",next);}catch{}}
   const pageSize=40;
   const [genre, setGenre] = useState("all");
   const [decade, setDecade] = useState("all");
@@ -237,7 +242,22 @@ export default function MovieCollection({
   const activeFilters=[genre,decade,ratingFilter,awardFilter,awardYear].filter(v=>v!=="all").length;
   const totalPages=Math.max(1,Math.ceil(filteredMovies.length/pageSize));
   const currentPage=Math.min(page,totalPages);
-  const first=(currentPage-1)*pageSize;
+  const first=personalRanking?(currentPage-1)*pageSize:0;
+  const displayedMovies=personalRanking?filteredMovies.slice(first,first+pageSize):filteredMovies;
+  const carousel=!personalRanking&&view==="carousel";
+  const filterKey=JSON.stringify([search,genre,decade,ratingFilter,awardFilter,awardYear,sortBy]);
+  useEffect(()=>{if(carousel){track.current?.scrollTo({left:0,behavior:"auto"});setActive(0);}},[carousel,filterKey]);
+  function goToPoster(index:number){
+    const el=track.current,child=el?.children[Math.max(0,Math.min(displayedMovies.length-1,index))] as HTMLElement|undefined;
+    if(!el||!child)return;
+    const box=el.getBoundingClientRect(),card=child.getBoundingClientRect();
+    el.scrollTo({left:el.scrollLeft+card.left+card.width/2-box.left-el.clientWidth/2,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  }
+  function updateActive(){
+    const el=track.current;if(!el||el.children.length<2){setActive(0);return;}
+    const step=(el.children[1] as HTMLElement).offsetLeft-(el.children[0] as HTMLElement).offsetLeft;
+    if(step>0)setActive(Math.max(0,Math.min(displayedMovies.length-1,Math.round(el.scrollLeft/step))));
+  }
   function goToPage(next:number) {
     setPage(Math.max(1,Math.min(next,totalPages)));
     document.getElementById('movie-results')?.focus();
@@ -414,7 +434,7 @@ export default function MovieCollection({
             aria-live="polite"
             style={{ margin: 0 }}
           >
-            Showing {filteredMovies.length?first+1:0}–{Math.min(first+pageSize,filteredMovies.length)} of {filteredMovies.length} films
+            {personalRanking?<>Showing {filteredMovies.length?first+1:0}–{Math.min(first+pageSize,filteredMovies.length)} of {filteredMovies.length} films</>:<>{filteredMovies.length} {filteredMovies.length===1?"film":"films"} found</>}
           </p>
 
           {(search.trim()||activeFilters>0||sortBy!==defaultSort)&&<button
@@ -431,6 +451,19 @@ export default function MovieCollection({
       {showPersonalStatuses && <details className="omh-catalog-legend"><summary>Poster icons — legend &amp; display options</summary><div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:8}}>{indicators.map(item=><span key={item.key} style={{display:"inline-flex",alignItems:"center",gap:5}}><strong aria-hidden="true">{item.symbol}</strong>{item.label}{hiddenIndicators.includes(item.key)?" (hidden)":""}</span>)}</div><p><Link href="/profile/features">Customize and save poster icons to my account</Link></p></details>}
       </div>
       {personalRanking&&<p className="detail-muted">{personalRanks.size} ranked · {movies.length-personalRanks.size} unrated. Ranking numbers reflect your entire catalog, even when filtered.</p>}
+      {!personalRanking&&<div className="omh-catalog-view-switch" role="group" aria-label="Movie catalog view"><button type="button" aria-pressed={view==="grid"} onClick={()=>changeView("grid")}>Poster grid</button><button type="button" aria-pressed={view==="carousel"} onClick={()=>changeView("carousel")}>Carousel</button></div>}
+      {carousel&&filteredMovies.length>0&&<div className="omh-catalog-carousel-controls"><button className="button-secondary" type="button" aria-label="Previous movie" disabled={active===0} onClick={()=>goToPoster(active-1)}>‹</button><span aria-live="polite">{active+1} / {filteredMovies.length}</span><button className="button-secondary" type="button" aria-label="Next movie" disabled={active>=filteredMovies.length-1} onClick={()=>goToPoster(active+1)}>›</button></div>}
+      <style>{`
+        .omh-catalog-view-switch{display:flex;justify-content:flex-end;gap:4px;margin:0 0 12px}
+        .omh-catalog-view-switch button{font:inherit;font-size:.85rem;color:var(--burgundy);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:9px 14px;min-height:44px;cursor:pointer}
+        .omh-catalog-view-switch button[aria-pressed=true]{background:var(--burgundy);color:white;border-color:var(--burgundy)}
+        .omh-catalog-carousel-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}
+        .omh-catalog-carousel-controls button{min-width:44px;min-height:44px;font-size:1.2rem}
+        #omh-page-content .omh-catalog-carousel{--slide-width:min(72%,230px);display:flex;position:relative;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:8px max(0px,calc((100% - var(--slide-width))/2)) 18px;scrollbar-width:thin}
+        #omh-page-content .omh-catalog-carousel>.movie-card{flex:0 0 var(--slide-width);min-width:0;scroll-snap-align:center}
+        #omh-page-content .omh-catalog-continuous-grid>.movie-card{content-visibility:auto;contain-intrinsic-size:auto 400px}
+        @media(max-width:600px){.omh-catalog-view-switch{justify-content:flex-start}}
+      `}</style>
       {filteredMovies.length === 0 ? (
         <div className="collection-message">
           <h3>No matching movies found.</h3>
@@ -438,8 +471,8 @@ export default function MovieCollection({
           {isSignedIn&&!personalRanking&&search.trim()&&<p>Missing a classic released before 1970? <Link className="button-secondary" href={"/movies/suggest?"+new URLSearchParams({q:search.trim().slice(0,200)})}>Suggest a Classic</Link></p>}
         </div>
       ) : (
-        <div className="movie-grid">
-          {filteredMovies.slice(first,first+pageSize).map((movie,index) => {
+        <div className={carousel?"omh-catalog-carousel":"movie-grid"+(!personalRanking?" omh-catalog-continuous-grid":"")} ref={carousel?track:undefined} onScroll={carousel?updateActive:undefined} tabIndex={carousel?0:undefined} role={carousel?"region":undefined} aria-label={carousel?"Swipeable movie catalog":undefined} onKeyDown={carousel?e=>{if(e.target!==e.currentTarget)return;if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();goToPoster(e.key==="Home"?0:e.key==="End"?displayedMovies.length-1:active+(e.key==="ArrowRight"?1:-1));}}:undefined}>
+          {displayedMovies.map((movie,index) => {
             const movieGenres = [
               movie.genre_1,
               movie.genre_2,
@@ -518,7 +551,7 @@ export default function MovieCollection({
           })}
         </div>
       )}
-      {totalPages>1&&<nav aria-label={personalRanking?"Personal rankings pages":"Movie catalog pages"} className="omh-load-more" style={{display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:12}}>
+      {personalRanking&&totalPages>1&&<nav aria-label={personalRanking?"Personal rankings pages":"Movie catalog pages"} className="omh-load-more" style={{display:"flex",flexWrap:"wrap",justifyContent:"center",alignItems:"center",gap:12}}>
         <button type="button" className="button-secondary" disabled={currentPage===1} onClick={()=>goToPage(currentPage-1)}>← Previous</button>
         <span aria-live="polite">Page {currentPage} of {totalPages}</span>
         <button type="button" className="button-secondary" disabled={currentPage===totalPages} onClick={()=>goToPage(currentPage+1)}>Next →</button>
