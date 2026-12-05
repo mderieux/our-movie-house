@@ -265,14 +265,21 @@ const catalogStyles=`
 .omh-browse-catalog .section-heading>.omh-page-title{font-size:clamp(30px,4vw,42px);margin:0 0 4px}
 .omh-browse-catalog .section-heading{display:block;text-align:left}
 .omh-browse-catalog .section-heading>p{margin:4px 0;line-height:1.4;font-size:14px;text-align:left}
-#omh-page-content .omh-browse-catalog .omh-catalog-filter-panel{padding:12px 14px;margin-bottom:8px}
-.omh-browse-catalog .omh-catalog-search-sort{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end}
+/* Compact browse-only toolbar. Expanded filters retain the complete filter grid. */
+#omh-page-content .omh-browse-catalog .omh-catalog-filter-panel{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.35fr) auto;gap:4px 10px;align-items:end;padding:8px 10px!important;margin-bottom:6px}
+.omh-browse-catalog .omh-catalog-search-sort{display:contents}
+.omh-browse-catalog .omh-catalog-search-field,.omh-browse-catalog .omh-catalog-primary-sort,.omh-browse-catalog .omh-catalog-primary-sort>div{min-width:0}
 .omh-browse-catalog .omh-catalog-primary-sort{max-width:none;margin:0}
+.omh-browse-catalog .omh-filter-label{font-size:11px;line-height:1.25;margin-bottom:3px}
+#omh-page-content .omh-browse-catalog .omh-filter-control{padding:6px 10px;min-height:44px;box-sizing:border-box}
 .omh-browse-catalog .omh-filter-search{margin-bottom:0}
-.omh-browse-catalog .omh-catalog-advanced{border:0;margin-top:4px}
-.omh-browse-catalog .omh-catalog-advanced>summary{padding:9px 0;min-height:44px}
-.omh-browse-catalog .omh-filter-footer{margin-top:0;gap:8px}
-.omh-browse-catalog .omh-filter-footer .collection-count{font-size:13px}
+.omh-browse-catalog .omh-catalog-advanced{border:0;margin:0;min-width:0}
+.omh-browse-catalog .omh-catalog-advanced>summary{padding:10px 8px;min-height:44px;box-sizing:border-box;white-space:nowrap;font-size:13px;line-height:24px}
+.omh-browse-catalog .omh-catalog-advanced[open]{grid-column:1/-1;border-top:1px solid var(--border);margin-top:4px}
+.omh-browse-catalog .omh-catalog-advanced[open] .omh-catalog-filter-grid{margin-top:0;padding-bottom:6px;gap:8px}
+.omh-browse-catalog .omh-filter-footer{grid-column:1/-1;margin:0;gap:6px;min-width:0}
+.omh-browse-catalog .omh-filter-footer .collection-count{font-size:12px;line-height:1.35}
+.omh-browse-catalog .omh-filter-footer>button{padding:6px 10px;font-size:12px}
 .omh-browse-catalog .omh-catalog-result-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
 .omh-browse-catalog .omh-catalog-results-title{font-size:clamp(22px,3vw,30px);margin:0}
 .omh-browse-catalog .omh-catalog-legend{margin:0;padding:0;border:0;background:none;max-width:100%;font-size:12px}
@@ -280,5 +287,9 @@ const catalogStyles=`
 .omh-browse-catalog .omh-catalog-legend>summary{padding:8px 0;min-height:44px;display:list-item}
 .omh-catalog-rating-note{margin-top:20px}
 .omh-catalog-rating-note>summary{cursor:pointer}
-@media(max-width:650px){.omh-browse-catalog .omh-catalog-search-sort{grid-template-columns:1fr;gap:8px}.omh-browse-catalog .omh-catalog-filter-panel{margin-bottom:6px}.omh-browse-catalog .omh-catalog-result-heading{gap:4px}.omh-browse-catalog .omh-catalog-legend>summary{font-size:11px}.omh-browse-catalog .section-heading>p{font-size:13px}}
+@media(max-width:650px){#omh-page-content .omh-browse-catalog .omh-catalog-filter-panel{grid-template-columns:minmax(0,1fr) auto;gap:4px 6px}.omh-browse-catalog .omh-catalog-search-field{grid-column:1/-1}.omh-browse-catalog .omh-catalog-result-heading{gap:4px}.omh-browse-catalog .omh-catalog-legend>summary{font-size:11px}.omh-browse-catalog .section-heading>p{font-size:13px}}
+html[data-omh-view=mobile] #omh-page-content .omh-browse-catalog .omh-catalog-filter-panel{grid-template-columns:minmax(0,1fr) auto;gap:4px 6px}
+html[data-omh-view=mobile] .omh-browse-catalog .omh-catalog-search-field{grid-column:1/-1}
+html[data-omh-view=mobile] #omh-page-content .omh-browse-catalog .omh-catalog-filter-panel{padding:8px 10px!important}
+@media(max-width:750px){html:not([data-omh-view=desktop]) #omh-page-content .omh-browse-catalog .omh-catalog-filter-panel{padding:8px 10px!important}}
 `;
