@@ -10,6 +10,7 @@ import CalendarOptions from "./CalendarOptions";
 import LinkCalendarSubscription from "./LinkCalendarSubscription";
 import BeyondTheScreen from "./BeyondTheScreen";
 import HollywoodExperience from "./HollywoodExperience";
+import PlanNextMovieNight from "./PlanNextMovieNight";
 import {saveMovieNightQuestions} from "./actions";
 import GuestRoster,{type GuestRow} from "./GuestRoster";
 import EventDiscussion,{type EventComment} from "./EventDiscussion";
@@ -121,6 +122,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             {event.location && <p className="omh-event-info"><strong>Location / viewing link:</strong> {event.location}</p>}
             {active&&<CalendarOptions id={event.id} title={event.title} startsAt={event.starts_at} runtime={movie?.runtime_minutes??null}/>}
             {event.notes && <p className="omh-event-notes">{event.notes}</p>}
+            {!event.cancelled&&event.family_group_id&&groupIds.includes(event.family_group_id)&&!catalog.error&&<PlanNextMovieNight groupId={event.family_group_id} startsAt={event.starts_at} movies={catalog.data??[]} currentMovieId={event.movie_id}/>}
             {!hosted&&mine && <><p className="omh-event-response"><strong>Your RSVP:</strong> {mine.response==="pending"?"Awaiting response":mine.response==="declined"?"Can’t go":mine.response==="going"?"Going":"Maybe"}</p>{active && <form className="omh-event-rsvp" action={respondToMovieNight}>
               <input type="hidden" name="eventId" value={event.id}/>
               {[["going","Going"],["maybe","Maybe"],["declined","Can't Go"]].map(([value,label])=><button key={value} name="response" value={value} type="submit" aria-pressed={mine.response===value} className={mine.response===value?"button-primary":"button-secondary"}>{label}</button>)}
