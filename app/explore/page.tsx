@@ -4,8 +4,11 @@ import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import {featureVisible} from "../lib/feature-preferences";
 import {loadLibrary,topCommunity} from "../lib/library";
 import RankedFilms from "../components/ranked-films";
+import BrandLogo from "../components/brand-logo";
 export const metadata={title:"Explore Cinema | Our Movie House",description:"Discover cinema through curated collections, community favorites, film history and the people behind the movies."};
 const tools=[
+ ["Learn & Play","Trivia, film education and viewing challenges.","/learn","?"],
+ ["Suggest a Classic","Suggest a film for the shared catalog.","/movies/suggest","+"],
  ["Seasonal & Themed Collections","Find films for the season, a favorite genre or a particular mood.","/collections","▤"],
  ["Community Movie Rankings","Explore films rated by the Our Movie House community.","/rankings","★"],
  ["Pick My Movie","Let chance choose a title from the catalog.","/random","↻"],
@@ -20,9 +23,10 @@ export default async function ExploreCinema(){
  const rankingsVisible=featureVisible("/rankings",hidden);
  const films=rankingsVisible?await loadLibrary().catch(()=>null):null;
  return <main className="section omh-community-page"><div className="container">
-  <Link href="/" className="back-link">← Our Movie House</Link><div className="eyebrow">The shared cinema experience</div><h1 className="omh-page-title">Explore Cinema</h1><p className="account-intro">Discover timeless films, the people behind them and the history of the movies. These tools are shared with everyone, not based on your personal ratings.</p>
-  <div className="omh-home-card-grid"><Link href="/movies" className="omh-home-action"><span aria-hidden="true">▣</span><div><strong>Movie Catalog</strong><small>Browse the complete shared collection.</small></div></Link>{tools.filter(([, ,href])=>featureVisible(href,hidden)).map(([title,description,href,icon])=><Link key={href} href={href} className="omh-home-action"><span aria-hidden="true">{icon}</span><div><strong>{title}</strong><small>{description}</small></div></Link>)}</div>
+  <header className="omh-editorial-page-head"><div><div className="eyebrow">The shared cinema experience</div><h1 className="omh-page-title">Explore Cinema</h1><p>Discover timeless films, the people behind them, and the art of cinema.</p></div><div className="omh-editorial-brand"><BrandLogo variant="icon"/></div></header>
   {rankingsVisible&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Community Favorites</h2><Link href="/rankings" className="button-secondary">All rankings →</Link></div><p className="omh-section-note">Only films rated by at least three genuine members qualify.</p>{films?<RankedFilms films={topCommunity(films,6)} ranked/>:<p role="status">Community favorites temporarily unavailable.</p>}</section>}
+  <section className="omh-dashboard-section"><h2>Explore the art of cinema</h2>  <div className="omh-home-card-grid"><Link href="/movies" className="omh-home-action"><span aria-hidden="true">▣</span><div><strong>Movie Catalog</strong><small>Browse the complete shared collection.</small></div></Link>{tools.filter(([, ,href])=>featureVisible(href,hidden)).map(([title,description,href,icon])=><Link key={href} href={href} className="omh-home-action"><span aria-hidden="true">{icon}</span><div><strong>{title}</strong><small>{description}</small></div></Link>)}</div>
+</section>
   {featureVisible("/discover",hidden)&&<section className="account-card"><h2>My Movie Discovery</h2><p>Find suggestions based on your ratings, viewing history, watchlist and shared family favorites.</p><Link href={user?"/discover":"/login?next=%2Fdiscover"} className="button-primary">{user?"Open My Movie Discovery":"Sign in for personal suggestions"} →</Link></section>}
  </div></main>;
 }
