@@ -30,6 +30,7 @@ function SignedInIdentity({name,avatar,initial,unreadCount,admin,compact=false}:
       {admin&&<Link href="/admin" className="omh-member-admin">Admin</Link>}
       <form action={signOut} className="header-signout-form"><button type="submit" className="header-signout-button">Sign Out</button></form>
     </NavDropdown>
+    <div className="omh-member-view"><ViewSwitch/></div>
   </div>;
 }
 
@@ -57,6 +58,13 @@ const identityStyles=`
 .omh-header .omh-member-identity-menu .header-signout-button:hover,.omh-header .omh-member-identity-menu .header-signout-button:focus-visible{background:#ffffff12;color:#f4d392}
 .omh-header .omh-mobile-header .omh-member-identity-text{font-size:12px}
 .omh-header .omh-mobile-header .omh-member-identity-label{gap:6px}
+.omh-header .omh-member-view{margin-top:4px;max-width:100%}
+.omh-header .omh-member-view .omh-view-switch{justify-content:flex-end;gap:6px;font-size:12px;white-space:nowrap}
+.omh-header .omh-member-view .omh-view-switch select{min-height:36px;max-width:122px;font-size:13px}
+.omh-header .omh-mobile-header .omh-member-view .omh-view-switch{font-size:11px;gap:4px}
+.omh-header .omh-mobile-header .omh-member-view .omh-view-switch select{min-height:44px;max-width:110px;font-size:16px}
+@media print{.omh-member-view{display:none!important}}
+
 `;
 
 export default async function SiteHeader() {
@@ -89,7 +97,6 @@ export default async function SiteHeader() {
   const show=(id:typeof hidden[number])=>!hidden.includes(id);
   return (
     <header className="site-header omh-header">
-      <div className="omh-view-toolbar"><ViewSwitch/></div>
       {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
       <style>{identityStyles}</style>
       <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link><SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount} admin={Boolean(adminMembership)} compact/></div>
