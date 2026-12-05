@@ -4,7 +4,7 @@ export function tmdbReady(){return Boolean(process.env.TMDB_READ_ACCESS_TOKEN&&p
 // Enable only after confirming that the public website is within the authorized license.
 export function tmdbPublicReady(){return tmdbReady()&&process.env.TMDB_PUBLIC_USE_CONFIRMED==="true";}
 async function get<T>(path:string,params:Record<string,string>){
- if(!tmdbReady())throw Error("TMDB integration is not configured.");
+ if(!tmdbPublicReady())throw Error("TMDB public website use is not enabled.");
  const url=new URL("https://api.themoviedb.org/3/"+path);url.search=new URLSearchParams(params).toString();
  const r=await fetch(url,{headers:{Authorization:"Bearer "+process.env.TMDB_READ_ACCESS_TOKEN,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(12000)});
  if(!r.ok)throw Error("Movie provider request failed.");return await r.json() as T;
@@ -22,9 +22,9 @@ export function trailerCandidates(d:Details){const rows=(d.videos?.results??[]).
 export type TmdbRating={average:number;count:number};
 export async function tmdbRating(id:number):Promise<TmdbRating|null>{
  if(!tmdbPublicReady()||!Number.isSafeInteger(id)||id<1||id>2147483647)return null;
- // Cache only the provider response for one day; do not persist external ratings in the catalog.
+ // Read only the current provider rating. No persistent fetch cache to purge on termination.
  const url=new URL("https://api.themoviedb.org/3/movie/"+id);url.searchParams.set("language","en-US");
- try{const r=await fetch(url,{headers:{Authorization:"Bearer "+process.env.TMDB_READ_ACCESS_TOKEN,Accept:"application/json"},next:{revalidate:86400},signal:AbortSignal.timeout(5000)});
+ try{const r=await fetch(url,{headers:{Authorization:"Bearer "+process.env.TMDB_READ_ACCESS_TOKEN,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(5000)});
  if(!r.ok)return null;
  const d=await r.json() as {id?:number;adult?:boolean;vote_average?:number;vote_count?:number};
  if(d.id!==id||d.adult||typeof d.vote_average!=="number"||!Number.isFinite(d.vote_average)||d.vote_average<0||d.vote_average>10||typeof d.vote_count!=="number"||!Number.isSafeInteger(d.vote_count)||d.vote_count<1)return null;
