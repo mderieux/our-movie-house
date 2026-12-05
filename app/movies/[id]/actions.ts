@@ -6,6 +6,7 @@ import {sendGroupEmails} from "../../lib/group-email";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
+import {validLensScore,weightedRating} from "../../lib/weighted-rating";
 
 export async function saveRating(formData: FormData): Promise<void> {
   const supabase = await createClient();
@@ -28,7 +29,7 @@ export async function saveRating(formData: FormData): Promise<void> {
   function readScore(name: string): number {
     const value = Number(formData.get(name));
 
-    if (!Number.isFinite(value) || value < 1 || value > 10) {
+    if (!validLensScore(value)) {
       throw new Error(`Invalid rating for ${name}.`);
     }
 
@@ -54,16 +55,7 @@ export async function saveRating(formData: FormData): Promise<void> {
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if(logViewing&&(!uuid.test(viewingId)||!/^\d{4}-\d{2}-\d{2}$/.test(viewingDate)||!Number.isFinite(Date.parse(viewingDate))||new Date(viewingDate).toISOString().slice(0,10)!==viewingDate))throw new Error("Choose a valid viewing date.");
 
-  const score = Number(
-    (
-      storyScore * 0.25 +
-      performancesScore * 0.25 +
-      directionVisualsScore * 0.20 +
-      dialogueWritingScore * 0.15 +
-      themesTimelessnessScore * 0.10 +
-      overallImpressionScore * 0.05
-    ).toFixed(3)
-  );
+  const score=weightedRating({story_score:storyScore,performances_score:performancesScore,direction_visuals_score:directionVisualsScore,dialogue_writing_score:dialogueWritingScore,themes_timelessness_score:themesTimelessnessScore,overall_impression_score:overallImpressionScore});
 
   const { error } = await supabase
     .from("ratings")
