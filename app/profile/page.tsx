@@ -1,7 +1,7 @@
 import Link from "next/link";
 import AvatarPicker from "./avatar-picker";
 import AuthSubmit from "../components/auth-submit";
-import {getHiddenFeatures} from "../lib/feature-preferences-server";
+import ViewSwitch from "../components/view-switch";
 import { redirect } from "next/navigation";
 import {createClient,getRenderUser} from "../lib/supabase/server";
 import { signOut, updateProfile, changePassword, updateProfilePrivacy, updateDiscoverySettings, updateRatingSharing, updateActivitySharing, updateFriendLibrarySharing } from "./actions";
@@ -20,8 +20,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
   // All reads are scoped to the verified member; independent requests run concurrently.
   const userId=user.id;
 
-  const [hidden,{data:testAccount},{data:profile},{data:discovery,error:discoveryError},{data:contact,error:contactError},{data:librarySharing,error:librarySharingError},{data:ratingSharing,error:ratingSharingError},{data:activitySharing,error:activityError}]=await Promise.all([
-    getHiddenFeatures(user),
+  const [{data:testAccount},{data:profile,error:profileError},{data:discovery,error:discoveryError},{data:contact,error:contactError},{data:librarySharing,error:librarySharingError},{data:ratingSharing,error:ratingSharingError},{data:activitySharing,error:activityError}]=await Promise.all([
     process.env.OMH_TEST_ACCOUNT_ENABLED==="true"?supabase.rpc("omh_is_test_account"):Promise.resolve({data:false}),
     supabase.rpc("get_shared_profile",{p_target:userId}).maybeSingle().overrideTypes<{ id: string; display_name: string; avatar_url: string | null; bio: string | null; profile_visibility: string }, { merge: false }>(),
     supabase.rpc("get_my_discovery_settings").maybeSingle().overrideTypes<{ username: string | null; email_discoverable: boolean }, { merge: false }>(),
@@ -36,32 +35,38 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
   const displayName=profile?.display_name||String(user.user_metadata?.display_name??"")||String(user.email??"").split("@")[0];
 
 
+  const status=(value:unknown)=>typeof value==="boolean"?(value?"On":"Off"):"Unavailable";
+  const audience:Record<string,string>={private:"Only me",connections:"Friends and family",members:"Signed-in members",friends:"Accepted friends",family:"My family groups",public:"Signed-in members"};
+  const overview=[
+    ["Find my profile",contactError?"Unavailable":status(contact?.member_discoverable),"#discovery"],
+    ["Receive friend requests",contactError?"Unavailable":status(contact?.accepts_friend_requests),"#discovery"],
+    ["Find by exact email",discoveryError||contactError?"Unavailable":contact?.member_discoverable===false?"Off — profile search disabled":status(discovery?.email_discoverable),"#discovery"],
+    ["Profile details",profileError||!profile?"Unavailable":audience[profile.profile_visibility]??"Unavailable","#privacy"],
+    ["Individual ratings",testAccount===true?"Only me":ratingSharingError?"Unavailable":!ratingSharing?"Not explicitly set — review below":audience[ratingVisibility]??"Unavailable","#rating-privacy"],
+    ["Watchlist shared with friends",testAccount===true?"Off":librarySharingError?"Unavailable":status(librarySharing?.share_watchlist),"#friend-library-privacy"],
+    ["Collection shared with friends",testAccount===true?"Off":librarySharingError?"Unavailable":status(librarySharing?.share_collection),"#friend-library-privacy"],
+    ["Family library sharing","Set separately for each group","/my-movie-house/collection/family"],
+    ["Rating activity sharing",testAccount===true?"Off":activityError?"Unavailable":status(activitySharing),"#activity-privacy"],
+    ["Movie diary","Private","/my-movie-house/library#diary"],
+  ];
   return (
     <main className="account-page omh-profile-page">
       <div className="account-shell account-shell-narrow">
-        <Link href="/" className="back-link">← Back to Our Movie House</Link>
+        <Link href="/my-movie-house" className="back-link">← My Movie House</Link>
         <div className="eyebrow">Your place in the community</div>
-        <h1>My Profile</h1>
+        <h1>My Settings</h1>
         <p className="account-intro">Manage your account, privacy, security and preferences.</p>
 
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
 
-        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><Link href="/my-movie-house/ratings">My ratings</Link><a href="#profile-account">Edit profile</a><a href="#privacy">Privacy</a><a href="#rating-privacy">Rating sharing</a><a href="#activity-privacy">Activity sharing</a><a href="#password">Password</a><a href="#discovery">Discovery</a></nav>
+        <nav className="omh-settings-grid" aria-label="Settings categories">
+          {[["My Profile","Name, photo and biography","#profile-account"],["Privacy & Sharing","Review who can find you and what you share","#privacy-summary"],["Customize My Movie House","Choose which hubs and features appear","/profile/features"],["Notifications & Email","Manage optional emails and your inbox","#notification-settings"],["Account & Security","Change password and sign out","#password"],["Display & Accessibility","Switch layout and install the site","#display-settings"]].map(([title,description,href])=><Link className="omh-home-action" key={href} href={href}><div><strong>{title}</strong><small>{description}</small></div><span aria-hidden="true">→</span></Link>)}
+        </nav>
         {testAccount===true&&<section className="account-card"><h2>Test account</h2><p>Personal testing only. Ratings are excluded from community averages. Shared actions are disabled.</p><Link href="/profile/test-account" className="button-secondary">Reset test data →</Link></section>}
-        <p className="profile-watchlist-link"><Link href="/watchlist" className="button-primary">Open My Watchlist</Link></p>
-        <div className="omh-link-grid" aria-label="My movie tools"><Link href="/my-movie-house">My Movie House dashboard</Link><Link href="/my-movie-house/collection">My Movie Library</Link><Link href="/my-movie-house/library#diary">My viewing diary</Link><Link href="/movies">Browse movies</Link></div>
-        <p className="omh-profile-primary-links"><Link href="/profile/features" className="button-secondary">Customize my features</Link> <Link href="/guide" className="button-secondary">Feature guide</Link> <Link href="/start" className="button-secondary">Getting-started checklist</Link></p>
-        {!hidden.includes("community")&&<><p className="profile-watchlist-link"><Link href="/families" className="button-secondary">Manage Family Groups</Link></p>
-        <p className="profile-watchlist-link"><Link href="/recommendations" className="button-secondary">Movie Recommendations</Link></p>
-        {!hidden.includes("movie_nights")&&<p className="profile-watchlist-link"><Link href="/events" className="button-secondary">My Movie Nights &amp; Events</Link></p>}
-        <p className="profile-watchlist-link"><Link href="/friends" className="button-secondary">Manage Friends</Link></p></>}
-        <p className="profile-watchlist-link"><Link href="/notifications" className="button-secondary">Notifications &amp; Email Preferences</Link></p>
-
-        <section id="profile-ratings" className="account-card"><h2>My Ratings</h2><p>Your personal rating history and statistics now have their own space in My Movie House.</p><Link href="/my-movie-house/ratings" className="button-secondary">Open My Ratings →</Link></section>
-
+        <section id="profile-ratings" className="omh-settings-legacy"><Link href="/my-movie-house/ratings">My Ratings →</Link></section>
         <section id="profile-account" className="account-card">
-          <h2>Account Settings</h2>
+          <h2>My Profile</h2>
           <form action={updateProfile} className="account-form">
             <label htmlFor="profileEmail">Email address</label>
             <input id="profileEmail" type="email" value={user.email ?? ""} disabled />
@@ -74,6 +79,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
           </form>
         </section>
 
+        <section id="privacy-summary" className="account-card omh-settings-summary"><h2>Privacy &amp; Sharing</h2><p>Review your saved settings at a glance. Select a row to manage that preference.</p><dl>{overview.map(([label,value,href])=><div key={label}><dt><Link href={href}>{label}</Link></dt><dd>{value}</dd></div>)}</dl><p className="detail-muted">Activity sharing is additionally limited by your rating audience. Community averages include genuine member scores only when at least three distinct members have rated the film. Individual access is controlled separately.</p><div className="omh-link-grid"><a href="#discovery">Member discovery →</a><a href="#privacy">Profile privacy →</a><a href="#rating-privacy">Rating sharing →</a><a href="#friend-library-privacy">Library sharing →</a><a href="#activity-privacy">Activity sharing →</a></div></section>
         <section id="discovery" className="account-card" style={{marginTop:24}}>
           <h2>How Others Can Find Me</h2>
           <p>Choose whether other signed-in members can find you and send friend requests. Existing friendships, group memberships and pending requests are not removed when discovery is turned off.</p>
@@ -128,8 +134,9 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
         <section id="activity-privacy" className="account-card" style={{marginTop:24}}><h2>Connection Activity Privacy</h2><p>Choose whether your new or edited ratings can appear in the recent activity feed of your accepted friends and current family groups. Your existing rating audience also applies. Private ratings are never shared through the feed.</p><p>Only ratings updated after you enable sharing, within the last 30 days, can appear. Turning sharing off removes your entries from future feed requests. No watchlists, private messages or reviews are included.</p>{activityError?<p role="status">Activity sharing is not available at the moment.</p>:testAccount===true?<p>Test accounts cannot share activity.</p>:<form action={updateActivitySharing} className="account-form"><p><strong>Sharing is {activitySharing===true?"on":"off"}.</strong></p>{activitySharing===true?<button name="enabled" value="no" className="button-secondary" type="submit">Turn activity sharing off</button>:<><label style={{display:"flex",gap:10,alignItems:"center"}}><input style={{width:"auto"}} type="checkbox" name="confirm" value="yes" required/> I agree to share eligible future rating activity with my current friends and family connections.</label><button name="enabled" value="yes" className="button-primary" type="submit">Turn activity sharing on</button></>}</form>}</section>
 
+        <section id="notification-settings" className="account-card" style={{marginTop:24}}><h2>Notifications &amp; Email</h2><p>Manage your private inbox and choose which optional activity emails you receive.</p><div className="omh-link-grid"><Link href="/notifications">Notifications &amp; inbox →</Link><Link href="/notifications/email">Email preferences →</Link><Link href="/families">Family group email settings →</Link></div></section>
         <section id="password" className="account-card" style={{ marginTop: 24 }}>
-          <h2>Change Password</h2>
+          <h2>Account &amp; Security</h2><h3>Change Password</h3>
           <p>Confirm your current password before choosing a new one.</p>
           {params.error && <p role="alert" className="account-alert account-error">{params.error}</p>}
           {params.message && <p role="status" className="account-alert account-success">{params.message}</p>}
@@ -144,6 +151,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
           </form>
         </section>
 
+        <section id="display-settings" className="account-card" style={{marginTop:24}}><h2>Display &amp; Accessibility</h2><p>Choose the website layout for this device. Automatic follows the screen size.</p><ViewSwitch/><div className="omh-link-grid"><Link href="/install">Add to home screen →</Link><Link href="/guide">Feature guide →</Link><Link href="/start">Getting-started checklist →</Link></div></section>
         <form action={signOut} className="signout-form">
           <button className="button-secondary" type="submit">Sign out</button>
         </form>
