@@ -4820,11 +4820,13 @@
     }
   ],
   "draft": {
-    "title": "Next release — Ownership page layout",
+    "title": "December 5 — Movie Ownership navigation and personal results priority",
     "sections": {
       "features": [],
       "improvements": [
-        "On Do I Own It?, personal ownership results appear immediately after search and filters, followed by family ownership and collapsible collection totals. Search, jump links, pagination and ownership actions remain intact. My Movie Library totals retain their original position."
+        "On Do I Own It?, personal ownership results appear immediately after search and filters, followed by family ownership and collapsible collection totals. Search, jump links, pagination and ownership actions remain intact. My Movie Library totals retain their original position.",
+        "Movie Ownership is a permanent primary desktop navigation destination linking to the private collection, and Collection is a permanent mobile bottom tab. The Community destination remains available in the More menu.",
+        "My Movie House now has visible Private Collection, Do I Own It? / Add a movie, and Family Libraries shortcuts directly below the heading. The ownership section has consistent labels and remains available independently of feature visibility preferences."
       ],
       "fixes": [
         "Update family ownership helper text to refer to personal results above rather than below."
@@ -4834,7 +4836,7 @@
       ],
       "database": [],
       "tests": [
-        "Source order checked; production build and signed-in browser testing pending."
+        "Source layout order and destination routes verified. Production compilation, seven existing automated quality tests and authenticated browser acceptance pending."
       ],
       "deferred": [
         "Remaining historical source verification, missing portraits, posters, trailers, TMDB licensing and authenticated/device acceptance remain outstanding. See prior release notes."
