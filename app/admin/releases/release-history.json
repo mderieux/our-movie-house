@@ -1,7 +1,15 @@
 {
   "snapshotDate": "2026-12-05",
-  "coverage": "415 recorded production-target deployment attempts, reconciled against Vercel through December 5, 2026 (Eastern time). READY denotes a completed build, not proof of every workflow. Dates are deployment creation times in UTC; multiple attempts can share a commit. Earlier or deleted records may be unavailable. This archive excludes its own subsequent publication.",
+  "coverage": "416 recorded production-target deployment attempts, reconciled against Vercel through December 5, 2026 (Eastern time). READY denotes a completed build, not proof of every workflow. Dates are deployment creation times in UTC; multiple attempts can share a commit. Earlier or deleted records may be unavailable. This archive excludes its own subsequent publication.",
   "deployments": [
+    {
+      "id": "dpl_Dcq9m2vFwjwrC6J85D3aDDgF7rcg",
+      "status": "READY",
+      "sha": "be9dfcbfe3278e6b824dc2c7690fe19bc2c7de63",
+      "date": "2026-12-05T20:50:32.450Z",
+      "message": "Consolidated member experience, catalog quality and development log release; supported thumbnail size correction.",
+      "url": "https://our-movie-house-505c1c14f-our-movie-house.vercel.app"
+    },
     {
       "id": "dpl_36qRNa67UHtVxryamSGAACGV74S9",
       "status": "ERROR",
@@ -3325,6 +3333,53 @@
   ],
   "details": [
     {
+      "id": "dpl_Dcq9m2vFwjwrC6J85D3aDDgF7rcg",
+      "title": "December 5 — Consolidated member experience and catalog quality release",
+      "sections": {
+        "features": [
+          "Tonight’s Movie Pick is now a compact personalized poster-and-title card at the top right of My Movie House, stacked below the heading on mobile.",
+          "Recently Added Movies uses a single horizontal carousel with navigation controls; the duplicate newest-movie hero card is removed.",
+          "Movie of the Week uses a shared Sunday-midnight Eastern calendar schedule on both homepages. New midweek imports enter the rotation the following Sunday; the administrator’s pinned Editor’s Selection remains an intentional override."
+        ],
+        "improvements": [
+          "Compact Movie Catalog search and sort toolbar; advanced filters remain available, with mobile touch targets preserved.",
+          "People of Cinema Credit Type is collapsible.",
+          "Family Groups retains one group-creation form; the duplicate header shortcut is removed.",
+          "Member guide reflects the shared Our Movie House and personal My Movie House, catalog views, rankings and navigation.",
+          "Learn & Play remains accessible independently of discovery/history preferences; mobile navigation avoids duplicate hub links.",
+          "Signed-in catalog defaults to personal ratings descending when available; guests use community ratings. A partial or failed ratings read no longer presents missing scores as unrated.",
+          "December 5 earlier production work includes distinct shared/personal landing pages, personal discovery, profile avatar and identity, accessible navigation, member settings, film-forward page layouts, private messaging and family conversations, message attachments, search, unread counts, archive/restore and mute controls, Movie Night stages, editable print menus and host materials. Individual deployment commit descriptions are retained in the archive."
+        ],
+        "fixes": [
+          "Use shared exact integer arithmetic for the six-category rubric: accept hundredth-precision inputs, canonicalize scores and round the weighted total to thousandths; preview and saved total agree.",
+          "Preserve personal-rating sort/filter availability and communicate failed rating loads rather than displaying incomplete data.",
+          "Corrected the Tonight’s Movie Pick poster thumbnail size to the supported 330px value after the first production type-check failure."
+        ],
+        "security": [
+          "The existing administrator-only release log remains restricted. No new access permissions or public TMDB integration enabled in this release.",
+          "Earlier December 5 production changes include member-discovery and friend-request preferences, opt-in collection sharing, explicitly reported-message moderation, and iOS touch/Turnstile adjustments; authenticated multi-account and physical-device acceptance remains outstanding."
+        ],
+        "database": [
+          "Live catalog additions and cast/crew expansions are listed separately under Published content updates. Read-back: 91 movies, 693 people, 949 movie_cast rows and 949 movie_credits rows, zero missing character/credit mirrors, 420 people with a photo URL.",
+          "No new schema changes are required for the consolidated UI release."
+        ],
+        "tests": [
+          "Build script runs catalog-quality regression tests covering rubric weights, precision and tie rounding, 20,000 generated arithmetic cases, independent feature visibility, Sunday rotation, daylight-saving boundaries and midweek additions before Next.js production compilation.",
+          "Database counts and credit mirror consistency checked directly; these checks do not independently establish historical accuracy or confirm remote image rendering.",
+          "Previous isolated guest movie-night browser and dependency tests remain recorded in the archive.",
+          "First consolidated build: all seven catalog-quality tests passed (including 20,000 rating cases); Next.js compiled, then TypeScript rejected the unsupported thumbnail width. Corrected before retry.",
+          "Corrected production build READY; seven automated regression tests passed, Next.js compilation and TypeScript completed, production domain assigned. Initial runtime error/fatal scan returned no logs."
+        ],
+        "deferred": [
+          "Real signed-in host and guest-device acceptance, physical printing, actual inbox delivery and calendar client refresh remain unverified.",
+          "TMDB rating integration and fresh recovery backup remain pending; no paid upgrades or preview deployments authorized.",
+          "273 people still lack recorded portrait URLs; posters missing for The Black Swan, The Reluctant Astronaut and Where Eagles Dare. All 91 trailer URLs remain unset; historical image provenance and live rendering require continued review.",
+          "Continue remaining cast/crew and biography research; verify historical claims against source records and resolve ambiguous names.",
+          "Signed-in desktop/mobile browser acceptance remains outstanding."
+        ]
+      }
+    },
+    {
       "id": "dpl_HXaADURpSBXRrTaQQU8umkyxY71e",
       "title": "Guest Movie Night browser acceptance",
       "sections": {
@@ -4765,47 +4820,24 @@
     }
   ],
   "draft": {
-    "title": "December 5 — Consolidated member experience and catalog quality release",
+    "title": "Next release — Ownership page layout",
     "sections": {
-      "features": [
-        "Tonight’s Movie Pick is now a compact personalized poster-and-title card at the top right of My Movie House, stacked below the heading on mobile.",
-        "Recently Added Movies uses a single horizontal carousel with navigation controls; the duplicate newest-movie hero card is removed.",
-        "Movie of the Week uses a shared Sunday-midnight Eastern calendar schedule on both homepages. New midweek imports enter the rotation the following Sunday; the administrator’s pinned Editor’s Selection remains an intentional override."
-      ],
+      "features": [],
       "improvements": [
-        "Compact Movie Catalog search and sort toolbar; advanced filters remain available, with mobile touch targets preserved.",
-        "People of Cinema Credit Type is collapsible.",
-        "Family Groups retains one group-creation form; the duplicate header shortcut is removed.",
-        "Member guide reflects the shared Our Movie House and personal My Movie House, catalog views, rankings and navigation.",
-        "Learn & Play remains accessible independently of discovery/history preferences; mobile navigation avoids duplicate hub links.",
-        "Signed-in catalog defaults to personal ratings descending when available; guests use community ratings. A partial or failed ratings read no longer presents missing scores as unrated.",
-        "December 5 earlier production work includes distinct shared/personal landing pages, personal discovery, profile avatar and identity, accessible navigation, member settings, film-forward page layouts, private messaging and family conversations, message attachments, search, unread counts, archive/restore and mute controls, Movie Night stages, editable print menus and host materials. Individual deployment commit descriptions are retained in the archive."
+        "On Do I Own It?, personal ownership results appear above family ownership. Existing search, section jump links, pagination and ownership actions are retained."
       ],
       "fixes": [
-        "Use shared exact integer arithmetic for the six-category rubric: accept hundredth-precision inputs, canonicalize scores and round the weighted total to thousandths; preview and saved total agree.",
-        "Preserve personal-rating sort/filter availability and communicate failed rating loads rather than displaying incomplete data.",
-        "Corrected the Tonight’s Movie Pick poster thumbnail size to the supported 330px value after the first production type-check failure."
+        "Update family ownership helper text to refer to personal results above rather than below."
       ],
       "security": [
-        "The existing administrator-only release log remains restricted. No new access permissions or public TMDB integration enabled in this release.",
-        "Earlier December 5 production changes include member-discovery and friend-request preferences, opt-in collection sharing, explicitly reported-message moderation, and iOS touch/Turnstile adjustments; authenticated multi-account and physical-device acceptance remains outstanding."
+        "No changes to collection privacy, sharing permissions or data access."
       ],
-      "database": [
-        "Live catalog additions and cast/crew expansions are listed separately under Published content updates. Read-back: 91 movies, 693 people, 949 movie_cast rows and 949 movie_credits rows, zero missing character/credit mirrors, 420 people with a photo URL.",
-        "No new schema changes are required for the consolidated UI release."
-      ],
+      "database": [],
       "tests": [
-        "Build script runs catalog-quality regression tests covering rubric weights, precision and tie rounding, 20,000 generated arithmetic cases, independent feature visibility, Sunday rotation, daylight-saving boundaries and midweek additions before Next.js production compilation.",
-        "Database counts and credit mirror consistency checked directly; these checks do not independently establish historical accuracy or confirm remote image rendering.",
-        "Previous isolated guest movie-night browser and dependency tests remain recorded in the archive.",
-        "First consolidated build: all seven catalog-quality tests passed (including 20,000 rating cases); Next.js compiled, then TypeScript rejected the unsupported thumbnail width. Corrected before retry."
+        "Source order checked; production build and signed-in browser testing pending."
       ],
       "deferred": [
-        "Real signed-in host and guest-device acceptance, physical printing, actual inbox delivery and calendar client refresh remain unverified.",
-        "TMDB rating integration and fresh recovery backup remain pending; no paid upgrades or preview deployments authorized.",
-        "273 people still lack recorded portrait URLs; posters missing for The Black Swan, The Reluctant Astronaut and Where Eagles Dare. All 91 trailer URLs remain unset; historical image provenance and live rendering require continued review.",
-        "Continue remaining cast/crew and biography research; verify historical claims against source records and resolve ambiguous names.",
-        "Production build result and live mobile/authenticated browser acceptance must be verified after deployment; the archive is a snapshot and cannot include its own deployment result."
+        "Remaining historical source verification, missing portraits, posters, trailers, TMDB licensing and authenticated/device acceptance remain outstanding. See prior release notes."
       ]
     }
   },
