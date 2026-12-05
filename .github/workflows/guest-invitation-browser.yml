@@ -1,0 +1,27 @@
+name: Guest movie night browser regression (isolated)
+on:
+  push:
+    branches: [main]
+    paths: ['app/events/**', 'app/lib/external-guest.ts', 'tests/guest-movie-night-browser.mjs', '.github/workflows/guest-invitation-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guest-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:43138
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: build-only-placeholder
+      SUPABASE_SERVICE_ROLE_KEY: synthetic-fixture-only
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/guest-tools" --no-save --package-lock=false --ignore-scripts playwright@1.55.1
+          "$RUNNER_TEMP/guest-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - run: node tests/guest-movie-night-browser.mjs "$RUNNER_TEMP/guest-tools"
