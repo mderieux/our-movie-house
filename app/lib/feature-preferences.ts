@@ -7,7 +7,7 @@ export const featureGroups=[
  {id:"extras",label:"Personal extras",description:"Achievements, annual recap, diary, custom lists and followed performers."},
  {id:"recommendations",label:"Personal movie suggestions",description:"Recommended for me on your personal dashboard."},
  {id:"statistics",label:"Detailed cinema statistics",description:"Genre, decade and viewing statistics on My Movie House."},
- {id:"activity_feed",label:"Connection activity feed",description:"Recent shared ratings on My Movie House and Community. Does not change your activity-sharing consent."},
+ {id:"activity_feed",label:"Connection activity feed",description:"Recent shared ratings in My Connections. Does not change your activity-sharing consent."},
  {id:"home_overview",label:"My Movie House summary counters",description:"Show personal rating, ownership, watchlist and notification counters on My Movie House."},
  {id:"home_watchlist",label:"My Movie House watchlist preview",description:"Show the poster preview on My Movie House; your watchlist remains accessible even when this is off."},
  {id:"home_recent",label:"Recently added movies on Home",description:"Show the recently added movie shelf on your signed-in homepage."},
@@ -29,7 +29,7 @@ export function normalizeHidden(values:unknown[]):HiddenFeatures{
 const routes:Record<string,FeatureId>={
  "/discover":"discover","/rankings":"discover","/rankings/people":"discover","/collections":"discover","/compare":"discover","/random":"discover",
  "/people":"history","/timeline":"history","/awards":"history",
- "/community":"community","/lists":"community","/movie-of-the-month":"community","/polls":"community","/clubs":"community","/friends":"community","/families":"community","/events":"community","/recommendations":"community",
+ "/my-movie-house/connections":"community","/community":"community","/lists":"community","/movie-of-the-month":"community","/polls":"community","/clubs":"community","/friends":"community","/families":"community","/events":"community","/recommendations":"community",
  "/education":"activities","/classrooms":"activities","/my-movie-house/challenges":"activities",
  "/my-movie-house/achievements":"extras","/my-movie-house/recap":"extras","/my-movie-house/library":"extras","/my-movie-house/following":"extras"
 };
