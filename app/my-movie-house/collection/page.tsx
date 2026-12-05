@@ -42,12 +42,14 @@ async function ShoppingResults({s,uid,q,format,family,page,personalRows,personal
  const url=(p:number)=>path+"?"+new URLSearchParams({mode:"check",q,format,...(selected?{family:selected.id}:{}),page:String(p)})+"#ownership-results";
  const manage=(id:string)=>path+"?"+new URLSearchParams({mode:"check",q,format,film:id,...(selected?{family:selected.id}:{})})+"#ownership-results";
  return <section id="family-ownership" className="omh-shopping-results">
-  <div className="account-card">
-   <h2 style={{marginTop:0}}>Check personal &amp; family ownership</h2>
+  <details className="account-card omh-secondary-section" style={{padding:"10px 14px",marginBottom:12}}>
+   <summary style={{cursor:"pointer",fontWeight:600}}>Check personal &amp; family ownership{selected&&!familyFailed&&<span className="detail-muted" style={{fontWeight:400,marginLeft:8}}>· {selected.name}</span>}</summary>
+   <div style={{paddingTop:12}}>
    {groups.length>0&&<form method="get" action={path+"#ownership-results"} className="account-form"><input type="hidden" name="mode" value="check"/><input type="hidden" name="q" value={q}/><input type="hidden" name="format" value={format}/><label>Family library<select name="family" defaultValue={selected?.id??""} required>{!selected&&<option value="" disabled>Choose a family group</option>}{groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label><button className="button-secondary" type="submit">Check this family</button></form>}
    {familyFailed?<p role="alert">Family ownership could not be checked for this selection. Personal results are still shown where available.</p>:selected?<p className="detail-muted">Checking <strong>{selected.name}</strong> — only copies that other members choose to share. <Link href={"/families/"+selected.id+"/library"}>Open family library &amp; sharing settings →</Link></p>:<p>Personal search only. <Link href="/families">Join a family group</Link> to check shared copies.</p>}
-   {!q&&!format&&<p className="detail-muted">Start typing to narrow the list below.</p>}
-  </div>
+   </div>
+  </details>
+  {familyFailed&&<p role="alert" className="detail-muted">Family ownership could not be confirmed. Expand the family settings above to check your selection.</p>}
   {searching&&<div id="ownership-results" className="omh-ownership-results">
    <h2>Ownership results</h2>
    {personalFailed&&<p role="alert">Personal ownership is unavailable. Personal copies cannot be confirmed.</p>}
