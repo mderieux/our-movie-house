@@ -10,6 +10,7 @@ export async function markNotificationsRead(form: FormData) {
   if (id !== "all" && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) redirect("/notifications?error=Invalid%20notification");
   let update = supabase.from("member_notifications").update({read_at:new Date().toISOString()}).eq("user_id",user.id).is("read_at",null);
   if (id !== "all") update = update.eq("id",id);
+  else update=update.is("archived_at",null);
   const { error } = await update;
   if (error) redirect("/notifications?error=Unable%20to%20mark%20notifications%20read");
   revalidatePath("/", "layout");
@@ -35,4 +36,15 @@ export async function openNotification(form:FormData){
  if(target==="/events"&&typeof row.source_key==="string"){const eventId=row.source_key.split(":")[0];if(uuid.test(eventId))target+="#event-"+eventId;}
  if(!row.read_at){const update=await s.from("member_notifications").update({read_at:new Date().toISOString()}).eq("user_id",user.id).eq("id",id).is("read_at",null);if(update.error)redirect("/notifications?error=Unable%20to%20open%20notification");}
  revalidatePath("/","layout");redirect(target);
+}
+
+export async function setNotificationArchived(form:FormData){
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login?next=%2Fnotifications");
+ const id=String(form.get("id")??""),operation=form.get("operation"),filter=form.get("filter");
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||!(operation==="archive"||operation==="restore"))redirect("/notifications?error=Invalid%20notification");
+ const archive=operation==="archive";
+ const {data,error}=await s.from("member_notifications").update({archived_at:archive?new Date().toISOString():null}).eq("user_id",user.id).eq("id",id).select("id").maybeSingle();
+ const query=new URLSearchParams({filter:filter==="archived"?"archived":filter==="unread"?"unread":"all"});
+ if(error||!data)query.set("error","Unable to update notification.");else query.set("message",archive?"Notification archived.":"Notification restored to inbox.");
+ revalidatePath("/","layout");redirect("/notifications?"+query.toString()+"#notification-inbox");
 }

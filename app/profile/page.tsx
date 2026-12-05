@@ -183,7 +183,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
             <input id="memberUsername" name="username" defaultValue={discovery?.username??""} minLength={3} maxLength={30} pattern="[A-Za-z0-9_]{3,30}" placeholder="classic_movie_fan" autoComplete="off"/>
             <p className="detail-muted">3–30 letters, numbers or underscores. Usernames are searchable and displayed to signed-in members. Leave blank to remove yours.</p>
             <label style={{display:"flex",alignItems:"center",gap:10}}><input style={{width:"auto"}} type="checkbox" name="emailDiscoverable" defaultChecked={Boolean(discovery?.email_discoverable)}/> Allow members to find me using my exact email address</label>
-            <p className="detail-muted">Off by default. Your email address is never returned in search results. Enabling this lets someone who already knows the address discover your account.</p>
+            <p className="detail-muted">On by default for new accounts. Your email address is never returned in search results. This lets signed-in members who already know your exact email find you. Turn it off at any time.</p>
             <button className="button-primary account-submit" type="submit">Save Discovery Settings</button>
           </form>}
         </section>

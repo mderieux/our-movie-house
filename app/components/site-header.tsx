@@ -12,7 +12,7 @@ export default async function SiteHeader() {
   const supabase = await createClient();
   const { data: { user } } = await getRenderUser();
   const [{count:unreadCount},{data:adminMembership},{data:settings}]=await Promise.all([
-    user ? supabase.from("member_notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null) : Promise.resolve({count:0}),
+    user ? supabase.from("member_notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null).is("archived_at",null) : Promise.resolve({count:0}),
     user ? supabase.from("omh_catalog_admins").select("user_id").eq("user_id", user.id).maybeSingle() : Promise.resolve({data:null}),
     supabase.from("omh_site_settings").select("announcement,announcement_enabled").eq("singleton",true).maybeSingle()
   ]);

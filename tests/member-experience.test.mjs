@@ -109,3 +109,12 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  for(const table of ["omh_film_experiences","movie_credits","omh_film_trivia"]){const query=guest.split('s.from("'+table+'")')[1];assert.ok(query&&query.split("\n")[0].includes('.eq("movie_id",event.movie_id)'));}
  assert.ok(guest.includes('screeningEnded?s.from("omh_film_trivia")')&&guest.includes('!event.cancelled&&<HollywoodExperience'));
  });
+
+ test("notification archives are personal, reversible and excluded from unread badges",()=>{
+ const page=read("app/notifications/page.tsx"),actions=read("app/notifications/actions.ts");
+ assert.ok(page.includes('filter==="archived"?query.not("archived_at","is",null):query.is("archived_at",null)'));
+ assert.ok(page.includes("Restore to Inbox")&&page.includes("setNotificationArchived"));
+ assert.ok(actions.includes('update({archived_at:archive?new Date().toISOString():null}).eq("user_id",user.id).eq("id",id)'));
+ assert.ok(actions.includes('else update=update.is("archived_at",null)'));
+ for(const path of ["app/components/site-header.tsx","app/components/member-home.tsx"])assert.ok(read(path).includes('.is("archived_at",null)'));
+ });

@@ -37,7 +37,7 @@ export default async function MemberHome({userId,hidden,welcome}:{userId:string;
   overviewVisible?s.rpc("omh_collection_stats").maybeSingle():Promise.resolve({data:null,error:null}),
   needsLibrary?loadLibrary(rankingsVisible).catch(()=>null):Promise.resolve(null),
   needsRatings?loadOwnRatings().catch(()=>null):Promise.resolve(null),
-  overviewVisible?s.from("member_notifications").select("id",{count:"exact",head:true}).eq("user_id",userId).is("read_at",null):Promise.resolve({count:null,error:null}),
+  overviewVisible?s.from("member_notifications").select("id",{count:"exact",head:true}).eq("user_id",userId).is("read_at",null).is("archived_at",null):Promise.resolve({count:null,error:null}),
   communityVisible?s.from("friend_requests").select("id",{count:"exact",head:true}).eq("to_user_id",userId).eq("status","pending"):Promise.resolve({count:0,error:null}),
   monthlyVisible?s.from("omh_monthly_ballots").select("id,month,phase").order("month",{ascending:false}).limit(1).maybeSingle():Promise.resolve({data:null,error:null}),
  ]);
