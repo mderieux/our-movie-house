@@ -23,7 +23,7 @@ export default async function FamilyOwnership({s,uid,q,format,film,personalRows,
  const href=(n:number)=>path+"?"+new URLSearchParams({mode:"check",q,format,film,family:selected?.id??"",page:String(personalPage),familyPage:String(n)})+"#family-ownership";
  return <section id="family-ownership" className="account-card">
  <h2>Family ownership — other members</h2>
- <p>See copies shared by other members of one family at a time. Your personal copies are listed separately below.</p>
+ <p>See copies shared by other members of one family at a time. Your personal copies are listed separately above.</p>
  <form method="get" action={path+"#family-ownership"} className="account-form"><input type="hidden" name="mode" value="check"/><input type="hidden" name="q" value={q}/><input type="hidden" name="format" value={format}/><input type="hidden" name="film" value={film}/><input type="hidden" name="page" value={personalPage}/><label>Family group<select name="family" defaultValue={selected?.id??""} required>{!selected&&<option value="" disabled>Choose a current group</option>}{groups.map(g=><option value={g.id} key={g.id}>{g.name}</option>)}</select></label><button className="button-secondary" type="submit">Check this family</button></form>
  {!selected?<p role="alert">The selected group is not available. Choose one of your current groups.</p>:!shouldSearch?<p>{film?"The selected movie could not be verified.":"Search a title or choose a format above to check shared ownership."}</p>:result?.error?<p role="alert">Family ownership is unavailable. Shared copies cannot be confirmed.</p>:<>
  <p><strong>{selected.name}</strong> · shared copies only</p>
