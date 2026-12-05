@@ -33,7 +33,7 @@ export async function saveRating(formData: FormData): Promise<void> {
       throw new Error(`Invalid rating for ${name}.`);
     }
 
-    return value;
+    return Math.round(value * 100) / 100;
   }
 
   const storyScore = readScore("story_score");
