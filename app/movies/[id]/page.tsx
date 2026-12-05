@@ -13,6 +13,7 @@ import {
   getMovieRatingSummary,
 } from "../../lib/movies";
 import { createClient } from "../../lib/supabase/server";
+import {tmdbRating,tmdbPublicReady} from "../../lib/tmdb";
 import {featureVisible} from "../../lib/feature-preferences";
 import {getHiddenFeatures} from "../../lib/feature-preferences-server";
 import WatchlistToggle from "../../components/watchlist-toggle";
@@ -54,6 +55,7 @@ export default async function MoviePage({
     supabase.rpc("omh_classic_movie_credit",{p_movie:movie.id}),
   ]);
 
+  const externalRating=tmdbPublicReady()&&movie.tmdb_id?await tmdbRating(Number(movie.tmdb_id)):null;
   const hidden = await getHiddenFeatures(user);
   // Member-specific queries remain scoped to the authenticated session.
   const [ratingResult, watchlistResult, membershipsResult, familyItemsResult] = user
@@ -195,8 +197,9 @@ export default async function MoviePage({
                 </span>
 
                 <strong>
-                  Coming soon
+                  {externalRating?externalRating.average.toFixed(2)+" / 10":tmdbPublicReady()?"Not available":"Coming soon"}
                 </strong>
+                {externalRating&&<small><a href={"https://www.themoviedb.org/movie/"+movie.tmdb_id} target="_blank" rel="noopener noreferrer">{externalRating.count.toLocaleString("en-US")} TMDB votes</a></small>}
               </div>
             </div>
 
