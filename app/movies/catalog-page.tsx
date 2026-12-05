@@ -137,6 +137,8 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
         );
 
         personalRatingLoadError = true;
+        for(const id of Object.keys(personalRatings))delete personalRatings[id];
+        for(const id of Object.keys(statuses))statuses[id]=statuses[id].filter(key=>key!=="rated"&&key!=="rewatch");
         break;
       }
 
@@ -244,10 +246,8 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
                 statuses={statuses}
                 showPersonalStatuses={Boolean(user)}
                 hiddenIndicatorKeys={hidden.filter(id=>id.startsWith("poster_")).map(id=>id.slice(7))}
-                isSignedIn={
-                  Boolean(user) &&
-                  !personalRatingLoadError
-                }
+                isSignedIn={Boolean(user)}
+                personalRatingsUnavailable={personalRatingLoadError}
               />
             )}
             <details className="omh-catalog-rating-note detail-muted"><summary>About community scores</summary><p>Community scores include all member ratings (excluding test accounts) once at least three different members have rated a movie. Individual rating visibility is unchanged. A dash means no qualifying average is available.</p></details>
