@@ -1,7 +1,47 @@
 {
   "snapshotDate": "2026-12-05",
-  "coverage": "417 recorded production-target deployment attempts, reconciled against Vercel through December 5, 2026 (Eastern time). READY denotes a completed build, not proof of every workflow. Dates are deployment creation times in UTC; multiple attempts can share a commit. Earlier or deleted records may be unavailable. This archive excludes its own subsequent publication.",
+  "coverage": "422 recorded production-target deployment attempts, reconciled against Vercel through December 5, 2026 (Eastern time). READY denotes a completed build, not proof of every workflow. Dates are deployment creation times in UTC; multiple attempts can share a commit. Earlier or deleted records may be unavailable. This archive excludes its own subsequent publication.",
   "deployments": [
+    {
+      "id": "dpl_2cDvAB9BzQokgakYc5RBVyNtdEHt",
+      "status": "READY",
+      "sha": "c8069905b41d90e3562da5630b0ece2760edf2d3",
+      "date": "2026-12-05T21:32:23.347Z",
+      "message": "Update portability instructions for spreadsheet and PDF shopping copies",
+      "url": "https://our-movie-house-osgudwoiv-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_2oo2Nm6C1BU3D6kckNaMjq7naFXM",
+      "status": "READY",
+      "sha": "e4707dee10457bb7d85aba4b9de3e3969c20b19d",
+      "date": "2026-12-05T21:28:16.912Z",
+      "message": "Collapse family ownership search settings by default",
+      "url": "https://our-movie-house-28i694fn8-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DpLQuUJEaYDrCUMZXZWxY5ZgXesR",
+      "status": "READY",
+      "sha": "bc75ae950991d4eadf0d6a1a319d555f794d7f29",
+      "date": "2026-12-05T21:25:38.144Z",
+      "message": "Filter combined ownership results while typing and show initial list",
+      "url": "https://our-movie-house-lrs1oqt6y-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_8STNVQAgLDnz4FyMHcHj5WQbD7kz",
+      "status": "READY",
+      "sha": "c1b79eb6dd6a3ba70f9621bc06c5f1d84d1b9ed7",
+      "date": "2026-12-05T21:22:33.102Z",
+      "message": "Unify personal and family ownership results for mobile shopping",
+      "url": "https://our-movie-house-2gdheule1-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_8stUdYCix8os1mwqExUNYSkZcaJz",
+      "status": "READY",
+      "sha": "3d9ca1ceb9c64e2c05cbe4c6d7147dc29ececca4",
+      "date": "2026-12-05T21:09:06.794Z",
+      "message": "Log generated Black Swan poster and prior ownership deployment",
+      "url": "https://our-movie-house-nyuytatp5-our-movie-house.vercel.app"
+    },
     {
       "id": "dpl_5bTWuo47WqG4RDm8EjPKJKY26giN",
       "status": "READY",
@@ -3341,6 +3381,107 @@
   ],
   "details": [
     {
+      "id": "dpl_2cDvAB9BzQokgakYc5RBVyNtdEHt",
+      "title": "Offline shopping exports",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Update collection portability instructions for spreadsheet and PDF shopping copies."
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel deployment READY; detailed functional acceptance not independently repeated in this session."
+        ],
+        "deferred": [
+          "Signed-in mobile and desktop acceptance remains outstanding."
+        ]
+      }
+    },
+    {
+      "id": "dpl_2oo2Nm6C1BU3D6kckNaMjq7naFXM",
+      "title": "Compact ownership settings",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Collapse family ownership search settings by default."
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel deployment READY; detailed functional acceptance not independently repeated in this session."
+        ],
+        "deferred": [
+          "Signed-in mobile and desktop acceptance remains outstanding."
+        ]
+      }
+    },
+    {
+      "id": "dpl_DpLQuUJEaYDrCUMZXZWxY5ZgXesR",
+      "title": "Quick List and live typing filter",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Show initial ownership list and filter while typing."
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel deployment READY; detailed functional acceptance not independently repeated in this session."
+        ],
+        "deferred": [
+          "Signed-in mobile and desktop acceptance remains outstanding."
+        ]
+      }
+    },
+    {
+      "id": "dpl_8STNVQAgLDnz4FyMHcHj5WQbD7kz",
+      "title": "Combined personal and family shopping results",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Unify personal and selected-family ownership results for mobile shopping."
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel deployment READY; detailed functional acceptance not independently repeated in this session."
+        ],
+        "deferred": [
+          "Signed-in mobile and desktop acceptance remains outstanding."
+        ]
+      }
+    },
+    {
+      "id": "dpl_8stUdYCix8os1mwqExUNYSkZcaJz",
+      "title": "December 5 — The Black Swan original illustrative poster",
+      "sections": {
+        "features": [
+          "User-approved original AI-generated illustrative artwork for The Black Swan (1942), stored as a 720 × 1080 WebP. Movie detail disclosure distinguishes the artwork from the historical theatrical poster."
+        ],
+        "improvements": [
+          "Optimized image for web display while retaining the original composition, including its placeholder cast billing."
+        ],
+        "fixes": [],
+        "security": [
+          "No changes to authorization or privacy."
+        ],
+        "database": [
+          "Movie record updated to the first-party generated poster URL after production deployment. Prior temporary Wikimedia screenshot was replaced at the user's request; no Wikimedia license claimed for the generated artwork."
+        ],
+        "tests": [
+          "Git blob SHA matched optimized artwork and remains present in the latest main branch. Production READY; live movie record points to the first-party poster. Independent public browser/image retrieval was not available."
+        ],
+        "deferred": [
+          "Remaining archival poster and portrait licensing verification, trailers, and authenticated browser acceptance."
+        ]
+      }
+    },
+    {
       "id": "dpl_5bTWuo47WqG4RDm8EjPKJKY26giN",
       "title": "December 5 — Movie Ownership navigation and personal results priority",
       "sections": {
@@ -4853,26 +4994,20 @@
     }
   ],
   "draft": {
-    "title": "December 5 — The Black Swan original illustrative poster",
+    "title": "Next release — Catalog data reconciliation and member acceptance",
     "sections": {
-      "features": [
-        "User-approved original AI-generated illustrative artwork for The Black Swan (1942), stored as a 720 × 1080 WebP. Movie detail disclosure distinguishes the artwork from the historical theatrical poster."
-      ],
-      "improvements": [
-        "Optimized image for web display while retaining the original composition, including its placeholder cast billing."
-      ],
+      "features": [],
+      "improvements": [],
       "fixes": [],
-      "security": [
-        "No changes to authorization or privacy."
-      ],
+      "security": [],
       "database": [
-        "Set the movie's poster URL only after the asset is deployed; do not create a false Wikimedia Commons license record."
+        "Investigate the 146-row difference between movie_credits and movie_cast before synchronizing anything; do not assume all new records are unique or equivalent."
       ],
       "tests": [
-        "Git blob SHA matched the locally optimized artwork. Production deployment, public image availability and catalog read-back pending."
+        "Verify sources, credit identities, and matching records. Current poster assignment and repository file verified."
       ],
       "deferred": [
-        "Remaining archival poster and portrait licensing verification, trailers, and authenticated browser acceptance."
+        "Independent image rendering, remaining source and licensing verification, portraits, posters, trailers, TMDB permission, authenticated/device acceptance."
       ]
     }
   },
@@ -4912,6 +5047,12 @@
       "title": "The Black Swan (1942) and catalog read-back",
       "status": "Published — database content",
       "description": "Added The Black Swan starring Tyrone Power and Maureen O’Hara with original synopsis, film analysis, 29 cast and 10 production credits, and three Academy Award records (one win, two nominations). Database read-back confirms 91 movies, 693 people, 949 credits in each credit table, zero missing mirrors and 420 recorded portraits. Missing poster and trailer records remain outstanding."
+    },
+    {
+      "date": "2026-12-05",
+      "title": "Catalog inventory and generated Black Swan artwork",
+      "status": "Published — database content",
+      "description": "Live read-back: 97 movies, 808 people, 428 photo URLs, 949 movie_cast records and 1,095 movie_credits records. The Black Swan now points to the deployed original illustrative poster, with a public AI-artwork disclosure. Five films lack poster URLs; all 97 lack trailer URLs. The newly observed credit-table count discrepancy requires reconciliation; counts do not establish historical completeness."
     }
   ]
 }
