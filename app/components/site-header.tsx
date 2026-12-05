@@ -9,19 +9,20 @@ import {createClient,getRenderUser} from "../lib/supabase/server";
 import { signOut } from "../profile/actions";
 import {validProfileAvatar} from "../lib/profile-avatar";
 
-function SignedInIdentity({name,avatar,initial,unreadCount,admin,compact=false}:{name:string;avatar:string|null;initial:string;unreadCount:number|null;admin:boolean;compact?:boolean}){
+function SignedInIdentity({name,avatar,initial,unreadCount,messageCount,admin,compact=false}:{name:string;avatar:string|null;initial:string;unreadCount:number|null;messageCount:number|null;admin:boolean;compact?:boolean}){
+  const combined=(unreadCount??0)+(messageCount??0);
   return <div className="omh-member-identity-stack">
-    <NavDropdown className="omh-member-identity-menu" ariaLabel={`Signed in as ${name}. Account menu${unreadCount? `, ${unreadCount} unread notifications`:""}`} label={
+    <NavDropdown className="omh-member-identity-menu" ariaLabel={`Signed in as ${name}. Account menu${combined? `, ${combined} unread updates`:""}`} label={
       <span className="omh-member-identity-label">
         <span className="omh-member-avatar-wrap">
           <span className="friend-avatar" aria-hidden="true" style={{position:"relative",width:compact?32:40,height:compact?32:40,flexBasis:compact?32:40,fontSize:compact?15:18}}>{initial}{avatar&&<img src={avatar} alt="" referrerPolicy="no-referrer" style={{position:"absolute",inset:0}}/>}</span>
-          {Boolean(unreadCount)&&<span className="omh-member-unread" aria-hidden="true">{unreadCount}</span>}
+          {Boolean(combined)&&<span className="omh-member-unread" aria-hidden="true">{combined}</span>}
         </span>
         <span className="omh-member-identity-text" style={{maxWidth:compact?90:160}}><strong title={name}>{name}</strong><small><span aria-hidden="true"/>Signed in</small></span>
       </span>
     }>
       <Link href="/my-movie-house">My Movie House</Link>
-      <Link href="/messages">My Messages</Link>
+      <Link href="/messages">My Messages{Boolean(messageCount)&&<span className="omh-notice">{messageCount} unread</span>}</Link>
       <Link href="/notifications">Notifications{Boolean(unreadCount)&&<span className="omh-notice">{unreadCount} unread</span>}</Link>
       <Link href="/profile">Account &amp; privacy</Link>
       <Link href="/profile/features">Customize Features</Link>
@@ -71,8 +72,9 @@ const identityStyles=`
 export default async function SiteHeader() {
   const supabase = await createClient();
   const { data: { user } } = await getRenderUser();
-  const [{count:unreadCount},{data:adminMembership},{data:settings}]=await Promise.all([
+  const [{count:unreadCount},{count:messageCount},{data:adminMembership},{data:settings}]=await Promise.all([
     user ? supabase.from("member_notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null).is("archived_at",null) : Promise.resolve({count:0}),
+    user ? supabase.from("omh_direct_messages").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null) : Promise.resolve({count:0}),
     user ? supabase.from("omh_catalog_admins").select("user_id").eq("user_id", user.id).maybeSingle() : Promise.resolve({data:null}),
     supabase.from("omh_site_settings").select("announcement,announcement_enabled").eq("singleton",true).maybeSingle()
   ]);
@@ -100,11 +102,11 @@ export default async function SiteHeader() {
     <header className="site-header omh-header">
       {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
       <style>{identityStyles}</style>
-      <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link><SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount} admin={Boolean(adminMembership)} compact/></div>
+      <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link><SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount} messageCount={messageCount} admin={Boolean(adminMembership)} compact/></div>
       <div className="omh-header-top">
         <Link href="/" prefetch={false} className="omh-brand-link" aria-label="Our Movie House home"><BrandLogo variant="wordmark"/></Link>
         <div className="omh-account-nav">
-          <SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount} admin={Boolean(adminMembership)}/>
+          <SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount} messageCount={messageCount} admin={Boolean(adminMembership)}/>
         </div>
       </div>
       <nav className="omh-main-nav" aria-label="Main navigation">
