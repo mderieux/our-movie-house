@@ -8,6 +8,8 @@ import {changeFollow} from "../follow-actions";
 import {loadAwards,awardOrganization} from "../../lib/awards";
 import { notFound } from "next/navigation";
 import { createClient } from "../../lib/supabase/server";
+import {getHiddenFeatures} from "../../lib/feature-preferences-server";
+import {featureVisible} from "../../lib/feature-preferences";
 
 type Film = {id:string;title:string;release_year:number|null;poster_url:string|null;genre_1:string|null;genre_2:string|null;imdb_rating:number|null};
 type Credit = {credit_type:string|null;role_importance:string|null;character_name:string|null};
@@ -24,6 +26,7 @@ export default async function PersonPage({params,searchParams}:{params:Promise<{
   if(error) throw new Error("Unable to load person");
   if(!person) notFound();
   const {data:{user}}=await supabase.auth.getUser();
+  const hidden=await getHiddenFeatures(user);
   const following=user?await supabase.from("omh_person_follows").select("person_id").eq("user_id",user.id).eq("person_id",id).maybeSingle():{data:null,error:null};
   const films=new Map<string,{movie:Film;credits:Credit[]}>();
   let creditError=false;
@@ -70,6 +73,7 @@ export default async function PersonPage({params,searchParams}:{params:Promise<{
     <section id="recognition" className="detail-section omh-editorial">
       <h2>Awards &amp; Recognition</h2><p className="detail-muted">Recorded awards for this person in catalog films; not a complete career history.</p>{awardError?<p>Awards temporarily unavailable.</p>:personAwards.length===0?<p>No matching award records added yet.</p>:personAwards.map(a=><p key={a.id}><strong>{a.result==="Won"?"🏆 Won":a.result}</strong> · {awardOrganization(a.organization)} ({a.event_year}) · {a.category} — <Link href={"/movies/"+a.movie_id}>{films.get(a.movie_id)?.movie.title}</Link></p>)}</section><section id="filmography" className="detail-section omh-editorial"><div className="eyebrow">Explore the collection</div><h2>Filmography</h2>
       <p className="detail-muted">Films currently included in Our Movie House, not a complete career filmography.</p>
+      {user&&featureVisible("/discover",hidden)&&featureVisible("/people",hidden)&&<p><Link className="button-secondary" href={"/discover?person="+id+"#person-discoveries"}>Discover films I haven’t rated or logged →</Link></p>}
       {creditError?<p role="alert">Unable to load filmography. Please refresh.</p>:!collection.length?<p>No linked films yet.</p>:<>
         {ratingsError&&<p role="alert">Your ratings could not be fully loaded.</p>}
         <div className="movie-grid" style={{marginTop:20}}>

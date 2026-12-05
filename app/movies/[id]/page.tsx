@@ -468,6 +468,7 @@ export default async function MoviePage({
         </div>
 
         <section className="detail-section omh-editorial" id="awards"><h2>Awards &amp; Recognition</h2><p className="detail-muted">Recorded awards in our collection; historical coverage is still being expanded.</p>{awardsFailed?<p>Awards temporarily unavailable.</p>:!awards.length?<p>No award records added yet.</p>:awardGroups.map(key=>{const rows=awards.filter(a=>a.organization+"|"+a.event_year===key);return <details key={key} style={{padding:"12px 0",borderBottom:"1px solid var(--border)"}}><summary style={{cursor:"pointer",fontWeight:700}}>{awardOrganization(rows[0].organization)} — {rows[0].event_year} · {rows.filter(a=>a.result==="Won").length} wins · {rows.filter(a=>a.result==="Nominated").length} other nominations</summary>{rows.map(a=><p key={a.id} style={{margin:"8px 0"}}><strong>{a.result==="Won"?"🏆 Won":a.result}</strong> — {a.category}{a.recipient?" · "+a.recipient:""}</p>)}</details>})}</section>
+        {user&&featureVisible("/discover",hidden)&&<section className="detail-section omh-editorial"><h2>Discover More Movies Like This</h2><p>Find other films in the collection with similar genres that you have not yet rated or logged.</p><Link href={"/discover?movie="+movie.id+"#related-movies"} className="button-secondary">Discover related movies →</Link></section>}
         {/* Cast and crew */}
 
         <section className="detail-section cast-section omh-editorial" id="cast">
