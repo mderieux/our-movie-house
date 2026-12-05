@@ -6,5 +6,5 @@ const destinations=[["My Connections","/my-movie-house/connections"],["Our Commu
 export default async function SocialNav({current}:{current:string}){
  const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)return null;
  const hidden=await getHiddenFeatures(user);
- return <nav className="omh-social-nav" aria-label="Community navigation">{destinations.filter(([,href])=>href===current||featureVisible(href,hidden)).map(([name,href])=><Link key={href} href={href} aria-current={href===current?"page":undefined} prefetch={false}>{name}</Link>)}</nav>;
+ return <details className="omh-quiet-navigation"><summary>More community tools</summary><nav className="omh-social-nav" aria-label="Community navigation">{destinations.filter(([,href])=>href===current||featureVisible(href,hidden)).map(([name,href])=><Link key={href} href={href} aria-current={href===current?"page":undefined} prefetch={false}>{name}</Link>)}</nav></details>;
 }
