@@ -63,8 +63,9 @@ const identityStyles=`
 .omh-header .omh-mobile-header .omh-member-identity-label{gap:6px}
 .omh-header .omh-member-view{margin:4px 0;padding:8px 10px;border-top:1px solid #79565c;max-width:100%}
 .omh-header .omh-member-identity-menu>div{max-height:min(75vh,calc(100dvh - 100px));overflow:auto;overscroll-behavior:contain}
-.omh-header .omh-primary-destinations{display:flex;justify-content:center;gap:clamp(10px,3vw,42px);padding:3px 0;flex-wrap:wrap}
+.omh-header .omh-primary-destinations{display:flex;justify-content:center;gap:clamp(8px,2vw,28px);padding:3px 0;flex-wrap:wrap}
 .omh-header .omh-primary-destinations>a{font-size:14px;min-height:40px}
+.omh-header .omh-primary-destinations>a.omh-primary-ownership{color:#f4d392;font-weight:700}
 .omh-header:has(.omh-member-identity-menu) .omh-header-top{padding-block:8px}
 .omh-header:has(.omh-member-identity-menu) .omh-brand-wordmark{max-height:96px;width:auto;max-width:100%;object-fit:contain}
 .omh-header .omh-member-view .omh-view-switch{color:#fff7e7}
@@ -124,6 +125,7 @@ export default async function SiteHeader() {
         <Link href="/" prefetch={false}>Home</Link>
         <Link href="/my-movie-house">My Movie House</Link>
         <Link href="/movies">Movies</Link>
+        <Link href="/my-movie-house/collection" className="omh-primary-ownership">Movie Ownership</Link>
         {show("community")&&<Link href="/community">Community</Link>}
         {(featureVisible("/explore",hidden)||featureVisible("/learn",hidden))&&<Link href="/explore">Explore</Link>}
       </nav>
