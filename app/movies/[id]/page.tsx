@@ -61,6 +61,7 @@ export default async function MoviePage({
   const [ratingResult, watchlistResult, membershipsResult, familyItemsResult] = user
     ? await Promise.all([
         supabase.from("ratings").select(`
+          score,
           story_score,
           performances_score,
           direction_visuals_score,
