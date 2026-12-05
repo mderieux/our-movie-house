@@ -4994,17 +4994,17 @@
     }
   ],
   "draft": {
-    "title": "Next release — Catalog data reconciliation and member acceptance",
+    "title": "Next release — Catalog verification and member acceptance",
     "sections": {
       "features": [],
       "improvements": [],
       "fixes": [],
       "security": [],
       "database": [
-        "Investigate the 146-row difference between movie_credits and movie_cast before synchronizing anything; do not assume all new records are unique or equivalent."
+        "Credit-table discrepancy resolved: 146 existing records mirrored; both tables contain 1,095 records. Continue auditing historical accuracy and image rights independently."
       ],
       "tests": [
-        "Verify sources, credit identities, and matching records. Current poster assignment and repository file verified."
+        "Post-repair database read-back confirmed zero missing credit mirrors. Current poster assignment and repository file verified; independent public image rendering unavailable."
       ],
       "deferred": [
         "Independent image rendering, remaining source and licensing verification, portraits, posters, trailers, TMDB permission, authenticated/device acceptance."
@@ -5053,6 +5053,12 @@
       "title": "Catalog inventory and generated Black Swan artwork",
       "status": "Published — database content",
       "description": "Live read-back: 97 movies, 808 people, 428 photo URLs, 949 movie_cast records and 1,095 movie_credits records. The Black Swan now points to the deployed original illustrative poster, with a public AI-artwork disclosure. Five films lack poster URLs; all 97 lack trailer URLs. The newly observed credit-table count discrepancy requires reconciliation; counts do not establish historical completeness."
+    },
+    {
+      "date": "2026-12-05",
+      "title": "Cast and crew table reconciliation",
+      "status": "Published — database repair",
+      "description": "Reconciled 146 existing movie_credits records missing from movie_cast across 19 films. Validated unique and complete film/person/credit keys, zero conflicts, then inserted only missing mirrors. Read-back confirms 1,095 rows in each table, zero missing exact mirrors from credits to cast and zero reverse character/credit mismatches. No historical claims, existing character names, roles or people changed."
     }
   ]
 }
