@@ -21,6 +21,7 @@ function SignedInIdentity({name,avatar,initial,unreadCount,admin,compact=false}:
       </span>
     }>
       <Link href="/my-movie-house">My Movie House</Link>
+      <Link href="/messages">My Messages</Link>
       <Link href="/notifications">Notifications{Boolean(unreadCount)&&<span className="omh-notice">{unreadCount} unread</span>}</Link>
       <Link href="/profile">Account &amp; privacy</Link>
       <Link href="/profile/features">Customize Features</Link>
