@@ -63,7 +63,7 @@ export default async function Messages({searchParams}:{searchParams:Promise<{fri
  const shareFilm=filmId?filmMap.get(filmId):undefined,shareEvent=eventId?eventMap.get(eventId):undefined;
  const canShareEvent=Boolean(shareEvent&&!shareEvent.cancelled&&existingInvite.data&&!existingInvite.error);
  return <main className="section"><div className="container">
-  <Link href="/friends" className="back-link">← My Friends</Link><h1 className="omh-page-title">My Messages</h1><p className="account-intro">Private conversations between accepted friends.</p><p className="omh-home-links"><Link href="/messages/family" className="button-secondary">Family group conversations {familyCount>0&&<span className="omh-notice">{familyCount} unread</span>} →</Link></p>
+  <header className="omh-editorial-page-head"><div><h1 className="omh-page-title">My Messages</h1><p className="account-intro">Private conversations between accepted friends.</p></div><Link href="/messages/family" className="button-secondary">Family conversations {familyCount>0&&<span className="omh-notice">{familyCount} unread</span>} →</Link></header>
   {typeof p.error==="string"&&<p role="alert" className="account-alert account-error">{p.error.slice(0,250)}</p>}
   {(friends.error||recent.error||profiles.error||unread.error||prefs.error||settings.error)&&<p role="alert">Some inbox details are temporarily unavailable.</p>}
   {shareFilm&&!peer&&<p className="account-card">Choose a friend to share <strong>{shareFilm.title}</strong> with.</p>}
