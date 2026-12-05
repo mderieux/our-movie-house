@@ -99,3 +99,13 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  for(const [title,g] of Object.entries(guides))for(const list of [g.before,g.after,g.biblical.scripture,g.biblical.before,g.biblical.after]){assert.ok(Array.isArray(list)&&list.length>=2&&list.length<=10,title);assert.ok(list.every(q=>typeof q==="string"&&q.length>0&&q.length<=400),title);}
  assert.ok(read("app/events/BeyondTheScreen.tsx").includes("catalogDiscussionGuide(title)")&&read("app/events/biblical-guide.ts").includes("catalogDiscussionGuide(title)"));
  });
+
+ test("email invite pages share movie night activities and keep calendar controls near event details",()=>{
+ const guest=read("app/events/guest/[token]/page.tsx"),member=read("app/events/page.tsx");
+ assert.ok(guest.indexOf("Add to Calendar")<guest.indexOf("<GuestRoster"));
+ assert.ok(member.indexOf("<CalendarOptions id=")<member.indexOf("<GuestRoster"));
+ for(const name of ["<BeyondTheScreen","<HollywoodExperience","Post-Movie Trivia","A Taste of Hollywood"])assert.ok(guest.includes(name)&&member.includes(name),name);
+ const valid=guest.indexOf("const {s,guest,event}=r;");assert.ok(valid>guest.indexOf("if(!r)return <main"));
+ for(const table of ["omh_film_experiences","movie_credits","omh_film_trivia"]){const query=guest.split('s.from("'+table+'")')[1];assert.ok(query&&query.split("\n")[0].includes('.eq("movie_id",event.movie_id)'));}
+ assert.ok(guest.includes('screeningEnded?s.from("omh_film_trivia")')&&guest.includes('!event.cancelled&&<HollywoodExperience'));
+ });
