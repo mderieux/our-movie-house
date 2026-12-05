@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLogo from "../components/brand-logo";
 import {getRenderUser} from "../lib/supabase/server";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
 import {featureVisible} from "../lib/feature-preferences";
@@ -23,7 +24,7 @@ export default async function LearnAndPlay(){
  const hidden=await getHiddenFeatures(user);
  const visible=groups.map(group=>({...group,items:group.items.filter(item=>featureVisible(item.href,hidden))})).filter(group=>group.items.length);
  return <main className="section omh-community-page"><div className="container">
-  <Link href="/" className="back-link">← Our Movie House</Link><div className="eyebrow">Celebrate the art of cinema</div><h1 className="omh-page-title">Learn &amp; Play</h1><p className="account-intro">Test your movie knowledge, deepen your appreciation of cinema and make your viewing journey more rewarding.</p>
+  <header className="omh-editorial-page-head"><div><div className="eyebrow">Celebrate the art of cinema</div><h1 className="omh-page-title">Learn &amp; Play</h1><p className="account-intro">Enjoy trivia, discover film history and deepen your appreciation of cinema.</p></div><div className="omh-editorial-brand"><BrandLogo variant="icon"/></div></header>
   {visible.map(group=><section key={group.title} className="omh-dashboard-section"><h2>{group.title}</h2><div className="omh-home-card-grid">{group.items.map(item=><Link key={item.href} className="omh-home-action" href={user||item.public?item.href:"/login?next="+encodeURIComponent(item.href)}><span aria-hidden="true">{item.icon}</span><div><strong>{item.title}</strong><small>{item.description}{!user&&!item.public?" Sign in to access.":""}</small></div></Link>)}</div></section>)}
   {!visible.length&&<p role="status">These features are currently hidden in your preferences. <Link href="/profile/features">Customize your features →</Link></p>}
   {user&&<p className="detail-muted">Personal achievements, viewing challenges and classroom records remain in your account. <Link href="/my-movie-house">Return to My Movie House →</Link></p>}
