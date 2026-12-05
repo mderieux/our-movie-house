@@ -18,6 +18,7 @@ export type Movie = {
 
 type MovieCollectionProps = {
   movies: Movie[];
+  castByMovie?: Record<string,string[]>;
   awardsByMovie?: Record<string,{organization:string;event_year:number;category:string;result:string}[]>;
   personalRatings: Record<string, number>;
   communityRatings?: Record<string,number>;
@@ -31,6 +32,7 @@ type MovieCollectionProps = {
 export default function MovieCollection({
   movies,
   awardsByMovie,
+  castByMovie,
   personalRatings,
   communityRatings = {},
   statuses = {},
@@ -105,6 +107,7 @@ export default function MovieCollection({
         movie.title,
         movie.release_year,
         ...movieGenres,
+        ...(castByMovie?.[movie.id]??[]),
       ]
         .join(" ")
         .toLowerCase();
@@ -226,11 +229,12 @@ export default function MovieCollection({
     genre,
     decade,
     ratingFilter,
-    awardFilter,awardYear,awardsByMovie,
+    awardFilter,awardYear,awardsByMovie,castByMovie,
     sortBy,
     isSignedIn,
   ]);
 
+  const activeFilters=[genre,decade,ratingFilter,awardFilter,awardYear].filter(v=>v!=="all").length;
   const totalPages=Math.max(1,Math.ceil(filteredMovies.length/pageSize));
   const currentPage=Math.min(page,totalPages);
   const first=(currentPage-1)*pageSize;
@@ -257,7 +261,7 @@ export default function MovieCollection({
         aria-label="Movie search and filters"
         
       >
-        <label
+        <div className="omh-catalog-search-sort"><div className="omh-catalog-search-field"><label
           htmlFor="movie-search"
           className="omh-filter-label"
         >
@@ -267,11 +271,11 @@ export default function MovieCollection({
         <input
           id="movie-search"
           type="search"
-          placeholder="Search by movie title, year, or genre..."
+          placeholder="Title, year, genre, cast or crew…"
           value={search}
           onChange={(event) => {setPage(1); setSearch(event.target.value);}}
           className="omh-filter-control omh-filter-search"
-        />
+        /></div>
 
         {!personalRanking&&<div className="omh-catalog-primary-sort">
           <div>
@@ -308,9 +312,9 @@ export default function MovieCollection({
               </optgroup>
             </select>
           </div>
-        </div>}
+        </div>}</div>
         <details className="omh-catalog-advanced">
-          <summary>Filter movies{[genre,decade,ratingFilter,awardFilter,awardYear].filter(v=>v!=="all").length>0?" ("+[genre,decade,ratingFilter,awardFilter,awardYear].filter(v=>v!=="all").length+" active)":""}</summary>
+          <summary>Filters{activeFilters>0?" ("+activeFilters+" active)":""}</summary>
           <div className="omh-catalog-filter-grid">
           <div>
             <label
@@ -410,22 +414,22 @@ export default function MovieCollection({
             aria-live="polite"
             style={{ margin: 0 }}
           >
-            Showing {filteredMovies.length?first+1:0}–{Math.min(first+pageSize,filteredMovies.length)} of {filteredMovies.length} matching films ·{" "}
-            {movies.length} films
+            Showing {filteredMovies.length?first+1:0}–{Math.min(first+pageSize,filteredMovies.length)} of {filteredMovies.length} films
           </p>
 
-          <button
+          {(search.trim()||activeFilters>0||sortBy!==defaultSort)&&<button
             type="button"
             className="button-secondary"
             onClick={resetFilters}
           >
-            Clear All Filters
-          </button>
+            Clear All
+          </button>}
         </div>
       </section>
 
+      <div className="omh-catalog-result-heading"><h2 id="movie-results" tabIndex={-1} className="omh-catalog-results-title">{personalRanking?"Your ranked movie gallery":"Movie results"}</h2>
       {showPersonalStatuses && <details className="omh-catalog-legend"><summary>Poster icons — legend &amp; display options</summary><div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:8}}>{indicators.map(item=><span key={item.key} style={{display:"inline-flex",alignItems:"center",gap:5}}><strong aria-hidden="true">{item.symbol}</strong>{item.label}{hiddenIndicators.includes(item.key)?" (hidden)":""}</span>)}</div><p><Link href="/profile/features">Customize and save poster icons to my account</Link></p></details>}
-      <h2 id="movie-results" tabIndex={-1} className="omh-catalog-results-title">{personalRanking?"Your ranked movie gallery":"Movie results"}</h2>
+      </div>
       {personalRanking&&<p className="detail-muted">{personalRanks.size} ranked · {movies.length-personalRanks.size} unrated. Ranking numbers reflect your entire catalog, even when filtered.</p>}
       {filteredMovies.length === 0 ? (
         <div className="collection-message">
