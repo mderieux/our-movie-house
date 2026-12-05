@@ -1,7 +1,279 @@
 {
   "snapshotDate": "2026-12-04",
-  "coverage": "281 recorded production-target deployment attempts, reconciled with Vercel records from December 2 through December 4, 2026. READY means build ready, not proof of live functionality or delivery. Dates are deployment creation times; multiple attempts can share a commit. Earlier or deleted records may be unavailable.",
+  "coverage": "315 recorded production-target deployment attempts, reconciled against Vercel through December 4, 2026 (Eastern time). READY denotes a completed build, not proof of every workflow. Dates are deployment creation times in UTC; multiple attempts can share a commit. Earlier or deleted records may be unavailable. This archive excludes its own subsequent publication.",
   "deployments": [
+    {
+      "id": "dpl_HXaADURpSBXRrTaQQU8umkyxY71e",
+      "status": "READY",
+      "sha": "5cf1f64a7d2ff378202862a714ceb824ebd25100",
+      "date": "2026-12-05T01:16:30.812Z",
+      "message": "Add isolated browser regression for guest movie night invitations",
+      "url": "https://our-movie-house-7a5y7528o-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FSm4zCKngCxWryjd7TDcrm7yHJPf",
+      "status": "READY",
+      "sha": "0779c9830e4baa443ca1688b8c2d441c045d8ae5",
+      "date": "2026-12-05T01:10:18.460Z",
+      "message": "Align private guest movie nights with member activities and calendar placement",
+      "url": "https://our-movie-house-e36nlubsf-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_FVgxmLmHjg6t3sfgToxXRrDGdPJw",
+      "status": "READY",
+      "sha": "fc783ad48e831f31873e94d53669c58d523b44a4",
+      "date": "2026-12-05T01:07:16.046Z",
+      "message": "Fix discussion guide regression test to parse the catalog dictionary, not the type declaration",
+      "url": "https://our-movie-house-1rl4edodt-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5HgPN6VuhTxXsST8cXTwY6oe2Sdc",
+      "status": "READY",
+      "sha": "53d5520169d07ad7e7fa607613aebfe705343833",
+      "date": "2026-12-05T00:51:18.291Z",
+      "message": "Complete film-specific Movie Night menus for all 88 catalog films",
+      "url": "https://our-movie-house-28zkm41bc-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_4wvPKB3dwAQfxrDvx4jAh9t6qsK5",
+      "status": "READY",
+      "sha": "d07f34ab8e9c94282dc2b3be5badb4332a7e4465",
+      "date": "2026-12-05T00:49:00.568Z",
+      "message": "Add optional themed Movie Night menus and atmosphere suggestions",
+      "url": "https://our-movie-house-7m10mqzor-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_AvmY4pGuT4TeKPLKmpXRqMmWfSSg",
+      "status": "READY",
+      "sha": "2047c6efee76316175567fdcb2da66f64812d62f",
+      "date": "2026-12-04T23:31:36.016Z",
+      "message": "Provide welcome delivery fallback on verified login",
+      "url": "https://our-movie-house-flwfnm5gq-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Fesnja2eMSjAeyTjXnYYzG3mwme6",
+      "status": "READY",
+      "sha": "8202df4d3913b4a9592d83ed5460d7f18e25d8f3",
+      "date": "2026-12-04T21:38:38.150Z",
+      "message": "Move Add to Calendar beside Movie Night date and location",
+      "url": "https://our-movie-house-dlj2dtiyx-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DhPpeBEyhuUMujshXNmZ6UCPGwyd",
+      "status": "READY",
+      "sha": "6cd66dfbb87f188563460a126dbd820362ebcdca",
+      "date": "2026-12-04T21:12:59.657Z",
+      "message": "Connect film experience records to Movie Night pages",
+      "url": "https://our-movie-house-b2wdohxkd-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_8qPe3jBz9rKk19Mzz3vRAgnqjjLR",
+      "status": "READY",
+      "sha": "5c623e4d64a7455dd7707305ae8e2e12e2178f42",
+      "date": "2026-12-04T21:09:55.933Z",
+      "message": "Integrate recurring family gatherings with existing event planner",
+      "url": "https://our-movie-house-hiu5lt5vv-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Hs85EbkuHX3qxPFbc6hKL4DiMV33",
+      "status": "READY",
+      "sha": "f002602d82169a74c45512b34eb10aee3be477e6",
+      "date": "2026-12-04T21:05:21.479Z",
+      "message": "Preserve nomination destination through login",
+      "url": "https://our-movie-house-bs5j4z296-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_3qjyewtVRmYNveBjWSnCU5RDpAms",
+      "status": "READY",
+      "sha": "84ab566bffc4f0b8d652dcb34c457ac1956fe437",
+      "date": "2026-12-04T20:59:42.465Z",
+      "message": "Preselect authorized family group when planning a nominated film",
+      "url": "https://our-movie-house-9cucorw45-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5FhxHAPWH9srAkZpNU3bARocpLo3",
+      "status": "READY",
+      "sha": "97f53154b9b60c4fa8a506a9988753ac1b9049f3",
+      "date": "2026-12-04T20:59:35.139Z",
+      "message": "Add optional private Family Movie Nights nominations and voting to group dashboard",
+      "url": "https://our-movie-house-rko1fg6zk-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_7e7WdfaWQVwwJsUTqKrrj7Y2Wxqq",
+      "status": "READY",
+      "sha": "71e99b5e1ce1c99e9f590b84615589acee57e333",
+      "date": "2026-12-04T20:57:13.197Z",
+      "message": "Add optional cast-matched A Taste of Hollywood to Movie Nights",
+      "url": "https://our-movie-house-nts0rptmp-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_EfXnCH2NKq8uMjm8aUdjmzBDLcyJ",
+      "status": "READY",
+      "sha": "b239bf2e6822431b43ee7cdd5c4ce66ddfb3e381",
+      "date": "2026-12-04T20:52:13.209Z",
+      "message": "Integrate Hollywood Experience in existing Movie Night cards",
+      "url": "https://our-movie-house-lhr7aw8xc-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5ebfmy6s8yCrHbfaL2QLduLwjhYS",
+      "status": "READY",
+      "sha": "4a797addf7662bece5cd5af45685aa688977759b",
+      "date": "2026-12-04T20:52:03.197Z",
+      "message": "Create optional Hollywood Experience and printable souvenir program",
+      "url": "https://our-movie-house-nl6k2x652-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_9jqxeDqk83ENUPy54ae4iTmFpY3a",
+      "status": "READY",
+      "sha": "9ef2a933532b886c264c2911e2299704af1e4005",
+      "date": "2026-12-04T20:43:26.871Z",
+      "message": "Add optional spoiler-gated film trivia to member Movie Nights",
+      "url": "https://our-movie-house-15nbytycx-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_47xHXDxxV3bVwZNFwcHejy55y6ZR",
+      "status": "READY",
+      "sha": "9da87f37f02c79de32cae7b76b72ad43fd3a0cd0",
+      "date": "2026-12-04T12:47:44.372Z",
+      "message": "Curate film-specific Beyond the Screen and optional biblical guides for all 88 catalog films",
+      "url": "https://our-movie-house-8co5pds53-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_3r23WveH7D7S3HsBKHPj3gnHTbRJ",
+      "status": "READY",
+      "sha": "48c4c0a2039955508af79655c5e04d5793db6419",
+      "date": "2026-12-04T12:08:17.494Z",
+      "message": "Restore weekly guest landing film and correct shared public catalog query",
+      "url": "https://our-movie-house-oe3923eqa-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_BtHsWuLbKC1NweSxUjkAhpe9hAnC",
+      "status": "READY",
+      "sha": "d04f1fe72f5de1f64edf3092651110fc9d681598",
+      "date": "2026-12-04T12:05:24.699Z",
+      "message": "Close biblical perspective host controls JSX expression",
+      "url": "https://our-movie-house-g5bzs5fm8-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_DNvge3aXSxtxUcbvh3CkhD8zfH6S",
+      "status": "ERROR",
+      "sha": "33c579434096fcad7396c7e21ef7131a47c1162e",
+      "date": "2026-12-04T12:05:15.221Z",
+      "message": "Add optional host-controlled Biblical Perspective to movie nights",
+      "url": "https://our-movie-house-p093txidm-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_8ki68SLx88LyGfj6psoWJNyAWAud",
+      "status": "READY",
+      "sha": "f4e62727bb13b2e64996a10fecc6b30dd76e6bed",
+      "date": "2026-12-04T11:56:26.565Z",
+      "message": "Add Beyond the Screen movie-night guides, collapsible guest list and host editing",
+      "url": "https://our-movie-house-72hrbdn0r-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_E1gj2Dsk5T5De28RfK1R75no3333",
+      "status": "READY",
+      "sha": "31c6b52152e9a4b09d25e122a0526a34f50a932c",
+      "date": "2026-12-04T11:29:24.365Z",
+      "message": "Replace displayed IMDb ratings with TMDB coming-soon placeholders",
+      "url": "https://our-movie-house-d34387nyc-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_A7WzkEq4PdSHCK1Tp19ApZH5JC79",
+      "status": "READY",
+      "sha": "9091f1593fae1c8fe22c9f0d2f031d3abba1be2a",
+      "date": "2026-12-04T11:11:24.733Z",
+      "message": "Place community rating before IMDb on film detail pages",
+      "url": "https://our-movie-house-mkxg9ihcg-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_AZw3yc737RVkjd6bQ9Wz178ZqbWw",
+      "status": "READY",
+      "sha": "4233137611f835f10fd7172ca48fe6718d2bcc88",
+      "date": "2026-12-04T10:47:09.566Z",
+      "message": "Improve shared form-control border contrast on cream and white surfaces",
+      "url": "https://our-movie-house-9wzn761ye-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5mhTeA5L36Kxh684pAWo3nGh4hrH",
+      "status": "READY",
+      "sha": "4a776b096edd6666f4184eb0f8e9db3d3c0565b4",
+      "date": "2026-12-04T10:45:42.775Z",
+      "message": "Standardize administration dashboard, forms, tables, release archive and mobile styling",
+      "url": "https://our-movie-house-fw9np2m4o-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_zSBatn4ehRCKgCWTcovXvhKS3amS",
+      "status": "READY",
+      "sha": "d53503a20edb2dad95a4446c23b2bc6c3768d4d1",
+      "date": "2026-12-04T10:44:10.102Z",
+      "message": "Standardize trivia, timeline, awards, discovery and learning page styling",
+      "url": "https://our-movie-house-dolpzzpsg-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_AbQ19GJbcJLrm4nV9cK7Vv5ZmwBC",
+      "status": "READY",
+      "sha": "23bd5a0aa7e439ee90c67c18dc4939f803685bc6",
+      "date": "2026-12-04T10:37:16.755Z",
+      "message": "Standardize account, profile, customization, email preferences and notification styling",
+      "url": "https://our-movie-house-naxiwx4nb-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_6jEeSee8obzPbrg994FVE3Fft9LC",
+      "status": "READY",
+      "sha": "43c215522075dffee395e053d1a9968c6656aee3",
+      "date": "2026-12-04T10:29:04.848Z",
+      "message": "Standardize community, family library, friend cards, recommendations and group rating comparisons",
+      "url": "https://our-movie-house-js5rqc6tc-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_9sHPN5jAZNqSNK6aWCY9TkHuKbJd",
+      "status": "READY",
+      "sha": "1032432431ed7cb8db1100c1aa2164d4d49752d0",
+      "date": "2026-12-04T10:27:16.591Z",
+      "message": "Unify personal dashboard, ownership views, movie diary and watchlist styling",
+      "url": "https://our-movie-house-1veb8imxo-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_32LAjidH5R7HnmrkUhUgMtAw1dRd",
+      "status": "READY",
+      "sha": "4db205c84515bcbff586b4a27e8dda8f70b03e9d",
+      "date": "2026-12-04T10:25:24.882Z",
+      "message": "Standardize catalog filters, poster indicators, rating cards and film detail typography",
+      "url": "https://our-movie-house-mcuzc8t26-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_ANpxCAyMcdUNgsuSwUS9pXdeqMq2",
+      "status": "READY",
+      "sha": "bb93f7e46cbe624213b699b24a014a6c3930efdb",
+      "date": "2026-12-04T10:23:33.320Z",
+      "message": "Align member and public home styling, menu spacing, active states and empty states",
+      "url": "https://our-movie-house-d5gjacl9m-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_9YzfjwxqKGbVNYg39bhNzFsiS6WE",
+      "status": "READY",
+      "sha": "5e9f9ef29c2d28d777c598680f68ed879e43145e",
+      "date": "2026-12-04T10:20:56.568Z",
+      "message": "Unify shared design primitives and movie night presentation across members and guests",
+      "url": "https://our-movie-house-2qbi4emva-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_5LNbMpVu1a7yyC7KmvRtEv577uRa",
+      "status": "READY",
+      "sha": "74d97288fdd216a1e342be6c759a848b0819154b",
+      "date": "2026-12-04T10:04:49.985Z",
+      "message": "Recheck movie night reminder eligibility and bound external email worker concurrency",
+      "url": "https://our-movie-house-b2cabpkab-our-movie-house.vercel.app"
+    },
+    {
+      "id": "dpl_Hoy9CzJndUHQdMb9XV9fgLa4dV7T",
+      "status": "READY",
+      "sha": "ae24426cfdd7309b8b5e2dc3c9d6ec376b4414bc",
+      "date": "2026-12-04T10:02:15.027Z",
+      "message": "Reconcile production release archive through Dec 4 and document recent member, event, calendar and email releases",
+      "url": "https://our-movie-house-l85xvlvl6-our-movie-house.vercel.app"
+    },
     {
       "id": "dpl_EnXbVuhE2oWSecNrUqn8viReghQf",
       "status": "READY",
@@ -2253,6 +2525,615 @@
   ],
   "details": [
     {
+      "id": "dpl_HXaADURpSBXRrTaQQU8umkyxY71e",
+      "title": "Guest Movie Night browser acceptance",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Isolated Chromium browser run 47460243058 passed invitation access, RSVP, comments, calendar privacy, printable markup, optional biblical content, trivia timing, cancellation and revocation.",
+          "Dependency security workflow 47460243537 passed."
+        ],
+        "deferred": [
+          "Real guest-device acceptance and physical printing not tested; fictional data only."
+        ]
+      }
+    },
+    {
+      "id": "dpl_FSm4zCKngCxWryjd7TDcrm7yHJPf",
+      "title": "Unified member and invited guest Movie Night experience",
+      "sections": {
+        "features": [
+          "Verified email invitees receive Hollywood Experience, themed menus, sourced star treats, timed post-screening trivia and discussion guides."
+        ],
+        "improvements": [
+          "Calendar controls moved near event details."
+        ],
+        "fixes": [],
+        "security": [
+          "Guest access resolved by expiring hashed credential; new reads scoped to the invited film and cast."
+        ],
+        "database": [],
+        "tests": [
+          "Production READY; workflow 47459553483 passed; live invalid token returned unavailable and calendar returned 404. Subsequent isolated guest browser test passed."
+        ],
+        "deferred": [
+          "Real signed-in host and guest acceptance remains outstanding."
+        ]
+      }
+    },
+    {
+      "id": "dpl_FVgxmLmHjg6t3sfgToxXRrDGdPJw",
+      "title": "Discussion guide regression repair",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Test parses the guide dictionary rather than its TypeScript type declaration."
+        ],
+        "security": [],
+        "database": [],
+        "tests": [
+          "All 88 film entries validated; production READY and workflow 47459213605 passed."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_5HgPN6VuhTxXsST8cXTwY6oe2Sdc",
+      "title": "Complete themed menus",
+      "sections": {
+        "features": [
+          "Film-specific suggested menus and atmosphere for the 88-film catalog."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY; later isolated guest browser test verified Hollywood Experience and souvenir program."
+        ],
+        "deferred": [
+          "Menu suggestions are creative, not documented historical meals."
+        ]
+      }
+    },
+    {
+      "id": "dpl_4wvPKB3dwAQfxrDvx4jAh9t6qsK5",
+      "title": "Movie Night menu planner",
+      "sections": {
+        "features": [
+          "Optional themed menus, drinks, desserts and decor in Hollywood Experience."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_AvmY4pGuT4TeKPLKmpXRqMmWfSSg",
+      "title": "Welcome email delivery fallback",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Welcome delivery fallback on verified login."
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY."
+        ],
+        "deferred": [
+          "Actual recipient inbox delivery not independently verified in this reconciliation."
+        ]
+      }
+    },
+    {
+      "id": "dpl_Fesnja2eMSjAeyTjXnYYzG3mwme6",
+      "title": "Calendar placement",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Add to Calendar moved beside member Movie Night date and location."
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY; later regression checks verify placement."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_DhPpeBEyhuUMujshXNmZ6UCPGwyd",
+      "title": "Film experience integration",
+      "sections": {
+        "features": [
+          "Curated film history records linked to Movie Night cards."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_8qPe3jBz9rKk19Mzz3vRAgnqjjLR",
+      "title": "Recurring family gatherings",
+      "sections": {
+        "features": [
+          "Recurring family gatherings connected to existing event planner."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY."
+        ],
+        "deferred": [
+          "Signed-in family planning acceptance not independently verified here."
+        ]
+      }
+    },
+    {
+      "id": "dpl_Hs85EbkuHX3qxPFbc6hKL4DiMV33",
+      "title": "Nomination destination",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Preserves nomination destination through login."
+        ],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_3qjyewtVRmYNveBjWSnCU5RDpAms",
+      "title": "Family planner selection",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Authorized family group preselected for nominated film."
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_5FhxHAPWH9srAkZpNU3bARocpLo3",
+      "title": "Private Family Movie Nights",
+      "sections": {
+        "features": [
+          "Optional private family nominations and voting on group dashboard."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY."
+        ],
+        "deferred": [
+          "Real family member workflow acceptance not independently verified here."
+        ]
+      }
+    },
+    {
+      "id": "dpl_7e7WdfaWQVwwJsUTqKrrj7Y2Wxqq",
+      "title": "A Taste of Hollywood",
+      "sections": {
+        "features": [
+          "Cast-matched sourced favorites and attributed recipes with serving suggestions."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY; live database inventory later confirmed 48 treats across 41 stars and all 88 films represented."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_EfXnCH2NKq8uMjm8aUdjmzBDLcyJ",
+      "title": "Hollywood Experience integration",
+      "sections": {
+        "features": [
+          "Optional film-night activities displayed within existing event cards."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_5ebfmy6s8yCrHbfaL2QLduLwjhYS",
+      "title": "Hollywood Experience",
+      "sections": {
+        "features": [
+          "Vintage shorts, period music, historical research, director notes, locations and printable souvenir program."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY; later isolated printable program markup test passed."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_9jqxeDqk83ENUPy54ae4iTmFpY3a",
+      "title": "Post-movie trivia",
+      "sections": {
+        "features": [
+          "Film-specific trivia and answer reveals after scheduled screening ends."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY; later live database inventory verified 440 questions across 88 films; isolated browser test confirmed time gating."
+        ],
+        "deferred": [
+          "Trivia elsewhere in the catalog may remain accessible; timing is an event-page spoiler convenience, not a global access restriction."
+        ]
+      }
+    },
+    {
+      "id": "dpl_47xHXDxxV3bVwZNFwcHejy55y6ZR",
+      "title": "Complete film-specific discussion guides",
+      "sections": {
+        "features": [
+          "Before and after questions and optional biblical references/reflections for all 88 catalog films."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY; original regression failed due to incorrect test parser, fixed by fc783ad and subsequent full audit passed."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_3r23WveH7D7S3HsBKHPj3gnHTbRJ",
+      "title": "Restore public Movie of the Week",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Corrected malformed shared public catalog field projection and invalidated old cache; restored weekly feature and sample movies."
+        ],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Live public landing returned The Big Sleep (1946), three samples, 40 first-page catalog cards, and correct rating-card order; workflow 47331455494 passed."
+        ],
+        "deferred": [
+          "Live visual rendering not independently screenshot-verified."
+        ]
+      }
+    },
+    {
+      "id": "dpl_BtHsWuLbKC1NweSxUjkAhpe9hAnC",
+      "title": "Optional biblical perspective",
+      "sections": {
+        "features": [
+          "Host/co-host opt-in faith discussion with Scripture references, separate spoiler collapsibles, customization and printing."
+        ],
+        "improvements": [],
+        "fixes": [
+          "Corrected JSX syntax from failed previous deployment."
+        ],
+        "security": [
+          "Scoped authenticated host/co-host save RPC, event and film checks, length limits; no anonymous writes."
+        ],
+        "database": [
+          "Nullable biblical_perspective JSONB field; existing questions unchanged."
+        ],
+        "tests": [
+          "Production READY; host save, disable, reset, unauthorized denial and preservation checked in rolled-back database test; workflow 47331016163 passed."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_DNvge3aXSxtxUcbvh3CkhD8zfH6S",
+      "title": "Unsuccessful biblical perspective build",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [
+          "Build failed on JSX closure; corrected in d04f1fe."
+        ],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel ERROR; not a successful deployment."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_8ki68SLx88LyGfj6psoWJNyAWAud",
+      "title": "Beyond the Screen",
+      "sections": {
+        "features": [
+          "Before/after film discussion, collapsible invitation roster, blank comment field, host editing and printable guide."
+        ],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [
+          "Per-event discussion_questions JSONB with scoped save RPC."
+        ],
+        "tests": [
+          "Production READY; workflow 47329670352 passed; rollback database test checked authorization."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_E1gj2Dsk5T5De28RfK1R75no3333",
+      "title": "TMDB placeholder",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Removed displayed IMDb ratings and replaced them with TMDB coming-soon placeholder; stored IMDb data retained."
+        ],
+        "fixes": [
+          "Malformed catalog query introduced here and repaired in 48c4c0a."
+        ],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY; subsequent live detail check confirmed TMDB placeholder."
+        ],
+        "deferred": [
+          "TMDB API integration and attribution remain outstanding."
+        ]
+      }
+    },
+    {
+      "id": "dpl_A7WzkEq4PdSHCK1Tp19ApZH5JC79",
+      "title": "Movie detail ratings order",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Community rating moved ahead of external rating; remaining movie detail layout retained."
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY and workflow 47322908755 passed."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_AZw3yc737RVkjd6bQ9Wz178ZqbWw",
+      "title": "Improve shared form-control border contrast on cream and white surfaces",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Improve shared form-control border contrast on cream and white surfaces"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel READY; no separate acceptance claimed in this archive."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_5mhTeA5L36Kxh684pAWo3nGh4hrH",
+      "title": "Standardize administration dashboard, forms, tables, release archive and mobile styling",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Standardize administration dashboard, forms, tables, release archive and mobile styling"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel READY; no separate acceptance claimed in this archive."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_zSBatn4ehRCKgCWTcovXvhKS3amS",
+      "title": "Standardize trivia, timeline, awards, discovery and learning page styling",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Standardize trivia, timeline, awards, discovery and learning page styling"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel READY; no separate acceptance claimed in this archive."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_AbQ19GJbcJLrm4nV9cK7Vv5ZmwBC",
+      "title": "Standardize account, profile, customization, email preferences and notification styling",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Standardize account, profile, customization, email preferences and notification styling"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel READY; no separate acceptance claimed in this archive."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_6jEeSee8obzPbrg994FVE3Fft9LC",
+      "title": "Standardize community, family library, friend cards, recommendations and group rating comparisons",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Standardize community, family library, friend cards, recommendations and group rating comparisons"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel READY; no separate acceptance claimed in this archive."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_9sHPN5jAZNqSNK6aWCY9TkHuKbJd",
+      "title": "Unify personal dashboard, ownership views, movie diary and watchlist styling",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Unify personal dashboard, ownership views, movie diary and watchlist styling"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel READY; no separate acceptance claimed in this archive."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_32LAjidH5R7HnmrkUhUgMtAw1dRd",
+      "title": "Standardize catalog filters, poster indicators, rating cards and film detail typography",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Standardize catalog filters, poster indicators, rating cards and film detail typography"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel READY; no separate acceptance claimed in this archive."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_ANpxCAyMcdUNgsuSwUS9pXdeqMq2",
+      "title": "Align member and public home styling, menu spacing, active states and empty states",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Align member and public home styling, menu spacing, active states and empty states"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel READY; no separate acceptance claimed in this archive."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_9YzfjwxqKGbVNYg39bhNzFsiS6WE",
+      "title": "Unify shared design primitives and movie night presentation across members and guests",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Unify shared design primitives and movie night presentation across members and guests"
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel READY; no separate acceptance claimed in this archive."
+        ],
+        "deferred": []
+      }
+    },
+    {
+      "id": "dpl_5LNbMpVu1a7yyC7KmvRtEv577uRa",
+      "title": "Movie Night reminder reliability",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "Reminder eligibility rechecked and external email worker concurrency bounded."
+        ],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Production READY and workflow 47312507613 passed."
+        ],
+        "deferred": [
+          "Recipient inbox confirmation outstanding."
+        ]
+      }
+    },
+    {
+      "id": "dpl_Hoy9CzJndUHQdMb9XV9fgLa4dV7T",
+      "title": "Reconcile production release archive through Dec 4 and document recent member, event, calendar and email releases",
+      "sections": {
+        "features": [],
+        "improvements": [],
+        "fixes": [],
+        "security": [],
+        "database": [],
+        "tests": [
+          "Vercel READY; no separate acceptance claimed in this archive."
+        ],
+        "deferred": []
+      }
+    },
+    {
       "id": "dpl_EnXbVuhE2oWSecNrUqn8viReghQf",
       "title": "Member handbook and notification settings",
       "sections": {
@@ -3084,23 +3965,23 @@
     }
   ],
   "draft": {
-    "title": "Final integration and security verification — remaining work",
+    "title": "Remaining verification and next releases",
     "sections": {
       "features": [],
       "improvements": [
-        "Reconcile outstanding email, calendar and event workflows with member guide and admin release history."
+        "Continue reviewing signed-in member and family workflows."
       ],
       "fixes": [],
       "security": [
-        "Review remaining database and application security advisories and notification access controls."
+        "Review remaining database advisories and access boundaries."
       ],
       "database": [],
       "tests": [
-        "Verify latest production and security workflow; inspect email queue outcomes and scheduled job configuration."
+        "Guest Movie Night browser regression and dependency audit passed; retain automated coverage for future changes."
       ],
       "deferred": [
-        "Actual inbox delivery, external calendar refresh and signed-in browser acceptance not yet independently verified.",
-        "Fresh recovery backup and full live workflow audit remain outstanding. No paid upgrades or preview deployments authorized."
+        "Real signed-in host and guest-device acceptance, physical printing, actual inbox delivery and calendar client refresh remain unverified.",
+        "TMDB rating integration and fresh recovery backup remain pending; no paid upgrades or preview deployments authorized."
       ]
     }
   },
@@ -3116,6 +3997,12 @@
       "title": "Film content rating standardization",
       "status": "Published — database content only",
       "description": "Standardized rating labels across 88 catalog records: 6 G, 16 PG, 66 Not Rated at completion. Distributor listings and secondary records were used; official MPA certificate verification remains partial. No website deployment."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Movie Night curated content",
+      "status": "Published — database content",
+      "description": "Live database inventory verified 88 films with 440 trivia questions, 479 film experience records, and 48 sourced star-associated treats for 41 performers; all 88 films have at least one cast-associated treat. These counts do not establish independent verification of each historical source."
     }
   ]
 }
