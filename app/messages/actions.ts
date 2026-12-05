@@ -8,10 +8,14 @@ export async function sendMessage(form:FormData){
  if(!user)redirect("/login?next=%2Fmessages");
  const peer=String(form.get("peer")??""),body=String(form.get("body")??"").trim();
  if(!uuidPattern.test(peer)||peer===user.id)redirect("/messages?error=Invalid+recipient");
+ const kind=String(form.get("share_kind")??"text"),movie=String(form.get("movie_id")??""),event=String(form.get("event_id")??"");
  const url="/messages?friend="+peer;
- if(!body||body.length>2000)redirect(url+"&error=Enter+a+message+of+1–2000+characters");
- const {error}=await s.from("omh_direct_messages").insert({sender_id:user.id,recipient_id:peer,body});
- if(error)redirect(url+"&error="+encodeURIComponent("Unable to send. Messaging may be disabled or unavailable between these accounts."));
+ const returnUrl=url+(uuidPattern.test(movie)?"&movie="+movie:"")+(uuidPattern.test(event)?"&event="+event:"");
+ if(!["text","movie","recommendation","rating","event"].includes(kind)||body.length>2000||(kind==="text"&&!body))redirect(returnUrl+"&error=Enter+a+valid+message+or+attachment");
+ if((["movie","recommendation","rating"].includes(kind)&&!uuidPattern.test(movie))||(kind==="event"&&!uuidPattern.test(event)))redirect(returnUrl+"&error=Choose+a+valid+attachment");
+ const fallback=kind==="recommendation"?"I recommend this movie!":kind==="rating"?"Here is my rating for this movie.":kind==="event"?"Here is your movie night invitation.":"Thought you might enjoy this movie.";
+ const {error}=await s.from("omh_direct_messages").insert({sender_id:user.id,recipient_id:peer,body:body||fallback,share_kind:kind,movie_id:["movie","recommendation","rating"].includes(kind)?movie:null,event_id:kind==="event"?event:null});
+ if(error)redirect(returnUrl+"&error="+encodeURIComponent("Unable to send. Check messaging permissions, rating visibility, or existing event invitation."));
  revalidatePath("/","layout");redirect(url);
 }
 export async function markConversationRead(form:FormData){
