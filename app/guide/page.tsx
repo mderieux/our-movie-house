@@ -442,7 +442,7 @@ const sections=[
         "Mobile navigation",
         "/",
         "Use the same account and data on your phone, tablet or computer.",
-        "On phones, use Home, Catalog, Library, Watchlist and More. Use the Site view selector to choose Automatic (follows your screen width), Mobile (keeps the compact page layout as you browse), or Desktop (restores the desktop navigation and regular page layout). Your choice stays selected as you move between pages. Your feature preferences follow your account; the screen layout selector is device-specific."
+        "On phones, use Our Movie House, My Movie House, Catalog, Community (or Explore), and More. Open the profile menu to find the Site view selector to choose Automatic (follows your screen width), Mobile (keeps the compact page layout as you browse), or Desktop (restores the desktop navigation and regular page layout). Your choice stays selected as you move between pages. Your feature preferences follow your account; the screen layout selector is device-specific."
       ],
       [
         "About and sources",
@@ -461,10 +461,10 @@ const sections=[
 ];
 const rubric=[["Story & Structure","25%"],["Performances","25%"],["Direction & Visuals","20%"],["Dialogue & Writing","15%"],["Themes & Timelessness","10%"],["Overall Impression","5%"]];
 export default function Guide(){return <main className="section omh-secondary-page"><div className="container">
-<Link href="/" className="back-link">← Home</Link><div className="eyebrow">Your member handbook</div>
+<div className="eyebrow">Your member handbook</div>
 <h1 className="omh-page-title">Your Guide to Our Movie House</h1>
 <p className="account-intro">Learn what each feature does, why you might use it, and exactly where to get started. New here? Start with the phone home-screen shortcut and optional welcome checklist. Some tools require signing in or belonging to a group, and tools dependent on a database update may report that they are temporarily unavailable. You can always use this guide even when a feature is hidden from your navigation.</p>
-<nav id="guide-start" className="omh-link-grid" aria-label="Guide sections">{sections.map(s=><a key={s.id} href={"#guide-"+s.id}>{s.title} ↓</a>)}</nav>
+<details id="guide-start" className="omh-film-next-details"><summary>Browse guide sections</summary><nav className="omh-link-grid" aria-label="Guide sections">{sections.map(s=><a key={s.id} href={"#guide-"+s.id}>{s.title} ↓</a>)}</nav></details>
 {sections.map(s=><section key={s.id} id={"guide-"+s.id} className="omh-dashboard-section"><h2>{s.title}</h2>
 {s.id==="ratings"&&<div className="account-card"><h3>How your rating is calculated</h3><p>Each lens is scored from 1 to 10. The weighted total is rounded to three decimal places.</p><dl>{rubric.map(([label,weight])=><div key={label} style={{display:"flex",justifyContent:"space-between",gap:12}}><dt>{label}</dt><dd>{weight}</dd></div>)}</dl></div>}
 <div className="omh-community-grid">{s.items.map(([title,href,purpose,steps])=><article className="account-card" key={title}><h3>{title}</h3><p>{purpose}</p><h4>How to use it</h4><p>{steps}</p><Link className="button-secondary" href={href}>Open {title} →</Link></article>)}</div><p><a href="#guide-start">Back to guide sections ↑</a></p></section>)}
