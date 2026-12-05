@@ -49,7 +49,7 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
     <section className="account-card omh-directory-search" style={{marginBottom:12}}>
       <form action="/people" method="get" className="account-form">
         <label htmlFor="personSearch">Search by name</label><input id="personSearch" name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Find by first or last name..." maxLength={80}/>
-        <label htmlFor="personRole">Credit type</label><select id="personRole" name="role" defaultValue={role}><option value="all">All People</option>{options.map(r=><option key={r} value={r}>{r}</option>)}</select>
+        <details className="omh-film-next-details" open={role!=="all"}><summary>Credit Type{role!=="all"?" · "+role:""}</summary><label htmlFor="personRole">Filter by credit type</label><select id="personRole" name="role" defaultValue={role}><option value="all">All People</option>{options.map(r=><option key={r} value={r}>{r}</option>)}</select></details>
         <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button className="button-primary" type="submit">Search People</button><Link href="/people" className="button-secondary">Clear Filters</Link></div>
       </form>
     </section>
