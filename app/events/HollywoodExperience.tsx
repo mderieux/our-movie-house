@@ -106,14 +106,17 @@ const genreMenus:Record<string,Menu>={
   "war":["Simple supper","Vegetable soup cups","Roast vegetables and chicken","Bread pudding","Tea","Understated period-inspired linens"]
 };
 const classicMenu:Menu=["Classic theater supper","Buttered popcorn","Chicken or vegetable pot pie","Chocolate pudding","Homemade lemonade","Vintage ticket-style place cards and warm lighting"];
+const menuLabels=["Appetizer or snack","Main course","Dessert","Nonalcoholic drink","Decor & atmosphere"];
+function getMovieNightMenu(film:Film|null|undefined){
+  const specific=themedMenus[film?.title?.trim().toLowerCase()??""];
+  return {specific:!!specific,menu:specific??genreMenus[film?.genre_1?.toLowerCase()??""]??genreMenus[film?.genre_2?.toLowerCase()??""]??classicMenu};
+}
 function MovieNightMenu({film}:{film:Film|null|undefined}){
-  const key=film?.title?.trim().toLowerCase()??"";
-  const specific=themedMenus[key];
-  const menu=specific??genreMenus[film?.genre_1?.toLowerCase()??""]??genreMenus[film?.genre_2?.toLowerCase()??""]??classicMenu;
+  const {specific,menu}=getMovieNightMenu(film);
   return <details><summary>Themed Movie Night menu &amp; atmosphere</summary>
     <h4>{menu[0]}</h4>
     <p className="detail-muted">{specific?"Film-inspired":"Genre-inspired or classic theater"} modern hosting ideas, not a verified historical meal or celebrity favorite.</p>
-    <dl>{["Appetizer or snack","Main course","Dessert","Nonalcoholic drink","Decor & atmosphere"].map((label,i)=><div key={label} style={{margin:"10px 0"}}><dt><strong>{label}</strong></dt><dd style={{margin:0}}>{menu[i+1]}</dd></div>)}</dl>
+    <dl>{menuLabels.map((label,i)=><div key={label} style={{margin:"10px 0"}}><dt><strong>{label}</strong></dt><dd style={{margin:0}}>{menu[i+1]}</dd></div>)}</dl>
     <p className="detail-muted">Adapt to guests’ allergies, dietary preferences and age. The separate Star Treats section contains sourced celebrity food connections.</p>
   </details>;
 }
@@ -130,6 +133,8 @@ function safePoster(value?:string|null){
 }
 export default function HollywoodExperience({film,eventTitle,startsAt,cast=[],experiences=[],experienceError=false}:{film:Film|null|undefined;eventTitle:string;startsAt:string;cast?:string[];experiences?:Experience[];experienceError?:boolean}){
   const [error,setError]=useState("");
+  const [includeMenu,setIncludeMenu]=useState(true);
+  const {menu}=getMovieNightMenu(film);
   const title=film?.title||"Our feature presentation";
   const year=film?.release_year;
   const details=[year,film?.runtime_minutes?film.runtime_minutes+" min":null,film?.mpaa_rating,[film?.genre_1,film?.genre_2].filter(Boolean).join(" / ")].filter(Boolean).join(" · ");
@@ -143,9 +148,27 @@ export default function HollywoodExperience({film,eventTitle,startsAt,cast=[],ex
     const poster=safePoster(film?.poster_url);
     const date=new Date(startsAt).toLocaleString(undefined,{dateStyle:"long",timeStyle:"short"});
     win.document.open();
-    win.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+' — Movie Night Program</title><style>body{font:17px Georgia,serif;color:#26201d;background:#fff;margin:0;padding:24px}main{max-width:640px;margin:auto;text-align:center;border:3px double #55463e;padding:24px}h1{font-size:34px;margin:14px 0}h2{font-size:21px}img{max-width:180px;max-height:240px;object-fit:contain}p{line-height:1.45}ol{display:inline-block;text-align:left;line-height:1.65}button{padding:10px 18px;margin:0 auto 20px;display:block}hr{border:0;border-top:1px solid #999}@page{margin:12mm}@media print{button{display:none}body{padding:0}main{break-inside:avoid}}</style></head><body><button id="print-program">Print / Save as PDF</button><main><p>OUR MOVIE HOUSE · SOUVENIR PROGRAM</p><hr><p>'+escapeHtml(eventTitle)+'</p><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml(details)+'</p>'+(poster?'<img alt="Film poster" referrerpolicy="no-referrer" src="'+escapeHtml(poster)+'">':'')+'<p>'+escapeHtml(date)+'</p>'+(film?.production_studio?'<p>Studio: '+escapeHtml(film.production_studio)+'</p>':'')+(cast.length?'<p>Featuring '+escapeHtml(cast.join(', '))+'</p>':'')+'<hr><h2>Suggested evening program</h2><ol><li>Welcome and optional vintage short</li><li>Introduction to the feature</li><li>Feature presentation</li><li>Optional discussion and trivia</li></ol><hr><p>Celebrate classic cinema. Make memories together.</p></main></body></html>');
+    win.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+' — Movie Night Program</title><style>body{font:17px Georgia,serif;color:#26201d;background:#fff;margin:0;padding:24px}main{max-width:640px;margin:auto;text-align:center;border:3px double #55463e;padding:24px}h1{font-size:34px;margin:14px 0}h2{font-size:21px}img{max-width:180px;max-height:240px;object-fit:contain}p{line-height:1.45}ol{display:inline-block;text-align:left;line-height:1.65}button{padding:10px 18px;margin:0 auto 20px;display:block}hr{border:0;border-top:1px solid #999}@page{margin:12mm}@media print{button{display:none}body{padding:0}main{border:0}h2{break-after:avoid}li{break-inside:avoid}}</style></head><body><button id="print-program">Print / Save as PDF</button><main><p>OUR MOVIE HOUSE · SOUVENIR PROGRAM</p><hr><p>'+escapeHtml(eventTitle)+'</p><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml(details)+'</p>'+(poster?'<img alt="Film poster" referrerpolicy="no-referrer" src="'+escapeHtml(poster)+'">':'')+'<p>'+escapeHtml(date)+'</p>'+(film?.production_studio?'<p>Studio: '+escapeHtml(film.production_studio)+'</p>':'')+(cast.length?'<p>Featuring '+escapeHtml(cast.join(', '))+'</p>':'')+'<hr><h2>Suggested evening program</h2><ol><li>Welcome and optional vintage short</li><li>Introduction to the feature</li><li>Feature presentation</li><li>Optional discussion and trivia</li></ol>'+(includeMenu?'<hr><section style="break-inside:avoid"><h2>Tonight’s suggested menu</h2><h3>'+escapeHtml(menu[0])+'</h3><dl style="text-align:left">'+menuLabels.slice(0,4).map((label,i)=>'<dt><strong>'+escapeHtml(label)+'</strong></dt><dd style="margin:0 0 8px">'+escapeHtml(menu[i+1])+'</dd>').join('')+'</dl><p>Modern film-inspired suggestions; not a historical recipe.</p></section>':'')+'<hr><p>Celebrate classic cinema. Make memories together.</p></main></body></html>');
     win.document.close();
     win.document.getElementById("print-program")?.addEventListener("click",()=>win.print());
+  }
+  function printChecklist(){
+    const win=window.open("","_blank");
+    if(!win){setError("Your browser blocked the checklist window. Allow pop-ups and try again.");return;}
+    setError("");
+    win.opener=null;
+    const date=new Date(startsAt).toLocaleString(undefined,{dateStyle:"long",timeStyle:"short"});
+    const sections=[
+      {heading:"Before the event",items:["Confirm guest count and RSVPs","Ask guests about allergies, dietary needs and accessibility","Confirm lawful access to the feature and any optional short","Choose pre- and post-movie discussion questions","Decide whether to include trivia or an optional biblical perspective","Check seating, captions, sound and screen"]},
+      {heading:"Food and atmosphere",items:menuLabels.map((label,i)=>label+": "+menu[i+1]).concat(["Buy ingredients and plan portions","Prepare any optional Star Treats; check ingredients and allergens"])},
+      {heading:"On movie night",items:["Set out refreshments and water","Test playback and adjust sound","Welcome guests and introduce the movie without spoilers","Enjoy the feature and optional discussion or trivia","Invite guests to log or rate the movie afterward"]},
+      {heading:"After the event",items:["Put away equipment and clean up","Thank guests and note what worked for next time"]}
+    ];
+    const lists=sections.map(section=>'<section><h2>'+escapeHtml(section.heading)+'</h2><ul>'+section.items.map(item=>'<li><label><input type="checkbox"> '+escapeHtml(item)+'</label></li>').join('')+'</ul></section>').join('');
+    win.document.open();
+    win.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escapeHtml(title)+' — Host Checklist</title><style>body{font:15px system-ui,sans-serif;color:#242424;background:white;margin:24px auto;padding:0 16px;max-width:760px}h1{font-size:28px;margin-bottom:6px}h2{font-size:18px;border-bottom:1px solid #aaa;margin:16px 0 6px;break-after:avoid}p{margin:6px 0}ul{padding:0;list-style:none;margin:0}li{margin:5px 0;break-inside:avoid}label{display:flex;gap:8px;align-items:baseline}input{flex-shrink:0;width:15px;height:15px}button{padding:10px 16px}footer{margin-top:14px;font-size:12px}@page{margin:12mm}@media print{button{display:none}body{margin:0;padding:0;font-size:12px}h1{font-size:23px}h2{font-size:15px;margin:10px 0 4px}li{margin:3px 0}}</style></head><body><button id="print-checklist">Print / Save as PDF</button><p>OUR MOVIE HOUSE · HOST PREPARATION</p><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml(eventTitle)+' · '+escapeHtml(date)+'</p><p>Suggested theme: '+escapeHtml(menu[0])+'</p><p>Guest count: __________ &nbsp; Notes: ______________________________</p>'+lists+'<footer>Menu ideas are modern hosting suggestions. Choose only the optional activities that suit your group. No private guest details or location are included.</footer></body></html>');
+    win.document.close();
+    win.document.getElementById("print-checklist")?.addEventListener("click",()=>win.print());
   }
   const query=encodeURIComponent(title+(year?" "+year:""));
   return <details className="omh-event-section omh-beyond-screen">
@@ -153,7 +176,8 @@ export default function HollywoodExperience({film,eventTitle,startsAt,cast=[],ex
     <p>Make your movie night feel like an evening at a classic theater. Choose only what your guests would enjoy.</p>{experienceError&&<p role="status">Film-specific history is temporarily unavailable; general archive links remain available.</p>}
     <details><summary>Vintage cartoons, shorts &amp; newsreels</summary>{show(["preshow"])}<p>Choose a short before the feature. These are archival collections, not verified original pairings with this film.</p><ul>{archiveLinks.map(a=><li key={a.url}><a href={a.url} target="_blank" rel="noopener noreferrer">{a.title}</a> — {a.note}</li>)}</ul><p className="detail-muted">Preview material for age suitability and check each item's access and usage terms.</p></details>
     <MovieNightMenu film={film}/>
-    <details><summary>Printable souvenir program</summary><p>Includes the feature, available poster and film details, date, available cast and a suggested evening schedule. No guest names, address or invitations are included.</p><button type="button" className="button-secondary" onClick={printProgram}>Open printable program</button>{error&&<p role="alert">{error}</p>}</details>
+    <details><summary>Printable souvenir program</summary><p>Includes the feature, available poster and film details, date, available cast and a suggested evening schedule. No guest names, address or invitations are included.</p><label style={{display:"flex",alignItems:"center",gap:8,margin:"12px 0"}}><input type="checkbox" checked={includeMenu} onChange={e=>setIncludeMenu(e.target.checked)}/> Include suggested themed menu</label><button type="button" className="button-secondary" onClick={printProgram}>Open printable program</button></details>
+    <details><summary>Printable host preparation checklist</summary><p>A practical, optional checklist for shopping, preparing the room, checking playback and planning activities. Check items on screen or print and mark by hand.</p><button type="button" className="button-secondary" onClick={printChecklist}>Open host checklist</button></details>{error&&<p role="alert">{error}</p>}
     <details><summary>Hollywood soundtracks &amp; period music</summary>{show(["music"])}<p>Explore historic recordings to set the mood. These are archive recordings, not necessarily the original film soundtrack.</p><a href="https://www.loc.gov/collections/national-jukebox/about-this-collection/" target="_blank" rel="noopener noreferrer">Library of Congress National Jukebox</a></details>
     <details><summary>Release-era newspapers &amp; premiere research</summary>{show(["release","archive"])}<p>Explore original advertisements, reviews and historical context{year?" around "+year:""}. Ticket prices are shown only when supported by verified records.</p><a href={"https://www.loc.gov/collections/chronicling-america/?q="+query} target="_blank" rel="noopener noreferrer">Search historic newspapers for this film</a></details>
     <details><summary>The Director's Chair</summary>{show(["director"])}<p>Suggested spoiler-free host introduction: Welcome to our screening of {title}{year?" ("+year+")":""}. As we watch, notice the performances, visual storytelling and the choices that make this film distinctive. We'll share our thoughts afterward.</p>{!curated("director").length&&<p className="detail-muted">A film-specific introduction has not yet been curated.</p>}</details>
