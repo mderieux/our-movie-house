@@ -9,7 +9,7 @@ import {createClient,getRenderUser} from "../lib/supabase/server";
 import { signOut } from "../profile/actions";
 import {validProfileAvatar} from "../lib/profile-avatar";
 
-function SignedInIdentity({name,avatar,initial,unreadCount,compact=false}:{name:string;avatar:string|null;initial:string;unreadCount:number|null;compact?:boolean}){
+function SignedInIdentity({name,avatar,initial,unreadCount,admin,compact=false}:{name:string;avatar:string|null;initial:string;unreadCount:number|null;admin:boolean;compact?:boolean}){
   return <div className="omh-member-identity-stack">
     <NavDropdown className="omh-member-identity-menu" ariaLabel={`Signed in as ${name}. Account menu${unreadCount? `, ${unreadCount} unread notifications`:""}`} label={
       <span className="omh-member-identity-label">
@@ -27,8 +27,9 @@ function SignedInIdentity({name,avatar,initial,unreadCount,compact=false}:{name:
       <Link href="/guide">Feature Guide</Link>
       <Link href="/install">Add to Home Screen</Link>
       <Link href="/about">About</Link>
+      {admin&&<Link href="/admin" className="omh-member-admin">Admin</Link>}
+      <form action={signOut} className="header-signout-form"><button type="submit" className="header-signout-button">Sign Out</button></form>
     </NavDropdown>
-    <form action={signOut} className="header-signout-form"><button type="submit" className="header-signout-button">Sign Out</button></form>
   </div>;
 }
 
@@ -51,12 +52,11 @@ const identityStyles=`
 .omh-header .omh-member-identity-menu>div>a{min-height:44px;display:flex;align-items:center;padding:8px 10px;white-space:normal;border-radius:4px;overflow-wrap:anywhere;font-size:13px}
 .omh-header .omh-member-identity-menu>div>a:hover,.omh-header .omh-member-identity-menu>div>a:focus-visible{background:#ffffff12;color:#f4d392}
 .omh-header .omh-member-identity-menu>summary:focus-visible{outline:2px solid #e8c689;outline-offset:3px}
-.omh-header .omh-member-identity-stack .header-signout-form{margin:0}
-.omh-header .omh-member-identity-stack .header-signout-button{min-height:32px;padding:4px 2px;color:#fff7e7;font-size:12px;text-decoration:underline;text-underline-offset:3px}
-.omh-header .omh-mobile-header .omh-member-identity-stack .header-signout-button{min-height:44px}
+.omh-header .omh-member-identity-menu .header-signout-form{margin:4px 0 0;padding-top:4px;border-top:1px solid #79565c}
+.omh-header .omh-member-identity-menu .header-signout-button{width:100%;min-height:44px;padding:8px 10px;color:#fff7e7;font-size:13px;text-align:left;justify-content:flex-start;background:transparent;border:0;border-radius:4px;cursor:pointer;text-decoration:none}
+.omh-header .omh-member-identity-menu .header-signout-button:hover,.omh-header .omh-member-identity-menu .header-signout-button:focus-visible{background:#ffffff12;color:#f4d392}
 .omh-header .omh-mobile-header .omh-member-identity-text{font-size:12px}
 .omh-header .omh-mobile-header .omh-member-identity-label{gap:6px}
-.omh-header .omh-mobile-header .omh-member-admin{font-size:12px;flex:none}
 `;
 
 export default async function SiteHeader() {
@@ -92,12 +92,11 @@ export default async function SiteHeader() {
       <div className="omh-view-toolbar"><ViewSwitch/></div>
       {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
       <style>{identityStyles}</style>
-      <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link>{adminMembership&&<Link href="/admin" className="omh-member-admin">Admin</Link>}<SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount} compact/></div>
+      <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link><SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount} admin={Boolean(adminMembership)} compact/></div>
       <div className="omh-header-top">
         <Link href="/" prefetch={false} className="omh-brand-link" aria-label="Our Movie House home"><BrandLogo variant="wordmark"/></Link>
         <div className="omh-account-nav">
-          {adminMembership&&<Link href="/admin" className="omh-member-admin">Admin</Link>}
-          <SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount}/>
+          <SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount} admin={Boolean(adminMembership)}/>
         </div>
       </div>
       <nav className="omh-main-nav" aria-label="Main navigation">
