@@ -13,3 +13,11 @@ export async function sendFamilyMessage(form:FormData){
  if(error)redirect(url+"&error=Unable+to+send+this+message");
  revalidatePath("/messages/family");redirect(url);
 }
+
+export async function saveFamilyMessagePreference(form:FormData){
+ const s=await createClient();const {data:{user}}=await s.auth.getUser();if(!user)redirect("/login?next=%2Fmessages%2Ffamily");
+ const group=String(form.get("group")??""),operation=String(form.get("operation")??"");
+ if(!uuidPattern.test(group)||!["read","mute","unmute"].includes(operation))redirect("/messages/family");
+ const {data,error}=await s.rpc("omh_set_family_message_preference",{p_group:group,p_operation:operation});
+ revalidatePath("/","layout");redirect("/messages/family?group="+group+(error||data!==true?"&error=Unable+to+save+conversation+preference":""));
+}
