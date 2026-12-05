@@ -402,3 +402,17 @@
 .omh-beyond-screen button,.omh-beyond-screen .button-secondary{min-height:44px}
 .omh-beyond-screen textarea{white-space:pre-wrap;min-height:120px}
 .omh-beyond-screen .omh-guide-edit{margin-top:14px}
+
+/* Friends: keep identity in its own row; actions never occupy the avatar column. */
+#omh-page-content .omh-friends-page .omh-accepted-friend{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:start}
+#omh-page-content .omh-friends-page .omh-accepted-friend>.omh-friend-tools{grid-column:1/-1;width:100%;justify-content:flex-start;display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
+#omh-page-content .omh-friends-page .omh-friend-tools>a{flex:0 1 auto;min-width:0;white-space:normal;text-align:center}
+#omh-page-content .omh-friends-page .omh-friend-tools>details{flex:1 1 100%;min-width:0}
+#omh-page-content .omh-friends-page .omh-friend-tools>details>summary{min-height:44px;display:list-item;padding:10px 2px}
+#omh-page-content .omh-friends-page .friends-outgoing .friends-list{margin-top:10px}
+#omh-page-content .omh-friends-page .friends-outgoing .friend-row{background:var(--surface);padding:12px}
+@media(max-width:750px){
+ #omh-page-content .omh-friends-page .omh-accepted-friend>.omh-friend-tools>a{flex:1 1 135px}
+ #omh-page-content .omh-friends-page .friend-row-action>form{min-width:0}
+ #omh-page-content .omh-friends-page .friend-row-action button{min-height:44px;white-space:normal}
+}

@@ -113,3 +113,10 @@ test("secondary mobile shortcuts respect private titles and member visibility",(
  assert.ok(compare.includes('role="region" aria-label="Six-category movie rating comparison" tabIndex={0}'));
  assert.ok(read("app/layout.tsx").includes('import "./mobile-secondary.css"'));
 });
+
+ test("friend action groups span the full mobile card and outgoing requests use avatar and identity columns",()=>{
+ const css=read("app/mobile-pages.css"),design=read("app/design-consistency.css"),friends=read("app/friends/page.tsx");
+ assert.equal((css.match(/\.friend-row > :is\(\.friend-row-action,\.omh-friend-tools,form\) \{ grid-column:1\/-1;/g)||[]).length,2);
+ assert.ok(design.includes(".omh-accepted-friend>.omh-friend-tools{grid-column:1/-1"));
+ assert.ok(friends.includes('className="friend-row omh-accepted-friend"')&&friends.includes('Pending acceptance</small></div><div className="friend-row-action">'));
+ });
