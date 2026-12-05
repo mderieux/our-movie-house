@@ -50,7 +50,7 @@ export default function MovieCollection({
   const [genre, setGenre] = useState("all");
   const [decade, setDecade] = useState("all");
   const [ratingFilter, setRatingFilter] = useState("all");
-  const defaultSort = isSignedIn ? "personal-high" : "community-high";
+  const defaultSort = personalRanking && isSignedIn ? "personal-high" : "community-high";
   const [sortBy, setSortBy] = useState(defaultSort);
   const personalRanks = useMemo(()=>personalRanking&&isSignedIn?personalRankMap(movies,personalRatings):new Map<string,number>(),[personalRanking,isSignedIn,movies,personalRatings]);
 

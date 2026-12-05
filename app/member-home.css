@@ -42,3 +42,8 @@
 .omh-member-feature{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:clamp(12px,3vw,28px);align-items:center;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--burgundy)}
 .omh-member-feature .movie-poster{width:100%;aspect-ratio:2/3;overflow:hidden}.omh-member-feature h3{font-size:clamp(22px,4vw,34px);margin:0 0 8px;overflow-wrap:anywhere}.omh-member-feature p{color:var(--muted)}
 .omh-mobile-tabs a{min-width:0;overflow-wrap:normal}.omh-mobile-tabs a span{flex-shrink:0}
+
+/* Keep the weekly feature beside the welcome message on wide screens. */
+.omh-member-hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,54px)}
+.omh-member-welcome,.omh-member-feature-panel{min-width:0}.omh-member-feature-panel{padding:16px;border:1px solid #ffffff35;border-radius:8px;background:#ffffff0c}.omh-member-feature-panel h2{font-size:clamp(16px,2.3vw,23px);color:#f3e2c3;margin:0 0 12px}.omh-member-feature-panel .omh-member-feature{grid-template-columns:minmax(64px,100px) minmax(0,1fr);gap:14px;padding:0;background:transparent;border:0;color:#fff7e7}.omh-member-feature-panel .omh-member-feature h3{font-size:clamp(19px,2.5vw,29px);line-height:1.2;color:#fff7e7}.omh-member-feature-panel .omh-member-feature p{margin:6px 0 10px;color:#e2d3c5}.omh-member-feature-panel .omh-member-feature span{color:#f0d499;font-weight:600}.omh-member-feature-panel .omh-member-feature:focus-visible{outline:2px solid #f0d499;outline-offset:4px}
+@media(max-width:720px){.omh-member-hero-grid{grid-template-columns:minmax(0,1fr);gap:22px}.omh-member-feature-panel .omh-member-feature{grid-template-columns:minmax(60px,90px) minmax(0,1fr)}}
