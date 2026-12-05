@@ -27,7 +27,7 @@ export function normalizeHidden(values:unknown[]):HiddenFeatures{
  return featureGroups.map(g=>g.id).filter(id=>values.includes(id));
 }
 const routes:Record<string,FeatureId>={
- "/rankings":"discover","/rankings/people":"discover","/collections":"discover","/compare":"discover","/random":"discover",
+ "/discover":"discover","/rankings":"discover","/rankings/people":"discover","/collections":"discover","/compare":"discover","/random":"discover",
  "/people":"history","/timeline":"history","/awards":"history",
  "/community":"community","/lists":"community","/movie-of-the-month":"community","/polls":"community","/clubs":"community","/friends":"community","/families":"community","/events":"community","/recommendations":"community",
  "/education":"activities","/classrooms":"activities","/my-movie-house/challenges":"activities",
@@ -36,7 +36,7 @@ const routes:Record<string,FeatureId>={
 export function featureVisible(href:string,hidden:readonly FeatureId[]):boolean{
  const path=href.split(/[?#]/)[0];
  const group=routes[path];
- const specific:Record<string,FeatureId>={"/movie-of-the-month":"monthly","/events":"movie_nights","/trivia":"trivia","/trivia/awards":"trivia"};
+ const specific:Record<string,FeatureId>={"/discover":"recommendations","/movie-of-the-month":"monthly","/events":"movie_nights","/trivia":"trivia","/trivia/awards":"trivia"};
  const individual=specific[path];
  return (!group||!hidden.includes(group))&&(!individual||!hidden.includes(individual));
 }
