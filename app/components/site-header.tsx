@@ -5,6 +5,7 @@ import NavDropdown from "./nav-dropdown";
 import BrandLogo from "./brand-logo";
 import MobileNavigation from "./mobile-navigation";
 import ViewSwitch from "./view-switch";
+import MessageLiveRefresh from "./message-live-refresh";
 import {createClient,getRenderUser} from "../lib/supabase/server";
 import { signOut } from "../profile/actions";
 import {validProfileAvatar} from "../lib/profile-avatar";
@@ -100,6 +101,7 @@ export default async function SiteHeader() {
   const show=(id:typeof hidden[number])=>!hidden.includes(id);
   return (
     <header className="site-header omh-header">
+      <MessageLiveRefresh userId={user.id}/>
       {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
       <style>{identityStyles}</style>
       <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link><SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount} messageCount={messageCount} admin={Boolean(adminMembership)} compact/></div>
