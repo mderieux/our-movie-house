@@ -4824,7 +4824,7 @@
     "sections": {
       "features": [],
       "improvements": [
-        "On Do I Own It?, personal ownership results appear above family ownership. Existing search, section jump links, pagination and ownership actions are retained."
+        "On Do I Own It?, personal ownership results appear immediately after search and filters, followed by family ownership and collapsible collection totals. Search, jump links, pagination and ownership actions remain intact. My Movie Library totals retain their original position."
       ],
       "fixes": [
         "Update family ownership helper text to refer to personal results above rather than below."
