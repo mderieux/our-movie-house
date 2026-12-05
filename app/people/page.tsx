@@ -45,11 +45,8 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
   const filteredCount=visibleGroups.reduce((sum,g)=>sum+g.people.length,0);
   const letterHref=(initial:string)=>"/people?"+new URLSearchParams({q,role,...(initial==="all"?{}:{letter:initial})}).toString();
   return <main className="account-page omh-directory omh-people-page"><div className="account-shell">
-    <Link href="/" className="back-link">← Back to Our Movie House</Link>
-    <div className="eyebrow">Behind the magic</div><h1 className="omh-page-title">People of Cinema</h1>
-    <p className="account-intro">Discover the actors, actresses, directors and filmmakers behind the movies in our collection.</p>
-    <p><Link className="button-secondary" href="/rankings/people">Actor &amp; Director Rankings →</Link></p><div className="omh-link-grid omh-directory-links">{[["Everyone","all"],["Actors","Actor"],["Actresses","Actress"],["Directors","Director"]].map(([label,value])=><Link key={value} href={"/people?"+new URLSearchParams({q,role:value}).toString()} aria-current={role===value?"page":undefined}>{label} →</Link>)}</div>
-    <section className="account-card" style={{marginBottom:24}}>
+    <header className="omh-editorial-page-head"><div><div className="eyebrow">Behind the magic</div><h1 className="omh-page-title">People of Cinema</h1><p className="account-intro">Meet the artists behind our movies.</p></div><Link className="button-secondary" href="/rankings/people">Actor &amp; Director Rankings →</Link></header>
+    <section className="account-card omh-directory-search" style={{marginBottom:12}}>
       <form action="/people" method="get" className="account-form">
         <label htmlFor="personSearch">Search by name</label><input id="personSearch" name="q" type="search" enterKeyHint="search" defaultValue={q} placeholder="Find by first or last name..." maxLength={80}/>
         <label htmlFor="personRole">Credit type</label><select id="personRole" name="role" defaultValue={role}><option value="all">All People</option>{options.map(r=><option key={r} value={r}>{r}</option>)}</select>
@@ -57,9 +54,9 @@ export default async function PeoplePage({searchParams}:{searchParams:Promise<{q
       </form>
     </section>
     {failed?<p role="alert">Unable to load the People directory. Please refresh.</p>:<>
-      <nav aria-label="Browse people by last name" style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:16}}>
+      <details className="omh-film-next-details" open={letter!=="all"}><summary>Browse by surname {letter!=="all"?" · "+letter:""}</summary><nav aria-label="Browse people by last name" style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:16}}>
         {["all",...letters].map(initial=><Link key={initial} href={letterHref(initial)} scroll={false} prefetch={false} aria-current={letter===initial?"page":undefined} className={letter===initial?"button-primary":"button-secondary"} style={{minWidth:40,minHeight:40,display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"8px 12px"}}>{initial==="all"?"All":initial}</Link>)}
-      </nav>
+      </nav></details>
       <p className="collection-count" style={{marginBottom:16}}>{filteredCount} people found · Sorted by last name A–Z</p>
       {!filteredCount?<p>No matching people found. <Link href={letterHref("all")}>Show all matching letters</Link></p>:visibleGroups.map(group=><section key={group.initial} aria-labelledby={"surname-"+(group.initial==="#"?"other":group.initial)} style={{marginBottom:28}}><h2 id={"surname-"+(group.initial==="#"?"other":group.initial)}>{group.initial}</h2><div className="omh-people-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(145px,1fr))",gap:18}}>
         {group.people.map(p=><Link key={p.id} href={"/people/"+p.id} prefetch={false} className="movie-card" style={{contentVisibility:"auto",containIntrinsicSize:"auto 270px"}}>
