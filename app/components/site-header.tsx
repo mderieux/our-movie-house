@@ -9,12 +9,55 @@ import {createClient,getRenderUser} from "../lib/supabase/server";
 import { signOut } from "../profile/actions";
 import {validProfileAvatar} from "../lib/profile-avatar";
 
-function SignedInIdentity({name,avatar,initial,compact=false}:{name:string;avatar:string|null;initial:string;compact?:boolean}){
-  return <Link href="/profile" aria-label={`Signed in as ${name}. Open your profile and settings`} title={`Signed in as ${name}`} style={{display:"inline-flex",alignItems:"center",gap:compact?6:9,minHeight:44,minWidth:0,flexShrink:0,color:"#fff7e7",textDecoration:"none"}}>
-    <span className="friend-avatar" aria-hidden="true" style={{position:"relative",width:compact?32:38,height:compact?32:38,flexBasis:compact?32:38,fontSize:compact?15:18}}>{initial}{avatar&&<img src={avatar} alt="" referrerPolicy="no-referrer" style={{position:"absolute",inset:0}}/>}</span>
-    <span style={{display:"flex",flexDirection:"column",minWidth:0,maxWidth:compact?90:160,lineHeight:1.2,textAlign:"left"}}><strong style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:compact?12:14}}>{name}</strong><small style={{display:"flex",alignItems:"center",gap:4,fontSize:11,color:"#e8c689",whiteSpace:"nowrap"}}><span aria-hidden="true" style={{width:7,height:7,borderRadius:"50%",background:"#92d9a0",flexShrink:0}}/>Signed in</small></span>
-  </Link>;
+function SignedInIdentity({name,avatar,initial,unreadCount,compact=false}:{name:string;avatar:string|null;initial:string;unreadCount:number|null;compact?:boolean}){
+  return <div className="omh-member-identity-stack">
+    <NavDropdown className="omh-member-identity-menu" ariaLabel={`Signed in as ${name}. Account menu${unreadCount? `, ${unreadCount} unread notifications`:""}`} label={
+      <span className="omh-member-identity-label">
+        <span className="omh-member-avatar-wrap">
+          <span className="friend-avatar" aria-hidden="true" style={{position:"relative",width:compact?32:40,height:compact?32:40,flexBasis:compact?32:40,fontSize:compact?15:18}}>{initial}{avatar&&<img src={avatar} alt="" referrerPolicy="no-referrer" style={{position:"absolute",inset:0}}/>}</span>
+          {Boolean(unreadCount)&&<span className="omh-member-unread" aria-hidden="true">{unreadCount}</span>}
+        </span>
+        <span className="omh-member-identity-text" style={{maxWidth:compact?90:160}}><strong title={name}>{name}</strong><small><span aria-hidden="true"/>Signed in</small></span>
+      </span>
+    }>
+      <Link href="/my-movie-house">My Movie House</Link>
+      <Link href="/notifications">Notifications{Boolean(unreadCount)&&<span className="omh-notice">{unreadCount} unread</span>}</Link>
+      <Link href="/profile">Account &amp; privacy</Link>
+      <Link href="/profile/features">Customize Features</Link>
+      <Link href="/guide">Feature Guide</Link>
+      <Link href="/install">Add to Home Screen</Link>
+      <Link href="/about">About</Link>
+    </NavDropdown>
+    <form action={signOut} className="header-signout-form"><button type="submit" className="header-signout-button">Sign Out</button></form>
+  </div>;
 }
+
+const identityStyles=`
+.omh-header .omh-member-identity-stack{display:flex;flex-direction:column;align-items:flex-end;gap:0;min-width:0;flex-shrink:0}
+.omh-header .omh-member-identity-menu{position:relative;min-width:0}
+.omh-header .omh-member-identity-menu>summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:44px;color:#fff7e7}
+.omh-header .omh-member-identity-menu>summary::-webkit-details-marker{display:none}
+.omh-header .omh-member-identity-menu>summary::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);flex:none;margin:0 2px 3px 0}
+.omh-header .omh-member-identity-menu[open]>summary::after{transform:rotate(225deg);margin-bottom:-3px}
+.omh-header .omh-member-identity-label{display:flex;align-items:center;gap:8px;min-width:0}
+.omh-header .omh-member-avatar-wrap{position:relative;display:inline-flex;flex:none}
+.omh-header .omh-member-unread{position:absolute;top:-5px;right:-7px;min-width:19px;height:19px;padding:0 4px;display:flex;align-items:center;justify-content:center;border:1px solid #fff7e7;border-radius:999px;background:#a62e42;color:white;font:700 11px/1 system-ui,sans-serif;box-sizing:border-box;z-index:1}
+.omh-header .omh-member-identity-text{display:flex;flex-direction:column;min-width:0;line-height:1.25;text-align:left;font-size:13px}
+.omh-header .omh-member-identity-text strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.omh-header .omh-member-identity-text small{display:flex;align-items:center;gap:4px;font-size:11px;color:#e8c689;white-space:nowrap}
+.omh-header .omh-member-identity-text small span{width:7px;height:7px;border-radius:50%;background:#92d9a0;flex:none}
+.omh-header .omh-member-identity-menu>div{position:absolute;top:100%;right:0;left:auto;z-index:100;min-width:200px;max-width:min(280px,90vw);background:#38242a;color:#fff7e7;border:1px solid #8b6554;box-shadow:0 8px 24px #0004;padding:6px;border-radius:5px;display:grid}
+.omh-header .omh-member-identity-menu:not([open])>div{display:none}
+.omh-header .omh-member-identity-menu>div>a{min-height:44px;display:flex;align-items:center;padding:8px 10px;white-space:normal;border-radius:4px;overflow-wrap:anywhere;font-size:13px}
+.omh-header .omh-member-identity-menu>div>a:hover,.omh-header .omh-member-identity-menu>div>a:focus-visible{background:#ffffff12;color:#f4d392}
+.omh-header .omh-member-identity-menu>summary:focus-visible{outline:2px solid #e8c689;outline-offset:3px}
+.omh-header .omh-member-identity-stack .header-signout-form{margin:0}
+.omh-header .omh-member-identity-stack .header-signout-button{min-height:32px;padding:4px 2px;color:#fff7e7;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+.omh-header .omh-mobile-header .omh-member-identity-stack .header-signout-button{min-height:44px}
+.omh-header .omh-mobile-header .omh-member-identity-text{font-size:12px}
+.omh-header .omh-mobile-header .omh-member-identity-label{gap:6px}
+.omh-header .omh-mobile-header .omh-member-admin{font-size:12px;flex:none}
+`;
 
 export default async function SiteHeader() {
   const supabase = await createClient();
@@ -48,18 +91,13 @@ export default async function SiteHeader() {
     <header className="site-header omh-header">
       <div className="omh-view-toolbar"><ViewSwitch/></div>
       {settings?.announcement_enabled&&settings.announcement&&<div className="omh-announcement" role="status">{settings.announcement}</div>}
-      <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link>{user?<><Link href="/notifications" aria-label={`Notifications${unreadCount?`, ${unreadCount} unread`:""}`}>🔔{Boolean(unreadCount)&&<span className="omh-notice">{unreadCount}</span>}</Link><SignedInIdentity name={identityName} avatar={avatar} initial={initial} compact/></>:<Link href="/login">Sign in</Link>}</div>
+      <style>{identityStyles}</style>
+      <div className="omh-mobile-header"><Link href="/" prefetch={false} className="omh-mobile-brand"><BrandLogo variant="icon"/><span>Our Movie House</span></Link>{adminMembership&&<Link href="/admin" className="omh-member-admin">Admin</Link>}<SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount} compact/></div>
       <div className="omh-header-top">
         <Link href="/" prefetch={false} className="omh-brand-link" aria-label="Our Movie House home"><BrandLogo variant="wordmark"/></Link>
         <div className="omh-account-nav">
-          {user ? <>
-            <Link href="/my-movie-house" className="omh-member-link">My Movie House</Link>
-            <Link href="/notifications" aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}>Notifications{Boolean(unreadCount) && <span className="omh-notice">{unreadCount}</span>}</Link>
-            {adminMembership&&<Link href="/admin">Admin</Link>}
-            <NavDropdown label="Account & Settings"><Link href="/profile">Account &amp; privacy</Link><Link href="/profile/features">Customize Features</Link><Link href="/guide">Feature Guide</Link><Link href="/install">Add to Home Screen</Link><Link href="/about">About</Link></NavDropdown>
-            <form action={signOut} className="header-signout-form"><button type="submit" className="header-signout-button">Sign Out</button></form>
-            <SignedInIdentity name={identityName} avatar={avatar} initial={initial}/>
-          </> : <Link href="/login" className="omh-member-link">Sign In / Join</Link>}
+          {adminMembership&&<Link href="/admin" className="omh-member-admin">Admin</Link>}
+          <SignedInIdentity name={identityName} avatar={avatar} initial={initial} unreadCount={unreadCount}/>
         </div>
       </div>
       <nav className="omh-main-nav" aria-label="Main navigation">
