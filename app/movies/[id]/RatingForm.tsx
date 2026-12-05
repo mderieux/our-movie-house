@@ -6,11 +6,13 @@ import { useFormStatus } from "react-dom";
 
 import Link from "next/link";
 import { lenses as categories } from "../../education/rubric";
+import {validLensScore,weightedRating} from "../../lib/weighted-rating";
 
 type CategoryKey = (typeof categories)[number]["key"];
 
 type Rating = Record<CategoryKey, number> & {
   would_watch_again: boolean;
+  score: number;
 };
 
 type RatingFormProps = {
@@ -36,7 +38,7 @@ export default function RatingForm({
   const [viewDate,setViewDate]=useState("");
   const [viewingId,setViewingId]=useState("");
   const [drafts,setDrafts]=useState<Partial<Record<CategoryKey,string>>>({});
-  const validDrafts=Object.values(drafts).every(v=>v!==""&&Number.isFinite(Number(v))&&Number(v)>=1&&Number(v)<=10);
+
 
   const [scores, setScores] = useState<Record<CategoryKey, number>>({
     story_score: existingRating?.story_score ?? 5,
@@ -59,21 +61,9 @@ export default function RatingForm({
       : ""
   );
 
-  const overallScore = categories.reduce(
-    (total, category) =>
-      total + scores[category.key] * (category.weight / 100),
-    0
-  );
-
-  const savedScore = existingRating
-    ? categories.reduce(
-        (total, category) =>
-          total +
-          Number(existingRating[category.key]) *
-            (category.weight / 100),
-        0
-      )
-    : null;
+  const validDrafts=categories.every(c=>validLensScore(Number(drafts[c.key]??scores[c.key])));
+  const overallScore=weightedRating(scores);
+  const savedScore=existingRating?Number(existingRating.score):null;
 
   return (
     <section id="personal-rating" className="detail-section rating-form-section">
@@ -161,7 +151,7 @@ export default function RatingForm({
                     onChange={(event) => {const value=Number(event.target.value);setScores(previous=>({...previous,[category.key]:value}));setDrafts(previous=>({...previous,[category.key]:String(value)}));}}
                   />
 
-                  <input className="omh-rating-precise" aria-label={category.label+" exact score"} name={category.key} type="number" min="1" max="10" step="0.01" inputMode="decimal" required value={drafts[category.key]??scores[category.key]} onChange={e=>{const value=e.target.value;setDrafts(previous=>({...previous,[category.key]:value}));const n=Number(value);if(value!==""&&Number.isFinite(n)&&n>=1&&n<=10)setScores(previous=>({...previous,[category.key]:n}));}}/>
+                  <input className="omh-rating-precise" aria-label={category.label+" exact score"} name={category.key} type="number" min="1" max="10" step="0.01" inputMode="decimal" required value={drafts[category.key]??scores[category.key]} onChange={e=>{const value=e.target.value;setDrafts(previous=>({...previous,[category.key]:value}));const n=Number(value);if(value!==""&&validLensScore(n))setScores(previous=>({...previous,[category.key]:n}));}}/>
                 </div>
               </div>
             ))}
