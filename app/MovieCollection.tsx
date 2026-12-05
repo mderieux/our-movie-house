@@ -28,6 +28,7 @@ type MovieCollectionProps = {
   showPersonalStatuses?: boolean;
   hiddenIndicatorKeys?: string[];
   isSignedIn: boolean;
+  personalRatingsUnavailable?: boolean;
   personalRanking?: boolean;
 };
 
@@ -43,6 +44,7 @@ export default function MovieCollection({
   showPersonalStatuses = false,
   hiddenIndicatorKeys = [],
   isSignedIn,
+  personalRatingsUnavailable = false,
   personalRanking = false,
 }: MovieCollectionProps) {
   const indicators = [{key:"owned",symbol:"▣",label:"I own this movie"},{key:"rated",symbol:"★",label:"I rated this movie"},{key:"watchlist",symbol:"♡",label:"On my watchlist"},{key:"watched",symbol:"✓",label:"Logged in my movie diary"},{key:"rewatch",symbol:"↻",label:"Would watch again"},{key:"family",symbol:"♧",label:"Another member of one of my family groups shares this movie"}];
@@ -61,7 +63,7 @@ export default function MovieCollection({
   const [genre, setGenre] = useState("all");
   const [decade, setDecade] = useState("all");
   const [ratingFilter, setRatingFilter] = useState("all");
-  const defaultSort = isSignedIn ? "personal-high" : "community-high";
+  const defaultSort = isSignedIn && !personalRatingsUnavailable ? "personal-high" : "community-high";
   const [sortBy, setSortBy] = useState(defaultSort);
   const personalRanks = useMemo(()=>personalRanking&&isSignedIn?personalRankMap(movies,personalRatings):new Map<string,number>(),[personalRanking,isSignedIn,movies,personalRatings]);
 
@@ -320,7 +322,7 @@ export default function MovieCollection({
               className="omh-filter-control"
             >
               {isSignedIn && (
-                <optgroup label="My Ratings">
+                <optgroup label={personalRatingsUnavailable?"My Ratings (temporarily unavailable)":"My Ratings"} disabled={personalRatingsUnavailable}>
                   <option value="personal-high">My Ratings — Highest to Lowest</option>
                   <option value="personal-low">My Ratings — Lowest to Highest</option>
                   <option value="personal-unrated">My Ratings — Unrated First</option>
@@ -401,6 +403,7 @@ export default function MovieCollection({
 
               <select
                 id="personal-rating"
+                disabled={personalRatingsUnavailable}
                 value={ratingFilter}
                 onChange={(event) => {setPage(1); setRatingFilter(event.target.value);}}
                 className="omh-filter-control"
@@ -542,7 +545,7 @@ export default function MovieCollection({
                           ? `★ ${Number(
                               personalRating
                             ).toFixed(3)}`
-                          : "Not yet rated"}
+                          : personalRatingsUnavailable?"Unavailable":"Not yet rated"}
                       </strong>
                     </div>
                   )}
