@@ -22,6 +22,8 @@ type MovieCollectionProps = {
   awardsByMovie?: Record<string,{organization:string;event_year:number;category:string;result:string}[]>;
   personalRatings: Record<string, number>;
   communityRatings?: Record<string,number>;
+  externalRatings?: Record<string,number>;
+  tmdbEnabled?: boolean;
   statuses?: Record<string,string[]>;
   showPersonalStatuses?: boolean;
   hiddenIndicatorKeys?: string[];
@@ -35,6 +37,8 @@ export default function MovieCollection({
   castByMovie,
   personalRatings,
   communityRatings = {},
+  externalRatings = {},
+  tmdbEnabled = false,
   statuses = {},
   showPersonalStatuses = false,
   hiddenIndicatorKeys = [],
@@ -543,7 +547,7 @@ export default function MovieCollection({
 
                   <div className="omh-catalog-reference-scores">
                     <span><strong>Community</strong> {communityRatings[movie.id]!=null?communityRatings[movie.id].toFixed(2):"—"}</span>
-                    <span><strong>TMDB</strong> Coming soon</span>
+                    <span><strong>TMDB</strong> {externalRatings[movie.id]!=null?externalRatings[movie.id].toFixed(2):tmdbEnabled?"—":"Coming soon"}</span>
                   </div>
                 </div>
               </Link>
