@@ -48,6 +48,12 @@ export async function saveRating(formData: FormData): Promise<void> {
     throw new Error("Please indicate whether you would watch this movie again.");
   }
 
+  const logViewing=formData.get("log_viewing")==="yes";
+  const viewingDate=String(formData.get("viewing_date")??"");
+  const viewingId=String(formData.get("viewing_id")??"");
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if(logViewing&&(!uuid.test(viewingId)||!/^\d{4}-\d{2}-\d{2}$/.test(viewingDate)||!Number.isFinite(Date.parse(viewingDate))||new Date(viewingDate).toISOString().slice(0,10)!==viewingDate))throw new Error("Choose a valid viewing date.");
+
   const score = Number(
     (
       storyScore * 0.25 +
@@ -85,6 +91,16 @@ export async function saveRating(formData: FormData): Promise<void> {
     throw new Error("Unable to save your rating. Please try again.");
   }
 
+  let diaryStatus="";
+  if(logViewing){
+    const {error:diaryError}=await supabase.from("omh_diary_entries").upsert({id:viewingId,user_id:user.id,movie_id:movieId,watched_on:viewingDate},{onConflict:"id",ignoreDuplicates:true});
+    diaryStatus=diaryError?"&diary=error":"&diary=saved";
+    if(diaryError)console.error("Rating saved but diary logging failed",diaryError.code);
+    revalidatePath("/my-movie-house/library");
+    revalidatePath("/discover");
+  }
+  revalidatePath("/my-movie-house/ratings");
+  revalidatePath("/my-movie-house/rankings");
   after(async()=>{try{await sendGroupEmails(user.id);}catch{console.error("Rating group email processing failed");}});
   revalidatePath(`/movies/${movieId}`);
   revalidatePath("/profile");
@@ -95,5 +111,5 @@ export async function saveRating(formData: FormData): Promise<void> {
   revalidatePath("/my-movie-house");
   revalidatePath("/");
 
-  redirect(`/movies/${movieId}?rating=saved${formData.get("from")==="timeline"?"&from=timeline":""}#rating-saved`);
+  redirect(`/movies/${movieId}?rating=saved${diaryStatus}${formData.get("from")==="timeline"?"&from=timeline":""}#rating-saved`);
 }

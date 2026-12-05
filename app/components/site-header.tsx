@@ -48,7 +48,7 @@ export default async function SiteHeader() {
         <Link href="/" prefetch={false}>Our Movie House</Link>
         <Link href="/my-movie-house">My Movie House</Link>
         <Link href="/movies">Movie Catalog</Link>
-        <Link href="/profile#profile-ratings">My Ratings</Link>
+        <Link href="/my-movie-house/ratings">My Ratings</Link>
         <Link href="/watchlist">Watchlist</Link>
         <NavDropdown label="My Movie Tools"><Link href="/my-movie-house/rankings">My Movie Rankings</Link>{featureVisible("/discover",hidden)&&<Link href="/discover">My Movie Discovery</Link>}<Link href="/my-movie-house/collection">My Movie Library</Link><Link href="/my-movie-house/collection?mode=check">Do I Own It?</Link>{show("extras")&&<><Link href="/my-movie-house/library#diary">Movie Diary</Link><Link href="/my-movie-house/library#lists">My Lists</Link><Link href="/my-movie-house/following">People I Follow</Link></>}<Link href="/my-movie-house/personal-titles">Private Movie Titles</Link>{show("extras")&&<><Link href="/my-movie-house/achievements">Achievements</Link><Link href="/my-movie-house/recap">Annual Recap</Link></>}</NavDropdown>
         {show("community")&&<NavDropdown label="Friends & Family"><Link href="/friends">My Friends</Link><Link href="/families">Family Groups</Link><Link href="/community">Community Home</Link><Link href="/recommendations">Recommendations from Friends</Link>{featureVisible("/events",hidden)&&<Link href="/events">Movie Nights</Link>}<Link href="/clubs">Movie Clubs</Link><Link href="/lists">Community Lists</Link><Link href="/polls">Community Polls</Link><Link href="/friends#invite-friends">Invite Friends</Link></NavDropdown>}

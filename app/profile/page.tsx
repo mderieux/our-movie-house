@@ -19,13 +19,8 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
 
   // All reads are scoped to the verified member; independent requests run concurrently.
   const userId=user.id;
-  type RatedMovie = {
-    movie_id: string;
-    score: number;
-    movie: { title: string; release_year: number | null; genre_1: string | null; genre_2: string | null } | null;
-  };
 
-  const [hidden,{data:testAccount},{data:profile},{data:discovery,error:discoveryError},{data:contact,error:contactError},{data:librarySharing,error:librarySharingError},{data:ratingSharing,error:ratingSharingError},{data:activitySharing,error:activityError},{ratings,ratingsError},{count:watchlistCount,error:watchlistError}]=await Promise.all([
+  const [hidden,{data:testAccount},{data:profile},{data:discovery,error:discoveryError},{data:contact,error:contactError},{data:librarySharing,error:librarySharingError},{data:ratingSharing,error:ratingSharingError},{data:activitySharing,error:activityError}]=await Promise.all([
     getHiddenFeatures(user),
     process.env.OMH_TEST_ACCOUNT_ENABLED==="true"?supabase.rpc("omh_is_test_account"):Promise.resolve({data:false}),
     supabase.rpc("get_shared_profile",{p_target:userId}).maybeSingle().overrideTypes<{ id: string; display_name: string; avatar_url: string | null; bio: string | null; profile_visibility: string }, { merge: false }>(),
@@ -34,56 +29,12 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
     supabase.rpc("omh_friend_library_preferences",{p_target:userId}).maybeSingle().overrideTypes<{share_watchlist:boolean;share_collection:boolean},{merge:false}>(),
     supabase.from("omh_rating_sharing_preferences").select("visibility").eq("user_id",userId).maybeSingle(),
     supabase.rpc("omh_activity_preference"),
-    (async()=>{
-  const ratings: RatedMovie[] = [];
-  let ratingsError = false;
-  const pageSize = 500;
-  for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await supabase
-      .from("ratings")
-      .select("movie_id, score, movie:movies!ratings_movie_id_fkey(title, release_year, genre_1, genre_2)")
-      .eq("user_id", userId)
-      .order("movie_id")
-      .range(offset, offset + pageSize - 1);
-    if (error) {
-      console.error("Profile ratings:", error.message);
-      ratingsError = true;
-      break;
-    }
-    for (const row of data ?? []) {
-      const score = Number(row.score);
-      if (row.score == null || !Number.isFinite(score)) continue;
-      const movie = Array.isArray(row.movie) ? row.movie[0] : row.movie;
-      ratings.push({ movie_id: row.movie_id, score, movie: movie ?? null });
-    }
-    if (!data || data.length < pageSize) break;
-  }
 
-
-      return {ratings,ratingsError};
-    })(),
-    supabase.from("watchlist_items").select("id",{count:"exact",head:true}).eq("user_id",userId)
   ]);
   const ratingVisibility=ratingSharing?.visibility??"private";
   const legacySharing=ratingVisibility==="connections"||ratingVisibility==="members";
   const displayName=profile?.display_name||String(user.user_metadata?.display_name??"")||String(user.email??"").split("@")[0];
 
-  const average = ratings.length
-    ? ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length
-    : null;
-  const genreCounts = new Map<string, number>();
-  for (const rating of ratings) {
-    for (const genre of new Set([rating.movie?.genre_1, rating.movie?.genre_2])) {
-      if (genre) genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1);
-    }
-  }
-  const favoriteGenre = [...genreCounts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
-  const ranked = [...ratings].sort((a, b) => b.score - a.score || (a.movie?.title ?? "").localeCompare(b.movie?.title ?? ""));
-  const ranges = [1, 5, 6, 7, 8, 9].map((min, i, all) => {
-    const max = all[i + 1] ?? 10;
-    return { label: min === 9 ? "9–10" : min + "–<" + max, count: ratings.filter(r => r.score >= min && (min === 9 ? r.score <= 10 : r.score < max)).length };
-  });
 
   return (
     <main className="account-page omh-profile-page">
@@ -91,12 +42,12 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         <Link href="/" className="back-link">← Back to Our Movie House</Link>
         <div className="eyebrow">Your place in the community</div>
         <h1>My Profile</h1>
-        <p className="account-intro">Your personal movie ratings, watchlist, and community connections.</p>
+        <p className="account-intro">Manage your account, privacy, security and preferences.</p>
 
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.message && <p className="account-alert account-success" role="status">{params.message}</p>}
 
-        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#profile-ratings">My ratings</a><a href="#profile-account">Edit profile</a><a href="#privacy">Privacy</a><a href="#rating-privacy">Rating sharing</a><a href="#activity-privacy">Activity sharing</a><a href="#password">Password</a><a href="#discovery">Discovery</a></nav>
+        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><Link href="/my-movie-house/ratings">My ratings</Link><a href="#profile-account">Edit profile</a><a href="#privacy">Privacy</a><a href="#rating-privacy">Rating sharing</a><a href="#activity-privacy">Activity sharing</a><a href="#password">Password</a><a href="#discovery">Discovery</a></nav>
         {testAccount===true&&<section className="account-card"><h2>Test account</h2><p>Personal testing only. Ratings are excluded from community averages. Shared actions are disabled.</p><Link href="/profile/test-account" className="button-secondary">Reset test data →</Link></section>}
         <p className="profile-watchlist-link"><Link href="/watchlist" className="button-primary">Open My Watchlist</Link></p>
         <div className="omh-link-grid" aria-label="My movie tools"><Link href="/my-movie-house">My Movie House dashboard</Link><Link href="/my-movie-house/collection">My Movie Library</Link><Link href="/my-movie-house/library#diary">My viewing diary</Link><Link href="/movies">Browse movies</Link></div>
@@ -107,61 +58,7 @@ export default async function ProfilePage({ searchParams }: ProfilePageProps) {
         <p className="profile-watchlist-link"><Link href="/friends" className="button-secondary">Manage Friends</Link></p></>}
         <p className="profile-watchlist-link"><Link href="/notifications" className="button-secondary">Notifications &amp; Email Preferences</Link></p>
 
-        <section id="profile-ratings" className="account-card" style={{ marginBottom: 24 }}>
-          <div className="eyebrow">Your movie journey</div>
-          <h2>{displayName}</h2>
-          {ratingsError && <p role="alert" className="account-alert account-error">Your ratings could not be fully loaded. Please refresh to see accurate statistics.</p>}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(125px, 1fr))", gap: 12, margin: "20px 0" }}>
-            {[
-              ["Movies rated", ratingsError ? "Unavailable" : String(ratings.length)],
-              ["Average rating", ratingsError || average === null ? "—" : average.toFixed(3)],
-              ["Watchlist movies", watchlistError ? "Unavailable" : String(watchlistCount ?? 0)],
-              ["Most rated genre", ratingsError ? "—" : favoriteGenre ?? "—"],
-            ].map(([label, value]) => (
-              <div key={label} style={{ padding: 14, background: "var(--background)", border: "1px solid var(--border)", borderRadius: 4 }}>
-                <span className="detail-label">{label}</span>
-                <strong style={{ display: "block", fontSize: 20, color: "var(--burgundy)", overflowWrap: "anywhere" }}>{value}</strong>
-              </div>
-            ))}
-          </div>
-          {!ratingsError && ratings.length > 0 && (
-            <>
-              <h3>My Rating Distribution</h3>
-              <div style={{ display: "grid", gap: 10, margin: "16px 0 24px" }}>
-                {ranges.map(range => (
-                  <div key={range.label} style={{ display: "grid", gridTemplateColumns: "65px 1fr 35px", gap: 10, alignItems: "center" }}>
-                    <span>{range.label}</span>
-                    <div style={{ background: "var(--background)", height: 12, borderRadius: 4, overflow: "hidden" }}>
-                      <div style={{ width: (range.count / ratings.length * 100) + "%", height: "100%", background: "var(--burgundy)" }} />
-                    </div>
-                    <span style={{ textAlign: "right" }}>{range.count}</span>
-                  </div>
-                ))}
-              </div>
-              <h3>My Highest-Rated Movies</h3><p><Link className="button-secondary" href="/my-movie-house/rankings">View My Movie Rankings →</Link></p>
-              <div style={{ margin: "12px 0 24px" }}>
-                {ranked.slice(0, 5).map(rating => (
-                  <Link className="omh-profile-rating-link" key={rating.movie_id} href={"/movies/" + rating.movie_id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--border)" }}>
-                    <span>{rating.movie?.title ?? "Movie"} {rating.movie?.release_year ? "(" + rating.movie.release_year + ")" : ""}</span>
-                    <strong style={{ color: "var(--burgundy)" }}>{rating.score.toFixed(3)}</strong>
-                  </Link>
-                ))}
-              </div>
-              <details>
-                <summary style={{ cursor: "pointer", color: "var(--burgundy)", fontWeight: 700 }}>View all my ratings ({ratings.length})</summary>
-                <div style={{ marginTop: 12 }}>
-                  {ranked.map(rating => (
-                    <Link className="omh-profile-rating-link" key={rating.movie_id} href={"/movies/" + rating.movie_id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
-                      <span>{rating.movie?.title ?? "Movie"} {rating.movie?.release_year ? "(" + rating.movie.release_year + ")" : ""}</span>
-                      <strong style={{ color: "var(--burgundy)" }}>{rating.score.toFixed(3)}</strong>
-                    </Link>
-                  ))}
-                </div>
-              </details>
-            </>
-          )}
-          {!ratingsError && ratings.length === 0 && <p>Start rating movies to build your personal movie history. <Link href="/movies" style={{ color: "var(--burgundy)", textDecoration: "underline" }}>Explore the collection</Link>.</p>}
-        </section>
+        <section id="profile-ratings" className="account-card"><h2>My Ratings</h2><p>Your personal rating history and statistics now have their own space in My Movie House.</p><Link href="/my-movie-house/ratings" className="button-secondary">Open My Ratings →</Link></section>
 
         <section id="profile-account" className="account-card">
           <h2>Account Settings</h2>

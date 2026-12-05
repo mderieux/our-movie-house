@@ -1,0 +1,114 @@
+import Link from "next/link";
+import {redirect} from "next/navigation";
+import {createClient,getRenderUser} from "../../lib/supabase/server";
+export const metadata={title:"My Ratings",robots:{index:false,follow:false}};
+export default async function MyRatings(){
+ const supabase=await createClient();const {data:{user}}=await getRenderUser();if(!user)redirect("/login?next=%2Fmy-movie-house%2Fratings");
+ const userId=user.id;
+   type RatedMovie = {
+    movie_id: string;
+    score: number;
+    movie: { title: string; release_year: number | null; genre_1: string | null; genre_2: string | null } | null;
+  };
+   const ratings: RatedMovie[] = [];
+  let ratingsError = false;
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase
+      .from("ratings")
+      .select("movie_id, score, movie:movies!ratings_movie_id_fkey(title, release_year, genre_1, genre_2)")
+      .eq("user_id", userId)
+      .order("movie_id")
+      .range(offset, offset + pageSize - 1);
+    if (error) {
+      console.error("Profile ratings:", error.message);
+      ratingsError = true;
+      break;
+    }
+    for (const row of data ?? []) {
+      const score = Number(row.score);
+      if (row.score == null || !Number.isFinite(score)) continue;
+      const movie = Array.isArray(row.movie) ? row.movie[0] : row.movie;
+      ratings.push({ movie_id: row.movie_id, score, movie: movie ?? null });
+    }
+    if (!data || data.length < pageSize) break;
+  }
+
+ const {count:watchlistCount,error:watchlistError}=await supabase.from("watchlist_items").select("id",{count:"exact",head:true}).eq("user_id",userId);
+   const average = ratings.length
+    ? ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length
+    : null;
+  const genreCounts = new Map<string, number>();
+  for (const rating of ratings) {
+    for (const genre of new Set([rating.movie?.genre_1, rating.movie?.genre_2])) {
+      if (genre) genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1);
+    }
+  }
+  const favoriteGenre = [...genreCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+  const ranked = [...ratings].sort((a, b) => b.score - a.score || (a.movie?.title ?? "").localeCompare(b.movie?.title ?? ""));
+  const ranges = [1, 5, 6, 7, 8, 9].map((min, i, all) => {
+    const max = all[i + 1] ?? 10;
+    return { label: min === 9 ? "9–10" : min + "–<" + max, count: ratings.filter(r => r.score >= min && (min === 9 ? r.score <= 10 : r.score < max)).length };
+  });
+
+ return <main className="section omh-member-dashboard"><div className="container"><Link href="/my-movie-house" className="back-link">← My Movie House</Link><div className="eyebrow">My cinema journey</div><h1 className="omh-page-title">My Ratings</h1><p className="account-intro">Review your saved movie ratings. Select any movie to edit its weighted score.</p><nav className="omh-link-grid" aria-label="Related cinema tools"><Link href="/my-movie-house/rankings">My Movie Rankings →</Link><Link href="/my-movie-house/library#diary">My Movie Diary →</Link><Link href="/education">Rating guide →</Link><Link href="/profile#rating-privacy">Rating privacy →</Link></nav>
+         <section id="profile-ratings" className="account-card" style={{ marginBottom: 24 }}>
+          <div className="eyebrow">Your movie journey</div>
+          <h2>My Rating History</h2>
+          {ratingsError && <p role="alert" className="account-alert account-error">Your ratings could not be fully loaded. Please refresh to see accurate statistics.</p>}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(125px, 1fr))", gap: 12, margin: "20px 0" }}>
+            {[
+              ["Movies rated", ratingsError ? "Unavailable" : String(ratings.length)],
+              ["Average rating", ratingsError || average === null ? "—" : average.toFixed(3)],
+              ["Watchlist movies", watchlistError ? "Unavailable" : String(watchlistCount ?? 0)],
+              ["Most rated genre", ratingsError ? "—" : favoriteGenre ?? "—"],
+            ].map(([label, value]) => (
+              <div key={label} style={{ padding: 14, background: "var(--background)", border: "1px solid var(--border)", borderRadius: 4 }}>
+                <span className="detail-label">{label}</span>
+                <strong style={{ display: "block", fontSize: 20, color: "var(--burgundy)", overflowWrap: "anywhere" }}>{value}</strong>
+              </div>
+            ))}
+          </div>
+          {!ratingsError && ratings.length > 0 && (
+            <>
+              <h3>My Rating Distribution</h3>
+              <div style={{ display: "grid", gap: 10, margin: "16px 0 24px" }}>
+                {ranges.map(range => (
+                  <div key={range.label} style={{ display: "grid", gridTemplateColumns: "65px 1fr 35px", gap: 10, alignItems: "center" }}>
+                    <span>{range.label}</span>
+                    <div style={{ background: "var(--background)", height: 12, borderRadius: 4, overflow: "hidden" }}>
+                      <div style={{ width: (range.count / ratings.length * 100) + "%", height: "100%", background: "var(--burgundy)" }} />
+                    </div>
+                    <span style={{ textAlign: "right" }}>{range.count}</span>
+                  </div>
+                ))}
+              </div>
+              <h3>My Highest-Rated Movies</h3><p><Link className="button-secondary" href="/my-movie-house/rankings">View My Movie Rankings →</Link></p>
+              <div style={{ margin: "12px 0 24px" }}>
+                {ranked.slice(0, 5).map(rating => (
+                  <Link className="omh-profile-rating-link" key={rating.movie_id} href={"/movies/" + rating.movie_id+"#personal-rating"} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 0", borderBottom: "1px solid var(--border)" }}>
+                    <span>{rating.movie?.title ?? "Movie"} {rating.movie?.release_year ? "(" + rating.movie.release_year + ")" : ""}</span>
+                    <strong style={{ color: "var(--burgundy)" }}>{rating.score.toFixed(3)}</strong>
+                  </Link>
+                ))}
+              </div>
+              <details>
+                <summary style={{ cursor: "pointer", color: "var(--burgundy)", fontWeight: 700 }}>View all my ratings ({ratings.length})</summary>
+                <div style={{ marginTop: 12 }}>
+                  {ranked.map(rating => (
+                    <Link className="omh-profile-rating-link" key={rating.movie_id} href={"/movies/" + rating.movie_id+"#personal-rating"} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "10px 0", borderBottom: "1px solid var(--border)" }}>
+                      <span>{rating.movie?.title ?? "Movie"} {rating.movie?.release_year ? "(" + rating.movie.release_year + ")" : ""}</span>
+                      <strong style={{ color: "var(--burgundy)" }}>{rating.score.toFixed(3)}</strong>
+                    </Link>
+                  ))}
+                </div>
+              </details>
+            </>
+          )}
+          {!ratingsError && ratings.length === 0 && <p>Start rating movies to build your personal movie history. <Link href="/movies" style={{ color: "var(--burgundy)", textDecoration: "underline" }}>Explore the collection</Link>.</p>}
+        </section>
+
+
+ </div></main>;
+}

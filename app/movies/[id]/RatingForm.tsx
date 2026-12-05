@@ -32,6 +32,9 @@ export default function RatingForm({
   fromTimeline=false,
 }: RatingFormProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [logViewing,setLogViewing]=useState(false);
+  const [viewDate,setViewDate]=useState("");
+  const [viewingId,setViewingId]=useState("");
   const [drafts,setDrafts]=useState<Partial<Record<CategoryKey,string>>>({});
   const validDrafts=Object.values(drafts).every(v=>v!==""&&Number.isFinite(Number(v))&&Number(v)>=1&&Number(v)<=10);
 
@@ -200,7 +203,8 @@ export default function RatingForm({
               </strong>
             </div>
 
-            <RatingSubmit disabled={!validDrafts} existing={Boolean(existingRating)}/>
+            <fieldset className="watch-again-field"><legend>My Movie Diary (optional)</legend><label><input type="checkbox" name="log_viewing" value="yes" checked={logViewing} onChange={e=>{setLogViewing(e.target.checked);if(e.target.checked){const now=new Date();setViewDate(now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0"));setViewingId(crypto.randomUUID());}}}/> Log this viewing in my private diary</label>{logViewing&&<><input type="hidden" name="viewing_id" value={viewingId}/><label htmlFor="rating-view-date">Date watched</label><input id="rating-view-date" name="viewing_date" type="date" required value={viewDate} onChange={e=>setViewDate(e.target.value)}/><p className="detail-muted">Only select this for a viewing you have not already logged. Rewatches can be recorded separately.</p></>}</fieldset>
+            <RatingSubmit disabled={!validDrafts||(logViewing&&(!viewDate||!viewingId))} existing={Boolean(existingRating)}/>
           </form>
         </div>
       )}

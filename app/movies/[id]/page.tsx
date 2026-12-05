@@ -25,7 +25,7 @@ import { saveRating } from "./actions";
 
 type MoviePageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ rating?: string; from?: string }>;
+  searchParams: Promise<{ rating?: string; from?: string; diary?: string }>;
 };
 
 const movieById=cache(getMovieById);
@@ -40,7 +40,7 @@ export default async function MoviePage({
   searchParams,
 }: MoviePageProps) {
   const { id } = await params;
-  const { rating, from } = await searchParams;
+  const { rating, from, diary } = await searchParams;
 
   if(!uuidPattern.test(id))notFound();
   const [movie, supabase] = await Promise.all([movieById(id), createClient()]);
@@ -334,7 +334,7 @@ export default async function MoviePage({
                 className="rating-success"
                 role="status"
               >
-                ✓ Your rating has been saved successfully! <Link href="/my-movie-house/rankings">See my updated rankings →</Link>
+                ✓ Your rating has been saved successfully! <Link href="/my-movie-house/rankings">See my updated rankings →</Link>{diary==="saved"&&<p>Your viewing was recorded in <Link href="/my-movie-house/library#diary">My Movie Diary →</Link></p>}{diary==="error"&&<p role="alert">Your rating was saved, but the viewing could not be logged. <Link href={"/my-movie-house/library?movie="+movie.id+"#diary"}>Log it in your diary →</Link></p>}
               </div>
             )}
 
