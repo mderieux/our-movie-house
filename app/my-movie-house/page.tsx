@@ -9,6 +9,7 @@ import CatalogImage from "../components/catalog-image";
 import {EventTime} from "../events/EventTime";
 import type {LibraryMovie} from "../lib/library";
 import {personalizedFilms} from "../lib/discovery";
+import {validProfileAvatar} from "../lib/profile-avatar";
 export default async function MyMovieHouse(){
   const s=await createClient();const {data:{user}}=await getRenderUser();if(!user)redirect("/login");
   const [hidden, {count:watchlistCount,error:watchlistError}, {data:diaryRows,error:diaryError}, {data:ownershipStats,error:ownedError}, libraryAndRatings]=await Promise.all([
@@ -19,7 +20,7 @@ export default async function MyMovieHouse(){
     Promise.all([loadLibrary(),loadOwnRatings()]).catch(()=>null),
   ]);
   const [profile,watchlistRows,notifications,requests,upcomingEvents]=await Promise.all([
-    s.from("profiles").select("display_name").eq("id",user.id).maybeSingle(),
+    s.rpc("get_shared_profile",{p_target:user.id}).maybeSingle().overrideTypes<{display_name:string;avatar_url:string|null},{merge:false}>(),
     (!hidden.includes("home_watchlist")||featureVisible("/discover",hidden))?s.from("watchlist_items").select("movie_id").eq("user_id",user.id).order("created_at",{ascending:false}).order("id").limit(1000):Promise.resolve({data:[],error:null}),
     !hidden.includes("home_overview")?s.from("member_notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).is("read_at",null).is("archived_at",null):Promise.resolve({count:null,error:null}),
     !hidden.includes("community")?s.from("friend_requests").select("id",{count:"exact",head:true}).eq("to_user_id",user.id).eq("status","pending"):Promise.resolve({count:null,error:null}),
@@ -39,7 +40,10 @@ export default async function MyMovieHouse(){
   const complete=!failed&&!diaryError&&(diaryRows?.length??0)<1000&&!watchlistRows.error&&(watchlistRows.data?.length??0)<1000;
   const suggested=complete?discovery.recommended:[];
   const dailyPick=complete?discovery.dailyPick:null;
-  const firstName=profile.data?.display_name?.trim()?.split(/\s+/)[0];
+  const displayName=profile.data?.display_name?.trim()||(typeof user.user_metadata?.display_name==="string"?user.user_metadata.display_name.trim():"");
+  const firstName=displayName.split(/\s+/)[0];
+  const avatar=profile.data?.avatar_url&&validProfileAvatar(profile.data.avatar_url)?profile.data.avatar_url:null;
+  const initial=Array.from(displayName||"Member")[0]?.toUpperCase()||"M";
   const decades=new Map<number,{count:number;sum:number}>();
   for(const m of rated)if(m.release_year!==null){const decade=Math.floor(m.release_year/10)*10;const v=decades.get(decade)??{count:0,sum:0};decades.set(decade,{count:v.count+1,sum:v.sum+ratings[m.id]});}
   const decadeStats=[...decades].sort((a,b)=>a[0]-b[0]);
@@ -48,7 +52,7 @@ export default async function MyMovieHouse(){
   const runtimeById=new Map(movies.map(m=>[m.id,m.runtime_minutes]));
   const knownViewings=(diaryRows??[]).filter(r=>{const n=runtimeById.get(r.movie_id);return typeof n==="number"&&n>0;});
   const totalMinutes=knownViewings.reduce((sum,r)=>sum+(runtimeById.get(r.movie_id)??0),0);
-  return <main className="section omh-member-dashboard"><div className="container"><Link href="/" className="back-link">← Our Movie House</Link><div className="eyebrow">{firstName?firstName+"’s cinema journey":"Your personal cinema space"}</div><h1 className="omh-page-title">My Movie House</h1><p className="account-intro">My movies. My memories. My discoveries.</p>{failed&&<p role="alert" className="account-alert account-error">Some movie data could not be loaded.</p>}
+  return <main className="section omh-member-dashboard"><div className="container"><Link href="/" className="back-link">← Our Movie House</Link><div className="omh-personal-identity" style={{display:"flex",alignItems:"center",gap:"clamp(14px,3vw,26px)",margin:"16px 0 20px"}}><Link href="/profile#profile-account" aria-label="Edit my profile picture" title="Edit my profile picture" style={{display:"flex",flexDirection:"column",alignItems:"center",gap:6,flexShrink:0,color:"var(--burgundy)"}}><span className="friend-avatar" aria-hidden="true" style={{position:"relative",width:"clamp(68px,10vw,112px)",height:"clamp(68px,10vw,112px)",flexBasis:"auto",fontSize:"clamp(25px,4vw,40px)",border:"2px solid var(--gold)"}}>{initial}{avatar&&<img src={avatar} alt="" referrerPolicy="no-referrer" style={{position:"absolute",inset:0}}/>}</span><small style={{fontSize:12,textDecoration:"underline",textUnderlineOffset:3}}>Edit photo</small></Link><div style={{minWidth:0}}><div className="eyebrow">{firstName?firstName+"’s cinema journey":"Your personal cinema space"}</div><h1 className="omh-page-title" style={{margin:"4px 0 8px",overflowWrap:"anywhere"}}>My Movie House</h1><p className="account-intro" style={{margin:0}}>My movies. My memories. My discoveries.</p></div></div>{failed&&<p role="alert" className="account-alert account-error">Some movie data could not be loaded.</p>}
   <nav className="omh-mobile-community-jumps" aria-label="Personal dashboard sections"><a href="#dashboard-tools">My tools</a><a href="#dashboard-ratings">Top ratings</a>{!hidden.includes("recommendations")&&<a href="#dashboard-recommendations">Recommendations</a>}{!hidden.includes("statistics")&&<a href="#dashboard-statistics">Statistics</a>}</nav>
   <details id="dashboard-tools" className="account-card omh-secondary-section"><summary>My Everyday Tools</summary><div className="omh-link-grid omh-member-dashboard-links">{[["My Ratings","/my-movie-house/ratings"],["My Movie Rankings","/my-movie-house/rankings"],["My Movie Library","/my-movie-house/collection"],["My Watchlist","/watchlist"],["My Movie Diary","/my-movie-house/library#diary"],["My Movie Discovery","/discover"],["Do I Own It?","/my-movie-house/collection?mode=check"],["My Connections","/my-movie-house/connections"],["My Movie Nights","/events"],["My Lists","/my-movie-house/library#lists"],["People I Follow","/my-movie-house/following"],["My Notifications","/notifications"],["My Settings","/profile"]].filter(([,href])=>featureVisible(href,hidden)).map(([label,href])=><Link key={label} href={href}>{label} →</Link>)}</div></details>
   {!hidden.includes("home_overview")&&<div className="omh-stat-grid">{[["Movies rated",failed?"—":String(scores.length)],["Average rating",failed||average===null?"—":average.toFixed(3)],["Watchlist",watchlistError?"—":String(watchlistCount??0)],["Highest-rated genre",failed?"—":preferences[0]?.[0]??"—"],["Movies owned",ownedError?"—":String((ownershipStats as {films?:number}|null)?.films??0)],["Logged viewings",diaryError?"—":String(diaryRows?.length??0)+(diaryRows?.length===1000?"+":"")],["Unread notifications",notifications.error?"—":String(notifications.count??0)]].map(([label,value])=><div className="omh-stat" key={label}><span className="detail-label">{label}</span><strong>{value}</strong></div>)}</div>}
