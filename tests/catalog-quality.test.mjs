@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {ratingWeights,validLensScore,weightedRating} from "../app/lib/weighted-rating.ts";
 import {featureVisible} from "../app/lib/feature-preferences.ts";
+import {sundayWeekStart,selectWeeklyFilm} from "../app/lib/weekly-film.ts";
 const keys=Object.keys(ratingWeights);
 const scores=values=>Object.fromEntries(keys.map((key,i)=>[key,values[i]]));
 test("rubric weights and valid precision",()=>{
@@ -38,4 +39,24 @@ test("monthly and movie night preferences remain independent",()=>{
  assert.equal(featureVisible("/events",["movie_nights"]),false);
  assert.equal(featureVisible("/movie-of-the-month",["movie_nights"]),true);
  assert.equal(featureVisible("/events",["community"]),false);
+});
+
+test("weekly feature changes at Sunday midnight Eastern, including DST",()=>{
+ const before=new Date("2026-12-06T04:59:59Z"),after=new Date("2026-12-06T05:00:00Z");
+ assert.equal(sundayWeekStart(before),Date.UTC(2026,10,29));
+ assert.equal(sundayWeekStart(after),Date.UTC(2026,11,6));
+ assert.equal(sundayWeekStart(new Date("2026-07-05T03:59:59Z")),Date.UTC(2026,5,28));
+ assert.equal(sundayWeekStart(new Date("2026-07-05T04:00:00Z")),Date.UTC(2026,6,5));
+ const films=[{id:"a"},{id:"b"},{id:"c"}];
+ assert.notEqual(selectWeeklyFilm(films,before).id,selectWeeklyFilm(films,after).id);
+ assert.equal(selectWeeklyFilm(films,after).id,selectWeeklyFilm(films,new Date("2026-12-12T23:00:00Z")).id);
+});
+test("midweek additions and input ordering cannot reshuffle the weekly feature",()=>{
+ const films=[{id:"a",created_at:null},{id:"b",created_at:"2026-11-10T15:00:00Z"},{id:"c",created_at:null}];
+ const now=new Date("2026-12-05T20:00:00Z");
+ const added={id:"aa",created_at:"2026-12-05T17:00:00Z"};
+ assert.equal(selectWeeklyFilm(films,now).id,selectWeeklyFilm([added,...films].reverse(),now).id);
+ assert.equal(selectWeeklyFilm([added],now),null);
+ assert.equal(selectWeeklyFilm([added],new Date("2026-12-06T05:00:00Z")).id,"aa");
+ assert.equal(selectWeeklyFilm([],now),null);
 });
