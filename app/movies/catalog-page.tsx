@@ -24,17 +24,26 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
     return [];
   });
   const awardRequest = loadAwards();
+  // Both credit tables are public. Normalize legacy movie codes to the catalog UUID.
   const castRequest = (async()=>{
     const names:Record<string,string[]>={};
-    for(let offset=0;;offset+=500){
-      const {data,error}=await supabase.from("movie_cast").select("movie_id,people!movie_cast_person_id_fkey(name)").order("movie_id").order("person_id").order("credit_type").range(offset,offset+499);
-      if(error){console.error("Unable to load catalog cast search:",error.message);return {names,failed:true};}
-      for(const row of data??[]){
-        const person=Array.isArray(row.people)?row.people[0]:row.people;
-        if(person?.name){const list=names[row.movie_id]??=[];if(!list.includes(person.name))list.push(person.name);}
+    async function readCredits(table:"movie_cast"|"movie_credits"){
+      for(let offset=0;;offset+=500){
+        const selection=table==="movie_cast"
+          ?"movies!movie_cast_movie_id_fkey(id),people!movie_cast_person_id_fkey(name)"
+          :"movies!movie_credits_movie_id_fkey(id),people!movie_credits_person_id_fkey(name)";
+        const {data,error}=await supabase.from(table).select(selection).order("id").range(offset,offset+499);
+        if(error){console.error("Unable to load catalog credits:",table,error.message);return false;}
+        for(const row of (data??[]) as unknown as {movies:{id:string}|{id:string}[]|null;people:{name:string}|{name:string}[]|null}[]){
+          const movie=Array.isArray(row.movies)?row.movies[0]:row.movies;
+          const person=Array.isArray(row.people)?row.people[0]:row.people;
+          if(movie?.id&&person?.name){const list=names[movie.id]??=[];if(!list.includes(person.name))list.push(person.name);}
+        }
+        if((data??[]).length<500)return true;
       }
-      if((data??[]).length<500)return {names,failed:false};
     }
+    const completed=await Promise.all([readCredits("movie_cast"),readCredits("movie_credits")]);
+    return {names,failed:completed.some(ok=>!ok)};
   })().catch(()=>({names:{} as Record<string,string[]>,failed:true}));
   const {
     data: { user },
@@ -240,7 +249,8 @@ const catalogStyles=`
 .omh-browse-catalog .section-heading{margin-bottom:12px}
 .omh-browse-catalog .section-heading>.eyebrow{display:none}
 .omh-browse-catalog .section-heading>.omh-page-title{font-size:clamp(30px,4vw,42px);margin:0 0 4px}
-.omh-browse-catalog .section-heading>p{margin:4px auto;line-height:1.4;font-size:14px}
+.omh-browse-catalog .section-heading{display:block;text-align:left}
+.omh-browse-catalog .section-heading>p{margin:4px 0;line-height:1.4;font-size:14px;text-align:left}
 #omh-page-content .omh-browse-catalog .omh-catalog-filter-panel{padding:12px 14px;margin-bottom:8px}
 .omh-browse-catalog .omh-catalog-search-sort{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:end}
 .omh-browse-catalog .omh-catalog-primary-sort{max-width:none;margin:0}
