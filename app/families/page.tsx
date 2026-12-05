@@ -39,7 +39,7 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
   return (
     <main className="account-page omh-community-page">
       <div className="account-shell">
-        <header className="omh-editorial-page-head"><div><div className="eyebrow">Watch movies together</div><h1 className="omh-page-title">My Family Groups</h1><p className="account-intro">Share movies and experiences with your family. Your personal watchlist stays separate.</p></div><a className="button-primary" href="#family-create">Create group</a></header>
+        <header className="omh-editorial-page-head"><div><div className="eyebrow">Watch movies together</div><h1 className="omh-page-title">My Family Groups</h1><p className="account-intro">Share movies and experiences with your family. Your personal watchlist stays separate.</p></div></header>
 
 
         {params.message&&<p className="account-alert account-success" role="status">{params.message}</p>}
