@@ -4,6 +4,8 @@ import {loadLibrary,topCommunity,type LibraryMovie} from "../lib/library";
 import {featureVisible,type HiddenFeatures} from "../lib/feature-preferences";
 import RankedFilms from "./ranked-films";
 import RecentFilmsCarousel from "./recent-films-carousel";
+import {selectWeeklyFilm} from "../lib/weekly-film";
+import {getCachedPublicMovies} from "../lib/public-catalog-cache";
 import CatalogImage from "./catalog-image";
 import {normalizeWelcome,welcomeSteps} from "../lib/welcome";
 import {saveWelcome} from "../start/actions";
@@ -23,16 +25,17 @@ export default async function MemberHome({userId,hidden,welcome}:{userId:string;
  const rankingsVisible=!hidden.includes("discover");
  const recentVisible=!hidden.includes("home_recent");
  const monthlyVisible=featureVisible("/movie-of-the-month",hidden);
- const [profile,libraryResult,featureSetting,ballot]=await Promise.all([
+ const [profile,libraryResult,featureSetting,ballot,publicFilms]=await Promise.all([
   s.from("profiles").select("display_name").eq("id",userId).maybeSingle(),
   loadLibrary(rankingsVisible).catch(()=>null),
   s.from("omh_featured_film").select("movie_id").eq("singleton",true).maybeSingle(),
   monthlyVisible?s.from("omh_monthly_ballots").select("id,month,phase").order("month",{ascending:false}).limit(1).maybeSingle():Promise.resolve({data:null,error:null}),
+  getCachedPublicMovies().catch(()=>null),
  ]);
  const films:LibraryMovie[]=libraryResult??[];
- const pool=[...films].sort((a,b)=>a.id.localeCompare(b.id));
+ const pool=publicFilms??films;
  const pinned=pool.find(m=>m.id===featureSetting.data?.movie_id);
- const featured=pinned??(pool.length?pool[Math.floor(Date.now()/604800000)%pool.length]:null);
+ const featured=pinned??selectWeeklyFilm(pool);
  const recent=[...films].filter(m=>m.created_at&&Number.isFinite(Date.parse(m.created_at))).sort((a,b)=>Date.parse(b.created_at!)-Date.parse(a.created_at!)||a.title.localeCompare(b.title)||a.id.localeCompare(b.id)).slice(0,6);
  const firstName=profile.data?.display_name?.trim()?.split(/\s+/)[0];
  return <main className="omh-home-page omh-member-home" data-home-audience="member">
