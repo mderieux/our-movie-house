@@ -52,7 +52,7 @@ export default async function TriviaPage(){
     }
   }
   return <main className="account-page"><div className="account-shell">
-    <Link href="/" className="back-link">← Back to Our Movie House</Link>
+    <Link href="/learn" className="back-link">← Learn &amp; Play</Link>
     <div className="eyebrow">Game night at Our Movie House</div>
     <h1>Trivia Battle</h1><p><Link href="/trivia/awards">Play Awards Trivia</Link></p>
     <p className="account-intro">Gather your family and friends, choose your teams, and see who knows the most about the movies.</p>

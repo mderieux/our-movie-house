@@ -12,7 +12,7 @@ const shortcuts=[
  ["Friends & Family","Enjoy cinema together","/community","◎"],
  ["Movie Nights","Plan and share a screening","/events","◷"],
  ["Movie of the Month","Nominate, vote and discover","/movie-of-the-month","☆"],
- ["Trivia Battle","Test your cinema knowledge","/trivia","?"],
+ ["Learn & Play","Trivia, film education and cinema challenges","/learn","?"],
  ["People of Cinema","Meet the people behind the films","/people","◎"],
  ["Cinema Timeline","Explore film history by era","/timeline","◷"],
  ["Explore Cinema","Discover collections, rankings and film history","/explore","▤"],
@@ -41,7 +41,7 @@ export default async function MemberHome({userId,hidden,welcome}:{userId:string;
    {rankingsVisible&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Community Top 10</h2><Link href="/rankings" className="button-secondary">All rankings →</Link></div><p className="omh-section-note">Community averages include at least three distinct members; test accounts are excluded.</p>{libraryResult?<RankedFilms films={topCommunity(films,10)} ranked/>:<p role="status">Rankings temporarily unavailable.</p>}</section>}
    {recentVisible&&<section className="omh-dashboard-section"><div className="omh-section-heading"><h2>Recently added movies</h2><Link href="/movies" className="button-secondary">Movie Catalog →</Link></div>{libraryResult?<RankedFilms films={recent}/>:<p role="status">Catalog preview temporarily unavailable.</p>}</section>}
    {[
-    {title:"More community activities",links:[["Movie Clubs","/clubs"],["Community Lists","/lists"],["Community Polls","/polls"],["Film Education","/education"],["Classrooms","/classrooms"]]}
+    {title:"More community activities",links:[["Movie Clubs","/clubs"],["Community Lists","/lists"],["Community Polls","/polls"]]}
    ].map(({title,links})=>{const visible=links.filter(([,href])=>featureVisible(href,hidden));return visible.length?<details key={title} className="account-card omh-secondary-section"><summary>{title}</summary><div className="omh-link-grid">{visible.map(([label,href])=><Link href={href} key={href}>{label} →</Link>)}</div></details>:null;})}
    <section className="account-card omh-secondary-section"><h2>My Movie House</h2><p>Your ratings, rankings, collection, watchlist, personal discoveries and upcoming activities all live in your personal movie house.</p><Link href="/my-movie-house" className="button-primary">Open My Movie House →</Link></section>
    {!welcome.dismissed&&<section className="account-card omh-home-start"><h2>Make yourself at home</h2><p>{welcome.done.length} of {welcomeSteps.length} optional steps marked complete. Learn the features at your own pace.</p><progress value={welcome.done.length} max={welcomeSteps.length} aria-label="Welcome checklist progress"/><div className="omh-home-links"><Link className="button-primary" href="/start">{welcome.done.length?"Continue checklist":"Get started"} →</Link><form action={saveWelcome}><input type="hidden" name="fromHome" value="yes"/><button type="submit" name="intent" value="dismiss" className="button-secondary">Hide for now</button></form></div></section>}

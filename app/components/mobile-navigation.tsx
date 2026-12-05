@@ -4,13 +4,13 @@ import {featureVisible,type HiddenFeatures} from "../lib/feature-preferences";
 import {usePathname} from "next/navigation";
 import {useState,useEffect} from "react";
 type Item=[string,string,string];
-const guestItems:Item[]=[["Explore Cinema","/explore","▤"],["Feature guide","/guide","?"],["Install app","/install","↓"],["People of Cinema","/people","◎"],["Film history","/timeline","◷"],["Trivia Battle","/trivia","?"]];
+const guestItems:Item[]=[["Explore Cinema","/explore","▤"],["Feature guide","/guide","?"],["Install app","/install","↓"],["People of Cinema","/people","◎"],["Film history","/timeline","◷"],["Learn & Play","/learn","?"]];
 const memberGroups:{title:string;items:Item[]}[]=[
  {title:"Movie Catalog",items:[["Suggest a Classic","/movies/suggest","+"]]},
  {title:"My Movie House",items:[["My Movie Rankings","/my-movie-house/rankings","★"],["My Ratings","/my-movie-house/ratings","★"],["My Movie House","/my-movie-house","⌂"],["My Movie Discovery","/discover","★"],["My Movie Library","/my-movie-house/collection","▤"],["Do I Own It?","/my-movie-house/collection?mode=check","✓"],["Movie Diary & Lists","/my-movie-house/library","☷"],["People I Follow","/my-movie-house/following","◎"],["Private Movie Titles","/my-movie-house/personal-titles","▤"],["Achievements","/my-movie-house/achievements","☆"],["Annual Recap","/my-movie-house/recap","◷"]]},
- {title:"Friends & Family",items:[["My Connections","/my-movie-house/connections","◎"],["My Friends","/friends","◎"],["Family Groups","/families","◎"],["Community Home","/community","◎"],["Recommendations from Friends","/recommendations","★"],["Movie Nights","/events","◷"],["Movie Clubs","/clubs","◎"],["Community Lists","/lists","☷"],["Community Polls","/polls","✓"],["Invite Friends","/friends#invite-friends","+"]]},
+ {title:"Friends & Family",items:[["My Connections","/my-movie-house/connections","◎"],["My Friends","/friends","◎"],["Family Groups","/families","◎"],["Community Home","/community","◎"],["Movie of the Month","/movie-of-the-month","☆"],["Recommendations from Friends","/recommendations","★"],["Movie Nights","/events","◷"],["Movie Clubs","/clubs","◎"],["Community Lists","/lists","☷"],["Community Polls","/polls","✓"],["Invite Friends","/friends#invite-friends","+"]]},
  {title:"Explore Cinema",items:[["Explore Cinema Home","/explore","▤"],["Movie Rankings","/rankings","★"],["Pick My Movie","/random","↻"],["Seasonal Collections","/collections","▤"],["Compare Movies","/compare","⇄"],["People of Cinema","/people","◎"],["Cinema Timeline","/timeline","◷"],["Awards & Recognition","/awards","☆"],["Actor & Director Rankings","/rankings/people","★"]]},
- {title:"Fun & Activities",items:[["Movie of the Month","/movie-of-the-month","☆"],["Trivia Battle","/trivia","?"],["Viewing Challenges","/my-movie-house/challenges","☆"],["Film Education","/education","▤"],["My Classrooms","/classrooms","▤"]]},
+ {title:"Learn & Play",items:[["Learn & Play Home","/learn","?"]]},
  {title:"Account & Settings",items:[["Notifications","/notifications","!"],["Account & privacy","/profile","⚙"],["Customize Features","/profile/features","⚙"],["Feature Guide","/guide","?"],["Add to Home Screen","/install","↓"],["About","/about","i"]]}
 ];
 export default function MobileNavigation({signedIn,admin,hidden=[]}:{signedIn:boolean;admin:boolean;hidden?:HiddenFeatures}){

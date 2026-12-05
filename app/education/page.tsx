@@ -9,7 +9,7 @@ export default async function EducationPage() {
   const { data: movies, error } = await supabase.from("movies").select("id,movie_id,title,release_year").in("movie_id", sections.map(s => s.movieId));
   const byId = new Map((movies ?? []).map(m => [m.movie_id, m]));
   return <main className="account-page omh-secondary-page"><div className="account-shell">
-    <Link href="/" className="back-link">← Back to the movie library</Link>
+    <Link href="/learn" className="back-link">← Learn &amp; Play</Link>
     <div className="eyebrow">Film Education</div>
     <h1>How to Watch &amp; Rate Movies</h1>
     <p className="account-intro">Learn to look beyond the plot, appreciate the craft of filmmaking, and develop your own thoughtful movie ratings.</p>
@@ -34,6 +34,6 @@ export default async function EducationPage() {
       <h3>Questions to Ask</h3><ul style={{paddingLeft:24,lineHeight:1.7}}>{s.questions.map(q=><li key={q}>{q}</li>)}</ul>
       <p><strong>Catalog example:</strong> {m?<Link href={"/movies/"+m.id}>{m.title} ({m.release_year})</Link>:s.movieTitle}</p>
     </section>})}
-    <section className="account-card" style={{marginTop:24}}><h2>Put your learning into practice</h2><p><Link href="/awards">Explore award history and the Best Picture viewing challenge</Link></p><p>Watch a movie, discuss the six lenses, and record your own scores on its movie page.</p><Link className="button-primary" href="/#movies">Explore the Movie Library</Link></section>
+    <section className="account-card" style={{marginTop:24}}><h2>Put your learning into practice</h2><p><Link href="/awards">Explore award history and the Best Picture viewing challenge</Link></p><p>Watch a movie, discuss the six lenses, and record your own scores on its movie page.</p><Link className="button-primary" href="/movies">Explore the Movie Library</Link></section>
   </div></main>;
 }

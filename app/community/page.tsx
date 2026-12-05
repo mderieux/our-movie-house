@@ -9,9 +9,7 @@ const areas=[
  {title:"Movie Clubs",description:"Join a cinema club and discuss films with other members.",href:"/clubs"},
  {title:"Community Movie Lists",description:"Discover film collections shared by members.",href:"/lists",public:true},
  {title:"Community Polls",description:"Vote on cinema topics and discover the results of closed polls.",href:"/polls",public:true},
- {title:"Trivia Battle",description:"Challenge your cinema knowledge.",href:"/trivia",public:true},
- {title:"Film Education",description:"Explore the rating rubric and learn to evaluate films.",href:"/education",public:true},
- {title:"Classrooms",description:"Organize film study and assignments.",href:"/classrooms"},
+ {title:"Learn & Play",description:"Enjoy trivia, explore film education and discover cinema challenges.",href:"/learn",public:true},
 ];
 export default async function CommunityPage(){
  const supabase=await createClient();

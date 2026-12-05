@@ -36,6 +36,7 @@ const routes:Record<string,FeatureId>={
 export function featureVisible(href:string,hidden:readonly FeatureId[]):boolean{
  const path=href.split(/[?#]/)[0];
  if(path==="/explore")return !hidden.includes("discover")||!hidden.includes("history");
+ if(path==="/learn")return !hidden.includes("trivia")||!hidden.includes("activities")||!hidden.includes("extras");
  const group=routes[path];
  const specific:Record<string,FeatureId>={"/discover":"recommendations","/movie-of-the-month":"monthly","/events":"movie_nights","/trivia":"trivia","/trivia/awards":"trivia"};
  const individual=specific[path];
