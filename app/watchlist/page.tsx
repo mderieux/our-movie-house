@@ -43,14 +43,7 @@ export default async function WatchlistPage({ searchParams }: WatchlistPageProps
   return (
     <main className="account-page omh-watchlist-page">
       <div className="account-shell">
-        <Link href="/" className="back-link">← Back to Our Movie House</Link>
-        <div className="eyebrow">Your personal collection</div>
-        <h1 className="omh-page-title">My Watchlist</h1>
-        <p className="account-intro">
-          Keep track of the movies you want to watch. Only you can see and manage this list.
-        </p>
-
-        <div className="omh-link-grid" aria-label="Watchlist tools"><Link href="/movies">Browse movies</Link><Link href="/random?source=watchlist">Pick a movie from your watchlist →</Link><Link href="/my-movie-house/library#diary">My viewing diary</Link><Link href="/my-movie-house/collection">My Movie Library</Link></div>
+        <header className="omh-editorial-page-head"><div><div className="eyebrow">Your personal collection</div><h1 className="omh-page-title">My Watchlist</h1><p className="account-intro">Your private list of films to watch.</p></div><div className="omh-quiet-actions"><Link href="/movies" className="button-secondary">Browse movies</Link>{items.length>0&&<Link href="/random?source=watchlist" className="button-primary">Pick a movie</Link>}</div></header>
         {params.error && (
           <p className="account-alert account-error" role="alert">{params.error}</p>
         )}
