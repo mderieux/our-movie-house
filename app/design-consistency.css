@@ -416,3 +416,35 @@
  #omh-page-content .omh-friends-page .friend-row-action>form{min-width:0}
  #omh-page-content .omh-friends-page .friend-row-action button{min-height:44px;white-space:normal}
 }
+
+/* North-star refinement: content first, quiet secondary navigation, touch-friendly controls. */
+.omh-film-primary-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+.omh-film-primary-actions>a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:normal;text-align:center}
+.omh-film-extra-actions,.omh-film-section-index{margin:4px 0!important;border:0!important;border-bottom:1px solid var(--border)!important;border-radius:0!important;padding:0!important;background:transparent!important}
+.omh-film-extra-actions>summary,.omh-film-section-index>summary{min-height:44px;padding:10px 0;font-weight:600;color:var(--burgundy);cursor:pointer}
+.omh-film-section-index .omh-detail-nav{margin:0 0 12px}
+.omh-film-section-index .omh-detail-nav a{min-height:44px;display:inline-flex;align-items:center}
+.omh-editorial-page-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.omh-editorial-page-head>div:first-child{flex:1 1 240px;min-width:0}
+.omh-editorial-page-head .omh-page-title{margin:2px 0 6px;line-height:1.15}
+.omh-editorial-page-head p{margin:0;line-height:1.55}
+.omh-editorial-brand{flex:none;width:clamp(56px,8vw,96px)}
+.omh-editorial-brand img{display:block;width:100%;height:auto}
+.omh-quiet-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.omh-quiet-actions>a{min-height:44px;display:inline-flex;align-items:center}
+#omh-page-content .omh-friends-page .omh-friend-tools.omh-friend-tools-quiet>.omh-more-actions{flex:0 0 auto;max-width:100%}
+#omh-page-content .omh-friends-page .omh-more-actions>summary{list-style:none;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-weight:700;color:var(--burgundy)}
+#omh-page-content .omh-friends-page .omh-more-actions>summary::-webkit-details-marker{display:none}
+#omh-page-content .omh-friends-page .omh-more-actions[open]{flex:1 1 100%!important}
+#omh-page-content .omh-friends-page .omh-more-actions[open]>div{display:grid;gap:8px;padding:12px;margin:6px 0;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+#omh-page-content .omh-friends-page .omh-more-actions[open]>div>a{justify-content:flex-start}
+#omh-page-content .omh-member-dashboard .omh-personal-identity{margin-top:0!important}
+#omh-page-content .omh-member-dashboard #dashboard-tools{margin-block:20px}
+@media(max-width:600px){
+ .omh-film-primary-actions>a{flex:1 1 auto;font-size:.85rem}
+ .omh-editorial-page-head{gap:10px;margin-bottom:14px}
+ .omh-editorial-page-head>div:first-child{flex:1 1 190px}
+ .omh-editorial-page-head>.button-primary{width:100%;text-align:center;justify-content:center}
+ .omh-editorial-brand{width:56px}
+ #omh-page-content .omh-friends-page .omh-friend-tools.omh-friend-tools-quiet>a{flex:1 1 auto}
+}
