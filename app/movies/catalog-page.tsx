@@ -5,6 +5,7 @@ import {createClient,getRenderUser} from "../lib/supabase/server";
 import MovieCollection, { type Movie } from "../MovieCollection";
 import Link from "next/link";
 import {getHiddenFeatures} from "../lib/feature-preferences-server";
+import {tmdbPublicReady} from "../lib/tmdb";
 
 
 export default async function CatalogPage({personalRanking=false}:{personalRanking?:boolean}) {
@@ -52,6 +53,17 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
   if(personalRanking && !user) redirect("/login?next=%2Fmy-movie-house%2Frankings#auth-signin");
   const hidden = await getHiddenFeatures(user);
   const communityRatings: Record<string,number> = {};
+  const externalRatings: Record<string,number>={};
+  const tmdbEnabled=tmdbPublicReady();
+  const externalRequest=tmdbEnabled?(async()=>{
+    // Independent provider snapshot; fail closed if the staged schema is not yet installed.
+    for(let offset=0;;offset+=500){
+      const {data,error}=await supabase.from("omh_tmdb_rating_cache").select("movie_id,average").gte("fetched_at",new Date(Date.now()-7*86400000).toISOString()).lte("fetched_at",new Date().toISOString()).order("movie_id").range(offset,offset+499);
+      if(error){for(const id of Object.keys(externalRatings))delete externalRatings[id];return;}
+      for(const row of data??[]){const value=Number(row.average);if(row.average!=null&&Number.isFinite(value)&&value>=0&&value<=10)externalRatings[row.movie_id]=value;}
+      if((data??[]).length<500)return;
+    }
+  })():Promise.resolve();
   const statuses: Record<string,string[]> = {};
   let extraLoadError = false;
   function mark(id:string, status:string) {
@@ -147,7 +159,7 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
   }
 
   const [movieData,{awards,failed:awardError},cast]=await Promise.all([movieRequest,awardRequest,castRequest]);
-  await Promise.all([communityRequest,statusRequest,familyRequest]);
+  await Promise.all([communityRequest,statusRequest,familyRequest,externalRequest]);
   movies=movieData as Movie[];
   const awardsByMovie:Record<string,Pick<Award,"organization"|"event_year"|"category"|"result">[]>={};
   for(const a of awards)(awardsByMovie[a.movie_id]??=[]).push({organization:a.organization,event_year:a.event_year,category:a.category,result:a.result});
@@ -227,6 +239,8 @@ export default async function CatalogPage({personalRanking=false}:{personalRanki
                 awardsByMovie={awardError?undefined:awardsByMovie}
                 personalRatings={personalRatings}
                 communityRatings={communityRatings}
+                externalRatings={externalRatings}
+                tmdbEnabled={tmdbEnabled}
                 statuses={statuses}
                 showPersonalStatuses={Boolean(user)}
                 hiddenIndicatorKeys={hidden.filter(id=>id.startsWith("poster_")).map(id=>id.slice(7))}
