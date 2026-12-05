@@ -1,5 +1,5 @@
 import Link from "next/link";
-import SocialNav from "../components/social-nav";
+
 import PendingInvitations from "./PendingInvitations";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
@@ -39,18 +39,11 @@ export default async function FamiliesPage({ searchParams }: FamiliesPageProps) 
   return (
     <main className="account-page omh-community-page">
       <div className="account-shell">
-        <Link href="/community" className="back-link">← Community</Link>
-        <div className="eyebrow">Watch movies together</div>
-        <h1 className="omh-page-title">My Family Groups</h1>
-        <p className="account-intro">
-          Create a group for your family or friends and keep a shared list of movies everyone wants to watch.
-          Your personal watchlist stays separate.
-        </p>
+        <header className="omh-editorial-page-head"><div><div className="eyebrow">Watch movies together</div><h1 className="omh-page-title">My Family Groups</h1><p className="account-intro">Share movies and experiences with your family. Your personal watchlist stays separate.</p></div><a className="button-primary" href="#family-create">Create group</a></header>
 
-        <SocialNav current="/families"/>
-        <div className="omh-social-status"><a href="#your-family-groups"><strong>{error?"—":groups.length}</strong> My groups</a><a href="#family-pending">Invitations →</a><a href="#family-create">Create group →</a></div>
+
         {params.message&&<p className="account-alert account-success" role="status">{params.message}</p>}
-        <nav className="omh-mobile-community-jumps" aria-label="Page sections"><a href="#your-family-groups">My groups</a><a href="#family-pending">Invitations</a><a href="#family-create">Create group</a><a href="#family-discover">Discover</a></nav><div id="family-pending"><PendingInvitations from="families"/></div>
+        <div id="family-pending"><PendingInvitations from="families"/></div>
         {params.error && <p className="account-alert account-error" role="alert">{params.error}</p>}
         {params.inviteUrl && (
           <section className="account-card invite-link-card">
