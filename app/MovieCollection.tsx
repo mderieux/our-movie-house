@@ -61,7 +61,7 @@ export default function MovieCollection({
   const [genre, setGenre] = useState("all");
   const [decade, setDecade] = useState("all");
   const [ratingFilter, setRatingFilter] = useState("all");
-  const defaultSort = personalRanking && isSignedIn ? "personal-high" : "community-high";
+  const defaultSort = isSignedIn ? "personal-high" : "community-high";
   const [sortBy, setSortBy] = useState(defaultSort);
   const personalRanks = useMemo(()=>personalRanking&&isSignedIn?personalRankMap(movies,personalRatings):new Map<string,number>(),[personalRanking,isSignedIn,movies,personalRatings]);
 
@@ -321,18 +321,18 @@ export default function MovieCollection({
             >
               {isSignedIn && (
                 <optgroup label="My Ratings">
-                  <option value="personal-high">Highest Personal Score First</option>
-                  <option value="personal-low">Lowest Personal Score First</option>
-                  <option value="personal-unrated">Unrated Movies First</option>
+                  <option value="personal-high">My Ratings — Highest to Lowest</option>
+                  <option value="personal-low">My Ratings — Lowest to Highest</option>
+                  <option value="personal-unrated">My Ratings — Unrated First</option>
                 </optgroup>
               )}
               <optgroup label="Community Ratings">
-                <option value="community-high">Highest Community Score First</option>
-                <option value="community-low">Lowest Community Score First</option>
+                <option value="community-high">Community Ratings — Highest to Lowest</option>
+                <option value="community-low">Community Ratings — Lowest to Highest</option>
               </optgroup>
               <optgroup label="Release Date and Title">
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
+                <option value="newest">Release Year — Newest First</option>
+                <option value="oldest">Release Year — Oldest First</option>
                 <option value="title-az">Title A–Z</option>
                 <option value="title-za">Title Z–A</option>
               </optgroup>
