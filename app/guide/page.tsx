@@ -33,14 +33,14 @@ const sections=[
       [
         "Your personalized Home",
         "/",
-        "The signed-out homepage introduces classic cinema and free membership. The signed-in homepage is your personal cinema companion.",
-        "Sign in and select Home. Use the movie search and quick actions for ratings, ownership lookup, collection and watchlist. View personal counters, the welcome checklist, community updates, eligible connection activity, saved movie previews, taste-based recommendations, community rankings and recently added films. Choose Customize my home to hide optional panels. Select My Movie House for more detailed personal statistics and tools."
+        "The signed-out homepage introduces classic cinema and free membership. The signed-in homepage is your shared Our Movie House hub; My Movie House holds your personal cinema tools.",
+        "Sign in and select Home. Browse the featured movie, community favorites, recently added films and shared community tools. Select My Movie House for your personal ratings, recommendations, watchlist, movie library, viewing statistics and everyday tools. Use Account → Customize Features to adjust optional panels."
       ],
       [
         "My Movie House",
         "/my-movie-house",
         "Your personal dashboard gathers ratings, ownership counts, recommendations and viewing statistics.",
-        "Open My Movie House from the header or mobile More menu. Use the shortcuts to visit your library, watchlist, achievements and community tools."
+        "Open My Movie House from the header or its mobile tab. Use the shortcuts to visit your library, watchlist, achievements and community tools."
       ]
     ]
   },
@@ -52,13 +52,13 @@ const sections=[
         "Movie catalog",
         "/movies",
         "Find classic films, primarily released before 1970, and explore their cast, credits, synopsis, historical significance and available awards.",
-        "Open Movie Catalog from desktop navigation or the mobile Catalog tab. Search by title, year or genre. Use the available rating and sorting controls, then Previous and Next to browse pages of up to 40 films. Select a poster to open the film's page. If a reviewed trailer is available, use Movie Trailer to watch it on YouTube. External streaming links may help locate viewing options but do not guarantee availability. Not Rated means a modern rating is not recorded for that release; it does not imply suitability for all ages."
+        "Open Movie Catalog from desktop navigation or the mobile Catalog tab. Search by title, year or genre. Use the available rating and sorting controls. Choose Poster grid for continuous scrolling or Carousel to swipe through the filtered films, or use its arrow buttons. Your catalog view choice is saved on this device. Select a poster to open the film's page. If a reviewed trailer is available, use Movie Trailer to watch it on YouTube. External streaming links may help locate viewing options but do not guarantee availability. Not Rated means a modern rating is not recorded for that release; it does not imply suitability for all ages."
       ],
       [
         "Suggest a Classic",
         "/movies/suggest",
         "Help expand the curated catalog by suggesting a missing film released in 1969 or earlier.",
-        "Sign in and open Movie Catalog, then Suggest a Classic. On mobile, you can also find it under More → Movie Catalog. Search Wikidata, choose the correct film and confirm its year. Add an optional reason, choose whether to receive an in-site notification when it is added, and select a recognition preference. Submit for administrator review. If someone has already suggested the film, support that suggestion instead. Follow your submissions under My suggestions; approval does not itself publish a movie. You can change recognition there at any time. Named recognition is visible only to signed-in members when your profile visibility permits it."
+        "Sign in and open Movie Catalog, then Suggest a Classic. On mobile, you can also find it under More → Movies. Search Wikidata, choose the correct film and confirm its year. Add an optional reason, choose whether to receive an in-site notification when it is added, and select a recognition preference. Submit for administrator review. If someone has already suggested the film, support that suggestion instead. Follow your submissions under My suggestions; approval does not itself publish a movie. You can change recognition there at any time. Named recognition is visible only to signed-in members when your profile visibility permits it."
       ],
       [
         "Community rankings",
@@ -128,9 +128,9 @@ const sections=[
       ],
       [
         "My ratings",
-        "/profile",
+        "/my-movie-house/ratings",
         "Review your personal scores, highest-rated films and rating distribution.",
-        "Open Account to see your saved ratings. Select a film to revisit or revise your rating."
+        "Open My Movie House → My Ratings to see your saved ratings. Select a film to revisit or revise your rating."
       ],
       [
         "My Movie Rankings",
