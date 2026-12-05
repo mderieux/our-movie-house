@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PendingSubmit from "../../components/pending-submit";
 import CatalogImage from "../../components/catalog-image";
-import CollectionViews from "./collection-views";
+import CollectionViews,{OwnershipSearch} from "./collection-views";
 import FamilyOwnership from "./family-ownership";
 import LibraryNavigation from "../../components/library-navigation";
 import {redirect} from "next/navigation";
@@ -22,7 +22,7 @@ async function ShoppingResults({s,uid,q,format,family,page,personalRows,personal
  const membership=await s.from("family_group_members").select("group_id,family_group:family_groups!family_group_members_group_id_fkey(id,name)").eq("user_id",uid).order("group_id");
  const groups=(membership.data??[]).flatMap(m=>{const g=Array.isArray(m.family_group)?m.family_group[0]:m.family_group;return g&&typeof g.id==="string"?[{id:g.id,name:String(g.name)}]:[];}).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
  const selected=family?groups.find(g=>g.id===family):groups[0];
- const searching=Boolean(q||format),limit=100,personalCap=500;
+ const searching=true,limit=100,personalCap=500;
  const result=searching&&selected?await s.rpc("omh_family_library_titles",{p_group:selected.id,p_query:q,p_format:format,p_owner:null,p_offset:0,p_limit:limit+1,p_exclude_self:true}):null;
  const shared=(result&&!result.error?(result.data??[]):[]) as SharedTitle[];
  const familyTruncated=shared.length>limit||Number(shared[0]?.total_titles??0)>limit;
@@ -46,7 +46,7 @@ async function ShoppingResults({s,uid,q,format,family,page,personalRows,personal
    <h2 style={{marginTop:0}}>Check personal &amp; family ownership</h2>
    {groups.length>0&&<form method="get" action={path+"#ownership-results"} className="account-form"><input type="hidden" name="mode" value="check"/><input type="hidden" name="q" value={q}/><input type="hidden" name="format" value={format}/><label>Family library<select name="family" defaultValue={selected?.id??""} required>{!selected&&<option value="" disabled>Choose a family group</option>}{groups.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></label><button className="button-secondary" type="submit">Check this family</button></form>}
    {familyFailed?<p role="alert">Family ownership could not be checked for this selection. Personal results are still shown where available.</p>:selected?<p className="detail-muted">Checking <strong>{selected.name}</strong> — only copies that other members choose to share. <Link href={"/families/"+selected.id+"/library"}>Open family library &amp; sharing settings →</Link></p>:<p>Personal search only. <Link href="/families">Join a family group</Link> to check shared copies.</p>}
-   {!searching&&<p>Enter a movie title above to see personal and family ownership together.</p>}
+   {!q&&!format&&<p className="detail-muted">Start typing to narrow the list below.</p>}
   </div>
   {searching&&<div id="ownership-results" className="omh-ownership-results">
    <h2>Ownership results</h2>
@@ -85,7 +85,7 @@ export default async function Collection({searchParams}:{searchParams:Promise<{q
  const shopping=mode==="check"&&!film;
  let query=s.from("omh_collection_titles").select("kind,film_id,title,release_year,edition_count,copy_count,formats",{count:"exact"}).order("title").order("release_year").order("kind").order("film_id");
  if(film)query=query.eq("film_id",film);else{if(mode==="owned")query=query.gt("copy_count",0);if(q)query=query.ilike("search_text","%"+q.replace(/[\\%_]/g,c=>"\\"+c)+"%");if(format)query=query.contains("formats",[format]);}
- const [titles,stats]=await Promise.all([query.range(shopping?0:(page-1)*size,shopping?(q||format?499:0):page*size-1),s.rpc("omh_collection_stats").maybeSingle()]);
+ const [titles,stats]=await Promise.all([query.range(shopping?0:(page-1)*size,shopping?499:page*size-1),s.rpc("omh_collection_stats").maybeSingle()]);
  const rows=(titles.data??[]) as OwnedTitle[],totals=stats.data as OwnershipStats|null;
  const catalogIds=shopping?[]:rows.filter(t=>t.kind==="catalog").map(t=>t.film_id);
  const posters=new Map<string,string|null>();
@@ -110,7 +110,7 @@ export default async function Collection({searchParams}:{searchParams:Promise<{q
  <nav className="omh-library-related" aria-label="Related personal tools"><Link href="/my-movie-house/library#diary">Viewing diary →</Link><Link href="/watchlist">Watchlist →</Link></nav>
  {p.result&&messages[p.result]&&<p id="ownership-status" role="status" className="account-alert">{messages[p.result]}</p>}
 
- <form method="get" action={path} className="account-form omh-ownership-search"><input type="hidden" name="mode" value={mode}/>{selectedFamily&&<input type="hidden" name="family" value={selectedFamily}/>}<div className="omh-collection-search"><label htmlFor="library-search">Search title or title and year</label><input id="library-search" name="q" type="search" placeholder="Casablanca 1942" autoComplete="off" enterKeyHint="search" defaultValue={q} maxLength={200}/><button className="button-primary" type="submit">Search</button></div><label className="omh-ownership-format-filter">Owned format<select name="format" defaultValue={format}><option value="">All formats</option>{ownershipFormats.map(f=><option key={f}>{f}</option>)}</select></label></form>
+ <OwnershipSearch q={q} format={format} mode={mode} family={selectedFamily}/>
  
  {mode==="owned"&&<div className="omh-stat-grid omh-ownership-stats">{[["Unique film records",totals?.films],["Edition records",totals?.editions],["Total copies",totals?.copies],["Known physical copies",totals?.physical_copies]].map(([label,n])=><div className="omh-stat" key={String(label)}><span className="detail-label">{label}</span><strong>{stats.error||n===undefined?"—":n}</strong></div>)}</div>}
  {shopping&&<ShoppingResults s={s} uid={user.id} q={q} format={format} family={selectedFamily||undefined} page={page} personalRows={rows} personalTotal={titles.count} personalFailed={Boolean(titles.error)}/>}
