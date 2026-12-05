@@ -37,3 +37,8 @@
 
 /* Member menu groups use the same order in automatic and forced mobile views. */
 .omh-menu-group{margin:12px 0 20px}.omh-menu-group h2{font-size:14px;color:#e8c689;margin:0 0 8px;font-weight:700}
+
+/* Shared and personal landing pages */
+.omh-member-feature{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:clamp(12px,3vw,28px);align-items:center;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--burgundy)}
+.omh-member-feature .movie-poster{width:100%;aspect-ratio:2/3;overflow:hidden}.omh-member-feature h3{font-size:clamp(22px,4vw,34px);margin:0 0 8px;overflow-wrap:anywhere}.omh-member-feature p{color:var(--muted)}
+.omh-mobile-tabs a{min-width:0;overflow-wrap:normal}.omh-mobile-tabs a span{flex-shrink:0}
