@@ -73,9 +73,10 @@ const identityStyles=`
 export default async function SiteHeader() {
   const supabase = await createClient();
   const { data: { user } } = await getRenderUser();
-  const [{count:unreadCount},{count:messageCount},{data:adminMembership},{data:settings}]=await Promise.all([
+  const [{count:unreadCount},{count:directMessageCount},familySummary,{data:adminMembership},{data:settings}]=await Promise.all([
     user ? supabase.from("member_notifications").select("id", { count: "exact", head: true }).eq("user_id", user.id).is("read_at", null).is("archived_at",null) : Promise.resolve({count:0}),
     user ? supabase.from("omh_direct_messages").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).is("read_at",null) : Promise.resolve({count:0}),
+    user ? supabase.rpc("omh_family_message_summary") : Promise.resolve({data:[]}),
     user ? supabase.from("omh_catalog_admins").select("user_id").eq("user_id", user.id).maybeSingle() : Promise.resolve({data:null}),
     supabase.from("omh_site_settings").select("announcement,announcement_enabled").eq("singleton",true).maybeSingle()
   ]);
@@ -88,6 +89,8 @@ export default async function SiteHeader() {
     </div>
     <MobileNavigation signedIn={false} admin={false}/>
   </header>;
+  const familyCount=(familySummary.data??[]).reduce((sum:number,row:{unread_count:number|string;muted:boolean})=>sum+(row.muted?0:Number(row.unread_count)||0),0);
+  const messageCount=(directMessageCount??0)+familyCount;
   const [hidden,{data:profile},{data:discovery}]=await Promise.all([
     getHiddenFeatures(user),
     supabase.rpc("get_shared_profile",{p_target:user.id}).maybeSingle().overrideTypes<{display_name:string;avatar_url:string|null},{merge:false}>(),
