@@ -1,6 +1,7 @@
 import {publicMetadata} from "../lib/seo";
 export const metadata=publicMetadata("Film Education","Learn to evaluate movies using the Our Movie House six-category rating rubric.","/education");
 import Link from "next/link";
+import BrandLogo from "../components/brand-logo";
 import { supabase } from "../lib/supabase";
 import { lenses, studySections } from "./rubric";
 
@@ -9,10 +10,7 @@ export default async function EducationPage() {
   const { data: movies, error } = await supabase.from("movies").select("id,movie_id,title,release_year").in("movie_id", sections.map(s => s.movieId));
   const byId = new Map((movies ?? []).map(m => [m.movie_id, m]));
   return <main className="account-page omh-secondary-page"><div className="account-shell">
-    <Link href="/learn" className="back-link">← Learn &amp; Play</Link>
-    <div className="eyebrow">Film Education</div>
-    <h1>How to Watch &amp; Rate Movies</h1>
-    <p className="account-intro">Learn to look beyond the plot, appreciate the craft of filmmaking, and develop your own thoughtful movie ratings.</p>
+    <header className="omh-editorial-page-head"><div><div className="eyebrow">Film Education</div><h1 className="omh-page-title">How to Watch &amp; Rate Movies</h1><p className="account-intro">Look beyond the plot and appreciate the craft of filmmaking.</p></div><div className="omh-editorial-brand"><BrandLogo variant="icon"/></div></header>
     <section className="account-card" id="INTRO">
       <h2>How Our Rating System Works</h2>
       <p>Every movie in our library is scored from 1 to 10 across six weighted categories, ending with one final question: “Would you watch this movie again? (Yes / No)”.</p>
