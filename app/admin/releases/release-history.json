@@ -1,7 +1,15 @@
 {
   "snapshotDate": "2026-12-05",
-  "coverage": "416 recorded production-target deployment attempts, reconciled against Vercel through December 5, 2026 (Eastern time). READY denotes a completed build, not proof of every workflow. Dates are deployment creation times in UTC; multiple attempts can share a commit. Earlier or deleted records may be unavailable. This archive excludes its own subsequent publication.",
+  "coverage": "417 recorded production-target deployment attempts, reconciled against Vercel through December 5, 2026 (Eastern time). READY denotes a completed build, not proof of every workflow. Dates are deployment creation times in UTC; multiple attempts can share a commit. Earlier or deleted records may be unavailable. This archive excludes its own subsequent publication.",
   "deployments": [
+    {
+      "id": "dpl_5bTWuo47WqG4RDm8EjPKJKY26giN",
+      "status": "READY",
+      "sha": "9f63bb0add07cafcdc21160cb77d24199db6f30d",
+      "date": "2026-12-05T20:56:10.483Z",
+      "message": "Movie Ownership primary navigation, mobile Collection tab and personal results priority.",
+      "url": "https://our-movie-house-5mv890mtu-our-movie-house.vercel.app"
+    },
     {
       "id": "dpl_Dcq9m2vFwjwrC6J85D3aDDgF7rcg",
       "status": "READY",
@@ -3333,6 +3341,31 @@
   ],
   "details": [
     {
+      "id": "dpl_5bTWuo47WqG4RDm8EjPKJKY26giN",
+      "title": "December 5 — Movie Ownership navigation and personal results priority",
+      "sections": {
+        "features": [],
+        "improvements": [
+          "On Do I Own It?, personal ownership results appear immediately after search and filters, followed by family ownership and collapsible collection totals. Search, jump links, pagination and ownership actions remain intact. My Movie Library totals retain their original position.",
+          "Movie Ownership is a permanent primary desktop navigation destination linking to the private collection, and Collection is a permanent mobile bottom tab. The Community destination remains available in the More menu.",
+          "My Movie House now has visible Private Collection, Do I Own It? / Add a movie, and Family Libraries shortcuts directly below the heading. The ownership section has consistent labels and remains available independently of feature visibility preferences."
+        ],
+        "fixes": [
+          "Update family ownership helper text to refer to personal results above rather than below."
+        ],
+        "security": [
+          "No changes to collection privacy, sharing permissions or data access."
+        ],
+        "database": [],
+        "tests": [
+          "Production build and TypeScript passed; 7/7 catalog quality tests passed. Production domain active; initial error/fatal runtime scan returned no matching logs. Signed-in browser acceptance remains outstanding."
+        ],
+        "deferred": [
+          "Remaining historical source verification, missing portraits, posters, trailers, TMDB licensing and authenticated/device acceptance remain outstanding. See prior release notes."
+        ]
+      }
+    },
+    {
       "id": "dpl_Dcq9m2vFwjwrC6J85D3aDDgF7rcg",
       "title": "December 5 — Consolidated member experience and catalog quality release",
       "sections": {
@@ -4820,26 +4853,26 @@
     }
   ],
   "draft": {
-    "title": "December 5 — Movie Ownership navigation and personal results priority",
+    "title": "December 5 — The Black Swan original illustrative poster",
     "sections": {
-      "features": [],
+      "features": [
+        "User-approved original AI-generated illustrative artwork for The Black Swan (1942), stored as a 720 × 1080 WebP. Movie detail disclosure distinguishes the artwork from the historical theatrical poster."
+      ],
       "improvements": [
-        "On Do I Own It?, personal ownership results appear immediately after search and filters, followed by family ownership and collapsible collection totals. Search, jump links, pagination and ownership actions remain intact. My Movie Library totals retain their original position.",
-        "Movie Ownership is a permanent primary desktop navigation destination linking to the private collection, and Collection is a permanent mobile bottom tab. The Community destination remains available in the More menu.",
-        "My Movie House now has visible Private Collection, Do I Own It? / Add a movie, and Family Libraries shortcuts directly below the heading. The ownership section has consistent labels and remains available independently of feature visibility preferences."
+        "Optimized image for web display while retaining the original composition, including its placeholder cast billing."
       ],
-      "fixes": [
-        "Update family ownership helper text to refer to personal results above rather than below."
-      ],
+      "fixes": [],
       "security": [
-        "No changes to collection privacy, sharing permissions or data access."
+        "No changes to authorization or privacy."
       ],
-      "database": [],
+      "database": [
+        "Set the movie's poster URL only after the asset is deployed; do not create a false Wikimedia Commons license record."
+      ],
       "tests": [
-        "Source layout order and destination routes verified. Production compilation, seven existing automated quality tests and authenticated browser acceptance pending."
+        "Git blob SHA matched the locally optimized artwork. Production deployment, public image availability and catalog read-back pending."
       ],
       "deferred": [
-        "Remaining historical source verification, missing portraits, posters, trailers, TMDB licensing and authenticated/device acceptance remain outstanding. See prior release notes."
+        "Remaining archival poster and portrait licensing verification, trailers, and authenticated browser acceptance."
       ]
     }
   },
