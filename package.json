@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run test:quality && next build",
     "start": "next start",
     "lint": "eslint",
     "test:smoke": "node --test tests/smoke.test.mjs",
