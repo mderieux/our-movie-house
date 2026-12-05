@@ -3,6 +3,7 @@ import PendingSubmit from "../../components/pending-submit";
 import CatalogImage from "../../components/catalog-image";
 import CollectionViews from "./collection-views";
 import FamilyOwnership from "./family-ownership";
+import LibraryNavigation from "../../components/library-navigation";
 import {redirect} from "next/navigation";
 import {createClient} from "../../lib/supabase/server";
 import {ownershipFormats,uuidPattern,type OwnedTitle,type OwnedEdition,type OwnershipStats} from "../../lib/ownership";
@@ -37,7 +38,8 @@ export default async function Collection({searchParams}:{searchParams:Promise<{q
  const href=(v:Record<string,string>)=>path+"?"+new URLSearchParams({mode,q,format,...(selectedFamily?{family:selectedFamily}:{}),...v}).toString();
  const messages:Record<string,string>={saved:"Ownership saved.",removed:"Edition removed.",private:"Private movie saved. Add your owned format below.",matched:"Existing film found. Manage formats below.",ambiguous:"Multiple catalog matches. Search the title and choose the correct film.",invalid:"Check the fields and confirmation.",error:"Unable to save your change."};
  return <main className="section omh-ownership-page" data-ownership-mode={mode}><div className="container"><Link href="/my-movie-house" className="back-link">← My Movie House</Link><div className="eyebrow">Private collection</div><h1 className="omh-page-title">{mode==="check"?"Do I Own It?":"My Movie Library"}</h1><p className="account-intro">{mode==="check"?"Search your personal collection and shared family inventories before buying.":"All your films, formats and individual editions, in one place."} Ownership is private by default and independent of ratings and publication. You can choose to share it with individual family groups.</p>
- <nav className="omh-library-tabs" aria-label="Library views"><Link className="omh-ownership-tab" href={path} aria-current={mode==="owned"?"page":undefined}>My Movie Library</Link><Link className="omh-ownership-tab" href={path+"?mode=check"} aria-current={mode==="check"?"page":undefined}>Do I Own It?</Link><Link className="omh-ownership-extra" href="/families#your-family-groups">Family libraries</Link><Link className="omh-ownership-extra" href="/my-movie-house/library#diary">Viewing diary</Link><Link className="omh-ownership-extra" href="/watchlist">Watchlist</Link></nav>
+ <LibraryNavigation current={mode==="check"?"check":"collection"}/>
+ <nav className="omh-library-related" aria-label="Related personal tools"><Link href="/my-movie-house/library#diary">Viewing diary →</Link><Link href="/watchlist">Watchlist →</Link></nav>
  {p.result&&messages[p.result]&&<p id="ownership-status" role="status" className="account-alert">{messages[p.result]}</p>}
 
  <form method="get" action={path} className="account-form omh-ownership-search"><input type="hidden" name="mode" value={mode}/>{selectedFamily&&<input type="hidden" name="family" value={selectedFamily}/>}<div className="omh-collection-search"><label htmlFor="library-search">Search title or title and year</label><input id="library-search" name="q" type="search" placeholder="Casablanca 1942" autoComplete="off" enterKeyHint="search" defaultValue={q} maxLength={200}/><button className="button-primary" type="submit">Search</button></div><label className="omh-ownership-format-filter">Owned format<select name="format" defaultValue={format}><option value="">All formats</option>{ownershipFormats.map(f=><option key={f}>{f}</option>)}</select></label></form>

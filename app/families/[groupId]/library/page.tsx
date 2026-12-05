@@ -5,6 +5,7 @@ import {featureVisible} from "../../../lib/feature-preferences";
 import {getHiddenFeatures} from "../../../lib/feature-preferences-server";
 import {ownershipFormats,uuidPattern} from "../../../lib/ownership";
 import {changeFamilyLibrarySharing} from "./actions";
+import LibraryNavigation from "../../../components/library-navigation";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Family Movie Library",robots:{index:false,follow:false}};
@@ -41,6 +42,8 @@ export default async function FamilyLibrary({params,searchParams}:Props){
   <Link href={"/families/"+groupId} className="back-link">← Back to family group</Link>
   <div className="eyebrow">{group.data.name}</div><h1 className="omh-page-title">Family Movie Library</h1>
   <p className="account-intro">Find movies your family members have chosen to share, including their formats, editions and quantities. This is separate from your shared watchlist and ratings.</p>
+  <LibraryNavigation current="family"/>
+  <p><Link href="/my-movie-house/collection/family">← Choose another family library</Link></p>
   <nav className="omh-link-grid" aria-label="Related family tools"><Link href={"/families/"+groupId+"#family-watchlist"}>Shared watchlist →</Link><Link href={"/families/"+groupId+"#family-ratings"}>Family ratings →</Link><Link href="/my-movie-house/collection">My movie library →</Link></nav><section className="account-card"><h2>My library sharing</h2>
    {!available?<p role="alert">Sharing settings are unavailable. Your library sharing status could not be verified.</p>:<>
     <p><strong>{sharing.data?"Sharing with this group":"Not sharing with this group"}</strong></p>

@@ -27,3 +27,10 @@
 @media screen and (max-width:750px){.omh-collection-poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.omh-cover-track{--slide:min(58vw,210px)}}
 @media screen{html[data-omh-view=mobile] .omh-collection-poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.omh-cover-slide a{transition:none;transform:none!important}}
+
+/* Consistent, prominent links between all three ownership experiences. */
+.omh-library-primary-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:20px 0 16px}
+.omh-library-primary-tabs a{display:flex;justify-content:center;align-items:center;min-height:48px;padding:12px 8px;text-align:center;font-weight:700;color:var(--burgundy);background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow-wrap:anywhere}
+.omh-library-primary-tabs a[aria-current=page]{background:var(--burgundy);border-color:var(--burgundy);color:#fff}.omh-library-primary-tabs a:focus-visible{outline:2px solid var(--burgundy);outline-offset:3px}
+.omh-library-related{display:flex;flex-wrap:wrap;gap:10px 20px;margin:0 0 18px}.omh-library-related a{color:var(--burgundy);font-size:.9rem;padding-block:5px}
+@media(max-width:480px){.omh-library-primary-tabs{gap:5px}.omh-library-primary-tabs a{font-size:.82rem;padding:9px 4px}}
