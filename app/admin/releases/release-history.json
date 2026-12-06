@@ -4861,7 +4861,8 @@
       ],
       "improvements": [
         "Optimized image for web display while retaining the original composition, including its placeholder cast billing.",
-        "Master handbook inventory and repository maintenance rule."
+        "Master handbook inventory and repository maintenance rule.",
+        "Handbook website map opens the selected page group; production build checks page and handler inventory and database seed consistency."
       ],
       "fixes": [],
       "security": [
@@ -4874,7 +4875,8 @@
       ],
       "tests": [
         "Git blob SHA matched the locally optimized artwork. Production deployment, public image availability and catalog read-back pending.",
-        "Initial inventory and snapshot consistency checked; full build and authenticated role/browser testing pending."
+        "Initial inventory and snapshot consistency checked; full build and authenticated role/browser testing pending.",
+        "Database mirror is compared to the release-pinned snapshot before rendering; mismatch falls back to bundled documentation."
       ],
       "deferred": [
         "Remaining archival poster and portrait licensing verification, trailers, and authenticated browser acceptance.",

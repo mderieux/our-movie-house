@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run test:quality && next build",
+    "build": "npm run test:quality && npm run test:handbook && next build",
     "start": "next start",
     "lint": "eslint",
     "test:smoke": "node --test tests/smoke.test.mjs",
-    "test:quality": "node --experimental-strip-types --test tests/catalog-quality.test.mjs"
+    "test:quality": "node --experimental-strip-types --test tests/catalog-quality.test.mjs",
+    "test:handbook": "node --test tests/master-handbook.test.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

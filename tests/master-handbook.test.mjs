@@ -14,3 +14,4 @@ test("handbook lists each handler and has identical database seed",()=>{
  const sql=fs.readFileSync("database/admin-master-handbook.sql","utf8");
  assert.deepEqual(JSON.parse(sql.split("$handbook$")[1]),snapshot);
 });
+test("handbook page uses admin guard and its admin link exists",()=>{const page=fs.readFileSync("app/admin/handbook/page.tsx","utf8");assert.match(page,/await requireCatalogAdmin\(\)/);assert.match(fs.readFileSync("app/admin/page.tsx","utf8"),/href="\/admin\/handbook"/);});
