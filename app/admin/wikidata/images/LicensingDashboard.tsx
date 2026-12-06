@@ -14,7 +14,7 @@ export default async function LicensingDashboard(){
  ]);
  const groups=[{kind:"movie",label:"Movie posters",total:movies,doc:movieDoc,missing:movieMissing,undocumented:movieUndocumented},{kind:"person",label:"People photographs",total:people,doc:personDoc,missing:personMissing,undocumented:personUndocumented}];
  return <section className="account-card" style={{marginBottom:24}}>
- <h2>Image licensing progress</h2><p className="detail-muted">Counts reflect the full catalog, not only the current search. Documentation is not a guarantee of copyright clearance or image availability.</p>
+ <h2>Image licensing progress</h2><p><Link className="button-secondary" href="/admin/wikidata/images/permissions">Photograph permission queue →</Link></p><p className="detail-muted">Counts reflect the full catalog, not only the current search. Documentation is not a guarantee of copyright clearance or image availability.</p>
  <div className="omh-community-grid">{groups.map(g=>{
  const unavailable=[g.total,g.doc,g.missing,g.undocumented].some(x=>x.error||x.count===null);
  const total=g.total.count??0,doc=g.doc.count??0,missing=g.missing.count??0,undocumented=g.undocumented.count??0;
