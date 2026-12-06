@@ -43,7 +43,8 @@ test("collection carousel retains private rating scope, alternate views and opt-
  const view=read("app/my-movie-house/collection/collection-views.tsx");
  assert.ok(page.includes('.from("ratings").select("movie_id,score").eq("user_id",user.id)'));
  assert.ok(page.includes("<CollectionViews"));
- assert.ok(view.includes('mode==="check"?"list":"carousel"'));
+ assert.ok(view.includes('useState<View>("list")')&&view.includes('const viewKey="omh-collection-view-v2-"+mode')&&view.includes('pref==="carousel"||pref==="grid"||pref==="list"'));
+ assert.ok(view.includes('setTimeout(navigate,250)')&&view.includes('router.replace(target,{scroll:false})'));
  assert.ok(view.includes('if(detail||!items.length)return <>{children}</>'));
  assert.ok(view.includes('useState(false),[vibration,setVibration]=useState(false)'));
  assert.ok(view.includes('if(armed.current)tick()'));
@@ -53,7 +54,8 @@ test("collection carousel retains private rating scope, alternate views and opt-
 
  test("community mobile links target existing sections and nomination keeps original form field",()=>{
  const friends=read("app/friends/page.tsx"),family=read("app/families/[groupId]/page.tsx"),monthly=read("app/movie-of-the-month/page.tsx"),picker=read("app/movie-of-the-month/nomination-picker.tsx");
- for(const id of ["friend-search","friend-requests","my-friends"])assert.ok(friends.includes('href="#'+id+'"')&&friends.includes('id="'+id+'"'));
+ for(const id of ["friend-search","friend-requests","my-friends"])assert.ok(friends.includes('id="'+id+'"'));
+ for(const id of ["friend-search","friend-requests"])assert.ok(friends.includes('href="#'+id+'"'));
  for(const id of ["family-members","family-watchlist"])assert.ok(family.includes('href="#'+id+'"')&&family.includes('id="'+id+'"'));
  assert.ok(read("app/families/FamilyRatings.tsx").includes('id="family-ratings"'));
  assert.ok(monthly.includes('action={monthlyMemberAction}')&&monthly.includes('<NominationPicker'));
@@ -62,8 +64,10 @@ test("collection carousel retains private rating scope, alternate views and opt-
 
 test("mobile account and event shortcuts retain existing actions and trivia TV mode",()=>{
  const profile=read("app/profile/page.tsx"),events=read("app/events/page.tsx"),notifications=read("app/notifications/page.tsx"),game=read("app/trivia/TriviaGame.tsx");
- for(const id of ["profile-ratings","profile-account","privacy","password","discovery"])assert.ok(profile.includes('href="#'+id+'"')&&profile.includes('id="'+id+'"'));
- for(const id of ["event-plan","event-upcoming","event-past"])assert.ok(events.includes('href="#'+id+'"')&&events.includes('"'+id+'"'));
+ for(const id of ["profile-ratings","profile-account","privacy","password","discovery"])assert.ok(profile.includes('id="'+id+'"'));
+ for(const id of ["profile-account","privacy-summary","notification-settings","password","display-settings"])assert.ok(profile.includes('"#'+id+'"')&&profile.includes('id="'+id+'"'));
+ assert.ok(events.includes('href="#event-plan"')&&events.includes('id="event-plan"')&&events.includes('id={section.id}'));
+ for(const id of ["event-upcoming","event-past"])assert.ok(events.includes('id:"'+id+'"'));
  assert.ok(events.includes('action={respondToMovieNight}')&&events.includes('name="response"'));
  assert.ok(notifications.includes('action={markNotificationsRead}')&&notifications.includes('action={saveMonthlyEmailPreference}'));
  assert.ok(game.includes('omh-trivia-tv')&&game.includes('className="omh-trivia-answers"'));

@@ -191,3 +191,7 @@ For each feature addition, removal, route change, permission change or navigatio
 ## Database installation verification — 2026-12-06
 
 The isolated snapshot migration was applied successfully. Exact JSONB equality with the release-pinned GitHub snapshot was verified. A simulated authenticated administrator could read one snapshot; a simulated non-administrator could read zero. Anonymous SELECT and authenticated INSERT/UPDATE/DELETE/TRUNCATE privileges were absent. The application release and browser verification remain separate gates. This is not a general database security audit.
+
+## Regression reconciliation — 2026-12-06
+
+Production handbook build was READY; the separate full regression workflow reported 40/50 passing. Source review identified stale assertions for shared vs personal dashboards, activity moved to My Connections, current navigation, notification badge placement, Quick List default, simplified mobile page sections, Sunday weekly selection, and the deliberately disabled TMDB new-title importer. Updated the tests to check current behavior without changing application access controls or weakening the Wikidata cutoff and TMDB existing-title match checks. Full workflow rerun and signed-in browser acceptance are separate gates. The indexed member guide still contains older descriptions of the connection feed location and collection default; these must be reconciled with the next matching guide/database snapshot rather than silently treating them as verified.

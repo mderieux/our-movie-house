@@ -18,12 +18,18 @@ test("staged importer RPC declarations match explicit execution grants",()=>{
  }
 });
 test("new provider imports fail closed on missing cutoff or newer title",()=>{
- for(const path of ["app/admin/wikidata/actions.ts","app/admin/metadata/actions.ts"]){
-  const s=read(path);
-  assert.ok(s.indexOf('requireCatalogAdmin()')<s.indexOf('.rpc('));
-  assert.match(s,/settings\.error\|\|!settings\.data\|\|(?:d\.year|year)>settings\.data\.cutoff_year/);
-  assert.ok(s.indexOf("omh_catalog_publication_settings")<s.indexOf(".rpc("));
- }
+ const s=read("app/admin/wikidata/actions.ts");
+ assert.ok(s.indexOf('requireCatalogAdmin()')>=0&&s.indexOf('requireCatalogAdmin()')<s.indexOf('.rpc('));
+ assert.match(s,/settings\.error\|\|!settings\.data\|\|d\.year>settings\.data\.cutoff_year\)redirect/);
+ assert.ok(s.indexOf("omh_catalog_publication_settings")<s.indexOf(".rpc("));
+ const tmdb=read("app/admin/metadata/actions.ts"),disabled=tmdb.slice(tmdb.indexOf("export async function importMetadata"),tmdb.indexOf("export async function linkExistingTmdb"));
+ assert.match(disabled,/await requireCatalogAdmin\(\);\s*redirect\("\/admin\/metadata\?error=import-disabled"\);/);
+ assert.doesNotMatch(disabled,/\.rpc\(|\.insert\(|\.upsert\(|\.update\(/);
+ const link=tmdb.slice(tmdb.indexOf("export async function linkExistingTmdb"));
+ assert.ok(link.indexOf("requireCatalogAdmin()")<link.indexOf('.from("movies")'));
+ assert.ok(link.includes("!tmdbPublicReady()")&&link.includes('form.get("confirm")!=="yes"')&&link.includes("m.release_year!==Number(d.release_date?.slice(0,4))")&&link.includes("normalize(m.title)!==normalize(d.title)"));
+ assert.match(link,/\.update\(\{tmdb_id:id\}\)\.eq\("id",movieId\)\.is\("tmdb_id",null\)/);
+ assert.doesNotMatch(link,/\.insert\(|\.upsert\(/);
 });
 test("trailer approval has both source recheck and database fill-only condition",()=>{
  const sql=read("database/admin-movie-trailers.sql"),action=read("app/admin/trailers/actions.ts");

@@ -13,10 +13,16 @@ test("home separates authenticated member experience from public landing",()=>{
  assert.ok(header.includes('if(!user)return <header className="site-header omh-header omh-guest-header">')&&header.includes('MobileNavigation signedIn={false} admin={false}'));
  assert.ok(nav.includes('signedIn?[["Home"')&&nav.includes('["About","/about","i"],["Join free","/login?next=%2F#auth-register","+"]')&&nav.includes('const groups=signedIn?memberGroups.map'));
  assert.ok(read("app/layout.tsx").includes('import "./guest-landing.css";'));
- for(const table of ["profiles","watchlist_items","member_notifications","friend_requests"]) assert.match(member,new RegExp('from\\("'+table+'"\\)'));
- assert.ok(member.includes('.eq("user_id",userId)')&&member.includes('.eq("to_user_id",userId)'));
- assert.ok(member.includes('featureVisible(href,hidden)')&&member.includes('!hidden.includes("recommendations")')&&member.includes('!hidden.includes("community")'));
- assert.ok(member.includes("loadOwnRatings()")&&member.includes("topCommunity(films,10)"));
+ const personal=read("app/my-movie-house/page.tsx");
+ assert.ok(member.includes('from("profiles").select("display_name").eq("id",userId)'));
+ for(const table of ["watchlist_items","member_notifications","friend_requests"]){
+  const scope=table==="friend_requests"?"to_user_id":"user_id";
+  assert.match(personal,new RegExp('from\\("'+table+'"\\)[^\\n]*\\.eq\\("'+scope+'",user.id\\)'));
+  assert.ok(!member.includes('from("'+table+'")'),"Personal data belongs on My Movie House");
+ }
+ assert.ok(personal.includes('if(!user)redirect')&&personal.includes('!hidden.includes("recommendations")')&&personal.includes('!hidden.includes("community")'));
+ assert.ok(member.includes('featureVisible(href,hidden)')&&member.includes("topCommunity(films,10)")&&personal.includes("loadOwnRatings()"));
+ assert.ok(member.includes('href="/my-movie-house"')&&!member.includes("loadOwnRatings()"));
 });
 
 test("invite link shares the public registration URL without automatic friendship",()=>{
@@ -29,10 +35,11 @@ test("invite link shares the public registration URL without automatic friendshi
 });
 
 test("activity UI uses the restricted RPC and explicit privacy confirmation",()=>{
- const feed=read("app/components/connection-activity.tsx"),profile=read("app/profile/page.tsx"),actions=read("app/profile/actions.ts"),home=read("app/components/member-home.tsx"),community=read("app/community/page.tsx");
+ const feed=read("app/components/connection-activity.tsx"),profile=read("app/profile/page.tsx"),actions=read("app/profile/actions.ts"),connections=read("app/my-movie-house/connections/page.tsx"),community=read("app/community/page.tsx");
  assert.ok(feed.includes('if(!user)return null')&&feed.includes('rpc("omh_recent_connection_ratings"')&&!feed.includes('from("ratings")'));
  assert.ok(profile.includes('id="activity-privacy"')&&profile.includes('action={updateActivitySharing}')&&actions.includes('formData.get("confirm")!=="yes"'));
- assert.ok(home.includes('activityVisible&&<ConnectionActivity')&&community.includes('user&&!hidden.includes("community")&&!hidden.includes("activity_feed")&&<ConnectionActivity'));
+ assert.ok(connections.includes('if(!user)redirect')&&connections.includes('const community=featureVisible("/friends",hidden)')&&connections.includes('community&&!hidden.includes("activity_feed")&&<ConnectionActivity'));
+ assert.ok(community.includes('href="/my-movie-house/connections"')&&feed.includes('id="connection-activity"'));
 });
 
 test("welcome checklist uses account presentation metadata and supports dismiss/reopen",()=>{
@@ -49,10 +56,14 @@ test("phone installation is the first welcome step",()=>{
 });
 
 test("optional homepage panels and individual activities respect account preferences",()=>{
- const home=read("app/components/member-home.tsx"),community=read("app/community/page.tsx"),header=read("app/components/site-header.tsx");
- for(const id of ["home_overview","home_watchlist","home_recent","activity_feed"])assert.ok(home.includes('!hidden.includes("'+id+'")'));
- assert.ok(home.includes('monthlyVisible&&<article')&&community.includes('eventsVisible&&<>'));
- for(const path of ["/movie-of-the-month","/events","/trivia"])assert.ok(header.includes('featureVisible("'+path+'",hidden)'));
+ const home=read("app/components/member-home.tsx"),community=read("app/community/page.tsx"),personal=read("app/my-movie-house/page.tsx"),connections=read("app/my-movie-house/connections/page.tsx"),learn=read("app/learn/page.tsx"),explore=read("app/explore/page.tsx");
+ assert.ok(home.includes('const recentVisible=!hidden.includes("home_recent")')&&home.includes('recentVisible&&<RecentFilmsCarousel>'));
+ for(const id of ["home_overview","home_watchlist"])assert.ok(personal.includes('!hidden.includes("'+id+'")&&<'));
+ assert.ok(connections.includes('community&&!hidden.includes("activity_feed")&&<ConnectionActivity'));
+ assert.ok(home.includes('monthlyVisible=featureVisible("/movie-of-the-month",hidden)')&&home.includes('monthlyVisible?s.from("omh_monthly_ballots")')&&home.includes('featureVisible(href,hidden)'));
+ assert.ok(community.includes('monthlyVisible&&<section')&&community.includes('featureVisible("/events",hidden)&&<section'));
+ assert.ok(personal.includes('featureVisible("/events",hidden)&&<section'));
+ assert.ok(learn.includes('href:"/trivia"')&&learn.includes('featureVisible(item.href,hidden)')&&explore.includes('"/learn"')&&explore.includes('featureVisible(href,hidden)'));
  assert.ok(read("app/profile/features/page.tsx").includes("Fine-tune your experience"));
 });
 
@@ -74,11 +85,14 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  const header=read("app/components/site-header.tsx"),mobile=read("app/components/mobile-navigation.tsx"),home=read("app/components/member-home.tsx"),dash=read("app/my-movie-house/page.tsx"),community=read("app/community/page.tsx");
  const nav=header.split('aria-label="Main navigation"').at(-1);
  const ordered=(source,...labels)=>{const positions=labels.map(label=>source.indexOf(label));assert.ok(positions.every((p,i)=>p>=0&&(i===0||p>positions[i-1])), "Expected order: "+labels.join(" → "));};
- ordered(nav,"My Ratings","Watchlist",'label="My Movie House"','label="Friends & Family"','label="Explore Cinema"','label="Fun & Activities"');
- ordered(mobile,'title:"My Movie House"','title:"Friends & Family"','title:"Explore Cinema"','title:"Fun & Activities"','title:"Account & Settings"');
- ordered(home,"Your everyday movie tools","From your watchlist","Community Top 10","Recently added movies",'title:"Explore Cinema"','<summary>Account &amp; Settings</summary>');
- assert.ok(dash.indexOf("My everyday tools")<dash.indexOf("My highest-rated movies")&&dash.indexOf("My highest-rated movies")<dash.indexOf("Annual cinema recap"));
- assert.ok(community.indexOf('title:"Friends"')<community.indexOf('title:"Community Polls"'));
+ ordered(nav,">Home</Link>",">My Movie House</Link>",">Movies</Link>",">Movie Ownership</Link>",">Community</Link>",">Explore</Link>");
+ const tabs=mobile.split("const tabs:Item[]=").at(-1).split("return <div")[0];
+ ordered(tabs,'["Home"','["My House"','["Catalog"','["Collection"');
+ ordered(mobile,'title:"Movie Ownership"','title:"My Movie House"','title:"Movies"','title:"Community"','title:"Explore"','title:"Learn & Play"','title:"Account & Settings"');
+ ordered(home,"Community Top 10","<RecentFilmsCarousel>","Enjoy cinema together","More community activities");
+ ordered(dash,'aria-label="Movie Ownership shortcuts"',"My highest-rated movies","<summary>My Everyday Tools</summary>","Annual cinema recap");
+ ordered(community,"<h2>My people</h2>","<h2>Movie Nights</h2>","<h2>Movie of the Month</h2>","<summary>More community activities</summary>");
+ assert.ok(mobile.includes('["Classrooms","/classrooms"')&&read("app/explore/page.tsx").includes('"/learn"'));
 });
 
  test("public catalog query selects valid public movie fields and landing includes weekly feature",()=>{
@@ -86,7 +100,7 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  const selected=cache.match(/\.from\("movies"\)\.select\("([^"]+)"\)/)?.[1];
  assert.ok(selected,"Public catalog select is present");
  assert.deepEqual(selected.split(","),["id","title","release_year","poster_url","genre_1","genre_2","runtime_minutes","created_at"]);
- assert.ok(home.includes("getMovies()")&&home.includes("Movie of the Week")&&home.includes("featured&&<Link")&&home.includes('Date.now()/604800000')&&home.includes("pinned??"));
+ assert.ok(home.includes("getMovies()")&&home.includes("Movie of the Week")&&home.includes("featured&&<Link")&&home.includes("pinned??selectWeeklyFilm(pool)")&&read("app/components/member-home.tsx").includes("pinned??selectWeeklyFilm(pool)"));
  });
 
  test("every current catalog film has original normal and biblical discussion prompts",()=>{
@@ -116,7 +130,7 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  assert.ok(page.includes("Restore to Inbox")&&page.includes("setNotificationArchived"));
  assert.ok(actions.includes('update({archived_at:archive?new Date().toISOString():null}).eq("user_id",user.id).eq("id",id)'));
  assert.ok(actions.includes('else update=update.is("archived_at",null)'));
- for(const path of ["app/components/site-header.tsx","app/components/member-home.tsx"])assert.ok(read(path).includes('.is("archived_at",null)'));
+ for(const path of ["app/components/site-header.tsx","app/my-movie-house/page.tsx","app/my-movie-house/connections/page.tsx","app/notifications/page.tsx"])assert.ok(read(path).includes('.is("archived_at",null)'));
  });
 
  test("member discovery and request controls are explicit and pending requests can be cancelled by sender",()=>{
