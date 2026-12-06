@@ -1,0 +1,85 @@
+name: Encrypted cloud database backup (manual validation)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: omh-cloud-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: cloud-backup
+    steps:
+      - name: Install backup tools (before exposing secrets)
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/omh-tools" --no-audit --no-fund supabase@3.5.0
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone gnupg
+          "$RUNNER_TEMP/omh-tools/node_modules/.bin/supabase" --version
+          docker info >/dev/null
+      - name: Dump, encrypt, upload and verify ciphertext
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.OMH_BACKUP_DB_URL }}
+          BACKUP_PUBLIC_KEY: ${{ secrets.OMH_BACKUP_PUBLIC_KEY }}
+          RCLONE_CONF: ${{ secrets.OMH_BACKUP_RCLONE_CONFIG }}
+          DRIVE_FOLDER_ID: ${{ secrets.OMH_BACKUP_DRIVE_FOLDER_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${SUPABASE_DB_URL:?Missing database connection secret}"
+          : "${BACKUP_PUBLIC_KEY:?Missing encryption public key}"
+          : "${RCLONE_CONF:?Missing Drive configuration}"
+          : "${DRIVE_FOLDER_ID:?Missing Drive folder ID}"
+          case "$SUPABASE_DB_URL" in
+            postgres://*vybdircfqajodsrtkyrv*|postgresql://*vybdircfqajodsrtkyrv*) ;;
+            *) echo "Unexpected source project"; exit 1 ;;
+          esac
+          case "$SUPABASE_DB_URL" in
+            *sslmode=require*|*sslmode=verify-ca*|*sslmode=verify-full*) ;;
+            *) echo "TLS connection parameter required"; exit 1 ;;
+          esac
+          work="$(mktemp -d "$RUNNER_TEMP/omh-backup.XXXXXXXX")"
+          trap 'rm -rf -- "$work"' EXIT
+          mkdir -m 700 "$work/dump" "$work/gnupg"
+          export GNUPGHOME="$work/gnupg"
+          cli="$RUNNER_TEMP/omh-tools/node_modules/.bin/supabase"
+          cd "$work/dump"
+          # Separate logical dumps; do not claim a transactional snapshot.
+          # Suppress CLI output; it may contain sensitive connection details.
+          "$cli" db dump --remote="$SUPABASE_DB_URL" -f roles.sql --role-only >/dev/null 2>&1 || { echo "Roles dump failed"; exit 1; }
+          "$cli" db dump --remote="$SUPABASE_DB_URL" -f schema.sql >/dev/null 2>&1 || { echo "Schema dump failed"; exit 1; }
+          "$cli" db dump --remote="$SUPABASE_DB_URL" -f data.sql --use-copy --data-only -x 'storage.buckets_vectors' -x 'storage.vector_indexes' >/dev/null 2>&1 || { echo "Data dump failed"; exit 1; }
+          unset SUPABASE_DB_URL
+          for f in roles.sql schema.sql data.sql; do test -s "$f"; done
+          sha256sum roles.sql schema.sql data.sql > SHA256SUMS
+          sha256sum -c SHA256SUMS >/dev/null
+          printf '%s' "$BACKUP_PUBLIC_KEY" | gpg --batch --import >/dev/null 2>&1 || { echo "Public key import failed"; exit 1; }
+          unset BACKUP_PUBLIC_KEY
+          # Reject accidentally supplied private key material and multiple primary keys.
+          test -z "$(gpg --batch --with-colons --list-secret-keys 2>/dev/null | grep '^sec:' || true)"
+          keys="$(gpg --batch --with-colons --list-keys 2>/dev/null | grep -c '^pub:' || true)"
+          test "$keys" = 1
+          recipient="$(gpg --batch --with-colons --list-keys 2>/dev/null | awk -F: '$1=="fpr"{print $10;exit}')"
+          test -n "$recipient"
+          name="omh-db-$(date -u +%Y%m%dT%H%M%SZ)-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar.gz.gpg"
+          tar -czf - roles.sql schema.sql data.sql SHA256SUMS | gpg --batch --yes --trust-model always --recipient "$recipient" --encrypt --output "$work/$name" >/dev/null 2>&1 || { echo "Encryption failed"; exit 1; }
+          test -s "$work/$name"
+          rm -rf -- "$work/dump"
+          cd "$work"
+          printf '%s\n' "$RCLONE_CONF" > "$work/rclone.conf"
+          unset RCLONE_CONF
+          # Explicitly override the remote root with the approved destination.
+          export RCLONE_CONFIG_OMH_DRIVE_ROOT_FOLDER_ID="$DRIVE_FOLDER_ID"
+          unset DRIVE_FOLDER_ID
+          rclone --config "$work/rclone.conf" copyto --immutable "$work/$name" "omh_drive:$name" >/dev/null 2>&1 || { echo "Encrypted Drive upload failed"; exit 1; }
+          local_hash="$(sha256sum "$work/$name" | cut -d' ' -f1)"
+          remote_hash="$(rclone --config "$work/rclone.conf" cat "omh_drive:$name" 2>/dev/null | sha256sum | cut -d' ' -f1)" || { echo "Drive readback failed"; exit 1; }
+          test "$local_hash" = "$remote_hash" || { echo "Drive readback checksum mismatch"; exit 1; }
+          echo "Encrypted database export uploaded; readback checksum passed."
+          echo "Recoverability, storage objects, and full project configuration are not yet verified."
