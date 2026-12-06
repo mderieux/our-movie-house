@@ -112,7 +112,7 @@ export function OwnershipSearch({q,format,mode,family}:SearchProps){
  function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();navigate();}
  return <form ref={form} method="get" action={collectionPath} onSubmit={submit} className="account-form omh-ownership-search">
   <input type="hidden" name="mode" value={mode}/>{family&&<input type="hidden" name="family" value={family}/>}
-  <div><label htmlFor="library-search">Search title or title and year</label><input ref={input} id="library-search" name="q" type="search" placeholder="Start typing a movie title…" autoComplete="off" enterKeyHint="search" defaultValue={q} maxLength={200} onChange={e=>{if(!(e.nativeEvent as InputEvent).isComposing)schedule();}} onCompositionEnd={schedule}/></div>
+  <div><label htmlFor="library-search">Search title, year or digital platform</label><input ref={input} id="library-search" name="q" type="search" placeholder="Movie title or platform (e.g. Vudu)…" autoComplete="off" enterKeyHint="search" defaultValue={q} maxLength={200} onChange={e=>{if(!(e.nativeEvent as InputEvent).isComposing)schedule();}} onCompositionEnd={schedule}/></div>
   <label className="omh-ownership-format-filter">Owned format<select ref={select} name="format" defaultValue={format} onChange={navigate}><option value="">All formats</option>{ownershipFormats.map(f=><option key={f}>{f}</option>)}</select></label>
   <p className="detail-muted" role="status" aria-live="polite" style={{margin:0,minHeight:"1.3em"}}>{typing||pending?"Updating results…":"Results update as you type."}</p>
   <noscript><button className="button-primary" type="submit">Search</button></noscript>
