@@ -64,7 +64,8 @@ test("optional homepage panels and individual activities respect account prefere
  assert.ok(community.includes('monthlyVisible&&<section')&&community.includes('featureVisible("/events",hidden)&&<section'));
  assert.ok(personal.includes('featureVisible("/events",hidden)&&<section'));
  assert.ok(learn.includes('href:"/trivia"')&&learn.includes('featureVisible(item.href,hidden)')&&explore.includes('"/learn"')&&explore.includes('featureVisible(href,hidden)'));
- assert.ok(read("app/profile/features/page.tsx").includes("Fine-tune your experience"));
+ const settings=read("app/profile/features/page.tsx");
+ assert.ok(settings.includes("Customize My Movie House")&&settings.includes("sections.map(section")&&settings.includes("defaultChecked={!hidden.includes(g.id)}")&&settings.includes("action={saveFeatures}"));
 });
 
 test("handbook documents member experience and installation first",()=>{
