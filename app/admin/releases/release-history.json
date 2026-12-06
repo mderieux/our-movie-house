@@ -4856,23 +4856,29 @@
     "title": "December 5 — The Black Swan original illustrative poster",
     "sections": {
       "features": [
-        "User-approved original AI-generated illustrative artwork for The Black Swan (1942), stored as a 720 × 1080 WebP. Movie detail disclosure distinguishes the artwork from the historical theatrical poster."
+        "User-approved original AI-generated illustrative artwork for The Black Swan (1942), stored as a 720 × 1080 WebP. Movie detail disclosure distinguishes the artwork from the historical theatrical poster.",
+        "Staged restricted Website Management Center: page atlas, map, searchable feature encyclopedia, user journeys, technical reference, release links and roadmap."
       ],
       "improvements": [
-        "Optimized image for web display while retaining the original composition, including its placeholder cast billing."
+        "Optimized image for web display while retaining the original composition, including its placeholder cast billing.",
+        "Master handbook inventory and repository maintenance rule."
       ],
       "fixes": [],
       "security": [
-        "No changes to authorization or privacy."
+        "No changes to authorization or privacy.",
+        "Handbook uses existing catalog administrator guard; database mirror migration restricts read access to authorized catalog administrators and grants no member write access."
       ],
       "database": [
-        "Set the movie's poster URL only after the asset is deployed; do not create a false Wikimedia Commons license record."
+        "Set the movie's poster URL only after the asset is deployed; do not create a false Wikimedia Commons license record.",
+        "Staged handbook snapshot mirror SQL; apply and test access during matching release."
       ],
       "tests": [
-        "Git blob SHA matched the locally optimized artwork. Production deployment, public image availability and catalog read-back pending."
+        "Git blob SHA matched the locally optimized artwork. Production deployment, public image availability and catalog read-back pending.",
+        "Initial inventory and snapshot consistency checked; full build and authenticated role/browser testing pending."
       ],
       "deferred": [
-        "Remaining archival poster and portrait licensing verification, trailers, and authenticated browser acceptance."
+        "Remaining archival poster and portrait licensing verification, trailers, and authenticated browser acceptance.",
+        "Editable verification records and full live feature audit remain pending."
       ]
     }
   },

@@ -21,3 +21,7 @@ Our Movie House celebrates the history, artistry, and cultural significance of c
 - Next.js
 - Supabase
 - Vercel
+
+## Living documentation
+
+See [Master Handbook](docs/master-handbook.md) for the page inventory, maintenance rule and release verification requirements. Administrators can access the staged Website Management Center after its production release.
