@@ -4871,12 +4871,14 @@
       ],
       "database": [
         "Set the movie's poster URL only after the asset is deployed; do not create a false Wikimedia Commons license record.",
-        "Staged handbook snapshot mirror SQL; apply and test access during matching release."
+        "Staged handbook snapshot mirror SQL; apply and test access during matching release.",
+        "2026-12-06: isolated handbook snapshot table installed in production database. Exact JSONB equality with GitHub verified; 114 page templates, 11 handlers and 66 guide entries. No changes to existing member or movie data."
       ],
       "tests": [
         "Git blob SHA matched the locally optimized artwork. Production deployment, public image availability and catalog read-back pending.",
         "Initial inventory and snapshot consistency checked; full build and authenticated role/browser testing pending.",
-        "Database mirror is compared to the release-pinned snapshot before rendering; mismatch falls back to bundled documentation."
+        "Database mirror is compared to the release-pinned snapshot before rendering; mismatch falls back to bundled documentation.",
+        "Read-only database access simulation: one snapshot visible under authorized administrator role, zero under non-admin role; anonymous SELECT and authenticated write privileges denied. Full browser and build acceptance remain pending."
       ],
       "deferred": [
         "Remaining archival poster and portrait licensing verification, trailers, and authenticated browser acceptance.",

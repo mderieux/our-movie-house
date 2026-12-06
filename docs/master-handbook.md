@@ -187,3 +187,7 @@ Use [release maintenance](release-history.md), the existing administration relea
 ## Maintenance rule
 
 For each feature addition, removal, route change, permission change or navigation change: update the existing public guide where relevant; update the structured atlas and its source/date/version; regenerate the matching database snapshot seed; update release notes; run the handbook inventory test and normal regression/build checks; and verify affected roles and devices before marking live-tested. Keep sensitive operational notes out of public GitHub. The initial handbook is read-only; editable verification records are deferred. Reconcile the snapshot after deployment and preserve audit evidence.
+
+## Database installation verification — 2026-12-06
+
+The isolated snapshot migration was applied successfully. Exact JSONB equality with the release-pinned GitHub snapshot was verified. A simulated authenticated administrator could read one snapshot; a simulated non-administrator could read zero. Anonymous SELECT and authenticated INSERT/UPDATE/DELETE/TRUNCATE privileges were absent. The application release and browser verification remain separate gates. This is not a general database security audit.
