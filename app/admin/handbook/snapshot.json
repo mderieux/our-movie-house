@@ -1,8 +1,8 @@
 {
-  "version": "2026-12-06-e7c29f0-v1",
+  "version": "2026-12-06-f09f03b-v2",
   "date": "2026-12-06",
-  "sourceCommit": "e7c29f05af5f9524cd127ecc24f60afc913e948b",
-  "coverage": "Source inventory plus existing member guide. One proposed handbook page is included; neither source presence nor guide text proves live operation.",
+  "sourceCommit": "f09f03bb531e4882476f2d39b056774ca5510821",
+  "coverage": "Release-pinned source inventory and reconciled member guide, including ownership, navigation, connection activity, movie nights and adult classrooms. Automated regression and security checks passed on the source release; individual live signed-in workflows still require verification.",
   "databaseAudit": {
     "tables": 91,
     "rlsEnabledTables": 91,
@@ -103,7 +103,7 @@
       "source": "app/admin/handbook/page.tsx",
       "title": "Website Management Center / Master Handbook",
       "group": "Administration",
-      "status": "Staged in this change",
+      "status": "Deployed; administrator database read verified; signed-in browser workflow not yet audited",
       "linkable": true
     },
     {
@@ -1002,13 +1002,19 @@
           "Your personalized Home",
           "/",
           "The signed-out homepage introduces classic cinema and free membership. The signed-in homepage is your shared Our Movie House hub; My Movie House holds your personal cinema tools.",
-          "Sign in and select Home. Browse the featured movie, community favorites, recently added films and shared community tools. Select My Movie House for your personal ratings, recommendations, watchlist, movie library, viewing statistics and everyday tools. Use Account → Customize Features to adjust optional panels."
+          "Sign in and select Home. Browse the featured movie, community favorites, recently added movie carousel and shared community tools. The automatic Movie of the Week changes on Sunday at midnight Eastern; an editor's pinned selection can override it. Select My Movie House for personal ratings, recommendations, watchlist, movie library, viewing statistics and everyday tools. Use the profile menu → Customize Features to adjust optional panels."
         ],
         [
           "My Movie House",
           "/my-movie-house",
           "Your personal dashboard gathers ratings, ownership counts, recommendations and viewing statistics.",
-          "Open My Movie House from the header or its mobile tab. Use the shortcuts to visit your library, watchlist, achievements and community tools."
+          "Open My Movie House from the desktop header or mobile My House tab. Find Tonight’s Movie Pick near your profile, ownership shortcuts, personal statistics, upcoming movie nights, your watchlist and highest-rated films. Expand My Everyday Tools and other sections for the remaining tools."
+        ],
+        [
+          "Explore and Learn & Play",
+          "/explore",
+          "Find film history, awards, people, discovery and education without crowding the main menu.",
+          "Open Explore from the desktop header or mobile More. Select Learn & Play for Trivia Battle, Awards Trivia, Film Education, adult Classrooms and viewing challenges. Optional features can be hidden in Customize Features."
         ]
       ]
     },
@@ -1122,19 +1128,19 @@
           "My Movie Library",
           "/my-movie-house/collection",
           "Keep a record of movies you physically or digitally own, including multiple formats and editions of the same title.",
-          "Search for a title. Select it and add an edition, choosing the format and quantity. Enter optional edition, purchase date, distributor, barcode, location and notes. Save; repeat for another format or edition. Edit or remove an edition when your collection changes."
+          "Open Movie Ownership (Collection on mobile). Search for a title, select it, and add an edition with format and quantity. Enter optional edition, purchase date, distributor, barcode, location and notes. Save; repeat for another format or edition. Edit or remove an edition when your collection changes."
         ],
         [
           "Browse your library with posters",
           "/my-movie-house/collection",
-          "Choose Carousel, Poster grid or Quick list. The library defaults to Carousel, and ownership lookup defaults to Quick list.",
-          "Swipe through posters or use the arrow buttons. Tap the centered poster to open the film, or choose Manage owned formats to edit your copies. Use Next or Previous for more pages of up to 30 titles. Enable Click sound or Vibration if your browser supports it. These optional controls start off, and your browsing choice and feedback settings are saved on this device, not across devices."
+          "Choose Quick List, Carousel or Poster grid. Quick List is the initial default in both library and ownership-check views.",
+          "Switch views using the display controls. In Carousel, swipe or use the arrow buttons; tap the centered poster to open it. Use Manage owned formats to edit copies. Use available pagination for additional results. Enable Click sound or Vibration if supported. Feedback starts off. Display and feedback preferences are saved on this device."
         ],
         [
           "Do I Own It?",
           "/my-movie-house/collection?mode=check",
           "Check ownership quickly when shopping at a thrift store, used movie shop or online.",
-          "Open this shortcut on your phone and search by title or format. Compare My personal ownership with Family ownership — other members. Choose one of your current family groups; the shared section excludes your own copies and only shows consenting members. A no-match result does not prove nobody owns the film; an unavailable shared library cannot confirm ownership. Private titles require identity confirmation. Your offline personal checker does not include family libraries; download a separate shared CSV if needed."
+          "Open Movie Ownership → Do I Own It? Search by title, year or digital platform; results update as you type. Optionally filter by owned format. Expand Check personal & family ownership and select one current family group. Shopping results list family ownership first and personal ownership second. Family results exclude your own copies and include only consenting members. No match does not prove non-ownership, and a failed lookup cannot confirm it. Confirm identity for private titles. Use the offline spreadsheet or printable checklist before shopping without service; family downloads are separate."
         ],
         [
           "Private movie titles",
@@ -1150,15 +1156,21 @@
         ],
         [
           "Offline ownership checker",
-          "/my-movie-house/collection/portability",
-          "Check your collection when you have no internet connection.",
-          "Download the offline searchable HTML file before leaving home. Open it in a compatible browser or use Find in Page. If your phone viewer disables search scripting, use the CSV or printable checklist instead. Download a fresh copy after changes."
+          "/my-movie-house/collection?mode=check",
+          "Check your private collection without internet access.",
+          "Expand Download offline ownership checker. Download the shopping spreadsheet (.xlsx), open it in Google Sheets or Excel and make it available offline before leaving home. Alternatively open the printable checklist and save it as a PDF. Search or filter the local copy. Download a fresh snapshot after changes. Personal downloads exclude notes, barcodes and storage locations; shared family inventory is a separate download."
         ],
         [
           "Watchlist",
           "/watchlist",
           "Keep track of movies you want to watch, whether or not you own them.",
           "Open a movie and add it to your watchlist. Visit Watchlist later to choose your next film or remove titles you no longer wish to track."
+        ],
+        [
+          "Digital movie ownership",
+          "/my-movie-house/collection",
+          "Record a purchased digital movie and where you can access it.",
+          "Add an owned edition and choose Digital. Select the platform, such as Fandango at Home (Vudu), Amazon Prime Video or Apple TV, or enter another platform. Record quality and Movies Anywhere compatibility when known, then save. Search your collection by digital platform. This is an inventory record, not a connection to your streaming account or a guarantee of availability."
         ]
       ]
     },
@@ -1229,14 +1241,14 @@
         [
           "Community navigation",
           "/community",
-          "Move between Friends, Family Groups, Movie Nights, Recommendations and Notifications using shared navigation on Community, Friends, Family Groups and Recommendations.",
-          "Open Community for current ballot updates, incoming friend requests, unread notifications and available movie nights. Use the community navigation and follow links to specific pages. Hidden optional features are omitted from these shortcuts. Notifications remain accessible. For detailed member activity, see the connection feed."
+          "Use the shared Community hub for movie nights, monthly voting and other group activities, and My Connections for personal relationships.",
+          "Open Community and use My people for Friends, Messages and Family Groups, or open All connections. My Connections gathers friend requests, family invitations, unread updates, personal social tools and the optional connection feed. More community activities contains clubs, lists and polls. Optional shortcuts respect your feature preferences."
         ],
         [
           "Recent connection activity",
-          "/community#connection-activity",
+          "/my-movie-house/connections#connection-activity",
           "See eligible recent movie ratings from consenting accepted friends or current family connections.",
-          "Open Home or Community and look for Recent activity from your connections. Select a member or movie to explore it. The feed shows the latest eligible rating for a movie updated in the last 30 days and after the member opted in. It checks current relationships and the rating owner's existing rating audience each time. Private ratings, pre-consent ratings, legacy-import-exception scores, test-account activity, private watchlists, reviews and messages are not included. Use Activity privacy to control your own sharing, or Customize to hide the feed without changing your consent."
+          "Open Community → All connections (My Connections) and look for Recent activity from your connections. Select a member or movie to explore it. The feed shows the latest eligible rating for a movie updated in the last 30 days and after the member opted in. It checks current relationships and the rating owner's existing rating audience each time. Private ratings, pre-consent ratings, legacy-import-exception scores, test-account activity, private watchlists, reviews and messages are not included. Use Activity privacy to control your own sharing, or Customize to hide the feed without changing your consent."
         ],
         [
           "Family groups",
@@ -1246,9 +1258,9 @@
         ],
         [
           "Family Movie Library",
-          "/families#your-family-groups",
+          "/my-movie-house/collection/family",
           "Find movies owned by members who have explicitly shared their collections with a particular family group.",
-          "Open My Family Groups and select Family Movie Library for the group you want. Share your own library only if you agree to share its titles, formats, editions, quantities and display name with that group. Sharing starts off and applies to your entire inventory, not just the films in your current search. Public groups may admit new members. Search by title, year, owner, format, recorded catalog genre or release decade. Genre excludes private titles without catalog genres; decade also includes private titles. Expand View owners and editions to see individual copies. Download matching CSV or all shared editions to open in Excel or Google Sheets (up to 5,000 edition records; narrow filters for larger inventories). Keep the file private. Stop sharing to remove future access. Leaving or being removed from the group also revokes consent; if you rejoin, sharing starts off again. Previously downloaded files cannot be recalled. Notes, barcodes and storage locations are not shared."
+          "Open Movie Ownership → Family Libraries and select the group you want. Share your own library only if you agree to share its titles, formats, editions, quantities and display name with that group. Sharing starts off and applies to your entire inventory, not just the films in your current search. Public groups may admit new members. Search by title, year, owner, format, recorded catalog genre or release decade. Genre excludes private titles without catalog genres; decade also includes private titles. Expand View owners and editions to see individual copies. Download matching CSV or all shared editions to open in Excel or Google Sheets (up to 5,000 edition records; narrow filters for larger inventories). Keep the file private. Stop sharing to remove future access. Leaving or being removed from the group also revokes consent; if you rejoin, sharing starts off again. Previously downloaded files cannot be recalled. Notes, barcodes and storage locations are not shared."
         ],
         [
           "Movie nights and events",
@@ -1297,6 +1309,18 @@
           "/lists",
           "Find public movie lists shared by other members.",
           "Browse published lists and open their movie selections. To share your own, publish a custom list from your personal library."
+        ],
+        [
+          "My Connections",
+          "/my-movie-house/connections",
+          "A personal hub for the people and groups you share cinema with.",
+          "Open Community → All connections. Review pending friend requests, family invitations and unread updates. Open Friends, Family Groups, Movie Clubs, Recommendations, Movie Nights or Messages. Your optional activity feed appears here."
+        ],
+        [
+          "The Hollywood Experience and movie night printables",
+          "/events",
+          "Make a screening a richer shared cinema experience with optional preparation, history and activities.",
+          "Open a movie night and expand The Hollywood Experience for themed menus, release-era research, location notes, preshow shorts or period music where available. Use the optional pre- and post-film discussion prompts, biblical perspective and post-movie trivia. Customize the printable souvenir menu and open the printable program; hosts can use the host checklist with edited food and atmosphere selections. These materials are optional; coverage varies by film."
         ]
       ]
     },
@@ -1320,7 +1344,7 @@
           "Notifications and email",
           "/notifications",
           "Keep track of friend requests, invitations, recommendations and monthly ballot phases.",
-          "Open Notifications, follow View Details, and mark messages as read. Use Movie of the Month email preferences to control monthly ballot alerts. Open Email Preferences to manage direct event and social notification categories."
+          "Open Notifications from your profile menu. Follow View Details, mark updates as read, or archive them to clear the inbox without deleting the original invitation or request. Open Archived to restore an update. Archived notices do not count toward unread badges. Open Email Preferences for direct event and social notification categories, or use Movie of the Month email preferences for monthly ballots."
         ],
         [
           "Email preferences",
@@ -1355,8 +1379,8 @@
         [
           "Classrooms",
           "/classrooms",
-          "Use cinema as a shared learning experience.",
-          "Teachers can create a classroom with a name and description; students can join using a private access code. Open the classroom to use its available posts and submission tools. Personal movie ratings remain attached to the member account."
+          "Private film-study groups for adult learners. School and minor-account safeguards have not yet been reviewed.",
+          "Open Explore → Learn & Play → Classrooms. A teacher can create a private classroom and share its access code with adult participants. Students join by code. Teachers manage membership, assign movies, review and grade analyses; class members can use private discussion. Personal ratings remain attached to the member account, and sharing an assignment rating is optional."
         ]
       ]
     },
@@ -1386,7 +1410,7 @@
           "Customize features",
           "/profile/features",
           "Simplify the site without losing any saved data.",
-          "Open Customize and check the optional groups and individual features you want to show. Uncheck features you want hidden. Use Fine-tune your experience for the connection feed, homepage summary counters, homepage watchlist preview, recently added movies, Movie of the Month, Movie nights or Trivia Battle. Choose Save my layout. To show Trivia Battle, check both Learning and games and Trivia Battle. Movie of the Month and Movie nights also require Community. Group choices take precedence over individual settings. Your signed-in account stores these choices across computers and phones when the site opens or refreshes. Choose Show all features to restore the defaults. Essential navigation, Movies, rating access, collection, watchlist, account, notifications and the guide remain accessible. You may still open hidden features directly through this guide. Hiding does not delete data, revoke activity-sharing consent, change rating privacy, cancel invitations or alter email subscriptions. The welcome checklist has separate hide/reopen controls."
+          "Open the profile menu → Customize Features. In Customize My Movie House, check optional feature groups, panels, activities and poster markers you want visible. Uncheck those you want hidden, then choose Save my layout. Trivia Battle has its own independent setting; Movie of the Month and Movie Nights also require Community. Your signed-in account stores choices across devices. Choose Restore default feature visibility to show all features again. Essential navigation, rating access, collection, watchlist, account, notifications and the guide remain available. Hiding does not delete records, change sharing consent, rating privacy or email subscriptions, or cancel invitations. The welcome checklist has separate hide and reopen controls."
         ],
         [
           "Change password",
@@ -1410,7 +1434,7 @@
           "Mobile navigation",
           "/",
           "Use the same account and data on your phone, tablet or computer.",
-          "On phones, use Our Movie House, My Movie House, Catalog, Community (or Explore), and More. Open the profile menu to find the Site view selector to choose Automatic (follows your screen width), Mobile (keeps the compact page layout as you browse), or Desktop (restores the desktop navigation and regular page layout). Your choice stays selected as you move between pages. Your feature preferences follow your account; the screen layout selector is device-specific."
+          "Signed-in phones show Home, My House, Catalog, Collection and More. Expand More for Movie Ownership, My Movie House, Movies, Community, Explore, Learn & Play and Account & Settings. The desktop header shows Home, My Movie House, Movies, Movie Ownership, Community and Explore; Learn & Play is inside Explore. Open the profile menu for Site view: Automatic, Mobile or Desktop. Feature preferences follow your account, while screen layout is device-specific."
         ],
         [
           "About and sources",
@@ -1488,7 +1512,7 @@
     ],
     [
       "Priority 6",
-      "Review mobile navigation and feature hiding; reconcile stale guide text against actual behavior."
+      "Verify mobile navigation, feature hiding and reconciled member guide instructions in the signed-in browser; maintain guide and database snapshot together."
     ]
   ]
 }

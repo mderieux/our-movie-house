@@ -71,8 +71,8 @@ test("optional homepage panels and individual activities respect account prefere
 test("handbook documents member experience and installation first",()=>{
  const guide=read("app/guide/page.tsx");
  assert.ok(guide.indexOf('"Add Our Movie House to your phone"')<guide.indexOf('"Explore without joining"'));
- for(const path of ["/start","/friends#invite-friends","/community#connection-activity","/profile#activity-privacy","/profile/features"])assert.ok(guide.includes('"'+path+'"'));
- assert.ok(guide.includes("Fine-tune your experience")&&guide.includes("Sharing starts off")&&guide.includes("not an automatic friendship"));
+ for(const path of ["/start","/friends#invite-friends","/my-movie-house/connections#connection-activity","/profile#activity-privacy","/profile/features"])assert.ok(guide.includes('"'+path+'"'));
+ assert.ok(guide.includes("Customize My Movie House")&&guide.includes("Sharing starts off")&&guide.includes("not an automatic friendship"));
 });
 
 test("trivia genre controls filter existing movie pools and guide explains both games",()=>{
