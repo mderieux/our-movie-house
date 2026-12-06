@@ -44,8 +44,11 @@ export async function savePermissionReview(f:FormData){
  if(!uuidPattern.test(id)||!statuses.includes(status)||notes.length>8000)return {ok:false,message:"Check the status and notes."};
  if((status==="written_permission"||status==="fair_use_review")&&!notes)return {ok:false,message:"Add the permission conditions or review rationale first."};
  const assessment=Object.fromEntries(["alternatives","purpose","nature","amount","market","rights_holder","reviewer"].map(key=>[key,String(f.get(key)??"").trim()]));
+ const decision=String(f.get("decision")??"pending");
+ if(!["pending","permission","alternative","reject","publication_review"].includes(decision))return {ok:false,message:"Choose a valid review decision."};
+ if(decision==="publication_review"&&(!Object.values(assessment).every(v=>v.trim())||!notes))return {ok:false,message:"Complete the seven assessment sections and review notes before marking ready for publication review."};
  if(Object.values(assessment).some(v=>v.length>1800))return {ok:false,message:"Keep each assessment field within 1,800 characters."};
- const {data,error}=await supabase.from("omh_photo_permission_queue").update({status,notes,fair_use_assessment:assessment}).eq("id",id).select(columns).single();
+ const {data,error}=await supabase.from("omh_photo_permission_queue").update({status,notes,fair_use_assessment:{...assessment,decision}}).eq("id",id).select(columns).single();
  if(error||!data)return {ok:false,message:"Could not save the review. Please try again."};
  return {ok:true,message:"Review saved. No public image changed.",row:data};
 }
