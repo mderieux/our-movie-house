@@ -26,3 +26,18 @@ All four staged migrations (least privilege, profile constraints, admin activity
 Code-only release: leave OMH_TEST_ACCOUNT_ENABLED unset. Do not provision or enable the account until recoverable backup, isolation migration, registration, and verification are complete. The route and action both deny access while disabled.
 
 After a successful reset, the server attempts to refresh the Auth session and clears the legacy feature-preference cookie. If refresh fails, the interface distinguishes the completed reset from the session refresh failure and asks the tester to sign out and back in. Browser session and concurrent-write behavior still require validation before enabling the account.
+
+
+## Production readiness audit — 2026-12-06
+
+Activation work restarted. Read-only checks against the live Our Movie House database confirmed the private test-account registry and eligibility/reset RPCs are installed, together with the write-guard trigger on 66 public tables. The registry has **zero entries**. The reset route remains protected by both `OMH_TEST_ACCOUNT_ENABLED=true` and the database eligibility check; the production flag has not been independently verified in this audit. No Auth identity was provisioned or existing member modified.
+
+**New release blocker:** 26 public base tables have no `guard_test_write` trigger. This does not by itself prove that a tester can write to them (RLS and RPC checks may already deny access), but coverage must be verified before activation. The uncovered tables are:
+
+- omh_classic_suggestions, omh_direct_email_outbox, omh_direct_email_preferences, omh_direct_messages, omh_dm_preferences, omh_dm_settings
+- omh_external_guest_credentials, omh_external_invitation_delivery, omh_external_invitation_suppressions, omh_external_movie_night_guests
+- omh_family_message_preferences, omh_family_messages, omh_family_nomination_votes, omh_family_nominations, omh_film_experiences, omh_film_trivia
+- omh_group_announcements, omh_group_email_preferences, omh_group_recommendations, omh_handbook_snapshots, omh_message_reports, omh_movie_night_cohosts
+- omh_photo_permission_queue, omh_rating_sharing_preferences, omh_star_treats, omh_welcome_email_deliveries
+
+Next: review grants, RLS, direct and security-definer RPC access, recipient targeting and outbound notifications for these tables; extend protections where necessary; test against a recoverable isolated copy and recheck community aggregates. Then provision a fresh non-admin account through the supported Supabase Auth admin workflow using an owner-controlled email, register it before sign-in, and verify reset and login before enabling the feature. Keep family/classroom/shared writes disabled for the initial production test identity; multi-user tests need a separately isolated environment. No activation, credential distribution or real member data changes in this audit.
