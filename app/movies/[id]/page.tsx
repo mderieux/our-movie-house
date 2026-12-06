@@ -22,6 +22,7 @@ import {
   removeFromFamilyWatchlist,
 } from "../../families/actions";
 import RatingForm from "./RatingForm";
+import MovieOwnership from "./MovieOwnership";
 import { saveRating } from "./actions";
 
 type MoviePageProps = {
@@ -74,7 +75,7 @@ export default async function MoviePage({
         supabase.from("family_group_members").select("group_id, family_group:family_groups!family_group_members_group_id_fkey(id, name)").eq("user_id",user.id),
         supabase.from("family_group_watchlist_items").select("group_id").eq("movie_id",movie.id),
       ])
-    : [{data:null,error:null},{data:null},{data:null},{data:null}] as const;
+    : [{data:null,error:null},{data:null},{data:null,error:null},{data:null}] as const;
   const {data:existingRating,error:ratingError}=ratingResult;
   const isInWatchlist=Boolean(watchlistResult.data);
   const familyGroups: {id:string;name:string}[] = (membershipsResult.data??[]).flatMap((membership: any)=>{
@@ -207,6 +208,7 @@ export default async function MoviePage({
             
             {movie.central_message&&<p className="omh-film-message">{movie.central_message}</p>}
             <div className="omh-film-primary-actions" aria-label="Quick movie actions"><a className="button-primary" href="#personal-rating">{user?(existingRating?"My rating":"Rate this movie"):"Sign in to rate"}</a><a className="button-secondary" href="#movie-watchlist">Watchlist</a>{user&&<Link className="button-secondary" href={"/messages?movie="+movie.id}>Share</Link>}</div>
+            {user&&<MovieOwnership supabase={supabase} userId={user.id} movieId={movie.id} groups={familyGroups} membershipError={Boolean(membershipsResult.error)}/>}
             {user&&<details className="omh-film-next-details omh-film-extra-actions"><summary>More movie tools</summary><div className="omh-link-grid"><Link href={"/my-movie-house/collection?mode=check&film="+movie.id+"#ownership-results"}>Check or manage ownership →</Link>{featureVisible("/my-movie-house/library",hidden)&&<><Link href={"/my-movie-house/library?movie="+movie.id+"#diary"}>Log a viewing →</Link><Link href={"/my-movie-house/library?movie="+movie.id+"#lists"}>Add to a personal list →</Link></>}{featureVisible("/recommendations",hidden)&&<Link href={"/recommendations?movie="+movie.id+"#recommend-send"}>Recommend to a friend →</Link>}<Link href={"/messages/family?movie="+movie.id}>Share with Family →</Link>{featureVisible("/events",hidden)&&<Link href={"/events?movie="+movie.id+"#event-plan"}>Plan a movie night →</Link>}{featureVisible("/compare",hidden)&&<Link href={"/compare?a="+movie.id}>Compare with another film →</Link>}</div><p className="detail-muted"><Link href="/profile#rating-privacy">Manage individual rating visibility</Link></p></details>}
             <details className="omh-film-next-details omh-film-section-index"><summary>Jump to a section</summary><nav className="omh-detail-nav" aria-label="Movie sections"><a href="#about-film">About the film</a><a href="#my-film">Ratings &amp; library</a><a href="#awards">Awards</a><a href="#cast">Cast &amp; crew</a>{user&&<Link href={"/report/"+movie.id}>Report an issue</Link>}</nav></details>
           </div>
