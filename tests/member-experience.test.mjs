@@ -89,7 +89,7 @@ test("trivia genre controls filter existing movie pools and guide explains both 
  const tabs=mobile.split("const tabs:Item[]=").at(-1).split("return <div")[0];
  ordered(tabs,'["Home"','["My House"','["Catalog"','["Collection"');
  ordered(mobile,'title:"Movie Ownership"','title:"My Movie House"','title:"Movies"','title:"Community"','title:"Explore"','title:"Learn & Play"','title:"Account & Settings"');
- ordered(home,"Community Top 10","<RecentFilmsCarousel>","Enjoy cinema together","More community activities");
+ ordered(home,"Community Top 10","<RecentFilmsCarousel>","<h2>Enjoy cinema together</h2>","<summary>");
  ordered(dash,'aria-label="Movie Ownership shortcuts"',"My highest-rated movies","<summary>My Everyday Tools</summary>","Annual cinema recap");
  ordered(community,"<h2>My people</h2>","<h2>Movie Nights</h2>","<h2>Movie of the Month</h2>","<summary>More community activities</summary>");
  assert.ok(mobile.includes('["Classrooms","/classrooms"')&&read("app/explore/page.tsx").includes('"/learn"'));
